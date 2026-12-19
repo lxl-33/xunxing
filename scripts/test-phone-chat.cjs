@@ -28,7 +28,7 @@ async function test(){
                         const body=JSON.parse(json)
                         window.calls.push(body)
                         const markdown='## 冬夜的天狼星\n\n**天狼星** 位于大犬座，是夜空中最亮的恒星。\n\n- 视星等约 **−1.46**\n- 距离约 *8.6 光年*\n\n> 顺着猎户座腰带的三星向东南延伸。'
-                        const response=body.prompt==='怎么找到天狼星？'?{status:200,step:{text:markdown}}:
+                        const response=window.echoPrompt?{status:200,step:{text:body.prompt}}:body.prompt==='怎么找到天狼星？'?{status:200,step:{text:markdown}}:
                             body.prompt==='long'?{status:200,step:{text:markdown+'\n\n'+('1. 观测位置 `HIP 32349`\n').repeat(30)+'\n|名称|星等|\n|---|---|\n|天狼星|−1.46|\n\n![图](https://invalid.example/test)<img src=x>'}}:
                             body.prompt==='offline'?{status:0}:body.prompt==='setup'?{status:503}:
                             body.prompt==='小犬座在哪里？'||body.cursor==='navigate'?{status:200,step:await window.navigateStep(body)}:
@@ -219,6 +219,17 @@ async function test(){
                 assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/天狼星 高度 -?[\d.]+°/)
                 assert.deepEqual(await state(),centered)
                 assert.equal(await page.locator('#chat-log.show-target').count(),0)
+                await page.evaluate(()=>window.echoPrompt=true)
+                for(const value of ['', '   ']){
+                    const hint=await page.getAttribute('#chat-input','placeholder')
+                    await page.fill('#chat-input',value)
+                    const start=await page.evaluate(()=>window.calls.length)
+                    await page.click('#chat-form button:first-of-type')
+                    await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
+                    assert.equal(await page.evaluate(i=>window.calls[i]?.prompt,start),hint)
+                    assert.notEqual(await page.getAttribute('#chat-input','placeholder'),hint)
+                }
+                await page.evaluate(()=>window.echoPrompt=false)
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
             if(mode==='legacy'||mode==='english'){
                 const english=mode==='english'

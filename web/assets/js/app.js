@@ -404,7 +404,7 @@ async function start() {
     const chatAvailable = enabled('aiChat') && enabled('skyTools') && bridge?.supportsChat?.();
     if (chatAvailable) {
         bindEditor('ai-chat', el('chat-editor'));
-        updateChat = setupChat(msg, config.features.aiChat.historyTurns, title => tour?.byTitle(title));
+        updateChat = setupChat(msg, config.features.aiChat.historyTurns, title => tour?.byTitle(title), config.features.aiChat.sendSuggestion);
         updateChat(chatPersona());
     }
     let hasSite = false;

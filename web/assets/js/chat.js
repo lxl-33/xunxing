@@ -25,7 +25,7 @@ function request(body) {
         }
     });
 }
-export function setupChat(msg, historyTurns, savedTour) {
+export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true) {
     const history = new ChatHistory(historyTurns);
     const reset = document.getElementById('chat-reset');
     const form = document.querySelector('#chat-form');
@@ -34,6 +34,9 @@ export function setupChat(msg, historyTurns, savedTour) {
     const log = document.getElementById('chat-log');
     let persona;
     let hint = msg.chatHint;
+    const suggestions = [msg.chatBright, msg.chatBelt, msg.chatMoonrise, msg.chatStory, msg.chatTwinkle, msg.chatSaturn];
+    let index = 0;
+    input.required = !sendSuggestion;
     async function ask(prompt) {
         const turn = history.begin(prompt);
         const route = tourCommand(prompt, savedTour);
@@ -88,17 +91,19 @@ export function setupChat(msg, historyTurns, savedTour) {
         log.style.height = '';
         reset.hidden = true;
         input.value = '';
+        index = 0;
         input.placeholder = hint;
         input.focus();
     };
     form.onsubmit = async (event) => {
         event.preventDefault();
-        const prompt = input.value.trim();
+        const prompt = input.value.trim() || (sendSuggestion ? input.placeholder : '');
         if (!prompt || button.disabled)
             return;
         reset.disabled = button.disabled = true;
         input.value = '';
-        input.placeholder = msg.chatNext;
+        index = (index + 1) % (suggestions.length + 1);
+        input.placeholder = index === 0 ? hint : suggestions[index - 1];
         input.blur();
         log.classList.remove('show-target');
         const question = document.createElement('p'), answer = document.createElement('div');
@@ -137,7 +142,7 @@ export function setupChat(msg, historyTurns, savedTour) {
         document.querySelector('#chat-intro p').textContent = msg[`${key}Motto`];
         document.getElementById('chat-editor').dataset.persona = key;
         input.setAttribute('aria-label', label);
-        if (!log.querySelector('article'))
+        if (index === 0)
             input.placeholder = hint;
     };
 }
