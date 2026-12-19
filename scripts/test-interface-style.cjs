@@ -1,0 +1,101 @@
+// Run from the project root with playwright-core and Chrome available.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+
+async function test(browser){
+    const page=await browser.newPage({viewport:{width:390,height:820},locale:'zh-CN',reducedMotion:'reduce'})
+    page.setDefaultTimeout(12000)
+    const errors=[]
+    page.on('pageerror',error=>errors.push(error))
+    await page.clock.setFixedTime(new Date('2026-12-15T01:00Z'))
+    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+        .replace('defaultRate = 300','defaultRate = 0')
+        .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
+        .replace('altitude = 14','altitude = 46')
+        .replace('azimuth = 180','azimuth = 208')
+        .replace('dynamic = true','dynamic = false')
+        .replace(/(\[features.starVerse\][^[]*?)enabled = true/,'$1enabled = false')
+    await page.route('**/*',route=>{
+        const url=new URL(route.request().url())
+        if(url.origin!=='http://localhost')return route.abort()
+        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+        return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
+    })
+    const current=()=>page.getAttribute('html','data-ui')
+    const saved=()=>page.evaluate(()=>localStorage.getItem('fieldsky.config.toml'))
+    const tools=()=>page.click('#tools-menu summary')
+    const choose=key=>page.check('#interface-style input[value='+key+']')
+    const capture=async name=>{
+        if(process.env.STYLE_PREVIEW){
+            await page.evaluate(()=>document.fonts.ready)
+            await page.screenshot({path:'build/skin/'+name+'.png'})
+        }
+    }
+    async function open(){
+        await page.goto('http://localhost/')
+        await page.waitForSelector('#home-dock')
+    }
+    await open()
+    assert.equal(await current(),'mist')
+    await tools()
+    for(const key of ['mist','scope','frost','atlas']){
+        await choose(key)
+        assert.equal(await current(),key)
+        assert.ok(await page.isVisible('#interface-style'))
+        const data=await saved()
+        assert.ok(data.includes('style = "'+key+'"'))
+        assert.ok(data.includes('active = "classical"'))
+        const style=await page.$eval('#home-dock',dock=>{
+            const css=getComputedStyle(dock)
+            return [css.borderRadius,css.backgroundColor]
+        })
+        assert.equal(style[0],key==='frost'?'19px':'0px')
+        if(key==='mist')assert.equal(style[1],'rgba(0, 0, 0, 0)')
+        await capture(key+'-picker')
+        await tools()
+        await capture(key+'-sky')
+        await page.click('#graphics-menu summary')
+        await capture(key+'-layers')
+        await page.click('#graphics-menu summary')
+        await tools()
+    }
+    await open()
+    assert.equal(await current(),'atlas')
+    assert.ok(await page.isChecked('#interface-style [value=atlas]'))
+    config=config.replace('style = "mist"','style = "missing"').replace('language = "auto"','language = "en"')
+        .replace('rememberPreferences = true','rememberPreferences = false')
+    await page.setViewportSize({width:320,height:568})
+    await open()
+    assert.equal(await current(),'mist')
+    await tools()
+    assert.equal(await page.innerText('#interface-style legend'),'Interface style')
+    await choose('scope')
+    assert.equal(await current(),'scope')
+    assert.equal(await saved(),null)
+    await capture('compact')
+    await page.setViewportSize({width:820,height:390})
+    await choose('atlas')
+    assert.equal(await current(),'atlas')
+    assert.ok(await page.$eval('#slot-top',menu=>menu.scrollWidth<=menu.clientWidth))
+    config=config.replace('style = "missing"','').replace('altitude = 46','altitude = 14')
+    await page.clock.setFixedTime(new Date('2026-12-15T12:00Z'))
+    await page.setViewportSize({width:390,height:820})
+    await open()
+    assert.equal(await current(),'mist')
+    await page.click('#graphics-menu summary')
+    await capture('daylight')
+    await page.click('#night')
+    assert.ok(await page.evaluate(()=>document.body.classList.contains('night')))
+    await tools()
+    await choose('atlas')
+    assert.ok(await page.evaluate(()=>document.body.classList.contains('night')))
+    await capture('red')
+    assert.deepEqual(errors,[])
+    console.log('Four interface styles, persistence, fallback, English, small screen and rotation passed')
+}
+
+;(async()=>{
+    const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+    try{await test(browser)}finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1})

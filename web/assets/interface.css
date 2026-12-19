@@ -1,0 +1,143 @@
+/* Native radios keep the four miniature toolbar samples keyboard accessible. */
+#interface-style{
+    margin:0;padding:6px 0 8px;min-width:0;border:0;display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:4px
+}
+#interface-style legend{font-size:13px;color:var(--muted);padding:6px 0 0;width:100%;border-top:1px solid var(--divider)}
+#interface-style label{position:relative;cursor:pointer;text-align:center}
+#interface-style input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+#interface-style span{display:grid;justify-items:center;gap:5px;padding:5px 0 6px;border-bottom:2px solid transparent}
+#interface-style :checked+span{color:var(--accent);border-color:currentColor}
+#interface-style :focus-visible+span{outline:1px solid currentColor}
+#interface-style span::before{
+    content:"";width:36px;height:16px;box-sizing:border-box;
+    background:radial-gradient(circle,#e6edf9 1.5px,transparent 2px) center/11px 100% repeat-x
+}
+#interface-style [value=scope]+span::before{background-color:#102831;border-block:1px solid #85d5e7}
+#interface-style [value=atlas]+span::before{background-color:#241e1a;outline:1px solid #d9b575;outline-offset:1px;border-block:1px solid #a47d46}
+#interface-style [value=frost]+span::before{border-radius:7px;border:1px solid #9cafc3a6;background-color:#53657a66}
+
+/* Keep the original dock geometry, hit areas and free positioning across styles. */
+:root[data-ui]:not([data-ui=frost]) main :is(#home-dock,.home-action,.menu-frame,.positioned-control,.editor,
+    #object-details,#discovery,#star-count,#view-mode,button#target-name,#time-panel,#limit-panel,
+    #speed-presets,#speed-direction,#dock-options button,.layer-mode span,#verse-choices label,
+    .editor button,.editor input:not([type=checkbox]),#object-details button){
+    border-radius:0
+}
+:root[data-ui]:not([data-ui=frost]) .menu-frame :is(button,#dimmer)::before{background:var(--glyph)}
+:root[data-ui]:not([data-ui=frost]) .menu-frame button:active::before{background:var(--accent)}
+:root[data-ui]:not([data-ui=frost]) #dock-options button{background:none;border-bottom:1px solid var(--divider)}
+:root[data-ui]:not([data-ui=frost]) #dock-options [aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+
+/* Mist. Only the glyphs and their shadows stay on the sky. */
+[data-ui=mist]{
+    --glyph:#c6dfef;--muted:#b6c8d8;--divider:#c9e4ff1a;
+    --surface:rgba(5,15,28,var(--glass-opacity))
+}
+[data-ui=mist] main #home-dock,
+[data-ui=mist] main :is(.corner summary.home-action,button.shortcut.home-action,#view-mode,button#target-name,#star-count){
+    border:0;box-shadow:none;backdrop-filter:none;background:none
+}
+[data-ui=mist] main .home-action,
+[data-ui=mist] :is(#view-mode,#star-count,button#target-name){
+    text-shadow:0 1px 3px #000,0 0 9px #000
+}
+[data-ui=mist] main .home-action svg{
+    filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 6px #0009);stroke-width:1.45
+}
+[data-ui=mist] main .corner[open] summary.home-action::before{display:none}
+[data-ui=mist] .menu-frame{
+    padding-block:14px;border:0;box-shadow:none;
+    mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent),
+               linear-gradient(transparent,#000 14px calc(100% - 14px),transparent);
+    mask-composite:intersect
+}
+[data-ui=mist] :is(.editor:not(#chat-editor),#object-details,#discovery,.positioned-control){
+    border:none;box-shadow:none;background:linear-gradient(#0a1a2dec,#08121bf7)
+}
+[data-ui=mist] .editor input:is([type=search],[type=number]){background:none;border-width:0 0 1px}
+[data-ui=mist] .editor-head h2{font:400 19px var(--sans)}
+
+/* On phones the menu shade runs to the screen edges without enlarging the touch area. */
+@media(max-width:540px){
+    [data-ui=mist] main:is([data-icon-layout=bottom],[data-icon-layout=top]) > .corner[open]{z-index:auto}
+    [data-ui=mist] main .corner[open] summary{position:relative;z-index:7}
+    [data-ui=mist] main:is([data-icon-layout=bottom],[data-icon-layout=top]) .menu-frame{
+        z-index:6;
+        --shade:rgba(3,10,20,calc(.35 + .65 * var(--glass-opacity)));
+        background:none;backdrop-filter:none;mask:none;
+        border-image:linear-gradient(to bottom,transparent,var(--shade) 84px,#040c17f5) 0 fill / 0 / 84px 50vw 100px;
+        text-shadow:0 1px 4px #000
+    }
+    [data-ui=mist] main[data-icon-layout=top] .menu-frame{
+        border-image:linear-gradient(to top,transparent,var(--shade) 84px,#040c17f5) 0 fill / 0 / 100px 50vw 84px
+    }
+}
+
+/* Scope. Survey ticks and corner marks follow the long edge of the dock. */
+[data-ui=scope]{
+    --glyph:#8fd6e6;--muted:#a6bcc6;--rim:#8fd6e64d;--divider:#9cd3ec24;
+    --surface:rgba(3,19,27,var(--glass-opacity));--rule:linear-gradient(var(--glyph),var(--glyph));
+    --scale:repeating-linear-gradient(90deg,#8fd6e677 0 1px,transparent 1px 7px)
+}
+[data-ui=scope] :is(#home-dock,.menu-frame,.editor:not(#chat-editor),.positioned-control,#object-details,#discovery){
+    border:1px solid var(--rim);box-shadow:none;
+    background:
+        var(--rule) left top/12px 2px,var(--rule) left top/2px 12px,
+        var(--rule) right bottom/12px 2px,var(--rule) right bottom/2px 12px,
+        var(--panel,var(--surface));
+    background-repeat:no-repeat
+}
+[data-ui=scope] :is(.editor,#object-details,#discovery){--panel:#051620f5}
+[data-ui=scope] #home-dock::before{
+    content:"";position:absolute;inset:0 16px auto;height:4px;background:var(--scale)
+}
+[data-ui=scope] main:is([data-icon-layout=left],[data-icon-layout=right]) #home-dock::before{
+    inset:16px auto 16px 0;width:4px;height:auto;
+    background:repeating-linear-gradient(#8fd6e677 0 1px,transparent 1px 7px)
+}
+[data-ui=scope] main .home-action svg{stroke:var(--glyph);stroke-linecap:square;stroke-linejoin:miter}
+[data-ui=scope] main .corner[open] .home-action svg{stroke:var(--accent)}
+[data-ui=scope] :is(#clock-digits,#speed-value,#limit-value,.editor-head h2),[data-ui=scope] main .home-action::after{
+    font-family:ui-monospace,var(--sans);font-variant-numeric:tabular-nums
+}
+[data-ui=scope] .menu-frame button[aria-pressed]::after{
+    border-radius:0;width:32px;height:16px;background:linear-gradient(90deg,#a4b7c3 11px,#334752 11px);
+    border:2px solid #334752
+}
+[data-ui=scope] .menu-frame button[aria-pressed=true]::after{
+    border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 17px,#051620 17px)
+}
+[data-ui=scope] :is(#magnitude,#brightness)::-webkit-slider-thumb{border-radius:0;width:5px;background:var(--glyph)}
+
+/* Atlas. A serif legend and paired brass rules echo printed star charts. */
+[data-ui=atlas]{
+    --glyph:#e1be80;--rim:#dcb77c75;--divider:#dcb77c30;--muted:#c9bca8;
+    --surface:rgba(31,23,18,var(--glass-opacity));--paper:#211b16f5
+}
+[data-ui=atlas] :is(#home-dock,.menu-frame,.editor:not(#chat-editor),#object-details,#discovery,.positioned-control){
+    color:#fff0d8;border:1px solid var(--rim);outline:1px solid #dcb77c40;outline-offset:-5px;
+    background:linear-gradient(115deg,#a267341c,transparent 45%,#a2673414),var(--panel,var(--surface))
+}
+[data-ui=atlas] :is(.editor,#object-details,#discovery){--panel:var(--paper)}
+[data-ui=atlas] :is(.menu-frame,.editor,#object-details),
+[data-ui=atlas] main .home-action::after{font-family:var(--serif)}
+[data-ui=atlas] main .home-action{color:#ffeac8}
+[data-ui=atlas] main .home-action svg{stroke:var(--glyph);stroke-width:1.35}
+[data-ui=atlas] main .corner[open] .home-action svg{stroke:var(--accent)}
+[data-ui=atlas] main .corner[open] .home-action::before{display:none}
+[data-ui=atlas] #home-dock::before,[data-ui=atlas] #home-dock::after{
+    content:"";position:absolute;left:50%;top:0;width:7px;height:7px;
+    background:var(--glyph);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px #231d17
+}
+[data-ui=atlas] #home-dock::after{top:100%}
+[data-ui=atlas] .menu-frame button[aria-pressed]::after{
+    width:11px;height:11px;margin-right:7px;transform:rotate(45deg);border:1px solid var(--muted);
+    border-radius:0;background:transparent
+}
+[data-ui=atlas] .menu-frame button[aria-pressed=true]::after{
+    border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px #211b16
+}
+[data-ui=atlas] :is(#magnitude,#brightness)::-webkit-slider-thumb{
+    width:12px;height:12px;margin-top:-4.5px;border-radius:0;transform:rotate(45deg);background:var(--accent)
+}

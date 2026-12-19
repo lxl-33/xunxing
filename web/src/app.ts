@@ -70,6 +70,16 @@ async function start() {
     const number=(key:string,fallback:number)=>typeof state[key]==='number'&&Number.isFinite(state[key])?Number(state[key]):fallback
     const root=document.documentElement.style
     const ui=config.interface??={}
+    const styles=Array.from(document.querySelectorAll<HTMLInputElement>('#interface-style input'))
+    function applyStyle(choice:HTMLInputElement){
+        choice.checked=true
+        document.documentElement.dataset.ui=ui.style=choice.value
+    }
+    applyStyle(styles.find(choice=>choice.value===ui.style)??styles[0])
+    for(const choice of styles)choice.onchange=()=>{
+        applyStyle(choice)
+        flushState()
+    }
     ui.accent??=defaultAccent
     ui.keyboardGapPx??=12
     if(/^#[a-f0-9]{6}$/i.test(ui.accent))root.setProperty('--accent',ui.accent)

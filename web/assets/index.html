@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="time.css"><link rel="stylesheet" href="dock.css"><link rel="stylesheet" href="observation.css"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="time.css"><link rel="stylesheet" href="dock.css"><link rel="stylesheet" href="observation.css">
+<link rel="stylesheet" href="interface.css"></head>
 <body><main><canvas id="sky" aria-label="实时星图"></canvas><div id="plates" aria-hidden="true" hidden></div><canvas id="overlay" aria-hidden="true"></canvas>
 <details class="corner tools" name="corner-menu" id="tools-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.7 5.7l-8 8a2.1 2.1 0 0 1-3-3l8-8A6 6 0 0 1 18 2l-4 4 3 3 4-4z"/></svg><span class="sr-only" data-text="tools">工具</span></summary><div class="menu-frame" id="slot-top"><button id="speed" data-text="speed" aria-haspopup="dialog" hidden>时间倍速</button><button id="search" data-text="search" aria-haspopup="dialog">搜索天体</button><button id="weather" data-text="weather" aria-haspopup="dialog">天气</button>
 <div id="dock-settings">
@@ -9,7 +10,14 @@
 <button type="button" id="dock-top" data-icon-layout="top" data-text="dockTop">顶部横排</button>
 <button type="button" id="dock-left" data-icon-layout="left" data-text="dockLeft">左侧竖排</button>
 <button type="button" id="dock-right" data-icon-layout="right" data-text="dockRight">右侧竖排</button>
-</div></div>
+</div>
+<fieldset id="interface-style">
+<legend data-text="interfaceStyle">界面风格</legend>
+<label><input type="radio" name="interface-style" value="mist" checked><span data-text="mist">浮光</span></label>
+<label><input type="radio" name="interface-style" value="scope"><span data-text="scope">星仪</span></label>
+<label><input type="radio" name="interface-style" value="atlas"><span data-text="atlas">古卷</span></label>
+<label><input type="radio" name="interface-style" value="frost"><span data-text="frost">磨砂</span></label>
+</fieldset></div>
 <button id="ai-chat" data-text="chatName" aria-haspopup="dialog" hidden>北落师门</button>
 <div id="music-control" class="split-control" hidden>
 <button id="music-choose" aria-haspopup="dialog" aria-controls="music-picker"><span><span data-text="music">背景音乐</span><small id="music-name"></small></span></button>
