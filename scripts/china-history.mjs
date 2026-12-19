@@ -1,5 +1,7 @@
 // Same-year accounts. Numeric dates use MMDD, with 00 for an unknown day.
 // For ancient records preserve the original calendar in both languages.
+import {readFileSync} from 'node:fs'
+
 export const events={}
 const modern='https://www.gov.cn/xinwen/2019-09/27/content_5434223.htm'
 const republic='https://www.miit.gov.cn/ztzl/rdzt/qzjd100zn/szyw/art/2021/art_db15473db99645f1bf76b783076e879a.html'
@@ -306,6 +308,23 @@ record(1016,['二月','Lunar month 2'],'两朝国史修成','王旦等人把记�
 record(1026,['六月','Lunar month 6'],'洪水后的口粮','福建建州、剑州和邵武军等地发大水，朝廷下令给每户受灾人家发两石米。','Rice for flooded households','After floods in Fujian, the court ordered two measures of rice for each affected household.',annals('宋史','009'))
 record(1026,['八月','Lunar month 8'],'泰州修堤挡潮','沿海的泰州修起捍海堰，把海潮挡在农田外。','A dike at Taizhou','Builders raised a sea dike along the coast to keep the tides out of farmland.',annals('宋史','009'))
 record(1579,['七月','Lunar month 7'],'江南水灾后的税粮','苏州、松江一带遭了水灾，朝廷下令赈济灾民，免收税粮。','Flood relief in the Yangtze delta','After floods around Suzhou and Songjiang, the court ordered relief and waived grain taxes.',annals('明史',20))
+
+// One short account per line, grouped by the year used in the annals.
+// A dynasty label avoids implying a precise Gregorian date. Sources are
+// either a book/volume on Chinese Wikisource or a full reference URL.
+const dynasties={
+    隋朝:'Sui',唐朝:'Tang',武周:'Wu Zhou',五代:'Five Dynasties',契丹:'Khitan',辽朝:'Liao',
+    北宋:'N. Song',南宋:'S. Song',西夏:'W. Xia',金朝:'Jin',宋金:'Song & Jin',元朝:'Yuan',明朝:'Ming',清朝:'Qing'
+}
+const rows=readFileSync(new URL('./dynasty-history.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)
+for(let i=1;i<rows.length;i++){
+    const fields=rows[i].split('\t')
+    const [year,dynasty,ref,title,text,headline,summary]=fields
+    if(fields.length!==7||!fields.every(s=>s.trim())||!/^\d+$/.test(year)||!Object.hasOwn(dynasties,dynasty))
+        throw Error('Invalid dynasty-history.tsv line '+(i+1))
+    const source=ref.startsWith('https://')?ref:'https://zh.wikisource.org/zh-hans/'+ref
+    record(+year,[dynasty,dynasties[dynasty]],title,text,headline,summary,source)
+}
 
 // Search windows select an overlapping historical setting, never a substitute event date.
 // Dates use astronomical year numbering. The labels give the actual precision of the account.

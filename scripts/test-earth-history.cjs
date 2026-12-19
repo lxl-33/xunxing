@@ -31,7 +31,13 @@ assert.match(war[0][1],/第二次鸦片战争/)
 assert.match(war[1][1],/瑷珲条约/)
 assert.match(war[2][1],/天津条约/)
 assert.match(war[3][2],/缴税进口/)
-for(const [year,title] of [[1840,'第一次鸦片战争'],[1842,'南京条约'],[1856,'第二次鸦片战争'],[1859,'大沽口'],[1860,'圆明园'],[1894,'甲午战争'],[1898,'戊戌变法'],[1911,'武昌起义']]){
+for(const [year,title] of [
+    [605,'通济渠'],[617,'太原起兵'],[628,'赎回饥民'],[744,'李白和杜甫'],[943,'捉蝗虫'],
+    [1023,'交子务'],[1140,'郾城'],[1279,'崖山'],[1351,'红巾军'],[1449,'土木堡'],
+    [1556,'华县大地震'],[1644,'清军入关'],[1689,'尼布楚'],[1729,'鸦片烟'],[1837,'林则徐'],
+    [1840,'第一次鸦片战争'],[1842,'南京条约'],[1856,'第二次鸦片战争'],[1859,'大沽口'],
+    [1860,'圆明园'],[1894,'甲午战争'],[1898,'戊戌变法'],[1911,'武昌起义']
+]){
     assert.ok(annualEvents(data,year,true).some(row=>row[1].includes(title)),String(year))
 }
 assert.equal(annualEvents(data,1946,true)[0][1],'重庆召开政治协商会议')
@@ -45,9 +51,13 @@ for(const zh of [true,false]){
         const rows=annualEvents(data,year,zh),context=eraStories(data,year,zh)
         assert.ok(rows.length<=5&&context.length<=2,year)
         assert.ok(rows.length||context.length,year)
-        if(year>=1838)assert.ok(data.events[year]?.some(e=>!e.world),String(year))
+        if(year>=581){
+            assert.ok(data.events[year]?.some(e=>!e.world),String(year))
+            assert.equal(rows.length,data.events[year].length,'Hidden event in '+year)
+            assert.equal(new Set(rows.map(row=>row[1])).size,rows.length,'Repeated title in '+year)
+        }
     }
-    assert.deepEqual(annualEvents(data,825,zh),[])
+    assert.deepEqual(annualEvents(data,580,zh),[])
     assert.deepEqual(eraStories(data,3000,zh),[])
     assert.deepEqual(annualEvents(data,3000,zh),[])
 }
@@ -92,6 +102,10 @@ async function test(){
             }
             await run('sky_time',{localTime:'2027-12-19T22:00'})
             await sheet.locator('.story-panel').getByText(zh?'赤眉军在宜阳投降':'The Red Eyebrows surrender').waitFor()
+            await run('sky_time',{localTime:'2028-12-19T22:00'})
+            await sheet.locator('.story-panel h3').filter({hasText:/28/}).waitFor()
+            assert.equal(await sheet.locator('.earth-event:has(~.era-label)').count(),0)
+            assert.equal(await sheet.locator('.era-label ~ .earth-event').count(),2)
             await run('sky_time',{localTime:'2026-12-19T22:00'})
             for(const [id,file] of [['HIP 13268','1026'],['HIP 38957','826']]){
                 await run('sky_details',{id})
@@ -105,8 +119,10 @@ async function test(){
             }
             await run('sky_time',{localTime:'2025-12-19T22:00'})
             await sheet.locator('.story-panel h3').filter({hasText:/825/}).waitFor()
-            assert.equal(await sheet.locator('.earth-event:has(~.era-label)').count(),0)
-            assert.equal(await sheet.locator('.era-label ~ .earth-event').count(),2)
+            await sheet.locator('.story-panel').getByText(zh?'鱼藻宫看竞渡':'Boat races').waitFor()
+            await page.screenshot({path:'build/history-825'+(zh?'-zh':'-en')+'.png'})
+            await run('sky_time',{localTime:'1817-12-19T22:00'})
+            await sheet.locator('.story-panel').getByText(zh?'李渊太原起兵':'Li Yuan rises at Taiyuan').waitFor()
             await run('sky_details',{id:'HIP 27989'})
             await sheet.locator('.star-data dd').first().waitFor({state:'attached'})
             assert.ok(await sheet.locator('.earth-link').isHidden())
