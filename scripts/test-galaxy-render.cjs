@@ -72,14 +72,18 @@ async function run(){
                     await tick()
                     return sample()
                 }
-                const tint=async()=>{
-                    document.querySelector('#sky-tint').click()
+                const tint=async id=>{
+                    document.querySelector(id).click()
                     await tick()
                     return sample()
                 }
                 const prince=await style('prince')
-                const plain=await tint()
-                const tinted=await tint()
+                const plain=await tint('#sky-natural')
+                const red=await tint('#night')
+                const tinted=await tint('#sky-tint')
+                const redOverTheme=await tint('#night')
+                if(compare(red,redOverTheme).peak!==0)throw Error('Theme leaked into night mode')
+                await tint('#sky-tint')
                 const princeOff=await layer('milkyWay',false)
                 await layer('milkyWay',true)
                 const kitty=await style('kitty')

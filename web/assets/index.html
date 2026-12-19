@@ -11,14 +11,7 @@
 <button type="button" id="dock-left" data-icon-layout="left" data-text="dockLeft">左侧竖排</button>
 <button type="button" id="dock-right" data-icon-layout="right" data-text="dockRight">右侧竖排</button>
 </div>
-<fieldset id="interface-style">
-<legend data-text="interfaceStyle">界面风格</legend>
-<label><input type="radio" name="interface-style" value="mist" checked><span data-text="mist">浮光</span></label>
-<label><input type="radio" name="interface-style" value="kitty" aria-label="Hello Kitty"><span>Kitty</span></label>
-<label><input type="radio" name="interface-style" value="prince"><span data-text="prince">小王子</span></label>
-</fieldset>
-<button type="button" id="sky-tint" data-text="skyTint" aria-pressed="true" hidden>星空随主题</button>
-<button type="button" id="follow-terrain" data-text="followTerrain" aria-pressed="true" hidden>地景随主题</button></div>
+</div>
 <button id="ai-chat" data-text="chatName" aria-haspopup="dialog" hidden>北落师门</button>
 <div id="music-control" class="split-control" hidden>
 <button id="music-choose" aria-haspopup="dialog" aria-controls="music-picker"><span><span data-text="music">背景音乐</span><small id="music-name"></small></span></button>
@@ -45,7 +38,22 @@
 <button id="live" data-text="live">回到现在</button></section>
 
 </div>
-<details class="corner graphics" name="corner-menu" id="graphics-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span data-text="graphics">图形设置</span></summary><div class="menu-frame" id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" aria-haspopup="dialog"><span data-text="place">观测地点</span><span id="place-name"></span></button><button aria-pressed="false" id="follow" data-text="follow">举机跟随</button><button id="night" aria-pressed="false" data-text="night">红光</button>
+<details class="corner graphics" name="corner-menu" id="graphics-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span data-text="graphics">图层</span></summary><div class="menu-frame" id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" aria-haspopup="dialog"><span data-text="place">观测地点</span><span id="place-name"></span></button><button aria-pressed="false" id="follow" data-text="follow">举机跟随</button>
+<div id="appearance-settings">
+<fieldset id="interface-style">
+<legend data-text="interfaceStyle">界面风格</legend>
+<label><input type="radio" name="interface-style" value="mist" checked><span data-text="mist">浮光</span></label>
+<label><input type="radio" name="interface-style" value="kitty" aria-label="Hello Kitty"><span>Kitty</span></label>
+<label><input type="radio" name="interface-style" value="prince"><span data-text="prince">小王子</span></label>
+</fieldset>
+<div id="display-color" class="layer-mode" role="radiogroup" aria-labelledby="color-label">
+<span id="color-label" data-text="displayColor">显示配色</span>
+<label><input type="radio" name="display-color" id="sky-natural" value="natural"><span data-text="natural">原色</span></label>
+<label><input type="radio" name="display-color" id="sky-tint" value="theme"><span data-text="skyTint">随主题</span></label>
+<label><input type="radio" name="display-color" id="night" value="red"><span data-text="night">红光夜视</span></label>
+</div>
+<button type="button" id="follow-terrain" data-text="followTerrain" aria-pressed="true" hidden>地景随主题</button>
+</div>
 <div id="terrain-row" class="split-control" hidden>
 <button id="terrain-control" aria-haspopup="dialog" aria-controls="terrain-picker"><span><span id="ground-label" data-text="terrain">地景</span><small id="terrain-name"></small></span></button>
 <button id="ground" aria-pressed="true" aria-labelledby="ground-label"></button>

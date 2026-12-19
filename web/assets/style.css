@@ -195,7 +195,7 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 @keyframes open-panel{from{opacity:0;transform:translateY(6px)}}
 @media(max-height:340px){.editor{padding:8px}.editor-head{margin-bottom:4px}.editor-actions{margin-top:6px}}
 
-:is(#search,#music-choose,#place,#time-toggle,#follow,#night,#constellations,#limit-toggle,#dimmer,#terrain-control,#view-mode,#constellation-back,#boundaries)::before{
+:is(#search,#music-choose,#place,#time-toggle,#follow,#constellations,#limit-toggle,#dimmer,#terrain-control,#view-mode,#constellation-back,#boundaries)::before{
     content:"";display:inline-block;flex:none;width:20px;height:20px;
     background:var(--accent);mask:var(--icon) center/contain no-repeat;
 }
@@ -204,7 +204,6 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #place{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0'/></svg>")}
 #time-toggle{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2'/></svg>")}
 #follow{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M6 4q0-2 2-2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2zM11 19h2M9 12l3-5 3 5'/></svg>")}
-#night{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15M17 3v6m-3-3h6'/></svg>")}
 #constellations{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M5 15l4-8 6 9 4-11M5 15l10 1'/><g fill='black'><circle cx='5' cy='15' r='1.5'/><circle cx='9' cy='7' r='1.5'/><circle cx='15' cy='16' r='1.5'/><circle cx='19' cy='5' r='1.5'/></g></svg>")}
 #limit-toggle{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2l3 6.5 7 .9-5 5 .9 7-5.9-3.5-6 3.5 1-7-5-5 7-.9z'/></svg>")}
 #dimmer{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'/></svg>")}
@@ -223,7 +222,7 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #weather-content h3{border-top:1px solid var(--rim);margin:16px 0 8px;padding-top:16px;font-size:14px;color:var(--muted)}
 #weather-content b{font-size:18px;color:var(--accent)}
 #weather-panel .editor-actions button{background:var(--tint);color:var(--accent)}
-#constellation-panel .layer-mode{
+.layer-mode{
     display:flex;align-items:center;gap:0;padding:3px 0;
 }
 .layer-mode>span{width:4.4em;font-size:15px}

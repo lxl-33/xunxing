@@ -186,7 +186,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
     return Number(input.value)
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
-    const ids:Record<string,string>={aiChat:'ai-chat',speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',music:'music-control',
+    const ids:Record<string,string>={aiChat:'ai-chat',speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',music:'music-control',
         constellations:'constellations',terrain:'terrain-row',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
@@ -248,6 +248,7 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
             if(node && !used.has(key)){host.append(node);node.hidden=false;used.add(key)}
         }
         if(slot==='top')host.append(document.getElementById('dock-settings')!)
+        if(slot==='bottom')host.append(document.getElementById('appearance-settings')!)
     }
     for(const item of c.layout.floating??[]){
         const node=controls.get(item.id)

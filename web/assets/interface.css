@@ -6,7 +6,7 @@
     margin:0;padding:6px 0 8px;min-width:0;border:0;display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));gap:4px
 }
-#interface-style legend{font-size:13px;color:var(--muted);padding:6px 0 0;width:100%;border-top:1px solid var(--divider)}
+#interface-style legend{font-size:13px;color:var(--muted);padding:6px 0 0;width:100%}
 #interface-style label{position:relative;cursor:pointer;text-align:center}
 #interface-style input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
 #interface-style span{display:grid;justify-items:center;gap:5px;padding:5px 0 6px;border-bottom:2px solid transparent}
@@ -18,7 +18,11 @@
 }
 #interface-style [value=kitty]+span::before{background:url("ui/kitty/bow.svg") center/24px no-repeat}
 #interface-style [value=prince]+span::before{background:url("ui/prince/star.svg") center/19px no-repeat}
-#sky-tint,#follow-terrain{border-top:1px solid var(--divider);font-size:14px;min-height:44px}
+#display-color,#follow-terrain{border-top:1px solid var(--divider);font-size:14px;min-height:44px}
+#display-color>span{font-size:14px;width:4.6em}
+#display-color label span{font-size:13px;white-space:nowrap}
+#display-color input:checked+span{background:none;box-shadow:inset 0 -2px var(--accent)}
+#display-color input:focus-visible+span{outline-offset:-2px}
 
 [data-ui=kitty]{--panel-corner:3px}
 [data-ui] :is(#discovery,#discovery-photo,#discovery img){border-radius:0}

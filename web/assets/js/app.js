@@ -76,7 +76,8 @@ async function start() {
     const root = document.documentElement.style;
     const ui = config.interface ?? (config.interface = {});
     const styles = Array.from(document.querySelectorAll('#interface-style input'));
-    const tint = el('sky-tint');
+    const natural = field('sky-natural'), tint = field('sky-tint'), red = field('night');
+    let redLight = initial('night');
     const followTerrain = el('follow-terrain');
     ui.followTerrain ?? (ui.followTerrain = true);
     ui.terrainByStyle ?? (ui.terrainByStyle = { prince: 'sahara', kitty: 'sakura' });
@@ -92,13 +93,20 @@ async function start() {
     // Keep the manual selection in the config while a theme temporarily overrides it.
     const desiredTerrain = () => ui.followTerrain && mappedTerrain() || ground?.terrain;
     ui.skyTint ?? (ui.skyTint = true);
+    function showColors() {
+        const themed = !!skyPalette(ui.style);
+        tint.parentElement.hidden = !themed;
+        red.parentElement.hidden = !enabled('night');
+        el('display-color').hidden = !themed && !enabled('night');
+        const selected = redLight ? red : themed && ui.skyTint ? tint : natural;
+        selected.checked = true;
+    }
     function applyStyle(choice) {
         choice.checked = true;
         document.documentElement.dataset.ui = ui.style = choice.value;
-        tint.hidden = !skyPalette(ui.style);
+        showColors();
         followTerrain.hidden = !mappedTerrain();
         followTerrain.setAttribute('aria-pressed', String(ui.followTerrain));
-        tint.setAttribute('aria-pressed', String(ui.skyTint));
     }
     applyStyle(styles.find(choice => choice.value === ui.style) ?? styles[0]);
     let activeTerrain = desiredTerrain();
@@ -465,7 +473,8 @@ async function start() {
     }
     function night(on) {
         document.body.classList.toggle('night', on);
-        el('night').setAttribute('aria-pressed', String(on));
+        redLight = on;
+        showColors();
         window.FieldSky?.setNightMode?.(on);
         dirty = true;
     }
@@ -474,8 +483,7 @@ async function start() {
         bindEditor('music-choose', dialog, 'music-title');
         void musicPicker(config.features.music, locale.tag.startsWith('zh'), msg.musicError, report);
     }
-    night(initial('night'));
-    el('night').onclick = () => night(!document.body.classList.contains('night'));
+    night(redLight);
     applyLayout(config, p => {
         if ([p.azimuth, p.altitude].some(Number.isFinite))
             track(false);
@@ -1050,19 +1058,21 @@ async function start() {
         syncTerrain();
         flushState();
     };
-    tint.onclick = () => {
-        ui.skyTint = !ui.skyTint;
-        tint.setAttribute('aria-pressed', String(ui.skyTint));
-        dirty = true;
-        flushState();
-    };
+    for (const choice of [natural, tint, red])
+        choice.onchange = () => {
+            // Night vision overrides the normal sky without erasing its saved preference.
+            if (choice !== red && skyPalette(ui.style))
+                ui.skyTint = choice === tint;
+            night(choice === red);
+            flushState();
+        };
     let lastSnapshot = '';
     el('verse-apply').addEventListener('click', flushState);
     function flushState() {
         if (!config.rememberPreferences && !migrating)
             return;
         const snapshot = { openMenu: menus.find(menu => menu.open)?.id ?? '', azimuth: view.az, altitude: view.alt, fov, following, lines, centerLines,
-            constellationArt: art, centerArt, boundaries, centerBoundaries, constellationNames, centerNames, night: document.body.classList.contains('night'),
+            constellationArt: art, centerArt, boundaries, centerBoundaries, constellationNames, centerNames, night: redLight,
             limitingMagnitude: limit, skyBrightness: Number(dimmer.value), offsetMinutes: clock.offset(),
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
@@ -1240,7 +1250,7 @@ async function start() {
         const skyOpacity = darken ? 1 - fade : 1;
         const groundOpacity = showGround ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
         const atmosphere = !tour?.active && actions.visible('atmosphere');
-        const palette = ui.skyTint ? skyPalette(ui.style) : undefined;
+        const palette = !redLight && ui.skyTint ? skyPalette(ui.style) : undefined;
         const sunlight = atmosphere ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
         const daylight = sunlight * skyOpacity;
         const colorful = actions.visible('colorStars');
@@ -1601,7 +1611,7 @@ async function start() {
                     sunBelow: config.features.skyTools.sunBelow ?? config.features.weather?.sunBelow ?? 12 }),
                 state: () => ({
                     azimuth: view.az, altitude: view.alt, fov, minFov: config.view.minFov, maxFov: config.view.maxFov,
-                    tour: tour?.status() ?? null, selected: selected?.[0] ?? null, following, trackingTarget, night: document.body.classList.contains('night'),
+                    tour: tour?.status() ?? null, selected: selected?.[0] ?? null, following, trackingTarget, night: redLight,
                     hasSite, time: new Date(clock.now()).toISOString(), rate: clock.rate(),
                     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, display: actions.appearance()
                 }),
