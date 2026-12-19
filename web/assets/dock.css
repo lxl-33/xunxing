@@ -6,6 +6,7 @@
 }
 main[data-icon-layout=bottom] .controls{bottom:calc(env(safe-area-inset-bottom) + 88px)}
 main .corner summary.home-action,main button.shortcut.home-action{
+    appearance:none;transition:color .14s;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
     padding:0;width:44px;height:52px;border-radius:16px;font-size:0;line-height:0;color:#e0e3e8;
 }
@@ -25,7 +26,7 @@ main:is([data-icon-layout=bottom],[data-icon-layout=top]) .corner[open] summary.
     background:var(--accent);mask:none;border-radius:3px;pointer-events:none
 }
 main:has(dialog[open],#object-details:not([hidden])) #home-dock{visibility:hidden}
-main[data-icon-layout]:not([data-icon-layout=free]) #speed::after{content:attr(data-caption) " " attr(data-rate);font-size:11px;letter-spacing:0}
+main[data-icon-layout]:not([data-icon-layout=free]) #speed::after{content:attr(data-caption) " " attr(data-rate);font-size:11px}
 main[data-icon-layout]:not([data-icon-layout=free]) #speed[data-long]::after{font-size:9px}
 @media(max-width:350px){main:is([data-icon-layout=bottom],[data-icon-layout=top]) #speed::after{content:attr(data-caption);font-size:11px}}
 #dock-toggle::before{content:"";width:20px;height:20px;background:var(--muted);mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'><rect x='2' y='6' width='20' height='12' rx='4'/><path d='M7 10v4m5-4v4m5-4v4'/></svg>") center/contain no-repeat}

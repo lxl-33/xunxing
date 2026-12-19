@@ -60,6 +60,15 @@ async function test(browser){
         assert.equal(await page.isVisible('#sky-tint'),key==='kitty'||key==='prince')
         await capture(key+'-picker')
         await tools()
+        if(key==='mist'){
+            const actions=await page.$$eval('.home-action',items=>items.map(item=>{
+                const css=getComputedStyle(item)
+                return [css.appearance,css.backgroundColor,css.opacity,getComputedStyle(item,'::after').letterSpacing]
+            }))
+            assert.equal(actions.length,4)
+            assert.equal(new Set(actions.map(JSON.stringify)).size,1)
+            assert.deepEqual(actions[0].slice(0,3),['none','rgba(0, 0, 0, 0)','0.76'])
+        }
         await capture(key+'-sky')
         await page.click('#graphics-menu summary')
         await capture(key+'-layers')
