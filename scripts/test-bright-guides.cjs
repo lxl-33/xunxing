@@ -62,12 +62,15 @@ async function test(){
                 assert.ok(await sheet.locator('.reading').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
                 await sheet.locator('footer button').last().click()
                 const chapters=sheet.locator('.chapters button')
-                const count=entry.lightMonths?5:4
+                const count=entry.lightMonths||entry.lightYears?5:4
                 assert.equal(await chapters.count(),count)
                 for(let i=1;i<count;i++){
                     await chapters.nth(i).click()
                     if(i===4){
-                        assert.equal(await sheet.locator('.earth-event').count(),4)
+                        await sheet.locator('.earth-event').first().waitFor()
+                        const n=await sheet.locator('.earth-event').count()
+                        if(entry.lightMonths)assert.equal(n,4)
+                        else assert.ok(n>=2&&n<=5)
                         await page.screenshot({path:file+'-earth.png'})
                     }else assert.ok(await sheet.locator('.story-panel cite').count())
                     if(i===3)assert.equal(await sheet.locator('blockquote').textContent(),entry[lang].poem.quote)

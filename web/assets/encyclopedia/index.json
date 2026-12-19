@@ -37,6 +37,7 @@
     }
   },
   "HIP 11767": {
+    "lightYears":447,
     "accent":"#ffe9b8",
     "guide":{"ids":["HIP 53910","HIP 54061","HIP 11767"],"zh":"北斗指北","en":"Pointers to Polaris","fitFov":70,"searchable":true},
     "related":"HIP 69673",
@@ -85,6 +86,7 @@
     }
   },
   "HIP 69673": {
+    "lightYears":36.7,
     "accent":"#ffba79",
     "guide":{"ids":["HIP 62956","HIP 65378","HIP 67301","HIP 69673"],"zh":"沿斗柄找大角","en":"Arc to Arcturus","searchable":true,"fitFov":92},
     "related":"HIP 11767",
@@ -132,6 +134,7 @@
     }
   },
   "HIP 24436": {
+    "lightYears":860,
     "accent":"#a1d3ff",
     "guide":{"ids":["HIP 27989","HIP 24436"],"zh":"猎户座冷暖对照","en":"Orion’s colour contrast","fitFov":42},
     "related":"HIP 27989",

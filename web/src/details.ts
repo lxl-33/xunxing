@@ -1,3 +1,4 @@
+import {annualEvents,yearLabel,type History} from './earth-history.js'
 import type {starCards} from './star-cards.js'
 import type {Direction} from './sky.js'
 type Story={title:string,body:string,credit:string,quote?:string}
@@ -5,8 +6,8 @@ type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,int
 type Guide={ids:string[],closed?:boolean,zh:string,en:string}
 type EventText=[title:string,lead:string]
 type EarthEvent={date:string,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
-export type Entry={lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
-export type DetailsOptions={parameters?:string,basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
+export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
+export type DetailsOptions={history?:string,parameters?:string,basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
 export function lightJourney(ms:number,months:number,events:EarthEvent[]){
@@ -16,7 +17,11 @@ export function lightJourney(ms:number,months:number,events:EarthEvent[]){
         const [y,m]=event.date.split('-').map(Number)
         return Math.abs(y*12+m-1-month)<=1
     })
-    return {departure:new Date(Math.floor(month/12),month%12,1),nearby}
+    // The Date constructor interprets years 0–99 as 1900–1999.
+    const departure=new Date(ms)
+    departure.setFullYear(Math.floor(month/12),((month%12)+12)%12,1)
+    departure.setHours(0,0,0,0)
+    return {departure,nearby}
 }
 
 export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void,cards?:ReturnType<typeof starCards>){
@@ -117,23 +122,74 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const storyPanel=add(body,'section','','story-panel')
     const related=add(body,'div','','related')
     let journey:ReturnType<typeof lightJourney>|undefined
-    let lastMonth=-1,chapter=0
+    let lastMonth=NaN,chapter=0,months=0,observed=NaN
+    let history:History|undefined,loading:Promise<void>|undefined,failed=false
+    const historyPath=options.history??'encyclopedia/years.json'
     const monthFormat=new Intl.DateTimeFormat(zh?'zh-CN':'en',{year:'numeric',month:'long'})
     const dayFormat=new Intl.DateTimeFormat(zh?'zh-CN':'en',{month:'short',day:'numeric',timeZone:'UTC'})
+    function enableJourney(travel:number){
+        if(options.showLightTravel===false||!Number.isFinite(travel)||travel<=0||months)return
+        months=travel
+        if(!chapters.childElementCount)add(chapters,'button',zh?'观测':'Sky').onclick=()=>choose(0)
+        const button=add(chapters,'button',zh?'那年':'Earth')
+        button.onclick=()=>choose(4)
+        button.dataset.chapter='4'
+        button.setAttribute('aria-pressed','false')
+        chapters.firstElementChild!.setAttribute('aria-pressed',String(chapter===0))
+        chapters.hidden=level!==2
+        if(Number.isFinite(observed))updateJourney(observed)
+    }
     function updateJourney(ms:number){
-        const entry=entries[current]
-        if(!entry?.lightMonths||options.showLightTravel===false)return
+        if(!months||!current)return
         const date=new Date(ms)
         const month=date.getFullYear()*12+date.getMonth()
         if(month===lastMonth)return
         lastMonth=month
-        journey=lightJourney(ms,entry.lightMonths,entry.events??[])
-        const when=monthFormat.format(journey.departure)
-        const key=journey.departure.getFullYear()+'-'+String(journey.departure.getMonth()+1).padStart(2,'0')
-        const first=journey.nearby.find(e=>e.date.startsWith(key))
+        journey=lightJourney(ms,months,entries[current]?.events??[])
+        const year=journey.departure.getFullYear()
+        if(!journey.nearby.length&&historyPath&&!loading){
+            loading=fetch(historyPath).then(async response=>{
+                if(!response.ok)throw Error(historyPath)
+                const data=await response.json()
+                if(!data?.eclipses||!data.events||!data.physics)throw Error('Invalid history')
+                history=data
+            }).catch(error=>{failed=true;console.warn('History unavailable',error)}).then(()=>{
+                if(!current||!months||!Number.isFinite(observed))return
+                lastMonth=NaN
+                updateJourney(observed)
+            })
+        }
+        const key=year+'-'+String(journey.departure.getMonth()+1).padStart(2,'0')
+        const first=journey.nearby.find(e=>e.date.startsWith(key))??journey.nearby[0]
+        const when=first?monthFormat.format(journey.departure):yearLabel(year,zh)
+        const headline=first?.[lang][0]??history?.events[year]?.[0]?.[lang][1]
         earth.hidden=false
-        earth.textContent=(zh?'约 '+when:'Left around '+when)+(first?'  ·  '+first[lang][0]:'')+'  →'
+        earth.textContent=(zh?'星光出发约在 '+when:'Light left around '+when)+(headline?'  ·  '+headline:'')+'  →'
         if(chapter===4)choose(4)
+    }
+    function showYear(year:number){
+        const when=yearLabel(year,zh)
+        add(storyPanel,'h3',zh?'约 '+when+' · 星光出发时':'Around '+when+' · On Earth')
+        const distance=Number((months/12).toFixed(1))
+        add(storyPanel,'p',zh?'星光走了约 '+distance+' 年。距离有误差，出发年份仅供参考。':
+            'Light travelled for about '+distance+' years. The estimated year depends on the distance measurement.')
+        const rows=history?annualEvents(history,year,zh):[]
+        if(!rows.length){
+            add(storyPanel,'p',failed?(zh?'离线年表加载失败。':'The offline timeline could not be loaded.'):
+                !history&&historyPath?(zh?'正在读取年表…':'Loading timeline…'):
+                (zh?'这一年还没有收录大事记。':'No events are stored for this year.'))
+            return
+        }
+        for(const [date,title,text] of rows){
+            const row=add(storyPanel,'section','','earth-event')
+            add(row,'span',date,'event-date')
+            add(row,'h3',title)
+            add(row,'p',text)
+        }
+        const other=(history?.events[year]?.length??0)+Number(!!history?.physics[year])
+        if(rows.length>other)add(storyPanel,'cite',zh?
+            '日食据 NASA 五千年日食表推算'+(year<=1582?'，早期日期采用儒略历。':'。'):
+            'Eclipses from NASA’s Five Millennium Catalog'+(year<=1582?' (early dates use the Julian calendar).':'.'))
     }
     function choose(index:number){
         chapter=index
@@ -141,10 +197,13 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         storyPanel.hidden=index===0
         storyPanel.replaceChildren()
         Array.from(chapters.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(Number(button.getAttribute('data-chapter')??i)===index)))
-        if(index===4&&journey){
-            const when=monthFormat.format(journey.departure)
-            add(storyPanel,'h3',zh?'约 '+when+' · 星光出发前后':'Around '+when+' · On Earth')
-            if(!journey.nearby.length)add(storyPanel,'p',zh?'这段时间还没有收录大事记。':'No events are stored for these months.')
+        if(index===4){
+            if(!journey)return
+            if(!journey.nearby.length)showYear(journey.departure.getFullYear())
+            else{
+                const when=monthFormat.format(journey.departure)
+                add(storyPanel,'h3',zh?'约 '+when+' · 星光出发前后':'Around '+when+' · On Earth')
+            }
             for(const event of journey.nearby){
                 const row=add(storyPanel,'section','','earth-event')
                 const [title,text]=event[lang]
@@ -205,7 +264,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         const entry=lookup(id)
         const copy=entry[lang]
         current=id
-        lastMonth=-1
+        lastMonth=observed=NaN
+        months=0
         journey=undefined
         earth.hidden=true
         sheet.classList.toggle('stellar',/^(HIP|Gaia|FS) /.test(id))
@@ -249,19 +309,15 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
             const labels=zh?['观测','神话','各地星空','诗词']:['Sky','Myths','Cultures','Poetry']
             labels.forEach((label,i)=>{add(chapters,'button',label).onclick=()=>choose(i)})
         }
-        if(entry.lightMonths&&options.showLightTravel!==false){
-            if(!chapters.childElementCount)add(chapters,'button',zh?'观测':'Sky').onclick=()=>choose(0)
-            const button=add(chapters,'button',zh?'那年':'Earth')
-            button.onclick=()=>choose(4)
-            button.dataset.chapter='4'
-        }
+        enableJourney(entry.lightMonths??Math.round((entry.lightYears??0)*12))
         article.replaceChildren()
         if(cards?.has(id)){
             const group=add(article,'section','','star-data')
             const curated=Object.hasOwn(entries,id)
             // Append to this card's own node so a late fetch cannot populate a different star.
-            cards.measurements(id,curated).then(({rows,note})=>{
+            cards.measurements(id,curated).then(({rows,note,lightYears})=>{
                 if(!group.isConnected||!rows.length)return
+                if(lightYears&&current===id)enableJourney(Math.round(lightYears*12))
                 add(group,'h3',zh?'星表参数':'Stellar parameters')
                 const list=add(group,'dl')
                 for(const [label,value] of rows){
@@ -330,6 +386,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         read,findGuides,highlightGuide,
         get inset(){return !sheet.hidden&&level===1?sheet.offsetHeight:0},
         update(d:Direction,located:boolean,ms:number){
+            observed=ms
             updateJourney(ms)
             if(observation.hidden)return
             lastObservation={ms,located}

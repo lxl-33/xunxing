@@ -78,7 +78,7 @@ export function starCards(targets:Map<string,Star>,region:(s:Star)=>string,
         const gaia=data?.temperature||data?.model
         const origin=gaia?'Gaia DR3 · GSP-Phot':''
         const distance=data?.lightYears&&!curated&&!data.model?(zh?'星表视差估算':'Parallax estimate'):''
-        return {rows,note:[origin,distance].filter(Boolean).join('  ·  ')}
+        return {rows,lightYears:curated?null:data?.lightYears,note:[origin,distance].filter(Boolean).join('  ·  ')}
     }
     return {has,entry,horizon,measurements}
 }

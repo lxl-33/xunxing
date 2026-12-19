@@ -14,6 +14,7 @@ try{
     await page.route('**/*',route=>{
         const url=route.request().url()
         if(url==='http://localhost/')return route.fulfill({contentType:'text/html',body:'<main></main>'})
+        if(url==='http://localhost/earth-history.js')return route.fulfill({path:'web/assets/js/earth-history.js'})
         if(url==='http://localhost/details.js')return route.fulfill({path:'web/assets/js/details.js'})
         if(url==='http://localhost/entries')return route.fulfill({json:catalog})
         return route.abort()
