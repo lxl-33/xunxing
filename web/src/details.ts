@@ -98,7 +98,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const overview=add(body,'div')
     const intro=add(overview,'p')
     const earth=add(overview,'button','','earth-link')
-    earth.onclick=()=>{resize(2);choose(4)}
+    earth.onclick=()=>resize(2,4)
     const guide=add(overview,'button','','guide-toggle')
     const hint=add(overview,'small',zh?'有星点不在视野内，试试缩小星图或调整星等。':'Zoom out or adjust the magnitude limit to see all stars.')
     let active:Guide|undefined
@@ -246,7 +246,15 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const bridge=window.FieldSky as {setReading?:(active:boolean)=>void}|undefined
     let current='',level=1
     window.addEventListener('fieldSkyDetailsBack',()=>{if(level===2)resize(1)})
-    function resize(next:number){
+    let transition:Animation|undefined,summaryScroll=0
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+    function resize(next:number,section=0){
+        const previous=level
+        const moving=next===2&&previous===1||next===1&&previous===2
+        const from=moving&&!reduced.matches?sheet.getBoundingClientRect():undefined
+        transition?.cancel()
+        sheet.classList.remove('resizing')
+        if(next===2&&previous===1)summaryScroll=body.scrollTop
         const reading=next>=2
         const wasReading=level===2
         if(reading!==wasReading){
@@ -261,10 +269,28 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         body.hidden=actions.hidden=level===0
         related.hidden=article.hidden=level!==2
         chapters.hidden=level!==2||!chapters.childElementCount
-        choose(0)
+        choose(section)
+        if(wasReading&&level===1)body.scrollTop=summaryScroll
         more.textContent=reading?(zh?'返回':'Back'):(zh?'查看详情  →':'Read more  →')
         more.setAttribute('aria-expanded',String(reading))
         if(reading||wasReading&&level===1)more.focus({preventScroll:true})
+        if(from){
+            // Anchor both layouts to the bottom. Animate the frame, never stretch text.
+            const to=sheet.getBoundingClientRect()
+            const origin=sheet.offsetParent!.getBoundingClientRect().left
+            const frame=(rect:DOMRect)=>({height:rect.height+'px',width:rect.width+'px',
+                left:(rect.left-origin)+'px',transform:'none',maxHeight:'none'})
+            sheet.classList.add('resizing')
+            const motion=sheet.animate([frame(from),frame(to)],{
+                duration:reading?280:220,easing:'cubic-bezier(.22,.75,.22,1)'})
+            transition=motion
+            motion.onfinish=()=>{
+                if(transition!==motion)return
+                sheet.classList.remove('resizing')
+                transition=undefined
+                if(!reading)body.scrollTop=summaryScroll
+            }
+        }
     }
     close.onclick=()=>resize(-1)
     center.onclick=()=>{resize(0);go(current)}
@@ -272,14 +298,16 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)resize(level===2?1:-1)})
     let start=0
     head.onpointerdown=e=>{
-        if(level===2||e.target===close)return
+        if(e.target===close||!e.isPrimary||e.button!==0)return
         start=e.clientY
         head.setPointerCapture(e.pointerId)
     }
     head.onpointerup=e=>{
         if(!head.hasPointerCapture(e.pointerId))return
         const dy=e.clientY-start
-        if(Math.abs(dy)>24)resize(level-Math.sign(dy))
+        if(level===2){
+            if(dy>32)resize(1)
+        }else if(Math.abs(dy)>24)resize(level-Math.sign(dy))
         else resize((level+1)%3)
     }
     handle.onclick=e=>{if(!e.detail)resize((level+1)%3)}
@@ -367,6 +395,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
             link.onclick=()=>go(target)
         }
         sheet.hidden=false
+        summaryScroll=0
         resize(1)
     }
     function drawGuide(ctx:CanvasRenderingContext2D,points:Map<string,{x:number,y:number}>){
