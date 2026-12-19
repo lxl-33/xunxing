@@ -1,8 +1,8 @@
 {
   "en": {
     "chat": "Which southern light is yours?",
-    "fox": "Fox, where’s your tail hiding?",
-    "cat": "Cat, what caught your eye?",
+    "fox": "Who bought the Moon, Reynard?",
+    "cat": "Doraemon, where does this door lead?",
     "questions": [
       "Give me a star riddle tonight",
       "Where does Orion’s Belt point?",
@@ -14,8 +14,8 @@
   },
   "zh": {
     "chat": "你住在南天的哪一盏灯里？",
-    "fox": "狐狸，你把尾巴藏在哪片星空？",
-    "cat": "猫，你趴在窗台上盯着哪颗星？",
+    "fox": "列那狐，你又把月亮卖给谁了？",
+    "cat": "哆啦A梦，任意门后是哪颗星？",
     "questions": [
       "挑颗今晚的星，给我出道谜",
       "顺着猎户腰带，能走到哪颗星？",

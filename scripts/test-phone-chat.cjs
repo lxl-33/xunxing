@@ -234,7 +234,7 @@ async function test(){
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
             if(mode==='legacy'||mode==='english'){
                 const english=mode==='english'
-                for(const [style,persona,name] of [['prince','fox',english?'Fox':'狐狸'],['kitty','cat',english?'Cat':'猫'],['mist',undefined,english?'Fomalhaut':'北落师门']]){
+                for(const [style,persona,name] of [['prince','fox',english?'Reynard':'列那狐'],['kitty','cat',english?'Doraemon':'哆啦A梦'],['mist',undefined,english?'Fomalhaut':'北落师门']]){
                     await page.locator('#interface-style input[value="'+style+'"]').evaluate(node=>node.click())
                     assert.equal(await page.textContent('#ai-chat'),name)
                     assert.equal(await page.textContent('#chat-title'),name)
