@@ -270,8 +270,14 @@ const fs=require('node:fs')
                 }
                 const selected=fast(100)
                 const reverse=selected<stop&&clock.now()===selected&&clock.rate()===-1101&&clock.frameDue(34)
-                t+=1000
-                const back=clock.now()===selected-1101000
+                t+=16
+                const firstFrame=clock.now()
+                if(firstFrame>=selected-16*1101)throw Error('Missing release momentum')
+                t+=164
+                const settled=clock.now()
+                if(settled>=firstFrame-164*1101)throw Error('Playback stalled during handoff')
+                t+=820
+                const back=clock.now()===settled-820*1101
                 const next=fast(-100)
                 const forward=clock.rate()===2003&&clock.now()===next
                 const landed=fast(100,120)
@@ -284,6 +290,16 @@ const fs=require('node:fs')
                 strip.onpointermove(pointer(1,-80,'touch'))
                 strip.onpointerup(pointer(1,-80,'touch'))
                 if(!(clock.rate()>300&&clock.rate()<2003))throw Error('Expected speed from fast finish')
+                t+=16
+                const interrupted=clock.now()
+                strip.onpointerdown(pointer(1,0,'touch'))
+                if(clock.now()!==interrupted)throw Error('Re-grab jumped')
+                t+=16
+                strip.onpointermove(pointer(1,-70,'touch'))
+                t+=16
+                strip.onpointermove(pointer(1,10,'touch'))
+                strip.onpointerup(pointer(1,10,'touch'))
+                if(clock.rate()!==-1101)throw Error('Fast reversal missed')
                 clock.setRate(2003)
                 t+=1e9
                 const end=clock.now()===new Date(2051,0,1).getTime()-1&&clock.rate()===0

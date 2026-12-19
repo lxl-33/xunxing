@@ -41,7 +41,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     type Drag={id:number,x:number,touch:boolean,samples:Sample[],timer?:number,start:number,preview:number,msPerPixel:number,
         lastX:number,lastAt:number,velocity:number,swipeRate?:number}
     let drag:Drag|undefined
-    let glide:{at:number,from:number,to:number}|undefined
+    let glide:{at:number,from:number,to:number,duration:number}|undefined
     let framePhase=0
     function frameDue(elapsed:number){
         if(glide)return true
@@ -59,9 +59,12 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     const now = () => {
         if(drag)return drag.preview
         if(glide){
-            const t=(performance.now()-glide.at)/glideMs
-            if(t<1)return glide.to+(glide.from-glide.to)*(1-t)**3
-            set(glide.to)
+            // Carry playback through the ease-out, including any late frame.
+            const elapsed=performance.now()-glide.at
+            const t=elapsed/glide.duration
+            const advance=(glide.to-glide.from)*rate>0?elapsed*rate:0
+            if(t<1)return bounded(glide.to+(glide.from-glide.to)*(1-t)**3+advance)
+            set(glide.to+advance)
         }
         if(epoch===null)return Date.now()
         const ms=epoch+(performance.now()-base)*rate
@@ -152,6 +155,10 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         if(!d.touch||!swipePxPerMs)return
         const samples=d.samples
         while(samples.length&&e.timeStamp-samples[0].at>holdMs)samples.shift()
+        // On reversal, measure from the turning point immediately.
+        const last=samples.length-1
+        if(last>0&&(samples[last].x-e.clientX)*(samples[last-1].x-samples[last].x)<0)
+            samples.splice(0,last)
         samples.push({x:e.clientX,y:e.clientY,at:e.timeStamp})
         const first=samples[0]
         const dx=first.x-e.clientX,distance=Math.abs(dx)
@@ -174,7 +181,8 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         clearTimeout(d.timer)
         if(d.swipeRate)d.timer=window.setTimeout(()=>{
             if(drag!==d)return
-            d.swipeRate=undefined
+            // Only expire the hint. A queued release retains its event timestamp.
+            d.timer=undefined
             redraw()
         },holdMs)
     }
@@ -191,7 +199,11 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         const held=drag.touch&&velocity!==0&&e.timeStamp-lastAt>=holdMs
         if(held||drag.swipeRate){
             rate=held?0:drag.swipeRate!
+            const duration=Math.min(180,glideMs)
+            const excess=Math.max(0,Math.abs(velocity)*msPerPixel-Math.abs(rate))
+            const extra=Math.sign(rate)*Math.min(excess*duration/3,span/12,10*minute)
             set(from)
+            if(extra&&!reducedMotion.matches)glide={at:base,from,to:bounded(from+extra),duration}
             refresh()
             return
         }
@@ -204,7 +216,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         const to=bounded(start+Math.round((delta+extra)/step)*step)
         if(extra&&(to-from)*extra>0){
             drag=undefined
-            glide={at:performance.now(),from,to}
+            glide={at:performance.now(),from,to,duration:glideMs}
             redraw()
         }else set(to===start&&epoch===null?null:to)
         refresh()
@@ -224,6 +236,6 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         refresh()
     }
     document.getElementById('live')!.onclick = live
-    return {now,refresh,frameDue,live,setRate,rate:()=>rate,canSwipe:swipePxPerMs>0,swipeRate:()=>drag?.swipeRate,
+    return {now,refresh,frameDue,live,setRate,rate:()=>rate,canSwipe:swipePxPerMs>0,swipeRate:()=>drag?.timer===undefined?undefined:drag.swipeRate,
         offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
 }
