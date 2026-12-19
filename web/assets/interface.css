@@ -1,7 +1,9 @@
-/* Native radios keep the four miniature toolbar samples keyboard accessible. */
+@import url("ui/kitty/kitty.css");
+
+/* Native radios keep the miniature toolbar samples keyboard accessible. */
 #interface-style{
     margin:0;padding:6px 0 8px;min-width:0;border:0;display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));gap:4px
+    grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px
 }
 #interface-style legend{font-size:13px;color:var(--muted);padding:6px 0 0;width:100%;border-top:1px solid var(--divider)}
 #interface-style label{position:relative;cursor:pointer;text-align:center}
@@ -17,17 +19,19 @@
 #interface-style [value=atlas]+span::before{background-color:#241e1a;outline:1px solid #d9b575;outline-offset:1px;border-block:1px solid #a47d46}
 #interface-style [value=frost]+span::before{border-radius:7px;border:1px solid #9cafc3a6;background-color:#53657a66}
 
+#interface-style [value=kitty]+span::before{background:url("ui/kitty/bow.svg") center/24px no-repeat}
+
 /* Keep the original dock geometry, hit areas and free positioning across styles. */
-:root[data-ui]:not([data-ui=frost]) main :is(#home-dock,.home-action,.menu-frame,.positioned-control,.editor,
+:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) main :is(#home-dock,.home-action,.menu-frame,.positioned-control,.editor,
     #object-details,#discovery,#star-count,#view-mode,button#target-name,#time-panel,#limit-panel,
     #speed-presets,#speed-direction,#dock-options button,.layer-mode span,#verse-choices label,
     .editor button,.editor input:not([type=checkbox]),#object-details button){
     border-radius:0
 }
-:root[data-ui]:not([data-ui=frost]) .menu-frame :is(button,#dimmer)::before{background:var(--glyph)}
-:root[data-ui]:not([data-ui=frost]) .menu-frame button:active::before{background:var(--accent)}
-:root[data-ui]:not([data-ui=frost]) #dock-options button{background:none;border-bottom:1px solid var(--divider)}
-:root[data-ui]:not([data-ui=frost]) #dock-options [aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) .menu-frame :is(button,#dimmer)::before{background:var(--glyph)}
+:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) .menu-frame button:active::before{background:var(--accent)}
+:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) #dock-options button{background:none;border-bottom:1px solid var(--divider)}
+:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) #dock-options [aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
 
 /* Mist. Only the glyphs and their shadows stay on the sky. */
 [data-ui=mist]{

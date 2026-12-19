@@ -1,0 +1,101 @@
+/* Dark berry paper, pink gingham and hand-drawn stationery icons. */
+[data-ui=kitty] body{
+    --accent:#ffabc3;--muted:#dfbccd;--rim:#ecacc464;--divider:#fac4d52c;
+    --tint:#ff98b720;--surface:rgba(53,36,55,calc(.45 + .55 * var(--glass-opacity)));
+    --gingham:repeating-linear-gradient(90deg,#ffeced60 0 6px,transparent 6px 12px),
+              repeating-linear-gradient(#ffeced60 0 6px,#dc7599 6px 12px);
+    --stitch:repeating-linear-gradient(to right,#ffb2c278 0 4px,transparent 4px 8px);
+    color:#fff3ed
+}
+[data-ui=kitty] #home-dock,
+[data-ui=kitty] main[data-icon-layout=free] :is(.shortcut,.corner summary){
+    border-radius:12px;background:#352437;border:1px solid #fcacc5;
+    outline:1px dashed #efa0bc75;outline-offset:-4px;box-shadow:none
+}
+[data-ui=kitty] main[data-icon-layout=bottom] #home-dock{
+    background:none;border:0;outline:none;backdrop-filter:none
+}
+/* Only the decoration extends to the screen edges. The drag handles stay in place. */
+[data-ui=kitty] main[data-icon-layout=bottom] #home-dock::before{
+    content:"";position:absolute;inset:-11px -100vw calc(-10px - env(safe-area-inset-bottom));
+    background:url("hem.svg") center top/24px 16px repeat-x,
+        linear-gradient(#352437,#352437) center 16px/100% calc(100% - 24px) no-repeat,var(--gingham);
+    background-clip:border-box,border-box,content-box,content-box;
+    padding-top:16px
+}
+[data-ui=kitty] main[data-icon-layout=bottom]:not(:has(.corner[open],#target-name:not(:empty),#status:not(:empty))) #home-dock::after{
+    content:"";position:absolute;bottom:calc(100% - 6px);left:50%;transform:translateX(-50%);
+    width:172px;height:61px;background:url("peek.svg") center bottom/contain no-repeat
+}
+[data-ui=kitty] main .home-action svg{
+    width:27px;height:27px;stroke:none;background:var(--sticker) center/contain no-repeat;
+    filter:drop-shadow(1px 0 #ffeae0) drop-shadow(-1px 0 #ffeae0) drop-shadow(0 1px #ffeae0) drop-shadow(0 -1px #ffeae0)
+}
+[data-ui=kitty] main #follow.home-action{--sticker:url("compass.svg")}
+[data-ui=kitty] main #speed.home-action{--sticker:url("clock.svg")}
+[data-ui=kitty] #graphics-menu{--sticker:url("layers.svg")}
+[data-ui=kitty] #tools-menu{--sticker:url("bow.svg")}
+[data-ui=kitty] main #follow.home-action circle{display:none}
+[data-ui=kitty] main :is(.shortcut.home-action,.corner summary.home-action){color:#fff2ef;gap:4px}
+[data-ui=kitty] main :is(.corner[open] summary.home-action,#follow.home-action[aria-pressed=true]){color:var(--accent)}
+[data-ui=kitty] main .corner[open] summary.home-action::before{display:none}
+[data-ui=kitty] main .home-action::after{font-weight:600}
+
+[data-ui=kitty] .menu-frame,
+[data-ui=kitty] :is(.editor:not(#chat-editor),#object-details,#discovery){
+    background:linear-gradient(#412b40,#2a2033) padding-box;
+    border:1px solid #f2a9c0a8;color:#fff3ee;box-shadow:0 4px 18px #0d061950
+}
+[data-ui=kitty] .menu-frame{
+    border-radius:12px;padding:4px 18px 8px;
+    background:var(--surface)
+}
+[data-ui=kitty] .menu-frame:not(.show-layers)::before{
+    content:"";height:52px;margin:6px 0 0;
+    background:url("peek.svg") center/146px auto no-repeat,var(--stitch) center calc(100% - 6px)/100% 1px no-repeat
+}
+[data-ui=kitty] .menu-frame :is(button,#dimmer)::before{background:var(--accent)}
+[data-ui=kitty] .menu-frame button[aria-pressed]::after{
+    width:37px;height:20px;background:radial-gradient(circle at 10px 50%,#fadddf 6px,transparent 7px),#72576e
+}
+[data-ui=kitty] .menu-frame button[aria-pressed=true]::after{
+    background:url("bow.svg") right center/24px no-repeat,#ffc0d1
+}
+[data-ui=kitty] :is(#magnitude,#brightness)::-webkit-slider-thumb{
+    width:23px;height:20px;margin-top:-8.5px;background:url("bow.svg") center/contain no-repeat;
+    border-radius:0;box-shadow:none;filter:drop-shadow(0 0 1px #fff)
+}
+[data-ui=kitty] .editor-head h2{font:600 18px var(--sans);color:#ffe5ef}
+[data-ui=kitty] .editor:not(#chat-editor) .editor-head h2::before{
+    content:"";display:inline-block;width:25px;height:22px;margin-right:8px;vertical-align:-4px;
+    background:url("bow.svg") center/contain no-repeat
+}
+[data-ui=kitty] #object-details .grip::after{
+    width:27px;height:22px;background:url("bow.svg") center/contain no-repeat
+}
+[data-ui=kitty] :is(#speed-presets,#speed-direction){background:#25182a}
+[data-ui=kitty] :is(#clock-digits,#speed-value){color:#ffe5ee}
+@media(max-height:520px){
+    [data-ui=kitty] .menu-frame:not(.show-layers)::before{display:none}
+    [data-ui=kitty] main[data-icon-layout=bottom] #home-dock::after{display:none}
+}
+
+/* Continue the hem across the menu on portrait phones. */
+@media(max-width:540px) and (min-height:620px){
+    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame{
+        padding:0 14px 6px;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;background:none;
+        border-image:url("sheet.svg") 64 0 0 fill / 64px 0 0 / 0 50vw 14px round stretch
+    }
+    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame:not(.show-layers)::before{
+        content:"";height:60px;margin:0;background:url("peek.svg") center top/166px auto no-repeat
+    }
+    /* Long menus scroll under a short, opaque header. */
+    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame:is(.show-layers,:has(#dock-options:not([hidden]))){
+        border-image:url("hem.svg") 14 0 0 fill / 14px 0 0 / 14px 50vw 14px round stretch
+    }
+    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame:has(#dock-options:not([hidden]))::before{display:none}
+    [data-ui=kitty] main[data-icon-layout=bottom]:has(.corner[open]) #home-dock::before{
+        background:var(--stitch) center 8px/100% 1px no-repeat,
+            linear-gradient(#352437,#352437) top/100% calc(100% - 8px) no-repeat,var(--gingham)
+    }
+}
