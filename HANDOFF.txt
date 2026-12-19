@@ -1,5 +1,5 @@
-寻星 / Star Seeker — 开发交接（2026-12-10）
-工作目录 /home/rust/stellarium
+寻星 / Xunxing — 开发交接（2026-12-10）
+工作目录为本地寻星仓库根目录
 
 一、从这里接手
 当前可测试版本为 Android 0.1.7-preview，versionCode 8，包名 org.fieldsky.app。
