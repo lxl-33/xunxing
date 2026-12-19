@@ -17,7 +17,7 @@ export function speedPicker(clock, msg) {
         custom.setAttribute('aria-expanded', String(open));
     }
     custom.onclick = () => {
-        expand(precision.hidden);
+        expand(Boolean(precision.hidden));
         load(clock.rate());
         preview();
         if (!precision.hidden)

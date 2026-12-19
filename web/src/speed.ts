@@ -17,7 +17,7 @@ export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{time:
         custom.setAttribute('aria-expanded',String(open))
     }
     custom.onclick=()=>{
-        expand(precision.hidden)
+        expand(Boolean(precision.hidden))
         load(clock.rate())
         preview()
         if(!precision.hidden)document.getElementById('speed-ones')!.focus()
