@@ -57,6 +57,7 @@ async function test(browser){
         })
         assert.equal(style[0],key==='frost'?'19px':key==='kitty'?'12px':'0px')
         if(key==='mist')assert.equal(style[1],'rgba(0, 0, 0, 0)')
+        assert.equal(await page.isVisible('#sky-tint'),key==='kitty'||key==='prince')
         await capture(key+'-picker')
         await tools()
         await capture(key+'-sky')
@@ -65,7 +66,10 @@ async function test(browser){
         await page.click('#graphics-menu summary')
         await tools()
     }
+    await page.click('#sky-tint')
+    assert.ok((await saved()).includes('skyTint = false'))
     await open()
+    assert.equal(await page.getAttribute('#sky-tint','aria-pressed'),'false')
     assert.equal(await current(),'kitty')
     assert.ok(await page.isChecked('#interface-style [value=kitty]'))
     await page.click('#graphics-menu summary')

@@ -24,6 +24,7 @@ import { loadPlates } from './plates.js';
 import { artLayer } from './art.js';
 import { loadTerrain } from './terrain.js';
 import { landscape } from './landscape.js';
+import { skyPalette } from './sky-palette.js';
 import { speedPicker } from './speed.js';
 import { minRate, maxRate, observationClock } from './clock.js';
 import { clamp, localFrame, rad, screenProject, searchTargets, validSite, wrap } from './sky.js';
@@ -75,16 +76,15 @@ async function start() {
     const root = document.documentElement.style;
     const ui = config.interface ?? (config.interface = {});
     const styles = Array.from(document.querySelectorAll('#interface-style input'));
+    const tint = el('sky-tint');
+    ui.skyTint ?? (ui.skyTint = true);
     function applyStyle(choice) {
         choice.checked = true;
         document.documentElement.dataset.ui = ui.style = choice.value;
+        tint.hidden = !skyPalette(ui.style);
+        tint.setAttribute('aria-pressed', String(ui.skyTint));
     }
     applyStyle(styles.find(choice => choice.value === ui.style) ?? styles[0]);
-    for (const choice of styles)
-        choice.onchange = () => {
-            applyStyle(choice);
-            flushState();
-        };
     ui.accent ?? (ui.accent = defaultAccent);
     ui.keyboardGapPx ?? (ui.keyboardGapPx = 12);
     if (/^#[a-f0-9]{6}$/i.test(ui.accent))
@@ -944,6 +944,18 @@ async function start() {
     document.addEventListener('pointerdown', closeMenu);
     document.addEventListener('keydown', closeMenu);
     configureMenuIcons(menus, config.layout, enabled('menuDrag'), flushState);
+    for (const choice of styles)
+        choice.onchange = () => {
+            applyStyle(choice);
+            dirty = true;
+            flushState();
+        };
+    tint.onclick = () => {
+        ui.skyTint = !ui.skyTint;
+        tint.setAttribute('aria-pressed', String(ui.skyTint));
+        dirty = true;
+        flushState();
+    };
     let lastSnapshot = '';
     el('verse-apply').addEventListener('click', flushState);
     function flushState() {
@@ -1124,6 +1136,7 @@ async function start() {
         const skyOpacity = darken ? 1 - fade : 1;
         const groundOpacity = showGround ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
         const atmosphere = actions.visible('atmosphere');
+        const palette = ui.skyTint ? skyPalette(ui.style) : undefined;
         const sunlight = atmosphere ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
         const daylight = sunlight * skyOpacity;
         const colorful = actions.visible('colorStars');
@@ -1134,7 +1147,7 @@ async function start() {
             galaxyGain * (.72 + .28 * skyLight) * night * night * (3 - 2 * night) : 0;
         const environment = drawGround && (groundOpacity > 0 || (atmosphere || milkyWay) && skyOpacity > 0) ? drawGround(view, fov, w, h, dpr, equidistant, {
             sun, brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: groundOpacity > 0,
-            frame: frameAt, milkyWay
+            frame: frameAt, milkyWay, palette
         }) : null;
         landscapeVisible = !!environment && (groundOpacity > 0 || atmosphere);
         const gpuSky = environment && (atmosphere || milkyWay > 0);
@@ -1163,7 +1176,7 @@ async function start() {
                 else if (gpuSky)
                     environment.sky(background);
                 else if (atmosphere)
-                    landscape(view, fov, w, h, equidistant).atmosphere(background, sun);
+                    landscape(view, fov, w, h, equidistant).atmosphere(background, sun, palette);
                 else {
                     background.fillStyle = '#020508';
                     background.fillRect(0, 0, w, h);
@@ -1174,7 +1187,7 @@ async function start() {
                     background.fillRect(0, 0, w, h);
                 }
                 if (!gpuSky && milkyWay)
-                    fallbackGalaxy?.(background, frameAt, landscape(view, fov, w, h, equidistant).ray, w, h, skyOpacity * milkyWay);
+                    fallbackGalaxy?.(background, frameAt, landscape(view, fov, w, h, equidistant).ray, w, h, skyOpacity * milkyWay, palette);
                 lastSkyOpacity = gpuSky ? skyOpacity : -1;
             }
         }
@@ -1326,11 +1339,12 @@ async function start() {
             if (baseStyle && style && countStar && pen.globalAlpha > 0)
                 countStar(s, p.x, p.y, style.radius + .32 * gain);
             if (showNames && (s[4] || s[5]) && s[3] < 1.5) {
-                pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : '#82969b';
+                const tinted = palette && night > 0 && skyOpacity > 0;
+                pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : tinted ? '#c2d7e7' : '#82969b';
                 pen.font = '12px ' + labelFamily;
                 const name = title(s);
                 const labelX = p.x + Math.max(r, lens.radius(s[0]) * 1.15) + 6;
-                if (r || colorful && daylight > .25) {
+                if (r || tinted || colorful && daylight > .25) {
                     pen.save();
                     pen.strokeStyle = 'rgba(8,28,55,.8)';
                     pen.lineWidth = 2.5;

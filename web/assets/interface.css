@@ -27,6 +27,7 @@
 @container(min-width:274px){
     #interface-style{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
 }
+#sky-tint{border-top:1px solid var(--divider);font-size:14px;min-height:44px}
 
 /* Keep the original dock geometry, hit areas and free positioning across styles. */
 :root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) main :is(#home-dock,.home-action,.menu-frame,.positioned-control,.editor,

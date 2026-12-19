@@ -160,14 +160,14 @@ export async function loadTerrain(name, galaxy) {
     const axes = new Float32Array(9);
     let previousSun;
     function draw(view, fov, w, h, dpr, equidistant, light) {
-        const { sun, brightness, atmosphere, seconds, showGround = true, frame } = light;
+        const { sun, brightness, atmosphere, seconds, showGround = true, frame, palette } = light;
         const intensity = hasGalaxy && frame ? light.milkyWay ?? 0 : 0;
         const scale = Math.min(dpr, 1920 / Math.max(w, h));
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
         const sw = Math.ceil(width / 2), sh = Math.ceil(height / 2);
         // Neither daytime terrain nor fully dark terrain changes when just the
         // stars move. Keep the two regions of the framebuffer independently.
-        const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, seconds].join('/');
+        const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, seconds, palette?.id].join('/');
         const lit = atmosphere && sun.alt > -15;
         const lighting = lit ? camera + '/' + sun.az + '/' + sun.alt : camera;
         const day = lit && sun.alt >= 14;
@@ -194,6 +194,13 @@ export async function loadTerrain(name, galaxy) {
             gl.uniform1f(uniform('exposure'), Math.pow(brightness, .6));
             gl.uniform1i(uniform('atmosphere'), Number(atmosphere));
             gl.uniform1f(uniform('seconds'), seconds);
+            gl.uniform1i(uniform('usePalette'), Number(!!palette));
+            if (palette) {
+                for (const key of ['zenith', 'band', 'horizon', 'cloud', 'core']) {
+                    const [r, g, b] = palette[key];
+                    gl.uniform3f(uniform('tint_' + key), r / 255, g / 255, b / 255);
+                }
+            }
             const pass = (y, pw, ph, sky) => {
                 gl.viewport(0, y, pw + 2, ph + 2);
                 gl.uniform2f(uniform('size'), w * (pw + 2) / pw, h * (ph + 2) / ph);

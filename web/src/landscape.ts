@@ -1,3 +1,4 @@
+import type {SkyPalette} from './sky-palette.js'
 import {Direction,clamp,rad} from './sky.js'
 
 const mix=(a:number,b:number,t:number)=>Math.round(a+(b-a)*t)
@@ -21,13 +22,25 @@ export function landscape(view:Direction,fov:number,w:number,h:number,equidistan
     }
     return {
         ray,
-        atmosphere(ctx:CanvasRenderingContext2D,sun:Direction) {
+        atmosphere(ctx:CanvasRenderingContext2D,sun:Direction,palette?:SkyPalette) {
             const day=clamp((sun.alt+15)/25,0,1)
             const dusk=clamp(1-Math.abs(sun.alt+3)/13,0,1)
             const grad=ctx.createLinearGradient(0,clamp(horizon-1.5*focal,-2*h,0),0,clamp(horizon,1,h*3))
             grad.addColorStop(0,rgb([6,10,34],[20,81,169],day))
             grad.addColorStop(1,rgb([32,29,64],[111,185,237],day))
             ctx.fillStyle=grad;ctx.fillRect(0,0,w,h)
+            if(palette&&sun.alt<4){
+                const t=clamp((4-sun.alt)/14,0,1)
+                const wash=ctx.createLinearGradient(0,horizon-1.35*focal,0,horizon)
+                wash.addColorStop(0,'rgb('+palette.zenith+')')
+                wash.addColorStop(.75,'rgb('+palette.band+')')
+                wash.addColorStop(1,'rgb('+palette.horizon+')')
+                ctx.save()
+                ctx.globalAlpha=t*t*(3-2*t)
+                ctx.fillStyle=wash
+                ctx.fillRect(0,0,w,h)
+                ctx.restore()
+            }
             if(dusk>0){
                 const y=clamp(horizon,-h,2*h)
                 const glow=ctx.createLinearGradient(0,0,w,0)

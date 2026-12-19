@@ -7,6 +7,8 @@ uniform float seconds;
 uniform float exposure;
 uniform bool atmosphere;
 uniform bool river;
+uniform bool usePalette;
+uniform vec3 tint_zenith, tint_band, tint_horizon, tint_cloud, tint_core;
 const float tau=6.28318531;
 
 float noiseAt(vec2 p){
@@ -24,12 +26,23 @@ void illumination(float az){
     horizon=mix(blue,vec3(1.04,.675,.41),warmth);
     zenith=mix(vec3(.012,.024,.066),vec3(.085,.31,.59),daylight);
     sunset=warmth*vec3(.64,.28,.116);
+    if(usePalette && atmosphere && !skyPass){
+        float tint=1.-smoothstep(-10.,4.,sun.y);
+        horizon=mix(horizon,mix(tint_horizon,tint_band,.48),tint);
+        zenith=mix(zenith,tint_zenith,tint);
+    }
 }
 
 vec3 skyColor(vec2 compass,float h) {
     float height=max(0.,h);
     float haze=exp(-3.6*height);
     vec3 sky=mix(zenith,horizon,haze);
+    if(usePalette){
+        float tint=1.-smoothstep(-10.,4.,sun.y);
+        vec3 wash=mix(tint_horizon,tint_band,smoothstep(-.04,.34,height));
+        wash=mix(wash,tint_zenith,smoothstep(.28,1.35,height));
+        sky=mix(sky,wash,tint);
+    }
     // A cool band above the last low rays, brightest toward the setting sun.
     sky+=twilight*vec3(.13,.123,.19)*exp(-3.*height);
     sky+=sunset*exp(-11.*height)*.38;

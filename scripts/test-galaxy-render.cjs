@@ -48,7 +48,7 @@ async function run(){
                 function compare(a,b){
                     let changed=0,peak=0,total=0,x=0,y=0
                     for(let i=0;i<a.length;i+=4){
-                        const delta=Math.abs(a[i+1]-b[i+1])
+                        const delta=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))
                         if(delta>10)changed++
                         if(delta>peak){peak=delta;x=i/4%ctx.canvas.width;y=Math.floor(i/4/ctx.canvas.width)}
                         total+=delta
@@ -66,14 +66,41 @@ async function run(){
                 const centre=screenProject({az,alt},0,fov,ctx.canvas.width,ctx.canvas.height,true)(frame(266.405,-28.9362))
                 const delta=compare(night,off)
                 const distance=Math.hypot(delta.x-centre.x,delta.y-centre.y)
+                // A paused observation must repaint on a style or tint change alone.
+                const style=async id=>{
+                    document.querySelector('#interface-style [value='+id+']').click()
+                    await tick()
+                    return sample()
+                }
+                const tint=async()=>{
+                    document.querySelector('#sky-tint').click()
+                    await tick()
+                    return sample()
+                }
+                const prince=await style('prince')
+                const plain=await tint()
+                const tinted=await tint()
+                const princeOff=await layer('milkyWay',false)
+                await layer('milkyWay',true)
+                const kitty=await style('kitty')
+                const theme={
+                    color:compare(night,prince).mean,distinct:compare(kitty,prince).mean,
+                    plain:compare(night,plain).peak,repeat:compare(prince,tinted).peak,
+                    galaxy:compare(prince,princeOff).peak,reset:compare(night,await style('mist')).peak
+                }
                 const noGround=await layer('ground',false)
                 await window.fieldSkyTool('sky_time',{localTime:'2026-06-21T12:00'})
                 await tick()
                 const day=sample(),dayOff=await layer('milkyWay',false)
-                return {delta,distance,writes:window.writes,restore:compare(night,restored).peak,ground:compare(night,noGround).peak,day:compare(day,dayOff).peak}
+                theme.day=compare(day,await style('prince')).peak
+                return {theme,delta,distance,writes:window.writes,restore:compare(night,restored).peak,ground:compare(night,noGround).peak,day:compare(day,dayOff).peak}
             })
             console.log(mode,result)
             assert.deepEqual(errors,[])
+            const {color,distinct,plain,repeat,galaxy,reset,day}=result.theme
+            assert.ok(color>5&&distinct>3)
+            assert.deepEqual([plain,repeat,reset,day],[0,0,0,0])
+            assert.equal(galaxy>0,mode!=='missing')
             assert.equal(result.restore,0)
             assert.equal(result.day,0)
             assert.equal(result.ground,0)

@@ -1,7 +1,7 @@
 import type { Star } from './sky.js'
 
 const english = {
-    interfaceStyle:'Interface style',mist:'Mist',scope:'Scope',atlas:'Atlas',frost:'Frost',prince:'Prince',
+    interfaceStyle:'Interface style',mist:'Mist',scope:'Scope',atlas:'Atlas',frost:'Frost',prince:'Prince',skyTint:'Match sky to theme',
     dockToggle:'Auto arrange',dockFree:'Free layout',dockBottom:'Bottom row',dockTop:'Top row',dockLeft:'Left column',dockRight:'Right column',aiChat:'Chat with Fomalhaut (AI)',chatName:'Fomalhaut',chatMotto:'Alone in the southern sky, I shine.',
     chatSend:'Send',chatThinking:'Thinking…',chatNext:'What else?',chatHint:'Show me where you are',
     chatReset:'New chat',chatInfo:'Your computer sends recent messages and sky results to the model. Start a new chat to clear them.',
@@ -28,7 +28,7 @@ const english = {
 type Messages = typeof english
 export type MessageKey = keyof Messages
 const chinese: Messages = {
-    interfaceStyle:'界面风格',mist:'浮光',scope:'星仪',atlas:'古卷',frost:'磨砂',prince:'小王子',
+    interfaceStyle:'界面风格',mist:'浮光',scope:'星仪',atlas:'古卷',frost:'磨砂',prince:'小王子',skyTint:'星空随主题',
     dockToggle:'自动重排',dockFree:'自由排版',dockBottom:'底部横排',dockTop:'顶部横排',dockLeft:'左侧竖排',dockRight:'右侧竖排',aiChat:'与北落师门对话（AI）',chatName:'北落师门',chatMotto:'孤悬南天，独自明亮。',
     chatSend:'发送',chatThinking:'正在思考…',chatNext:'还有呢？',chatHint:'带我找你',
     chatReset:'新对话',chatInfo:'电脑会把近期对话和星图操作结果发给模型。点击「新对话」可清空记录。',

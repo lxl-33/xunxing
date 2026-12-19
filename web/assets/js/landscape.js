@@ -20,7 +20,7 @@ export function landscape(view, fov, w, h, equidistant) {
     }
     return {
         ray,
-        atmosphere(ctx, sun) {
+        atmosphere(ctx, sun, palette) {
             const day = clamp((sun.alt + 15) / 25, 0, 1);
             const dusk = clamp(1 - Math.abs(sun.alt + 3) / 13, 0, 1);
             const grad = ctx.createLinearGradient(0, clamp(horizon - 1.5 * focal, -2 * h, 0), 0, clamp(horizon, 1, h * 3));
@@ -28,6 +28,18 @@ export function landscape(view, fov, w, h, equidistant) {
             grad.addColorStop(1, rgb([32, 29, 64], [111, 185, 237], day));
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, w, h);
+            if (palette && sun.alt < 4) {
+                const t = clamp((4 - sun.alt) / 14, 0, 1);
+                const wash = ctx.createLinearGradient(0, horizon - 1.35 * focal, 0, horizon);
+                wash.addColorStop(0, 'rgb(' + palette.zenith + ')');
+                wash.addColorStop(.75, 'rgb(' + palette.band + ')');
+                wash.addColorStop(1, 'rgb(' + palette.horizon + ')');
+                ctx.save();
+                ctx.globalAlpha = t * t * (3 - 2 * t);
+                ctx.fillStyle = wash;
+                ctx.fillRect(0, 0, w, h);
+                ctx.restore();
+            }
             if (dusk > 0) {
                 const y = clamp(horizon, -h, 2 * h);
                 const glow = ctx.createLinearGradient(0, 0, w, 0);

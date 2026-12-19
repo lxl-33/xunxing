@@ -1,3 +1,4 @@
+import type {SkyPalette} from './sky-palette.js'
 import {Direction,clamp,rad} from './sky.js'
 
 // NASA SVS 4851, Galactic coordinates, north up. The outer quarters of
@@ -19,7 +20,12 @@ vec3 milkyLight(vec2 compass,float altitude) {
     // Texture longitude increases to the left. The 180° seam repeats.
     vec2 uv=vec2(.5-atan(g.y,g.x)/tau,.5-4.*asin(g.z)/tau);
     float transmission=atmosphere?mix(.23,1.,smoothstep(.0,.42,altitude)):1.;
-    return texture2D(starClouds,uv).rgb*(milkyWay*transmission);
+    vec3 light=texture2D(starClouds,uv).rgb;
+    if(usePalette){
+        float l=dot(light,vec3(.25,.5,.25));
+        light=mix(tint_cloud,tint_core,smoothstep(.06,.48,l))*(3.4*l/(1.+3.*l));
+    }
+    return light*(milkyWay*transmission);
 }
 `
 
@@ -46,9 +52,22 @@ export function galaxyLayer(image:ImageBitmap){
     src.width=src.height=1
     const buffer=document.createElement('canvas')
     const paint=buffer.getContext('2d')!
+    // Build the colour ramp once per style change, outside the pixel loop.
+    let ramp:Uint8ClampedArray|undefined,last:SkyPalette|undefined
     let pixels:ImageData
-    return (ctx:CanvasRenderingContext2D,frame:Frame,ray:(x:number,y:number)=>Direction,w:number,h:number,opacity:number)=>{
+    return (ctx:CanvasRenderingContext2D,frame:Frame,ray:(x:number,y:number)=>Direction,w:number,h:number,opacity:number,palette?:SkyPalette)=>{
         if(!opacity||!w||!h)return
+        if(last!==palette){
+            last=palette
+            ramp=undefined
+            if(palette){
+                ramp=new Uint8ClampedArray(256*3)
+                for(let i=0;i<256;i++){
+                    const l=i/255,t=clamp((l-.06)/.42,0,1),blend=t*t*(3-2*t)
+                    for(let c=0;c<3;c++)ramp[3*i+c]=(palette.cloud[c]*(1-blend)+palette.core[c]*blend)*3.4*l/(1+3*l)
+                }
+            }
+        }
         const step=Math.max(1.5,Math.sqrt(w*h/140000))
         const cols=Math.ceil(w/step),rows=Math.ceil(h/step)
         if(!pixels||cols!==buffer.width||rows!==buffer.height){
@@ -58,7 +77,7 @@ export function galaxyLayer(image:ImageBitmap){
         // Interpolate a small grid in texture space. Only the grid vertices
         // need spherical projection, including when the view crosses l=0.
         const axes=galacticAxes(frame)
-        const data=pixels.data
+        const data=pixels.data,colors=ramp??map
         const stride=Math.max(1,Math.min(8,Math.floor(Math.min(cols,rows)/40)))
         const count=Math.ceil(cols/stride)+1
         let top=new Float64Array(count*2),bottom=new Float64Array(count*2)
@@ -91,7 +110,8 @@ export function galaxyLayer(image:ImageBitmap){
                         if(row<0||row>=height)continue
                         const k=4*(row*width+(Math.round(u+n*du)&(width-1)))
                         const i=4*(y*cols+x+n)
-                        data[i]=map[k];data[i+1]=map[k+1];data[i+2]=map[k+2];data[i+3]=255
+                        const source=ramp?3*Math.round((map[k]+2*map[k+1]+map[k+2])/4):k
+                        data[i]=colors[source];data[i+1]=colors[source+1];data[i+2]=colors[source+2];data[i+3]=255
                     }
                 }
                 u=nextU;v=nextV
