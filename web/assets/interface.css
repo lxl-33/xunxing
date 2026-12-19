@@ -16,27 +16,16 @@
     content:"";width:36px;height:16px;box-sizing:border-box;
     background:radial-gradient(circle,#e6edf9 1.5px,transparent 2px) center/11px 100% repeat-x
 }
-#interface-style [value=scope]+span::before{background-color:#102831;border-block:1px solid #85d5e7}
-#interface-style [value=atlas]+span::before{background-color:#241e1a;outline:1px solid #d9b575;outline-offset:1px;border-block:1px solid #a47d46}
-#interface-style [value=frost]+span::before{border-radius:2px;border:1px solid #9cafc3a6;background-color:#53657a66}
-
 #interface-style [value=kitty]+span::before{background:url("ui/kitty/bow.svg") center/24px no-repeat}
-
 #interface-style [value=prince]+span::before{background:url("ui/prince/star.svg") center/19px no-repeat}
-#dock-settings{container-type:inline-size}
-@container(min-width:274px){
-    #interface-style{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
-}
 #sky-tint,#follow-terrain{border-top:1px solid var(--divider);font-size:14px;min-height:44px}
 
-/* Only the outer surface of a frosted panel or stitched fabric gets soft corners. */
-[data-ui=frost]{--panel-corner:4px}
 [data-ui=kitty]{--panel-corner:3px}
 [data-ui] :is(#discovery,#discovery-photo,#discovery img){border-radius:0}
-:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) .menu-frame :is(button,#dimmer)::before{background:var(--glyph)}
-:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) .menu-frame button:active::before{background:var(--accent)}
-:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) #dock-options button{background:none;border-bottom:1px solid var(--divider)}
-:root:is([data-ui=mist],[data-ui=scope],[data-ui=atlas]) #dock-options [aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+:root[data-ui=mist] .menu-frame :is(button,#dimmer)::before{background:var(--glyph)}
+:root[data-ui=mist] .menu-frame button:active::before{background:var(--accent)}
+:root[data-ui=mist] #dock-options button{background:none;border-bottom:1px solid var(--divider)}
+:root[data-ui=mist] #dock-options [aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
 
 /* Mist. Only the glyphs and their shadows stay on the sky. */
 [data-ui=mist]{
@@ -84,72 +73,4 @@
     [data-ui=mist] main[data-icon-layout=top] .menu-frame{
         border-image:linear-gradient(to top,transparent,var(--shade) 84px,#040c17f5) 0 fill / 0 / 100px 50vw 84px
     }
-}
-
-/* Scope. Survey ticks and corner marks follow the long edge of the dock. */
-[data-ui=scope]{
-    --glyph:#8fd6e6;--muted:#a6bcc6;--rim:#8fd6e64d;--divider:#9cd3ec24;
-    --surface:rgba(3,19,27,var(--glass-opacity));--rule:linear-gradient(var(--glyph),var(--glyph));
-    --scale:repeating-linear-gradient(90deg,#8fd6e677 0 1px,transparent 1px 7px)
-}
-[data-ui=scope] :is(#home-dock,.menu-frame,.editor:not(#chat-editor),.positioned-control,#object-details,#discovery){
-    border:1px solid var(--rim);box-shadow:none;
-    background:
-        var(--rule) left top/12px 2px,var(--rule) left top/2px 12px,
-        var(--rule) right bottom/12px 2px,var(--rule) right bottom/2px 12px,
-        var(--panel,var(--surface));
-    background-repeat:no-repeat
-}
-[data-ui=scope] :is(.editor,#object-details,#discovery){--panel:#051620f5}
-[data-ui=scope] #home-dock::before{
-    content:"";position:absolute;inset:0 16px auto;height:4px;background:var(--scale)
-}
-[data-ui=scope] main:is([data-icon-layout=left],[data-icon-layout=right]) #home-dock::before{
-    inset:16px auto 16px 0;width:4px;height:auto;
-    background:repeating-linear-gradient(#8fd6e677 0 1px,transparent 1px 7px)
-}
-[data-ui=scope] main .home-action svg{stroke:var(--glyph);stroke-linecap:square;stroke-linejoin:miter}
-[data-ui=scope] main .corner[open] .home-action svg{stroke:var(--accent)}
-[data-ui=scope] :is(#clock-digits,#speed-value,#limit-value,.editor-head h2),[data-ui=scope] main .home-action::after{
-    font-family:ui-monospace,var(--sans);font-variant-numeric:tabular-nums
-}
-[data-ui=scope] .menu-frame button[aria-pressed]::after{
-    border-radius:0;width:32px;height:16px;background:linear-gradient(90deg,#a4b7c3 11px,#334752 11px);
-    border:2px solid #334752
-}
-[data-ui=scope] .menu-frame button[aria-pressed=true]::after{
-    border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 17px,#051620 17px)
-}
-[data-ui=scope] :is(#magnitude,#brightness)::-webkit-slider-thumb{border-radius:0;width:5px;background:var(--glyph)}
-
-/* Atlas. A serif legend and paired brass rules echo printed star charts. */
-[data-ui=atlas]{
-    --glyph:#e1be80;--rim:#dcb77c75;--divider:#dcb77c30;--muted:#c9bca8;
-    --surface:rgba(31,23,18,var(--glass-opacity));--paper:#211b16f5
-}
-[data-ui=atlas] :is(#home-dock,.menu-frame,.editor:not(#chat-editor),#object-details,#discovery,.positioned-control){
-    color:#fff0d8;border:1px solid var(--rim);outline:1px solid #dcb77c40;outline-offset:-5px;
-    background:linear-gradient(115deg,#a267341c,transparent 45%,#a2673414),var(--panel,var(--surface))
-}
-[data-ui=atlas] :is(.editor,#object-details,#discovery){--panel:var(--paper)}
-[data-ui=atlas] :is(.menu-frame,.editor,#object-details),
-[data-ui=atlas] main .home-action::after{font-family:var(--serif)}
-[data-ui=atlas] main .home-action{color:#ffeac8}
-[data-ui=atlas] main .home-action svg{stroke:var(--glyph);stroke-width:1.35}
-[data-ui=atlas] main .corner[open] .home-action svg{stroke:var(--accent)}
-[data-ui=atlas] main .corner[open] .home-action::before{display:none}
-[data-ui=atlas] #home-dock::before,[data-ui=atlas] #home-dock::after{
-    content:"";position:absolute;left:50%;top:0;width:7px;height:7px;
-    background:var(--glyph);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px #231d17
-}
-[data-ui=atlas] #home-dock::after{top:100%}
-[data-ui=atlas] .menu-frame button[aria-pressed]::after{
-    width:11px;height:11px;margin-right:7px;transform:rotate(45deg);border:1px solid var(--muted);
-    border-radius:0;background:transparent
-}
-[data-ui=atlas] .menu-frame button[aria-pressed=true]::after{
-    border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px #211b16
-}
-[data-ui=atlas] :is(#magnitude,#brightness)::-webkit-slider-thumb{
-    width:12px;height:12px;margin-top:-4.5px;border-radius:0;transform:rotate(45deg);background:var(--accent)
 }

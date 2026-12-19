@@ -44,7 +44,15 @@ async function test(browser){
     await open()
     assert.equal(await current(),'mist')
     await tools()
-    for(const key of ['mist','scope','frost','atlas','prince','kitty']){
+    const options=await page.$$eval('#interface-style input',items=>items.map(item=>item.value))
+    assert.deepEqual(options,['mist','kitty','prince'])
+    const checkRow=async()=>{
+        const boxes=await page.$$eval('#interface-style label',items=>items.map(item=>item.getBoundingClientRect()))
+        assert.equal(new Set(boxes.map(box=>box.y)).size,1)
+        assert.ok(boxes.every(box=>box.width>=72&&box.height>=44))
+    }
+    await checkRow()
+    for(const key of ['mist','prince','kitty']){
         await choose(key)
         assert.equal(await current(),key)
         assert.ok(await page.isVisible('#interface-style'))
@@ -55,7 +63,7 @@ async function test(browser){
             const css=getComputedStyle(dock)
             return [css.borderRadius,css.backgroundColor]
         })
-        assert.equal(style[0],key==='frost'?'4px':key==='kitty'?'3px':'0px')
+        assert.equal(style[0],key==='kitty'?'3px':'0px')
         if(key==='mist')assert.equal(style[1],'rgba(0, 0, 0, 0)')
         assert.equal(await page.isVisible('#sky-tint'),key==='kitty'||key==='prince')
         await capture(key+'-picker')
@@ -101,7 +109,16 @@ async function test(browser){
     await tools()
     await choose('mist')
     assert.equal(await page.$eval('#speed svg',svg=>getComputedStyle(svg).backgroundImage),'none')
-    config=config.replace('style = "mist"','style = "missing"').replace('language = "auto"','language = "en"')
+    const defaults=config
+    for(const former of ['scope','atlas','frost']){
+        config=defaults.replace('style = "mist"','style = "'+former+'"')
+        await open()
+        assert.equal(await current(),'mist')
+        assert.ok(await page.isChecked('#interface-style [value=mist]'))
+        await tools()
+        assert.ok((await saved()).includes('style = "mist"'))
+    }
+    config=defaults.replace('style = "mist"','style = "missing"').replace('language = "auto"','language = "en"')
         .replace('rememberPreferences = true','rememberPreferences = false')
     await page.setViewportSize({width:320,height:568})
     await open()
@@ -110,8 +127,9 @@ async function test(browser){
     assert.equal(await page.innerText('#interface-style legend'),'Interface style')
     await choose('kitty')
     await capture('kitty-small')
-    await choose('scope')
-    assert.equal(await current(),'scope')
+    await checkRow()
+    await choose('prince')
+    assert.equal(await current(),'prince')
     assert.equal(await saved(),null)
     await capture('compact')
     await page.setViewportSize({width:820,height:390})
@@ -133,7 +151,7 @@ async function test(browser){
     assert.ok(await page.evaluate(()=>document.body.classList.contains('night')))
     await capture('red')
     assert.deepEqual(errors,[])
-    console.log('Six interface styles, persistence, fallback, English, small screen and rotation passed')
+    console.log('Three interface styles, persistence, fallback, English, small screen and rotation passed')
 }
 
 ;(async()=>{

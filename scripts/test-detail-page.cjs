@@ -24,7 +24,8 @@ async function test(){
             assert.ok(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor.startsWith('rgb(')))
             assert.ok((await back.boundingBox()).y<30)
         }
-        for(const [style,lang,width,height] of [['mist','zh',390,844],['atlas','zh',844,390],['scope','en',320,620],['frost','en',1024,768],['kitty','zh',390,844],['prince','zh',390,844]]){
+        for(const [style,lang,width,height] of [['mist','zh',390,844],['prince','zh',844,390],['kitty','en',320,620],['mist','en',1024,768],['kitty','zh',390,844],['prince','zh',390,844]]){
+            const sample=style+'-'+width
             config=base.replace('style = "mist"','style = "'+style+'"').replace('language = "auto"','language = "'+lang+'"')
             await page.setViewportSize({width,height})
             await page.reload()
@@ -43,7 +44,7 @@ async function test(){
                 assert.ok((await item.boundingBox()).height>=44)
                 assert.equal(await item.evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)')
             }
-            await page.screenshot({path:'build/betelgeuse-'+style+'.png'})
+            await page.screenshot({path:'build/betelgeuse-'+sample+'.png'})
             await guide.click()
             assert.equal(await guide.getAttribute('aria-pressed'),'true')
             await guide.click()
@@ -61,7 +62,7 @@ async function test(){
             await full()
             await sheet.locator('.chapters button').last().click()
             assert.equal(await sheet.locator('.earth-event').count(),5)
-            await page.screenshot({path:'build/details-'+style+'.png'})
+            await page.screenshot({path:'build/details-'+sample+'.png'})
             await back.click()
             assert.equal(await sheet.getAttribute('data-level'),'1')
             assert.ok(await page.locator('#sky').isVisible())
@@ -72,7 +73,7 @@ async function test(){
             await run('sky_details',{id:'Ori'})
             await back.click()
             await full()
-            await page.screenshot({path:'build/orion-reader-'+style+'.png'})
+            await page.screenshot({path:'build/orion-reader-'+sample+'.png'})
             await sheet.locator('.guide-toggle').click()
             assert.equal(await sheet.getAttribute('data-level'),'1')
             assert.equal(await sheet.locator('.guide-toggle').getAttribute('aria-pressed'),'true')
@@ -83,7 +84,7 @@ async function test(){
             assert.ok(await sheet.isHidden())
         }
         assert.deepEqual(errors,[])
-        console.log('Full-screen reading, scrolling, return, guide and dismissal passed for all six styles')
+        console.log('Full-screen reading, scrolling, return, guide and dismissal passed for all three styles')
     }finally{await close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

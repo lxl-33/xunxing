@@ -360,8 +360,6 @@ main:has(>#object-details[data-level="2"]:not([hidden]))>:not(#object-details,di
     border:0;border-radius:0;box-shadow:none;backdrop-filter:none;
     background:radial-gradient(ellipse 85% 290px at 80% 0,var(--glint),transparent),var(--page-bg)
 }
-:root[data-ui=atlas] main #object-details[data-level="2"]:not([hidden]){--page-bg:#211b16}
-:root[data-ui=scope] main #object-details[data-level="2"]:not([hidden]){--page-bg:#051620}
 #object-details[data-level="2"] footer{
     order:-1;align-items:center;flex:none;gap:4px;padding:5px 0 0;margin-inline:-10px
 }
