@@ -47,7 +47,7 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],settings:Config['l
                 }
             }
             const row=mode==='bottom'||mode==='top'
-            const width=Math.min(row?Math.max(320,dock.width()):340,area.width-24)
+            const width=Math.min(row?420:340,area.width-24)
             const left=row?area.left+(area.width-width)/2:clamp(rect.left,area.left+12,area.right-width-12)
             panel.style.width=width+'px'
             panel.style.left=left-rect.left+'px'

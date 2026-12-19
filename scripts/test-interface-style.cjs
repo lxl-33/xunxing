@@ -84,7 +84,22 @@ async function test(browser){
             assert.deepEqual(actions[0].slice(0,3),['none','rgba(0, 0, 0, 0)','0.76'])
         }
         await capture(key+'-sky')
+        const frame=selector=>page.$eval(selector,node=>{
+            const {left,right}=node.getBoundingClientRect()
+            const css=getComputedStyle(node)
+            return [left,innerWidth-right,css.border,css.borderRadius,css.backgroundImage,css.borderImageSource]
+        })
+        await page.click('#speed')
+        const time=await frame('#speed-editor')
+        assert.deepEqual(time.slice(0,2),[12,12])
+        assert.equal(time.at(-1),'none')
+        await capture(key+'-time')
+        await page.keyboard.press('Escape')
+        await tools()
+        assert.deepEqual(await frame('#slot-top'),time)
+        await capture(key+'-tools')
         await layers()
+        assert.deepEqual(await frame('#slot-bottom'),time)
         await capture(key+'-layers')
     }
     assert.equal(await color(),'theme')
@@ -119,7 +134,7 @@ async function test(browser){
     await capture('kitty-side')
     await page.click('#dock-toggle')
     await page.click('#dock-bottom')
-    for(const icon of ['clock','bow','compass','layers','hem','peek','sheet'])assert.ok(icons.has(icon+'.svg'),icon)
+    for(const icon of ['clock','bow','compass','layers','hem','peek'])assert.ok(icons.has(icon+'.svg'),icon)
     await layers()
     await choose('mist')
     assert.equal(await page.$eval('#speed svg',svg=>getComputedStyle(svg).backgroundImage),'none')

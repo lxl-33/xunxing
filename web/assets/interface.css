@@ -51,30 +51,12 @@
     filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 6px #0009);stroke-width:1.45
 }
 [data-ui=mist] main .corner[open] summary.home-action::before{display:none}
-[data-ui=mist] .menu-frame{
-    padding-block:14px;border:0;box-shadow:none;
-    mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent),
-               linear-gradient(transparent,#000 14px calc(100% - 14px),transparent);
-    mask-composite:intersect
-}
+[data-ui=mist] .menu-frame{padding-block:14px}
+[data-ui=mist] .menu-frame,
 [data-ui=mist] :is(.editor:not(#chat-editor),#object-details,#discovery,.positioned-control){
     border:none;box-shadow:none;background:linear-gradient(#0a1a2dec,#08121bf7)
 }
 [data-ui=mist] .editor input:is([type=search],[type=number]){background:none;border-width:0 0 1px}
 [data-ui=mist] .editor-head h2{font:400 19px var(--sans)}
 
-/* On phones the menu shade runs to the screen edges without enlarging the touch area. */
-@media(max-width:540px){
-    [data-ui=mist] main:is([data-icon-layout=bottom],[data-icon-layout=top]) > .corner[open]{z-index:auto}
-    [data-ui=mist] main .corner[open] summary{position:relative;z-index:7}
-    [data-ui=mist] main:is([data-icon-layout=bottom],[data-icon-layout=top]) .menu-frame{
-        z-index:6;
-        --shade:rgba(3,10,20,calc(.35 + .65 * var(--glass-opacity)));
-        background:none;backdrop-filter:none;mask:none;
-        border-image:linear-gradient(to bottom,transparent,var(--shade) 84px,#040c17f5) 0 fill / 0 / 84px 50vw 100px;
-        text-shadow:0 1px 4px #000
-    }
-    [data-ui=mist] main[data-icon-layout=top] .menu-frame{
-        border-image:linear-gradient(to top,transparent,var(--shade) 84px,#040c17f5) 0 fill / 0 / 100px 50vw 84px
-    }
-}
+#speed-editor::backdrop{background:transparent}

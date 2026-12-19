@@ -147,5 +147,5 @@ export function homeDock(items, layout, bounds, save) {
     new ResizeObserver(refresh).observe(bounds);
     main.addEventListener('skyDock', refresh);
     arrange();
-    return { mode, reorder, width: () => dock.getBoundingClientRect().width };
+    return { mode, reorder };
 }

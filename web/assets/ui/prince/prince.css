@@ -50,9 +50,3 @@
     background:url("star.svg") center/contain no-repeat
 }
 [data-ui=prince] #object-details .grip::after{width:19px;height:19px;background:url("star.svg") center/contain no-repeat}
-@media(max-width:540px) and (min-height:560px){
-    [data-ui=prince] main[data-icon-layout=bottom] .menu-frame{
-        background:none;backdrop-filter:none;border:0;padding:8px 14px;
-        border-image:linear-gradient(#ffdc89 1px,#183858 2px,#0b1b35 86%) 0 fill / 0 / 0 50vw 18px
-    }
-}

@@ -50,8 +50,7 @@
     border:1px solid #f2a9c0a8;color:#fff3ee;box-shadow:0 4px 18px #0d061950
 }
 [data-ui=kitty] .menu-frame{
-    border-radius:var(--panel-corner);padding:4px 18px 8px;
-    background:var(--surface)
+    border-radius:var(--panel-corner);padding:4px 18px 8px
 }
 [data-ui=kitty] .menu-frame:not(.show-layers)::before{
     content:"";height:52px;margin:6px 0 0;
@@ -81,24 +80,4 @@
 @media(max-height:520px){
     [data-ui=kitty] .menu-frame:not(.show-layers)::before{display:none}
     [data-ui=kitty] main[data-icon-layout=bottom] #home-dock::after{display:none}
-}
-
-/* Continue the hem across the menu on portrait phones. */
-@media(max-width:540px) and (min-height:620px){
-    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame{
-        padding:0 14px 6px;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;background:none;
-        border-image:url("sheet.svg") 64 0 0 fill / 64px 0 0 / 0 50vw 14px round stretch
-    }
-    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame:not(.show-layers)::before{
-        content:"";height:60px;margin:0;background:url("peek.svg") center top/166px auto no-repeat
-    }
-    /* Long menus scroll under a short, opaque header. */
-    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame:is(.show-layers,:has(#dock-options:not([hidden]))){
-        border-image:url("hem.svg") 14 0 0 fill / 14px 0 0 / 14px 50vw 14px round stretch
-    }
-    [data-ui=kitty] main[data-icon-layout=bottom] .menu-frame:has(#dock-options:not([hidden]))::before{display:none}
-    [data-ui=kitty] main[data-icon-layout=bottom]:has(.corner[open]) #home-dock::before{
-        background:var(--stitch) center 8px/100% 1px no-repeat,
-            linear-gradient(#352437,#352437) top/100% calc(100% - 8px) no-repeat,var(--gingham)
-    }
 }

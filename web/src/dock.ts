@@ -142,5 +142,5 @@ export function homeDock(items:HTMLElement[],layout:Config['layout'],bounds:HTML
     new ResizeObserver(refresh).observe(bounds)
     main.addEventListener('skyDock',refresh)
     arrange()
-    return {mode,reorder,width:()=>dock.getBoundingClientRect().width}
+    return {mode,reorder}
 }
