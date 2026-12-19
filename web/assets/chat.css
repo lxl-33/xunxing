@@ -5,7 +5,7 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
 #chat-editor{
     /* Width stays stable while Android resizes the viewport for the keyboard. */
     --chat-space:calc(var(--editor-height,100dvh) - var(--keyboard-gap,12px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    --chat-offset:clamp(12px,calc(var(--chat-space) - 240px),min(24vw,96px));
+    --chat-offset:clamp(12px,calc(var(--chat-space) - 240px),min(44vw,176px));
     inset-block:calc(env(safe-area-inset-top) + var(--chat-offset)) auto;
     margin:0 auto;height:fit-content;max-height:calc(var(--chat-space) - var(--chat-offset));
     width:min(500px,calc(100% - 36px));padding:6px 0;border-radius:0;overflow:hidden;
