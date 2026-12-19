@@ -24,7 +24,11 @@ async function test(){
             assert.ok(await reading.evaluate(n=>n.clientHeight>90&&n.scrollWidth<=n.clientWidth+1))
             assert.ok(await sheet.evaluate(n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1))
             assert.ok(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor.startsWith('rgb(')))
+            assert.ok(await sheet.locator('.dismiss').isHidden())
+            assert.equal(await sheet.locator('footer button').count(),2)
             const rect=await back.boundingBox()
+            const bar=await sheet.locator('footer').boundingBox()
+            assert.ok(Math.abs(rect.x+rect.width-bar.x-bar.width)<1)
             assert.ok(rect.y>page.viewportSize().height-100&&rect.height>=44)
             assert.ok(await back.evaluate(b=>{
                 const r=b.getBoundingClientRect()

@@ -28,10 +28,14 @@ async function test(){
         await run('sky_speed',{rate:0})
         await run('sky_switch',{feature:'ground',on:false})
         await page.locator('#location .editor-head button').click()
+        async function closeReader(){
+            await sheet.locator('footer button').last().click()
+            await sheet.locator('.dismiss').click()
+        }
         await run('sky_details',{id:'HIP 21421'})
         await sheet.locator('footer button').last().click()
         await page.waitForFunction(()=>document.querySelector('.star-horizon')?.textContent.includes('设置观测地点'))
-        await sheet.locator('.dismiss').click()
+        await closeReader()
         await run('sky_city',{city:'成都'})
         await run('sky_time',{localTime:'2026-12-19T02:00'})
         await run('sky_adjust',{setting:'brightness',value:0})
@@ -45,7 +49,7 @@ async function test(){
         await sheet.locator('.star-data dd').first().waitFor()
         assert.match(await sheet.locator('.star-data').textContent(),/K5\+III/)
         await page.screenshot({path:'build/bright-card.png'})
-        await sheet.locator('.dismiss').click()
+        await closeReader()
         const ms=Date.parse((await run('sky_state',{})).state.time)
         const frame=localFrame({lat:30.5728,lon:104.0668},ms)
         let p=4,dim
@@ -73,7 +77,7 @@ async function test(){
         assert.ok((await sheet.locator('.star-data').textContent()).includes('光年'))
         await page.screenshot({path:'build/faint-card.png'})
         assert.ok(await sheet.evaluate(el=>el.scrollWidth<=el.clientWidth))
-        await sheet.locator('.dismiss').click()
+        await closeReader()
         await run('sky_switch',{feature:'ground',on:true})
         // Put this exact star below the horizon, then try the same hit.
         await run('sky_time',{localTime:'2026-12-19T14:00'})

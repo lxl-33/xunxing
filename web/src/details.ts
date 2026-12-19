@@ -260,8 +260,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         if(reading!==wasReading){
             bridge?.setReading?.(reading)
             handle.hidden=reading
-            if(reading)actions.insertBefore(close,more)
-            else head.append(close)
+            close.hidden=reading
         }
         level=Math.min(2,next)
         if(next<0){sheet.hidden=true;current='';highlight();return}

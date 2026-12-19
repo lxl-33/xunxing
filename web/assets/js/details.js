@@ -280,10 +280,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         if (reading !== wasReading) {
             bridge?.setReading?.(reading);
             handle.hidden = reading;
-            if (reading)
-                actions.insertBefore(close, more);
-            else
-                head.append(close);
+            close.hidden = reading;
         }
         level = Math.min(2, next);
         if (next < 0) {

@@ -365,20 +365,15 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
     background:radial-gradient(ellipse 85% 290px at 80% 0,var(--glint),transparent),var(--page-bg)
 }
 #object-details[data-level="2"] footer{
-    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;flex:none;gap:4px;
+    justify-content:space-between;align-items:center;flex:none;
     border-top:1px solid var(--rim);padding:4px 0 max(6px,env(safe-area-inset-bottom))
 }
 #object-details[data-level="2"] footer button{
-    flex:none;border:0;padding-inline:10px;background:none;color:var(--muted);transition:none
+    flex:none;border:0;padding-inline:0;background:none;color:var(--muted);transition:none
 }
 #object-details[data-level="2"] footer button:last-child{
-    order:-1;display:flex;align-items:center;gap:8px;justify-self:start;padding-left:4px;
-    color:var(--guide-color);font-weight:600
+    min-width:64px;text-align:right;color:var(--guide-color);font-weight:600
 }
-#object-details[data-level="2"] footer button:last-child:before{
-    content:'';width:9px;height:9px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)
-}
-#object-details[data-level="2"] .dismiss{position:static;justify-self:end;font-size:23px}
 #object-details[data-level="2"] header{
     padding:24px 0 12px;cursor:grab;touch-action:none
 }
