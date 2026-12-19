@@ -17,15 +17,18 @@
 }
 /* Only the decoration extends to the screen edges. The drag handles stay in place. */
 [data-ui=kitty] main[data-icon-layout=bottom] #home-dock::before{
-    content:"";position:absolute;inset:-11px -100vw calc(-10px - env(safe-area-inset-bottom));
-    background:url("hem.svg") center top/24px 16px repeat-x,
-        linear-gradient(#352437,#352437) center 16px/100% calc(100% - 24px) no-repeat,var(--gingham);
+    content:"";position:absolute;inset:-5px -100vw calc(-10px - env(safe-area-inset-bottom));
+    background:url("hem.svg"),
+        linear-gradient(#352437ce,#35243799),var(--gingham);
+    background-size:24px 16px,100% calc(100% - 21px),100% 5px,100% 5px;
+    background-position:center top,center 16px,center bottom,center bottom;
+    background-repeat:repeat-x,no-repeat,no-repeat,no-repeat;
     background-clip:border-box,border-box,content-box,content-box;
     padding-top:16px
 }
 [data-ui=kitty] main[data-icon-layout=bottom]:not(:has(.corner[open],#target-name:not(:empty),#status:not(:empty))) #home-dock::after{
-    content:"";position:absolute;bottom:calc(100% - 6px);left:50%;transform:translateX(-50%);
-    width:172px;height:61px;background:url("peek.svg") center bottom/contain no-repeat
+    content:"";position:absolute;bottom:calc(100% - 11px);left:50%;transform:translateX(-50%);
+    width:106px;height:38px;background:url("peek.svg") center bottom/contain no-repeat
 }
 [data-ui=kitty] main .home-action svg{
     width:27px;height:27px;stroke:none;background:var(--sticker) center/contain no-repeat;
@@ -36,7 +39,7 @@
 [data-ui=kitty] #graphics-menu{--sticker:url("layers.svg")}
 [data-ui=kitty] #tools-menu{--sticker:url("bow.svg")}
 [data-ui=kitty] main #follow.home-action circle{display:none}
-[data-ui=kitty] main :is(.shortcut.home-action,.corner summary.home-action){color:#fff2ef;gap:4px}
+[data-ui=kitty] main :is(.shortcut.home-action,.corner summary.home-action){color:#fff2ef;gap:4px;text-shadow:0 1px 3px #25182a}
 [data-ui=kitty] main :is(.corner[open] summary.home-action,#follow.home-action[aria-pressed=true]){color:var(--accent)}
 [data-ui=kitty] main .corner[open] summary.home-action::before{display:none}
 [data-ui=kitty] main .home-action::after{font-weight:600}

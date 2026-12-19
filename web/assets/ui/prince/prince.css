@@ -11,18 +11,19 @@
     border:0;background:none
 }
 [data-ui=prince] main[data-icon-layout=bottom] #home-dock::before{
-    content:"";position:absolute;inset:-12px -100vw calc(-10px - env(safe-area-inset-bottom));
-    background:linear-gradient(transparent,#09172fdd 32px,#09172f)
+    content:"";position:absolute;inset:-4px -100vw calc(-10px - env(safe-area-inset-bottom));
+    background:linear-gradient(transparent,#09172f99 32px,#09172fbb)
 }
 @media(min-height:540px){
     [data-ui=prince] main[data-icon-layout=bottom]:not(:has(.corner[open],#target-name:not(:empty),#status:not(:empty),#discovery:not([hidden]))) #home-dock::after{
-        content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
-        width:min(100vw,460px,53dvh);aspect-ratio:400/196;
+        content:"";position:absolute;bottom:calc(100% - 41px);left:50%;transform:translateX(-50%);
+        width:152px;height:75px;
+        mask-image:linear-gradient(#000 50%,transparent 78%);
         background:url("planet.svg") center bottom/contain no-repeat
     }
 }
-[data-ui=prince] main :is(.corner summary.home-action,.shortcut.home-action){color:#ffebbc}
-[data-ui=prince] main .home-action svg{stroke:var(--accent);stroke-width:1.5}
+[data-ui=prince] main :is(.corner summary.home-action,.shortcut.home-action){color:#ffebbc;text-shadow:0 1px 3px #09172f}
+[data-ui=prince] main .home-action svg{stroke:var(--accent);stroke-width:1.5;filter:drop-shadow(0 1px 2px #09172f)}
 [data-ui=prince] main .home-action::after{font-family:var(--serif);font-weight:600}
 [data-ui=prince] main .corner[open] summary.home-action::before{
     display:none
