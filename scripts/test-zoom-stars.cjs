@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
 const {desktop,connect}=require('./fieldsky-gpt.cjs')
-const {faintLayer,zoomLimit,starFade}=require('../web/assets/js/zoom-stars.js')
+const {faintLayer,pointGrowth,zoomLimit,starFade}=require('../web/assets/js/zoom-stars.js')
 const {screenProject,localFrame}=require('../web/assets/js/sky.js')
 
 function testProjection(){
@@ -16,6 +16,14 @@ function testProjection(){
     assert.equal(zoomLimit(3,32,64,2),5)
     assert.equal(starFade(4,3,4),0)
     assert.ok(Math.abs(starFade(4,3,4.175)-.5)<.001)
+    const growth=fov=>pointGrowth(3,fov,56,1.55,.65)
+    assert.equal(growth(64)(2),0)
+    assert.equal(growth(28)(2),.65)
+    assert.equal(growth(28)(5),0)
+    assert.ok(growth(7)(5)>growth(14)(5))
+    assert.ok(growth(1)(9)>growth(2)(9))
+    assert.equal(growth(.001)(9),3)
+    assert.equal(pointGrowth(3,1,56,1.55,0)(4),0)
     const frame=localFrame({lat:31,lon:121},Date.UTC(2026,11,19))
     const stars=[]
     assert.equal(data.toString('ascii',0,4),'FSZ3')

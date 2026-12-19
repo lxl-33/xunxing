@@ -5,6 +5,11 @@ export function zoomLimit(base:number,fov:number,start:number,rate=1.55){
     // Leave a short fade interval beyond magnitude 9 at maximum zoom.
     return Math.min(9.35,base+rate*Math.max(0,Math.log2(start/fov)))
 }
+// Count doublings since each star first appeared, even past the catalogue limit.
+export function pointGrowth(base:number,fov:number,start:number,rate:number,step:number){
+    const zoom=Math.max(0,Math.log2(start/fov))
+    return (mag:number)=>clamp((zoom-Math.max(0,mag-base)/rate)*step,0,3)
+}
 export function starFade(mag:number,base:number,limit:number){
     if(mag<=base)return 1
     const t=clamp((limit-mag)/.35,0,1)
@@ -75,10 +80,10 @@ export function faintLayer(buffer:ArrayBuffer){
         return best
     }
     const draw=(ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,fixed:boolean,
-            limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,countStar?:(s:Star,x:number,y:number,core:number)=>void)=>{
+            limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,countStar?:(s:Star,x:number,y:number,core:number)=>void,growth:(mag:number)=>number=()=>0)=>{
         used=0
         if(limit<=6||visibility<=0)return
-        const side=Math.min(w,h),diagonal=(Math.hypot(w,h)+4)/side
+        const side=Math.min(w,h),margin=1+growth(6),diagonal=(Math.hypot(w,h)+2*margin)/side
         // The furthest corner of a 10° tile is at most sqrt(5²+5²)° away.
         const radius=diagonal/2+7.08/fov
         const minDepth=Math.cos(Math.atan(diagonal*Math.tan(fov*rad/2))+7.08*rad)
@@ -93,13 +98,16 @@ export function faintLayer(buffer:ArrayBuffer){
                 const mag=stars[i+3]
                 if(mag>=limit)break
                 const p=project(stars[i],stars[i+1],stars[i+2])
-                if(p.depth<=0||p.x< -1||p.y< -1||p.x>w+1||p.y>h+1)continue
+                const extra=growth(mag)
+                const core=.8+extra-.08*(mag-6)
+                const edge=Math.max(1,core)
+                if(p.depth<=0||p.x< -edge||p.y< -edge||p.x>w+edge||p.y>h+edge)continue
                 if(colourGain&&stride>5){
                     const code=data.getUint8(tile.start+i/4*stride+5)
                     ctx.fillStyle='rgb('+starColor(code===255?null:code*4/254-.5,mag,fov,colourGain)+')'
                 }
-                const core=.8+.32*gain-.08*(mag-6)
-                ctx.globalAlpha=visibility*alpha*starFade(mag,6,limit)*(1-.12*(mag-6))
+                const light=alpha*(1-.12*(mag-6))
+                ctx.globalAlpha=visibility*starFade(mag,6,limit)*(light+(1-light)*extra*.26)
                 if(countStar&&ctx.globalAlpha>0)countStar(record(tile,i/4),p.x,p.y,core)
                 if(selectable&&ctx.globalAlpha>0){
                     if(used===visible.length){

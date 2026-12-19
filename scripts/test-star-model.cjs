@@ -114,7 +114,7 @@ async function test(){
                 const ctx=document.querySelector('#overlay').getContext('2d')
                 const gradient=ctx.createRadialGradient,clear=ctx.clearRect,arc=ctx.arc
                 ctx.arc=function(x,y,r){
-                    if(Math.hypot(x-195,y-422)<1)window.pointRadius=r
+                    if(r<10&&Math.hypot(x-195,y-422)<1)window.pointRadius=r
                     return arc.apply(this,arguments)
                 }
                 ctx.clearRect=function(...args){window.disc=0;return clear.apply(this,args)}
@@ -139,6 +139,17 @@ async function test(){
             const pos=localFrame({lat:30.5728,lon:104.0668},ms)(ra,dec)
             await run('sky_view',{azimuth:pos.az-offset/Math.cos(pos.alt*Math.PI/180),altitude:pos.alt,fov})
             await frames()
+        }
+        for(const [id,wide] of [['HIP 24436',32],[gaia,2]]){
+            const radii=[]
+            for(const fov of [wide,wide/2,wide/4,wide]){
+                await page.evaluate(()=>{window.pointRadius=0})
+                await view(id,fov)
+                radii.push(await page.evaluate(()=>window.pointRadius))
+            }
+            console.log(id,'point radii',radii)
+            assert.ok(radii[0]>0&&radii[1]>radii[0]&&radii[2]>radii[1])
+            assert.equal(radii[0],radii[3])
         }
         // Rigel and its faint companion remain two even inside the same halo.
         await view('HIP 24436',.1)

@@ -5,7 +5,7 @@ import { starLens } from './star-model.js';
 import { warmStarSurface } from './star-surface.js';
 import { starCards } from './star-cards.js';
 import { traditionalNames } from './star-names.js';
-import { starFade, zoomLimit, zoomStars } from './zoom-stars.js';
+import { pointGrowth, starFade, zoomLimit, zoomStars } from './zoom-stars.js';
 import { skyController } from './sky-tools.js';
 import { skyTour } from './tour.js';
 import { objectDetails } from './details.js';
@@ -237,6 +237,7 @@ async function start() {
     const magnitude = field('magnitude');
     let limit = rangeInput(magnitude, config.magnitude, null);
     const zoomOptions = config.features.zoomStars;
+    const growthStep = clamp(zoomOptions?.pointGrowth ?? .65, 0, 1.5);
     const magnitudeRate = clamp(zoomOptions?.magnitudesPerDoubling ?? 1.55, 1, 3);
     const startFov = enabled('zoomStars') ? clamp(zoomOptions.startFov ?? 56, 1, 180) : 0;
     const faint = startFov && zoomOptions.file ? zoomStars(zoomOptions.file, () => { dirty = true; }) : null;
@@ -1322,6 +1323,7 @@ async function start() {
         landscapeVisible = !!environment && (groundOpacity > 0 || atmosphere);
         const gpuSky = environment && (atmosphere || milkyWay > 0);
         const depth = currentLimit();
+        const growth = pointGrowth(limit, fov, startFov, magnitudeRate, growthStep);
         const gain = startFov ? clamp(Math.log2(startFov / fov) / 3, 0, 1) : 0;
         if (bucket(depth) !== plotLimit)
             updateVisibility();
@@ -1458,7 +1460,7 @@ async function start() {
                 lens.add(s, x, y, margin);
         } : undefined;
         if (depth > 6)
-            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain, faintSelectable, countStar);
+            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain, faintSelectable, countStar, growth);
         const complete = inspect && (depth <= 6 || !!faint?.ready());
         const showNames = actions.visible('starNames');
         for (const { star: s, style: baseStyle } of onScreen) {
@@ -1483,38 +1485,40 @@ async function start() {
             }
             const r = radius(s[0]);
             const style = boost ? starStyle(s[3], contrast, boost) : baseStyle;
+            const extra = baseStyle ? growth(s[3]) : 0;
+            const pointRadius = style ? style.radius + extra : Math.max(.65, 2.7 - s[3] * .33);
             if (r) {
                 const lightDirection = s[0] === 'Moon' ? moonLight(directions.get('Moon'), sun, project) : undefined;
                 drawDisc(pen, p.x, p.y, r, lightDirection);
             }
             else if (canvasSky || boost > 0) {
                 const rgb = starColor(s[6], s[3], fov, colourGain);
-                // Reuse a GPU-backed halo sprite per spectral tint. The core
-                // stays a subpixel circle at the exact projected coordinates.
+                // Reuse a GPU-backed halo sprite per spectral tint.
                 const opacity = pen.globalAlpha;
                 if (style?.glow) {
-                    const outer = style.radius * (colorful ? 6 : 4);
+                    const outer = pointRadius * (colorful ? 6 : 4);
                     pen.globalAlpha = opacity * style.glow;
                     pen.drawImage(haloFor(rgb), p.x - outer, p.y - outer, outer * 2, outer * 2);
                 }
                 const alpha = style ? Math.min(1, style.alpha * (1 + gain)) : 1;
-                const core = colorful ? alpha + (1 - alpha) * daylight * skyLight * .55 : alpha;
+                const light = alpha + (1 - alpha) * extra * .26;
+                const core = colorful ? light + (1 - light) * daylight * skyLight * .55 : light;
                 pen.globalAlpha = opacity * core;
                 pen.fillStyle = style ? 'rgb(' + rgb + ')' : colorful ? '#ffe1a6' : '#cabd9e';
                 pen.beginPath();
-                pen.arc(p.x, p.y, style ? style.radius + .32 * gain : Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
+                pen.arc(p.x, p.y, pointRadius, 0, 2 * Math.PI);
                 pen.fill();
                 pen.globalAlpha = opacity;
             }
             if (baseStyle && style && countStar && pen.globalAlpha > 0)
-                countStar(s, p.x, p.y, style.radius + .32 * gain);
+                countStar(s, p.x, p.y, pointRadius);
             const comparison = tour?.active && s[0] === 'HIP 36850' && tour.highlights.has(s[0]);
             if (comparison || showNames && (s[4] || s[5]) && s[3] < 1.5 && !tour?.highlights.has(s[0])) {
                 const tinted = palette && night > 0 && skyOpacity > 0;
                 pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : tinted ? '#c2d7e7' : '#82969b';
                 pen.font = '12px ' + labelFamily;
                 const name = title(s);
-                const labelX = p.x + Math.max(r, lens.radius(s[0]) * 1.15) + 6;
+                const labelX = p.x + Math.max(r, extra, lens.radius(s[0]) * 1.15) + 6;
                 if (r || tinted || colorful && daylight > .25) {
                     pen.save();
                     pen.strokeStyle = 'rgba(8,28,55,.8)';
