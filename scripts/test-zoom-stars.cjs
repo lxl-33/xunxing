@@ -10,6 +10,10 @@ function testProjection(){
     assert.throws(()=>faintLayer(new ArrayBuffer(8)))
     assert.equal(zoomLimit(3,110,64),3)
     assert.equal(zoomLimit(3,64,64),3)
+    assert.equal(zoomLimit(3,32,64),4.55)
+    assert.equal(zoomLimit(3,16,64),6.1)
+    assert.equal(zoomLimit(3,2,64),9.35)
+    assert.equal(zoomLimit(3,32,64,2),5)
     assert.equal(starFade(4,3,4),0)
     assert.ok(Math.abs(starFade(4,3,4.175)-.5)<.001)
     const frame=localFrame({lat:31,lon:121},Date.UTC(2026,11,19))
@@ -81,6 +85,7 @@ async function test(){
         }
         console.log('Star counts for 64°, 32°, 16°, 8°, 64°:',counts)
         assert.equal(counts[0],counts[4])
+        assert.ok(counts[1]<2*counts[0]&&counts[2]<4*counts[0])
         assert.ok(counts[3]>counts[2]&&counts[2]>counts[1]&&counts[1]>counts[0])
         assert.deepEqual(errors,[])
     }finally{await close()}

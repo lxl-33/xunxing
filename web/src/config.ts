@@ -18,7 +18,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,startFov?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,startFov?:number,magnitudesPerDoubling?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -61,7 +61,7 @@ export async function loadConfig():Promise<Config>{
     }
     if(!c.guide?.zoomStars&&!c.features.zoomStars){
         c.features.zoomStars={enabled:true,startFov:64,file:'sky/faint.bin'}
-        ;(c.guide??={}).zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 64 度）时，每放大一倍多显示约 2.1 等，最深至 9 等。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
+        ;(c.guide??={}).zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 64 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
     }
     if(!c.guide?.aiChat&&!c.features.aiChat){
         c.features.aiChat={enabled:true}

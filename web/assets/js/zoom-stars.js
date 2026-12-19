@@ -1,8 +1,8 @@
 import { starColor } from './star-style.js';
 import { clamp, rad } from './sky.js';
-export function zoomLimit(base, fov, start) {
+export function zoomLimit(base, fov, start, rate = 1.55) {
     // Leave a short fade interval beyond magnitude 9 at maximum zoom.
-    return Math.min(9.35, base + 2.12 * Math.max(0, Math.log2(start / fov)));
+    return Math.min(9.35, base + rate * Math.max(0, Math.log2(start / fov)));
 }
 export function starFade(mag, base, limit) {
     if (mag <= base)

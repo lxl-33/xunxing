@@ -218,10 +218,11 @@ async function start() {
     const magnitude = field('magnitude');
     let limit = rangeInput(magnitude, config.magnitude, null);
     const zoomOptions = config.features.zoomStars;
+    const magnitudeRate = clamp(zoomOptions?.magnitudesPerDoubling ?? 1.55, 1, 3);
     const startFov = enabled('zoomStars') ? clamp(zoomOptions.startFov ?? 64, 1, 180) : 0;
     const faint = startFov && zoomOptions.file ? zoomStars(zoomOptions.file, () => { dirty = true; }) : null;
     const findGaia = enabled('search') && zoomOptions?.searchById !== false ? faint?.find : undefined;
-    const currentLimit = () => startFov ? zoomLimit(limit, fov, startFov) : limit;
+    const currentLimit = () => startFov ? zoomLimit(limit, fov, startFov, magnitudeRate) : limit;
     const bucket = (depth) => depth === limit ? limit : Math.min(6, Math.ceil(depth * 4) / 4);
     let plotLimit = limit;
     for (const input of [dimmer, magnitude]) {
@@ -665,7 +666,7 @@ async function start() {
             tour?.exit();
         // Reveal a faint search result without changing the user's magnitude slider.
         if (s[8] != null && enabled('zoom') && s[3] >= currentLimit()) {
-            const needed = startFov / 2 ** ((s[3] + .35 - limit) / 2.12);
+            const needed = startFov / 2 ** ((s[3] + .35 - limit) / magnitudeRate);
             fov = clamp(needed, config.view.minFov, fov);
         }
         selected = s;
