@@ -375,14 +375,19 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
     min-width:64px;text-align:right;color:var(--guide-color);font-weight:600
 }
 #object-details[data-level="2"] header{
-    padding:24px 0 12px;cursor:grab;touch-action:none
+    display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-content:center;
+    padding:clamp(38px,6dvh,64px) 0 12px;cursor:grab;touch-action:none
 }
 #object-details[data-level="2"] header:before{
-    content:'';position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    content:'';position:absolute;top:clamp(16px,3dvh,36px);left:50%;transform:translateX(-50%);
     width:38px;height:4px;border-radius:2px;background:var(--rim)
 }
 #object-details[data-level="2"] h2{font:600 28px/1.4 var(--serif);overflow-wrap:anywhere}
-#object-details[data-level="2"] .portrait{margin-right:5px}
+#object-details[data-level="2"] header>small{
+    grid-column:1;overflow-wrap:anywhere;line-height:1.6;font-variant-numeric:tabular-nums
+}
+#object-details[data-level="2"] .portrait{grid-area:1/2/3/3;align-self:center;margin:0 5px 0 0}
+#object-details[data-level="2"] .portrait img{transform:none}
 #object-details[data-level="2"] .reading{
     flex:1;min-height:0;padding:6px 0 18px;overflow-wrap:anywhere
 }
@@ -402,8 +407,8 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
 .story-panel blockquote{white-space:pre-line;background:linear-gradient(110deg,var(--glint),transparent);color:var(--guide-color);margin:14px 0 18px;border-left:2px solid currentColor;padding:14px 14px;font:500 18px/1.95 var(--serif)}
 .related:not(:empty){padding-top:18px}
 @media(max-height:480px){
-    #object-details[data-level="2"] header{padding:12px 0 6px}
-    #object-details[data-level="2"] header:before{top:4px}
+    #object-details[data-level="2"] header{display:block;padding:clamp(20px,6dvh,28px) 0 6px}
+    #object-details[data-level="2"] header:before{top:9px}
     #object-details[data-level="2"] h2{font-size:21px;display:inline;margin-right:12px}
     #object-details[data-level="2"] .portrait{display:none}
     .chapters{margin-bottom:4px}

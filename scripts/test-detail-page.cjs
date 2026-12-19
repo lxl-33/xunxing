@@ -26,6 +26,13 @@ async function test(){
             assert.ok(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor.startsWith('rgb(')))
             assert.ok(await sheet.locator('.dismiss').isHidden())
             assert.equal(await sheet.locator('footer button').count(),2)
+            const title=await sheet.locator('header h2').boundingBox()
+            assert.ok(title.y>=(page.viewportSize().height>480?38:20))
+            assert.ok(await sheet.locator('header small').evaluate(n=>{
+                const rect=n.getBoundingClientRect()
+                return rect.bottom<=n.parentElement.getBoundingClientRect().bottom &&
+                    n.scrollWidth<=n.clientWidth+1 && n.contains(document.elementFromPoint(rect.x+3,rect.y+rect.height/2))
+            }))
             const rect=await back.boundingBox()
             const bar=await sheet.locator('footer').boundingBox()
             assert.ok(Math.abs(rect.x+rect.width-bar.x-bar.width)<1)
