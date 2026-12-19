@@ -99,11 +99,8 @@ async function start() {
     const desiredTerrain = () => ui.followTerrain && mappedTerrain() || ground?.terrain;
     ui.skyTint ?? (ui.skyTint = true);
     function showColors() {
-        const themed = !!skyPalette(ui.style);
-        tint.parentElement.hidden = !themed;
         red.parentElement.hidden = !enabled('night');
-        el('display-color').hidden = !themed && !enabled('night');
-        const selected = redLight ? red : themed && ui.skyTint ? tint : natural;
+        const selected = redLight ? red : ui.skyTint ? tint : natural;
         selected.checked = true;
     }
     function applyStyle(choice) {
@@ -1099,7 +1096,7 @@ async function start() {
     for (const choice of [natural, tint, red])
         choice.onchange = () => {
             // Night vision overrides the normal sky without erasing its saved preference.
-            if (choice !== red && skyPalette(ui.style))
+            if (choice !== red)
                 ui.skyTint = choice === tint;
             night(choice === red);
             flushState();
