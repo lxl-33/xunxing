@@ -26,6 +26,10 @@ export async function loadConfig():Promise<Config>{
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    if(!c.guide?.deepSky&&!c.features.deepSky){
+        c.features.deepSky={enabled:true,startFov:40}
+        ;(c.guide??={}).deepSky='features.deepSky 开启后，可搜星系、星云、星团、深空天体、中英文名称或编号，如七姐妹星、奥特曼的故乡、M45、NGC 2068。视场不大于 startFov（度）时显示可点选的图标，椭圆表示星系，方框表示星云，虚线圆表示星团。选中目标不受视场限制。名称随恒星名称开关，实拍随 objectDetails.showIllustration。'
+    }
     if(!c.guide?.tour&&!c.features.tour){
         c.features.tour={enabled:true}
         ;(c.guide??={}).tour='features.tour 和 features.search 开启时，搜索「星际游览」或对北落师门说「我要找冬季大钻石」，点下一站逐个看星。'

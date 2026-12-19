@@ -6,7 +6,7 @@ type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,int
 type Guide={ids:string[],closed?:boolean,zh:string,en:string}
 type EventText=[title:string,lead:string]
 type EarthEvent={date:string,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
-export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
+export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,photo?:{src:string,credit:string},related:string,source:string,zh:Copy,en:Copy}
 export type DetailsOptions={history?:string,parameters?:string,basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
@@ -24,7 +24,7 @@ export function lightJourney(ms:number,months:number,events:EarthEvent[]){
     return {departure,nearby}
 }
 
-export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void,cards?:ReturnType<typeof starCards>){
+export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void,cards?:ReturnType<typeof starCards>,extra:Record<string,Entry>={}){
     let entries:Record<string,Entry>={}
     try{
         if(!options.catalog)throw Error('No encyclopedia configured')
@@ -32,9 +32,10 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         if(!response.ok)throw Error('Object details unavailable')
         entries=await response.json()
     }catch(error){
-        if(!cards)throw error
+        if(!cards&&!Object.keys(extra).length)throw error
         console.warn('Encyclopedia unavailable',error)
     }
+    Object.assign(entries,extra)
     const lang=zh?'zh':'en'
     for(const [id,entry] of Object.entries(entries)){
         const copy=entry[lang]
@@ -270,7 +271,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         chapters.hidden=level!==2||!chapters.childElementCount
         choose(section)
         if(wasReading&&level===1)body.scrollTop=summaryScroll
-        more.textContent=reading?(zh?'返回':'Back'):(zh?'查看详情  →':'Read more  →')
+        more.textContent=reading?(zh?'返回':'Back'):entries[current]?.photo&&options.showIllustration!==false
+            ?(zh?'实拍与详情  →':'Photo & details  →'):(zh?'查看详情  →':'Read more  →')
         more.setAttribute('aria-expanded',String(reading))
         if(reading||wasReading&&level===1)more.focus({preventScroll:true})
         if(from){
@@ -338,7 +340,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         guide.hidden=!entry.guide||options.showGuide===false
         highlight()
         art.replaceChildren()
-        art.hidden=options.showIllustration===false
+        art.hidden=options.showIllustration===false||!!entry.photo
         if(entry.image&&!art.hidden){
             const img=add(art,'img')
             img.alt=''
@@ -361,6 +363,14 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         }
         enableJourney(entry.lightMonths??Math.round((entry.lightYears??0)*12))
         article.replaceChildren()
+        if(entry.photo&&options.showIllustration!==false){
+            const figure=add(article,'figure','','sky-photo')
+            const image=add(figure,'img')
+            image.alt=label
+            image.onerror=()=>figure.remove()
+            image.src=entry.photo.src
+            add(figure,'figcaption',entry.photo.credit+' · CC BY 4.0')
+        }
         if(cards?.has(id)){
             const group=add(article,'section','','star-data')
             const curated=Object.hasOwn(entries,id)

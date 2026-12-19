@@ -46,7 +46,7 @@ export const skyTools = [
     tool('sky_tour_custom', '一次规划 2–12 个不同天体并停在第一站。按指定顺序给出路线标题、每站的恒星或日月行星精确名称或 id（target）和简短的纯文本讲解（intro）。只问知识时不调用。', tourFields),
     tool('sky_tour_step', '仅在用户明确提出时前往下一站、上一站、重新居中或退出当前游览。', { action: choice('next', 'previous', 'recenter', 'exit') }),
     tool('sky_panel', '打开应用面板。只有用户要求打开时使用。', { panel: choice('time', 'location', 'weather', 'starVerse', 'search', 'constellations', 'graphics', 'tools') }),
-    tool('sky_search', '搜索全部 88 个星座、恒星和日月行星。传中文名、英文名、星座缩写、HIP 或完整 Gaia DR3 编号（用字符串），例如「小犬座」「Canis Minor」「CMi」。无需百科条目。', { query: { type: 'string' } }),
+    tool('sky_search', '搜索全部 88 个星座、恒星、日月行星和常见星系、星云、星团。传中英文名、别名、星座缩写、梅西耶或 NGC 编号、HIP 或完整 Gaia DR3 编号（用字符串），例如「小犬座」「七姐妹星」「M78」。无需百科条目。', { query: { type: 'string' } }),
     tool('sky_position', '按搜索得到的 id 查星图时刻的方位角（北0东90）、高度角、星座和是否在视野中。地平线上不代表肉眼可见。不会移动星图。', { id: { type: 'string' } }),
     tool('sky_visible', '列出地平线上的最亮恒星，按视星等排序，日月行星单列。view 限当前画面及星等筛选，sky 查全天。未考虑天气或天光遮蔽。', { scope: choice('view', 'sky'), limit: { type: 'integer', minimum: 1, maximum: 20 } }),
     tool('sky_separation', '测量星图时刻两个目标的球面角距（度），用搜索结果 id。星座取名称锚点。', { id: { type: 'string' }, otherId: { type: 'string' } }),
@@ -97,7 +97,10 @@ export function skyController(c) {
         switch (name) {
             case 'sky_search': {
                 const list = searchTargets(c.targets, args.query, c.findGaia);
-                const result = (stars) => ({ matches: stars.map(([id, , , , zh, en]) => ({ id, zh, en })) });
+                const result = (stars) => ({ matches: stars.map(s => {
+                        const [id, , , , zh, en] = s;
+                        return s.deepSky ? { id, zh, en, type: s.deepSky.kind, aliases: s[7]?.slice() } : { id, zh, en };
+                    }) });
                 return Array.isArray(list) ? result(list) : list.then(result);
             }
             case 'sky_position':

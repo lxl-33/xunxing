@@ -8,6 +8,7 @@ import { traditionalNames } from './star-names.js';
 import { pointGrowth, starFade, zoomLimit, zoomStars } from './zoom-stars.js';
 import { skyController } from './sky-tools.js';
 import { skyTour } from './tour.js';
+import { deepSkyCatalog, drawDeepSky } from './deep-sky.js';
 import { objectDetails } from './details.js';
 import { musicPicker } from './music.js';
 import { galaxyLayer, loadGalaxy } from "./galaxy.js";
@@ -398,7 +399,7 @@ async function start() {
     const picker = speedPicker(clock, msg);
     const speedDialog = el('speed-editor');
     bindEditor('search', searchEditor, 'query', () => {
-        if (tour)
+        if (tour || deepSky)
             void updateSearchResults();
     });
     const chatAvailable = enabled('aiChat') && enabled('skyTools') && bridge?.supportsChat?.();
@@ -656,7 +657,9 @@ async function start() {
     // Every constellation has a position, even when it has no encyclopedia entry.
     const patterns = regions.labels.map(({ id, point, cn, en }) => [id, point[0], point[1], 0, cn, en]);
     const namedFaint = await traditionalNames(catalog.stars, config.features.starNames?.catalog ?? 'sky/chinese.json');
-    const targets = new Map([...patterns, ...objects, ...(faint ? namedFaint : [])].map(s => [s[0], s]));
+    const deepSky = enabled('deepSky') ? deepSkyCatalog(patterns) : undefined;
+    const deepField = config.features.deepSky?.startFov ?? 40;
+    const targets = new Map([...patterns, ...objects, ...(deepSky?.targets ?? []), ...(faint ? namedFaint : [])].map(s => [s[0], s]));
     const detailOptions = config.features.objectDetails;
     const cards = enabled('objectDetails') && detailOptions.basicStars !== false
         ? starCards(targets, s => {
@@ -673,13 +676,13 @@ async function start() {
     counter.hidden = true;
     const main = document.querySelector('main');
     main.append(counter);
-    const details = enabled('objectDetails') && (detailOptions.catalog || cards)
+    const details = enabled('objectDetails') && (detailOptions.catalog || cards || deepSky)
         ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {
             if (details?.current === id)
                 centerOn(targets.get(id));
             else
                 selectTarget(targets.get(id), true);
-        }, () => { dirty = true; }, cards).catch(error => { console.warn(error); return null; }) : null;
+        }, () => { dirty = true; }, cards, deepSky?.entries).catch(error => { console.warn(error); return null; }) : null;
     let faintSelectable = false, opaqueGround = false;
     const hits = new Map();
     function selectTarget(s, open, keepZoom = false) {
@@ -700,6 +703,10 @@ async function start() {
         }
         else
             centerOn(s);
+        if (s.deepSky && motion && open === true && enabled('zoom')) {
+            motion.fromFov = fov;
+            motion.toFov = clamp(s.deepSky.fitFov, config.view.minFov, config.view.maxFov);
+        }
         engine?.select(s[0]);
         details?.show(open === true ? s[0] : '');
         dirty = true;
@@ -737,6 +744,20 @@ async function start() {
         if (current !== revision || field('query').value !== q)
             return;
         results.replaceChildren();
+        if (deepSky && !q.trim()) {
+            const groups = document.createElement('div');
+            groups.className = 'deep-sky-groups';
+            for (const name of [msg.galaxies, msg.nebulae, msg.clusters]) {
+                const button = document.createElement('button');
+                button.textContent = name;
+                button.onclick = () => {
+                    field('query').value = name;
+                    void updateSearchResults();
+                };
+                groups.append(button);
+            }
+            results.append(groups);
+        }
         if (tour)
             for (const match of tour.find(q.trim())) {
                 const b = document.createElement('button');
@@ -754,7 +775,7 @@ async function start() {
             }
         for (const s of matches) {
             const b = document.createElement('button');
-            b.textContent = title(s) + (s[0] !== title(s) ? ' · ' + s[0] : '');
+            b.textContent = title(s) + (s[0] !== title(s) && !title(s).startsWith(s[0] + ' ') ? ' · ' + s[0] : '');
             b.onclick = () => {
                 selectTarget(s, detailOptions?.openOnSearch !== false);
                 results.replaceChildren();
@@ -1528,16 +1549,30 @@ async function start() {
                 }
                 pen.fillText(name, labelX, p.y - 4);
                 const box = hits.get(s[0]);
-                if (box || constellationNames || centerNames) {
+                if (box || deepSky || constellationNames || centerNames) {
                     const width = pen.measureText(name).width;
                     const label = { x: labelX + width / 2, y: p.y - 10, width };
                     box?.push(label);
-                    if (constellationNames || centerNames)
+                    if (deepSky || constellationNames || centerNames)
                         occupied.push(label);
                 }
             }
         }
         pen.globalAlpha = 1;
+        if (deepSky && !tour?.active && !details?.guiding)
+            for (const s of deepSky.targets) {
+                const chosen = s === selected;
+                if (!chosen && fov > deepField)
+                    continue;
+                const direction = directionFor(s);
+                if (opaqueGround && direction.alt < 0)
+                    continue;
+                const { x, y, depth } = project(direction);
+                if (depth <= 0 || x < 0 || y < 0 || x >= w || y >= h)
+                    continue;
+                const boxes = drawDeepSky(pen, s, x, y, w, h, showNames ? title(s) : '', labelFamily, chosen, occupied);
+                hits.set(s[0], boxes);
+            }
         details?.drawGuide(pen, points);
         // Give star labels priority while the reader follows a named guide.
         if (tour?.active)
@@ -1607,7 +1642,7 @@ async function start() {
         if (details?.current)
             details.update(d, hasSite, clock.now());
         let readout = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
-        if (selected && !patterns.includes(selected) && !visible(selected))
+        if (selected && !selected.deepSky && !patterns.includes(selected) && !visible(selected))
             readout += ' · ' + msg.filtered;
         if (coordinates.textContent !== readout)
             coordinates.textContent = readout;
@@ -1617,7 +1652,7 @@ async function start() {
             pen.strokeStyle = '#c59e61';
             pen.lineWidth = 2;
             if (p.depth > 0 && p.x > 20 && p.x < w - 20 && p.y > 20 && p.y < h - 20) {
-                if (lens.radius(selected[0]) < 8) {
+                if (!selected.deepSky && lens.radius(selected[0]) < 8) {
                     pen.beginPath();
                     pen.arc(p.x, p.y, Math.max(12, radius(selected[0]) + 5), 0, Math.PI * 2);
                     pen.stroke();

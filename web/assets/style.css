@@ -199,6 +199,8 @@ main:has(dialog:modal)>:is(.corner,.shortcut){visibility:hidden}
 #results{min-height:0;overflow:auto;overscroll-behavior:contain}
 #results:not(:empty){padding-bottom:8px}
 #results button{border-bottom:1px solid var(--divider);min-height:48px}
+#results .deep-sky-groups{display:flex;gap:8px;margin:0 0 6px}
+#results .deep-sky-groups button{justify-content:center;min-height:44px;color:var(--accent);background:var(--tint);border:0;border-radius:8px}
 #query{flex:none}
 input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accent) 56%,transparent)}
 @media(prefers-reduced-motion:no-preference){
@@ -346,6 +348,9 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 .portrait img{width:100%;height:100%;object-fit:contain;transform:scale(1.33);pointer-events:none}
 .portrait:empty{background:radial-gradient(circle,var(--reading-text,currentColor) 2px,var(--heading) 3px,var(--glint) 18px,transparent 34px);display:grid;place-items:center}
 .portrait:empty:after{content:'';width:60px;height:60px;background:var(--heading);clip-path:polygon(50% 0,53% 46%,100% 50%,53% 54%,50% 100%,47% 54%,0 50%,47% 46%)}
+.sky-photo{margin:12px 0}
+.sky-photo img{display:block;width:100%;max-height:55dvh;object-fit:contain;background:#030609;border-radius:8px}
+.sky-photo figcaption{margin-top:6px;color:var(--credit);font:12px/1.5 var(--sans)}
 .reading{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .reading p{font-size:14px;line-height:1.8;color:inherit;margin:0 0 14px}
 .reading em{white-space:nowrap;color:var(--highlight);font-style:normal;font-weight:600}

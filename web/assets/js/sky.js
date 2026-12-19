@@ -21,11 +21,20 @@ export function searchTargets(targets, query, find) {
         return [star];
     });
 }
+const groups = new Map([
+    ['星系', 'galaxy'], ['galaxy', 'galaxy'], ['galaxies', 'galaxy'],
+    ['星云', 'nebula'], ['nebula', 'nebula'], ['nebulae', 'nebula'],
+    ['星团', 'cluster'], ['cluster', 'cluster'], ['clusters', 'cluster'],
+    ['深空天体', 'all'], ['deepsky', 'all']
+]);
 export function search(stars, query) {
     const normalize = (s) => s.toLowerCase().replace(/\s/g, '');
     const q = queryText(query);
     if (!q)
         return [];
+    const group = groups.get(q);
+    if (group)
+        return Array.from(stars).filter(s => s.deepSky && (group === 'all' || group === s.deepSky.kind)).slice(0, 12);
     const exact = [], partial = [];
     for (const star of stars) {
         const names = [star[0], star[4], star[5], ...star[7] ?? []].map(normalize);

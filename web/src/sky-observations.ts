@@ -45,9 +45,9 @@ export function observe(name:string,args:Record<string,unknown>,targets:Map<stri
     }
     function position(s:Star,d:Direction){
         const [id,,,magnitude,zh,en]=s
-        const type=solar.has(id)?'solarSystem':regions.labels.some(l=>l.id===id)?'constellationLabel':'star'
+        const type=s.deepSky?.kind??(solar.has(id)?'solarSystem':regions.labels.some(l=>l.id===id)?'constellationLabel':'star')
         const constellation=regions.at(d,frame)
-        return {id,zh,en,type,magnitude:type==='star'?magnitude:null,
+        return {id,zh,en,type,magnitude:type==='star'||s.deepSky?magnitude:null,
             constellation,constellationName:regions.labels.find(l=>l.id===constellation)?.name,
             azimuth:round(d.az)%360,altitude:round(d.alt),aboveHorizon:d.alt>0,inView:inView(d)}
     }

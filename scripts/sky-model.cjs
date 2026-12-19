@@ -85,7 +85,7 @@ async function* conversation(prompt,{model,responses,request},history=[],persona
         remaining--
         const normalize=s=>s.toLowerCase().replace(/\s/g,'')
         const exact=Array.isArray(found?.matches)?found.matches.filter(item=>
-            [item.zh,item.en,item.id].some(name=>typeof name==='string'&&normalize(name)===normalize(query))):[]
+            [item.zh,item.en,item.id,...item.aliases??[]].some(name=>typeof name==='string'&&normalize(name)===normalize(query))):[]
         if(exact.length===1){
             const {id,zh,en}=exact[0]
             const result=yield {name:'sky_center',args:{id}}

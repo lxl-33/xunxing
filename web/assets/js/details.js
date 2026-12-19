@@ -13,7 +13,7 @@ export function lightJourney(ms, months, events) {
     departure.setHours(0, 0, 0, 0);
     return { departure, nearby };
 }
-export async function objectDetails(options, zh, name, go, redraw, cards) {
+export async function objectDetails(options, zh, name, go, redraw, cards, extra = {}) {
     let entries = {};
     try {
         if (!options.catalog)
@@ -24,10 +24,11 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         entries = await response.json();
     }
     catch (error) {
-        if (!cards)
+        if (!cards && !Object.keys(extra).length)
             throw error;
         console.warn('Encyclopedia unavailable', error);
     }
+    Object.assign(entries, extra);
     const lang = zh ? 'zh' : 'en';
     for (const [id, entry] of Object.entries(entries)) {
         const copy = entry[lang];
@@ -296,7 +297,8 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         choose(section);
         if (wasReading && level === 1)
             body.scrollTop = summaryScroll;
-        more.textContent = reading ? (zh ? '返回' : 'Back') : (zh ? '查看详情  →' : 'Read more  →');
+        more.textContent = reading ? (zh ? '返回' : 'Back') : entries[current]?.photo && options.showIllustration !== false
+            ? (zh ? '实拍与详情  →' : 'Photo & details  →') : (zh ? '查看详情  →' : 'Read more  →');
         more.setAttribute('aria-expanded', String(reading));
         if (reading || wasReading && level === 1)
             more.focus({ preventScroll: true });
@@ -380,7 +382,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         guide.hidden = !entry.guide || options.showGuide === false;
         highlight();
         art.replaceChildren();
-        art.hidden = options.showIllustration === false;
+        art.hidden = options.showIllustration === false || !!entry.photo;
         if (entry.image && !art.hidden) {
             const img = add(art, 'img');
             img.alt = '';
@@ -403,6 +405,14 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         }
         enableJourney(entry.lightMonths ?? Math.round((entry.lightYears ?? 0) * 12));
         article.replaceChildren();
+        if (entry.photo && options.showIllustration !== false) {
+            const figure = add(article, 'figure', '', 'sky-photo');
+            const image = add(figure, 'img');
+            image.alt = label;
+            image.onerror = () => figure.remove();
+            image.src = entry.photo.src;
+            add(figure, 'figcaption', entry.photo.credit + ' · CC BY 4.0');
+        }
         if (cards?.has(id)) {
             const group = add(article, 'section', '', 'star-data');
             const curated = Object.hasOwn(entries, id);
