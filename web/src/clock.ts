@@ -35,8 +35,11 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     let offsetMinutes = 0
     let base = 0
     let rate = 1
-    type Drag={id:number,x:number,y:number,at:number,start:number,preview:number,msPerPixel:number,
-        lastX:number,lastAt:number,velocity:number,canSwipe:boolean,swipeRate?:number}
+    const holdMs=80
+    const jitterPx=2
+    type Sample={x:number,y:number,at:number}
+    type Drag={id:number,x:number,touch:boolean,samples:Sample[],timer?:number,start:number,preview:number,msPerPixel:number,
+        lastX:number,lastAt:number,velocity:number,swipeRate?:number}
     let drag:Drag|undefined
     let glide:{at:number,from:number,to:number}|undefined
     let framePhase=0
@@ -74,6 +77,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     const latest = +new Date(options.lastYear+1,0,1)-1
     const bounded = (ms:number) => Math.max(earliest,Math.min(latest,ms))
     const set = (ms:number|null) => {
+        clearTimeout(drag?.timer)
         drag=undefined
         glide=undefined
         framePhase=0
@@ -138,60 +142,63 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         strip.setPointerCapture(e.pointerId)
         const start=now()
         if(glide)set(start)
-        drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,start,preview:start,
+        drag={id:e.pointerId,x:e.clientX,touch:e.pointerType==='touch',start,preview:start,
             msPerPixel:span/Math.max(1,strip.clientWidth-16),lastX:e.clientX,lastAt:e.timeStamp,velocity:0,
-            canSwipe:swipePxPerMs>0&&e.pointerType==='touch'}
+            samples:[{x:e.clientX,y:e.clientY,at:e.timeStamp}]}
         redraw()
     }
-    // Judge the whole stroke, not a single noisy event. Once a deliberate
-    // time drag has started, speeding up near the end cannot change playback.
+    // Measure the release stroke so a slow start doesn't mask a fast finish.
     function swipeRate(d:Drag,e:PointerEvent){
-        if(!d.canSwipe)return
-        const dx=d.x-e.clientX,distance=Math.abs(dx)
-        const speed=distance/Math.max(16,e.timeStamp-d.at)
-        if(speed<swipePxPerMs||distance<Math.abs(d.y-e.clientY)*1.5){
-            if(distance>=12)d.canSwipe=false
-            return
-        }
-        if(distance<40)return 0 // Wait for enough travel before choosing a speed.
-        // Start at 300× and increase in 50× steps as the swipe gets faster.
+        if(!d.touch||!swipePxPerMs)return
+        const samples=d.samples
+        while(samples.length&&e.timeStamp-samples[0].at>holdMs)samples.shift()
+        samples.push({x:e.clientX,y:e.clientY,at:e.timeStamp})
+        const first=samples[0]
+        const dx=first.x-e.clientX,distance=Math.abs(dx)
+        const speed=distance/Math.max(16,e.timeStamp-first.at)
+        if(distance<40||speed<swipePxPerMs||distance<Math.abs(first.y-e.clientY)*1.5||dx*d.velocity<=0)return
         const magnitude=50*Math.round((300+900*(speed/swipePxPerMs-1))/50)
         return Math.min(maxRate,Math.max(minRate,Math.sign(dx)*magnitude))
     }
+    function move(d:Drag,e:PointerEvent){
+        const dx=d.lastX-e.clientX
+        // Ignore tremor without resetting the hold deadline.
+        if(d.touch&&Math.abs(dx)<=jitterPx)return
+        const dt=e.timeStamp-d.lastAt
+        const speed=dx/Math.max(8,dt)
+        d.velocity=dt<holdMs&&speed*d.velocity>0 ? .6*speed+.4*d.velocity : speed
+        d.lastAt=e.timeStamp
+        d.lastX=e.clientX
+        d.preview=bounded(d.start+(d.x-e.clientX)*d.msPerPixel)
+        d.swipeRate=swipeRate(d,e)
+        clearTimeout(d.timer)
+        if(d.swipeRate)d.timer=window.setTimeout(()=>{
+            if(drag!==d)return
+            d.swipeRate=undefined
+            redraw()
+        },holdMs)
+    }
     strip.onpointermove=e=>{
         if(e.pointerId!==drag?.id)return
-        // Only the latest position reaches the next sky frame. Keep the saved
-        // offset and playback rate untouched throughout the preview.
-        const dt=e.timeStamp-drag.lastAt
-        const speed=(drag.lastX-e.clientX)/Math.max(8,dt)
-        drag.velocity=dt<80&&speed*drag.velocity>0 ? .6*speed+.4*drag.velocity : speed
-        drag.lastAt=e.timeStamp
-        drag.lastX=e.clientX
-        const candidate=swipeRate(drag,e)
-        const speedChoice=candidate||undefined
-        const preview=candidate!==undefined?drag.start:bounded(drag.start+(drag.x-e.clientX)*drag.msPerPixel)
-        if(preview===drag.preview&&speedChoice===drag.swipeRate)return
-        drag.swipeRate=speedChoice
-        drag.preview=preview
+        move(drag,e)
         redraw()
     }
     strip.onpointerup=e=>{
         if(e.pointerId!==drag?.id)return
-        const {x,start,msPerPixel,lastAt,velocity}=drag
-        // Touch release can arrive a frame later with the same coordinates.
-        const choice=e.clientX===drag.lastX?drag.swipeRate:swipeRate(drag,e)
-        if(choice){
-            // Holding a speed preview cancels it without jumping along the ruler.
-            if(e.timeStamp-lastAt<80)rate=choice
-            set(epoch===null&&rate===1?null:start)
+        move(drag,e)
+        clearTimeout(drag.timer)
+        const {x,start,msPerPixel,lastAt,velocity,lastX,preview:from}=drag
+        const held=drag.touch&&velocity!==0&&e.timeStamp-lastAt>=holdMs
+        if(held||drag.swipeRate){
+            rate=held?0:drag.swipeRate!
+            set(from)
             refresh()
             return
         }
-        const delta=(x-e.clientX)*msPerPixel
-        const from=bounded(start+delta)
+        const delta=(x-lastX)*msPerPixel
         // Match the initial slope of the cubic to the release velocity.
         // A deliberate stop, a fine adjustment or a mouse drag lands precisely.
-        const flick=e.pointerType==='touch'&&Math.abs(x-e.clientX)>=10&&e.timeStamp-lastAt<70&&!reducedMotion.matches
+        const flick=e.pointerType==='touch'&&Math.abs(x-lastX)>=10&&e.timeStamp-lastAt<70&&!reducedMotion.matches
         const travel=flick?Math.max(0,Math.abs(velocity)-.15)*glideMs/3*msPerPixel:0
         const extra=Math.sign(velocity)*Math.min(travel,span/6,20*minute)
         const to=bounded(start+Math.round((delta+extra)/step)*step)
@@ -204,6 +211,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     }
     strip.onlostpointercapture=strip.onpointercancel=e=>{
         if(e.pointerId!==drag?.id)return
+        clearTimeout(drag.timer)
         drag=undefined
         redraw()
     }

@@ -60,8 +60,9 @@ const fs=require('node:fs')
         await page.waitForTimeout(100)
         assert.equal(await simTime(),preview)
         await touch('touchEnd')
-        await rate(1200)
-        await page.waitForFunction(t=>Date.parse(window.fieldSkyTool('sky_state',{}).state.time)>t,preview)
+        await rate(0)
+        await page.waitForTimeout(100)
+        assert.equal(await simTime(),preview)
         await page.click('#speed-pause')
         await rate(0)
         await page.click('#speed')
@@ -261,18 +262,28 @@ const fs=require('node:fs')
                     strip.onpointerdown(pointer(1,0,'touch'))
                     t+=25
                     strip.onpointermove(pointer(1,dx,'touch'))
+                    const selected=clock.now()
                     t+=hold
+                    if(hold)strip.onpointermove(pointer(1,dx+1,'touch'))
                     strip.onpointerup(pointer(1,dx,'touch'))
+                    return selected
                 }
-                fast(100)
-                const reverse=clock.now()===stop&&clock.rate()===-1101&&clock.frameDue(34)
+                const selected=fast(100)
+                const reverse=selected<stop&&clock.now()===selected&&clock.rate()===-1101&&clock.frameDue(34)
                 t+=1000
-                const back=clock.now()===stop-1101000
-                fast(-100)
-                const forward=clock.rate()===2003&&clock.now()===stop-1101000
-                clock.setRate(0)
-                fast(100,120)
-                const held=clock.rate()===0&&clock.now()===stop-1101000
+                const back=clock.now()===selected-1101000
+                const next=fast(-100)
+                const forward=clock.rate()===2003&&clock.now()===next
+                const landed=fast(100,120)
+                t+=500
+                const held=landed<next&&clock.rate()===0&&clock.now()===landed
+                strip.onpointerdown(pointer(1,0,'touch'))
+                t+=200
+                strip.onpointermove(pointer(1,-20,'touch'))
+                t+=40
+                strip.onpointermove(pointer(1,-80,'touch'))
+                strip.onpointerup(pointer(1,-80,'touch'))
+                if(!(clock.rate()>300&&clock.rate()<2003))throw Error('Expected speed from fast finish')
                 clock.setRate(2003)
                 t+=1e9
                 const end=clock.now()===new Date(2051,0,1).getTime()-1&&clock.rate()===0
