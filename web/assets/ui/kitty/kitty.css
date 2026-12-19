@@ -9,7 +9,7 @@
 }
 [data-ui=kitty] #home-dock,
 [data-ui=kitty] main[data-icon-layout=free] :is(.shortcut,.corner summary){
-    border-radius:12px;background:#352437;border:1px solid #fcacc5;
+    border-radius:var(--panel-corner);background:#352437;border:1px solid #fcacc5;
     outline:1px dashed #efa0bc75;outline-offset:-4px;box-shadow:none
 }
 [data-ui=kitty] main[data-icon-layout=bottom] #home-dock{
@@ -50,7 +50,7 @@
     border:1px solid #f2a9c0a8;color:#fff3ee;box-shadow:0 4px 18px #0d061950
 }
 [data-ui=kitty] .menu-frame{
-    border-radius:12px;padding:4px 18px 8px;
+    border-radius:var(--panel-corner);padding:4px 18px 8px;
     background:var(--surface)
 }
 [data-ui=kitty] .menu-frame:not(.show-layers)::before{

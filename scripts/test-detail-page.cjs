@@ -24,7 +24,7 @@ async function test(){
             assert.ok(await sheet.evaluate(n=>getComputedStyle(n).backgroundColor.startsWith('rgb(')))
             assert.ok((await back.boundingBox()).y<30)
         }
-        for(const [style,lang,width,height] of [['mist','zh',390,844],['atlas','zh',844,390],['scope','en',320,620],['frost','en',1024,768]]){
+        for(const [style,lang,width,height] of [['mist','zh',390,844],['atlas','zh',844,390],['scope','en',320,620],['frost','en',1024,768],['kitty','zh',390,844],['prince','zh',390,844]]){
             config=base.replace('style = "mist"','style = "'+style+'"').replace('language = "auto"','language = "'+lang+'"')
             await page.setViewportSize({width,height})
             await page.reload()
@@ -33,6 +33,24 @@ async function test(){
             await run('sky_speed',{rate:0})
             await run('sky_time',{localTime:'2026-12-19T22:00'})
             assert.equal(await page.locator('html').getAttribute('data-ui'),style)
+            await run('sky_details',{id:'HIP 27989'})
+            const guide=sheet.locator('.guide-toggle')
+            assert.ok(await guide.isVisible())
+            for(const item of [sheet,back,guide]){
+                assert.equal(await item.evaluate(n=>getComputedStyle(n).borderRadius),'0px')
+            }
+            for(const item of [back,guide]){
+                assert.ok((await item.boundingBox()).height>=44)
+                assert.equal(await item.evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)')
+            }
+            await page.screenshot({path:'build/betelgeuse-'+style+'.png'})
+            await guide.click()
+            assert.equal(await guide.getAttribute('aria-pressed'),'true')
+            await guide.click()
+            assert.equal(await guide.getAttribute('aria-pressed'),'false')
+            await back.click()
+            await full()
+            await back.click()
             await run('sky_details',{id:'HIP 32349'})
             await back.click()
             await full()
@@ -65,7 +83,7 @@ async function test(){
             assert.ok(await sheet.isHidden())
         }
         assert.deepEqual(errors,[])
-        console.log('Full-screen reading, scrolling, return, guide and dismissal passed for all four styles')
+        console.log('Full-screen reading, scrolling, return, guide and dismissal passed for all six styles')
     }finally{await close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

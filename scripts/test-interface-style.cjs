@@ -55,7 +55,7 @@ async function test(browser){
             const css=getComputedStyle(dock)
             return [css.borderRadius,css.backgroundColor]
         })
-        assert.equal(style[0],key==='frost'?'19px':key==='kitty'?'12px':'0px')
+        assert.equal(style[0],key==='frost'?'4px':key==='kitty'?'3px':'0px')
         if(key==='mist')assert.equal(style[1],'rgba(0, 0, 0, 0)')
         assert.equal(await page.isVisible('#sky-tint'),key==='kitty'||key==='prince')
         await capture(key+'-picker')

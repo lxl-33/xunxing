@@ -32,7 +32,6 @@ main:has(>#tour:not([hidden]))>:is(canvas,#plates){
 #tour-position{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #tour-intro{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;margin:6px 0 12px;line-height:1.72;color:#dee8f0;font-size:15px}
 #tour footer{margin-top:auto;flex:none;gap:6px}
-#tour footer button{border-radius:12px}
 #tour #tour-voice[aria-pressed=true]{color:var(--accent);background:var(--tint)}
 #tour-voice[aria-pressed=true] .speaker,#tour-voice[aria-pressed=false] .stop{display:none}
 #tour-previous{font-size:14px;color:#e8f0fb;padding-inline:10px}
