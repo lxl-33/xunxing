@@ -53,7 +53,7 @@
 [data-ui=mist] main .corner[open] summary.home-action::before{display:none}
 [data-ui=mist] .menu-frame{padding-block:14px}
 [data-ui=mist] .menu-frame,
-[data-ui=mist] :is(.editor:not(#chat-editor),#object-details,#discovery,.positioned-control){
+[data-ui=mist] :is(.editor:not(#chat-editor),#discovery,.positioned-control){
     border:none;box-shadow:none;background:linear-gradient(#0a1a2dec,#08121bf7)
 }
 [data-ui=mist] .editor input:is([type=search],[type=number]){background:none;border-width:0 0 1px}

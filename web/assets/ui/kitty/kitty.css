@@ -45,7 +45,7 @@
 [data-ui=kitty] main .home-action::after{font-weight:600}
 
 [data-ui=kitty] .menu-frame,
-[data-ui=kitty] :is(.editor:not(#chat-editor),#object-details,#discovery){
+[data-ui=kitty] :is(.editor:not(#chat-editor),#discovery){
     background:linear-gradient(#412b40,#2a2033) padding-box;
     border:1px solid #f2a9c0a8;color:#fff3ee;box-shadow:0 4px 18px #0d061950
 }

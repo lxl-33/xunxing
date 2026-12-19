@@ -178,14 +178,18 @@ export async function loadConfig():Promise<Config>{
         && Number.isFinite(c.time.glideMs)&&c.time.glideMs>=0&&c.time.glideMs<=1600))throw Error('time')
     if(!(c.view.minFov>0 && c.view.minFov<=c.view.fov && c.view.fov<=c.view.maxFov && c.view.maxFov<180))throw Error('view.fov')
     // Older Android installations serve the saved TOML instead of the packaged one.
-    if(window.FieldSky&&!c.guide?.readingColors&&!c.interface?.reading){
+    if(window.FieldSky&&!c.guide?.readingStyle){
         try{
             const bundled=parse(await (await fetch('fieldsky.config.toml?bundled')).text()) as unknown as Config
-            if(bundled.interface?.reading&&bundled.guide?.readingColors){
+            if(bundled.interface?.reading&&bundled.guide?.readingStyle){
                 const ui=c.interface??={}
                 const guide=c.guide??={}
-                ui.reading=bundled.interface.reading
+                const palettes=ui.reading??={}
+                for(const [theme,defaults] of Object.entries(bundled.interface.reading)){
+                    palettes[theme]={...defaults,...palettes[theme]}
+                }
                 guide.readingColors=bundled.guide.readingColors
+                guide.readingStyle=bundled.guide.readingStyle
             }
         }catch{/* Theme variables remain available without a palette. */}
     }

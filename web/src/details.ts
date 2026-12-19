@@ -325,7 +325,6 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         const longId=label===id&&id.startsWith('Gaia ')
         title.textContent=longId?(copy.subtitle|| (zh?'恒星':'Star')):label
         subtitle.textContent=longId?id:copy.subtitle
-        sheet.style.setProperty('--guide-color',entry.accent??'var(--accent)')
         intro.replaceChildren()
         let rest=copy.intro
         for(const [i,word] of (copy.highlights??[]).entries()){

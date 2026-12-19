@@ -171,7 +171,7 @@ async function test(){
                         const panel=style('#chat-editor').backgroundColor
                         const text=['#chat-editor','#chat-log .question','#chat-log .answer','#chat-input','#chat-reset']
                         if(text.some(selector=>style(selector).textShadow!=='none'))throw Error('Text shadow in '+theme)
-                        if(style('#chat-log .answer').color!==style('body').color)throw Error('Wrong text color in '+theme)
+                        if(style('#chat-log .answer').color!==style('#chat-editor').color)throw Error('Wrong text color in '+theme)
                         root.dataset.ui=initial
                         return panel
                     })

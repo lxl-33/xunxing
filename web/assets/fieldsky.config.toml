@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+readingStyle = "星语、AI 与星体百科共用 interface.reading 下的主题配置。titleFont 控制标题、诗词和引用，bodyFont 控制正文，可选 wenkai（霞鹜文楷）、sans（黑体）、serif（宋体）。page 为阅读底色，text 为正文色，均填六位十六进制颜色。百科的名称、数据、编号、重点和出处分别沿用 heading、quote、translation、highlight 和 credit。"
 readingColors = "星语和 AI 随界面风格自动配色。在 interface.reading 下按 mist、kitty、prince 设置六位十六进制颜色。verse 为诗句，translation 为译文，credit 为出处，heading 为标题，question 为提问，highlight 为重点和发送，quote 为引用和数据。省略或无效时取当前主题色。"
 mistTerrain = "浮光默认搭配长江暮色。可在 interface.terrainByStyle 修改 mist 对应的地景，删除该行可取消搭配。"
 tourBatch = "features.tour.allowBatch 默认开启。开启游览、搜索和 skyTools 后，MCP 用 sky_tour_batch 每批保存 1–20 条，每条 2–12 站。按标题搜索或用 sky_tour_list 列出，sky_tour_read 读取讲解，sky_tour 启动。关闭 allowBatch 只禁止新增。电脑和手机分别保存。"
@@ -64,6 +65,10 @@ accent = "#e4c592"
 keyboardGapPx = 12
 
 [interface.reading.mist]
+titleFont = "wenkai"
+bodyFont = "sans"
+page = "#081421"
+text = "#EDF3F7"
 verse = "#F6F4EA"
 translation = "#C4E4EE"
 credit = "#F1CE95"
@@ -73,6 +78,10 @@ highlight = "#F5CF91"
 quote = "#98DFCD"
 
 [interface.reading.kitty]
+titleFont = "wenkai"
+bodyFont = "sans"
+page = "#2A2033"
+text = "#FFF3EE"
 verse = "#FFF0F3"
 translation = "#E3CEFF"
 credit = "#FFB5C9"
@@ -82,6 +91,10 @@ highlight = "#FFD299"
 quote = "#AEE5DB"
 
 [interface.reading.prince]
+titleFont = "wenkai"
+bodyFont = "serif"
+page = "#0A1A34"
+text = "#FFF6DF"
 verse = "#FFF2C9"
 translation = "#B9E3FA"
 credit = "#FFCF78"

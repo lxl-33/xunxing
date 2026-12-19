@@ -15,6 +15,23 @@ async function test(){
         const back=sheet.locator('footer button').last()
         const reading=sheet.locator('.reading')
         const settled=()=>page.waitForFunction(()=>!document.querySelector('#object-details').classList.contains('resizing'))
+        async function checkTheme(){
+            await page.evaluate(()=>document.fonts.ready)
+            const readings=await sheet.evaluate(n=>{
+                const style=selector=>getComputedStyle(n.querySelector(selector))
+                const expected=selector=>getComputedStyle(document.querySelector(selector))
+                return [
+                    [style('h2').color,expected('#verse-title').color],
+                    [style('h2').fontFamily,expected('#chat-title').fontFamily],
+                    [style('.reading p').fontFamily,expected('#chat-log').fontFamily],
+                    [style('.reading p').color,expected('#chat-editor').color],
+                    [style('header small').color,getComputedStyle(n).getPropertyValue('--reading-translation').trim()]
+                ]
+            })
+            const last=readings.pop()
+            assert.equal(last[0],'rgb('+last[1].slice(1).match(/../g).map(n=>parseInt(n,16)).join(', ')+')')
+            for(const [actual,expected] of readings)assert.equal(actual,expected)
+        }
         async function full(){
             await settled()
             assert.equal(await sheet.getAttribute('data-level'),'2')
@@ -63,6 +80,7 @@ async function test(){
                 assert.ok((await item.boundingBox()).height>=44)
                 assert.equal(await item.evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)')
             }
+            await checkTheme()
             await page.screenshot({path:'build/betelgeuse-'+sample+'.png'})
             await guide.click()
             assert.equal(await guide.getAttribute('aria-pressed'),'true')
@@ -107,6 +125,7 @@ async function test(){
             await run('sky_details',{id:'Ori'})
             await back.click()
             await full()
+            await checkTheme()
             await page.screenshot({path:'build/orion-reader-'+sample+'.png'})
             await sheet.locator('.guide-toggle').click()
             assert.equal(await sheet.getAttribute('data-level'),'1')

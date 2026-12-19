@@ -107,12 +107,20 @@ async function start() {
         choice.checked = true;
         document.documentElement.dataset.ui = ui.style = choice.value;
         const palette = ui.reading?.[choice.value];
-        for (const role of ['verse', 'translation', 'credit', 'heading', 'question', 'highlight', 'quote']) {
+        for (const role of ['verse', 'translation', 'credit', 'heading', 'question', 'highlight', 'quote', 'page', 'text']) {
             const value = palette?.[role];
             if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value))
                 root.setProperty('--reading-' + role, value);
             else
                 root.removeProperty('--reading-' + role);
+        }
+        for (const role of ['titleFont', 'bodyFont']) {
+            const family = palette?.[role];
+            const property = role === 'titleFont' ? '--literary' : '--reading-body';
+            if (family === 'wenkai' || family === 'sans' || family === 'serif')
+                root.setProperty(property, 'var(--' + family + ')');
+            else
+                root.removeProperty(property);
         }
         showColors();
         followTerrain.hidden = !mappedTerrain();

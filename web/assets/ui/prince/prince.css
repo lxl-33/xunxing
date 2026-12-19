@@ -29,7 +29,7 @@
     display:none
 }
 [data-ui=prince] .menu-frame,
-[data-ui=prince] :is(.editor:not(#chat-editor),#object-details,#discovery){
+[data-ui=prince] :is(.editor:not(#chat-editor),#discovery){
     border-radius:0;border:1px solid var(--rim);background:linear-gradient(#173552,#0a1a34);
     color:#fff6df;box-shadow:none
 }

@@ -13,12 +13,12 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
     background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--heading) 9%,transparent),transparent 68%),
         color-mix(in srgb,var(--surface) 64%,black 36%);
     border:1px solid color-mix(in srgb,var(--heading) 27%,transparent);
-    color:inherit;text-shadow:none;box-shadow:none;
+    color:var(--reading-text,inherit);text-shadow:none;box-shadow:none;
 }
 #chat-editor[open]{display:flex;flex-direction:column}
 #chat-log{
     min-height:0;max-height:42dvh;overflow:auto;overscroll-behavior:contain;touch-action:none;
-    padding:0 5px;overflow-wrap:anywhere;font:400 16px/1.75 var(--sans);letter-spacing:.015em;user-select:none;cursor:grab;
+    padding:0 5px;overflow-wrap:anywhere;font:400 16px/1.75 var(--reading-body);letter-spacing:.015em;user-select:none;cursor:grab;
     scrollbar-width:thin;scrollbar-color:var(--heading) transparent;overflow-anchor:none
 }
 #chat-log.show-target{max-height:min(42dvh,max(44px,calc(50dvh - 96px - var(--keyboard-gap,12px) - env(safe-area-inset-bottom))))}

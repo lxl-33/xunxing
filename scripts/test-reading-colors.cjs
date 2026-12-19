@@ -68,10 +68,18 @@ async function test(){
         }
         cfg.interface.reading.prince.verse='#abcdef'
         cfg.interface.reading.prince.credit='invalid'
+        cfg.interface.reading.prince.titleFont='serif'
+        cfg.interface.reading.prince.bodyFont='wenkai'
         await page.reload()
         await page.locator('#star-verse button').waitFor()
         assert.equal(await color('#star-verse span'),rgb('#abcdef'))
         assert.equal(await color('#star-verse small'),await color('#speed-custom'))
+        const font=selector=>page.locator(selector).first().evaluate(n=>getComputedStyle(n).fontFamily)
+        assert.match(await font('#star-verse span'),/^"Noto Serif SC"/)
+        await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+        await page.evaluate(()=>window.fieldSkyTool('sky_details',{id:'HIP 32349'}))
+        assert.equal(await font('#object-details h2'),await font('#star-verse span'))
+        assert.match(await font('#object-details .reading p'),/^"LXGW WenKai"/)
         verse='western1'
         cfg.features.starVerse.styles=['western']
         cfg.interface.reading.prince.translation='#afffcd'
@@ -81,13 +89,14 @@ async function test(){
         await page.locator('#star-verse button').click()
         assert.equal(await color('#verse-reader .verse-translation'),rgb('#afffcd'))
         await page.route('**/fieldsky.config.toml?bundled',r=>r.fulfill({body:stringify(cfg)}))
-        const saved={...cfg,guide:{},interface:{style:'prince'}}
+        const saved={...cfg,guide:{},interface:{style:'prince',reading:{kitty:{heading:'#ab1234'}}}}
         await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:stringify(saved)}))
         const migrated=await page.evaluate(async()=>{
             window.FieldSky={}
             const {loadConfig}=await import('./js/config.js')
             return (await loadConfig()).interface.reading
         })
+        cfg.interface.reading.kitty.heading='#ab1234'
         assert.deepEqual(migrated,cfg.interface.reading)
         console.log('Offline WenKai, verse, reader, AI, custom colors and fallback passed')
     }finally{await close()}
