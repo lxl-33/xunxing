@@ -378,7 +378,7 @@ async function start() {
         };
     }
     const picker = speedPicker(clock, msg);
-    bindEditor('speed', el('speed-editor'), 'speed-custom', picker.prepare);
+    const speedDialog = el('speed-editor');
     bindEditor('search', searchEditor, 'query', () => {
         if (tour)
             void updateSearchResults();
@@ -817,6 +817,10 @@ async function start() {
         if (!tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
             return;
         tap = undefined;
+        if (speedDialog.open) {
+            speedDialog.close();
+            return;
+        }
         const x = e.clientX, y = e.clientY;
         const previous = pendingTap;
         cancelTap();
@@ -1050,6 +1054,35 @@ async function start() {
     document.addEventListener('pointerdown', closeMenu);
     document.addEventListener('keydown', closeMenu);
     configureMenuIcons(menus, config.layout, enabled('menuDrag'), flushState);
+    const speedButton = el('speed');
+    if (speedButton.classList.contains('shortcut')) {
+        speedButton.setAttribute('aria-controls', speedDialog.id);
+        speedButton.setAttribute('aria-expanded', 'false');
+        speedButton.onclick = () => {
+            if (speedDialog.open) {
+                speedDialog.close();
+                return;
+            }
+            for (const menu of menus)
+                menu.open = false;
+            picker.prepare();
+            speedDialog.show();
+            speedButton.setAttribute('aria-expanded', 'true');
+        };
+        speedDialog.onclose = () => speedButton.setAttribute('aria-expanded', String(speedDialog.open));
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && speedDialog.open) {
+                speedDialog.close();
+                speedButton.focus();
+            }
+        });
+        document.addEventListener('click', e => {
+            if (speedDialog.open && e.target instanceof Element && !e.target.closest('#speed,#speed-editor,#sky'))
+                speedDialog.close();
+        }, true);
+    }
+    else
+        bindEditor('speed', speedDialog, 'speed-custom', picker.prepare);
     for (const choice of styles)
         choice.onchange = () => {
             applyStyle(choice);

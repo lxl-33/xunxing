@@ -166,7 +166,8 @@ button#target-name{
 }
 .editor::backdrop{background:#03060c4d}
 #chat-editor,#speed-editor,:is(#chat-editor,#speed-editor)::backdrop{touch-action:none}
-main:has(dialog[open])>:is(.corner,.controls,.shortcut,#slot-floating,#star-verse){visibility:hidden}
+main:has(dialog[open])>:is(.controls,#slot-floating,#star-verse),
+main:has(dialog:modal)>:is(.corner,.shortcut){visibility:hidden}
 .editor-head,.coordinates-input,.editor-actions{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .editor-head{margin-bottom:10px}
 .editor-head h2{font:500 20px/1.4 var(--serif);letter-spacing:.04em}

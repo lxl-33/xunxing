@@ -1,5 +1,10 @@
 #speed-editor{padding-block:12px 14px}
 #speed-editor .editor-head{margin:0}
+main:has(#speed.shortcut) #speed-editor{
+    position:absolute;inset:auto;margin:0;z-index:8;max-width:calc(100% - 24px)
+}
+main:has(#speed.shortcut) #speed-editor .editor-head button{display:none}
+main #speed.shortcut[aria-expanded=true]{color:var(--accent);opacity:1}
 #speed-custom{padding-inline:6px;font-size:13px}
 #speed-editor #time-panel{display:grid;padding:0;gap:0;overflow:visible;background:none}
 .time-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px}

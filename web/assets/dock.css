@@ -25,7 +25,7 @@ main:is([data-icon-layout=bottom],[data-icon-layout=top]) .corner[open] summary.
     content:'';display:block;position:absolute;top:-7px;width:23px;height:2px;
     background:var(--accent);mask:none;border-radius:3px;pointer-events:none
 }
-main:has(dialog[open],#object-details:not([hidden])) #home-dock{visibility:hidden}
+main:has(dialog:modal,#object-details:not([hidden])) #home-dock{visibility:hidden}
 main[data-icon-layout]:not([data-icon-layout=free]) #speed::after{content:attr(data-caption) " " attr(data-rate);font-size:11px}
 main[data-icon-layout]:not([data-icon-layout=free]) #speed[data-long]::after{font-size:9px}
 @media(max-width:350px){main:is([data-icon-layout=bottom],[data-icon-layout=top]) #speed::after{content:attr(data-caption);font-size:11px}}

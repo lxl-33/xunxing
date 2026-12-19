@@ -10,7 +10,8 @@ export function configureMenuIcons(menus, settings, draggable, save) {
     const dock = homeDock(items, settings, bounds, save);
     for (const menu of items) {
         const handle = menu.querySelector('summary') ?? menu;
-        const panel = menu.querySelector('.menu-frame');
+        const detached = menu.id === 'speed';
+        const panel = detached ? document.getElementById('speed-editor') : menu.querySelector('.menu-frame');
         const id = iconKey(menu);
         const icon = icons[id] ?? (icons[id] = { visible: true });
         icon.bottomOffsetPx ?? (icon.bottomOffsetPx = { tools: 52, graphics: 0, follow: 104, speed: 208 }[id]);
@@ -32,6 +33,8 @@ export function configureMenuIcons(menus, settings, draggable, save) {
             if (!panel)
                 return;
             const rect = handle.getBoundingClientRect();
+            // The time dialog is a sibling of its button, while menus are children.
+            const origin = detached ? bounds.parentElement.getBoundingClientRect() : rect;
             const gap = mode === 'free' ? 8 : 17;
             const side = mode === 'left' || mode === 'right';
             if (side) {
@@ -40,8 +43,8 @@ export function configureMenuIcons(menus, settings, draggable, save) {
                 if (width >= 180) {
                     const top = clamp(rect.top, area.top + 12, Math.max(area.top + 12, area.bottom - 244));
                     panel.style.width = width + 'px';
-                    panel.style.left = (mode === 'left' ? rect.width + gap : -width - gap) + 'px';
-                    panel.style.top = top - rect.top + 'px';
+                    panel.style.left = (mode === 'left' ? rect.right + gap : rect.left - width - gap) - origin.left + 'px';
+                    panel.style.top = top - origin.top + 'px';
                     panel.style.bottom = 'auto';
                     panel.style.maxHeight = Math.max(0, area.bottom - top - 12) + 'px';
                     return;
@@ -51,11 +54,10 @@ export function configureMenuIcons(menus, settings, draggable, save) {
             const width = Math.min(row ? 420 : 340, area.width - 24);
             const left = row ? area.left + (area.width - width) / 2 : clamp(rect.left, area.left + 12, area.right - width - 12);
             panel.style.width = width + 'px';
-            panel.style.left = left - rect.left + 'px';
+            panel.style.left = left - origin.left + 'px';
             const above = rect.top - area.top, below = area.bottom - rect.bottom;
-            const offset = 'calc(100% + ' + gap + 'px)';
-            panel.style.top = below >= above ? offset : 'auto';
-            panel.style.bottom = below >= above ? 'auto' : offset;
+            panel.style.top = below >= above ? rect.bottom - origin.top + gap + 'px' : 'auto';
+            panel.style.bottom = below >= above ? 'auto' : origin.bottom - rect.top + gap + 'px';
             panel.style.maxHeight = Math.max(0, Math.max(above, below) - gap - 8) + 'px';
         }
         menu.addEventListener('skyLayout', layout);
