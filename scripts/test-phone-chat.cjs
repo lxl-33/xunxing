@@ -72,7 +72,7 @@ async function test(){
                 await editor.waitFor()
                 assert.equal(await page.evaluate(()=>document.activeElement.id),'chat-close')
                 const dialog=await editor.boundingBox()
-                assert.ok(dialog.y>=130&&dialog.y+dialog.height/2<740/2)
+                assert.ok(dialog.y>=150&&dialog.y+dialog.height/2<740/2)
                 const input=page.locator('#chat-input')
                 const initialInput=await input.boundingBox()
                 await page.locator('#chat-input').focus()
