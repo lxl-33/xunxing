@@ -7,13 +7,14 @@ function ask(prompt,execute,model,request){
     return run(prompt,execute,{model,responses:true,request:request??provider({OPENAI_MODEL:model,OPENAI_API_KEY:process.env.OPENAI_API_KEY}).request})
 }
 
-async function desktop(headless=false){
+async function desktop(headless=false,persistTours=false){
     const {chromium}=require('playwright-core')
     const env={...process.env}
     for(const key of ['OPENAI_API_KEY','DEEPSEEK_API_KEY','SKY_API_KEY','SKY_TOKEN'])delete env[key]
     const browser=await chromium.launch({channel:'chrome',headless,env})
     try{
         const page=await browser.newPage({locale:'zh-CN'})
+        if(persistTours)await require('./tour-store.cjs').attachTourStore(page)
         const root=path.resolve(__dirname,'../web/assets')
         await page.route('**/*',route=>{
             const url=new URL(route.request().url())
@@ -51,7 +52,7 @@ async function connect(page){
 async function main(){
     const offline=process.argv.includes('--offline')
     const send=offline?null:client()
-    const session=await (process.argv.includes('--android')?android():desktop())
+    const session=await (process.argv.includes('--android')?android():desktop(false,true))
     const terminal=createInterface({input:process.stdin,output:process.stdout})
     session.page.once('close',()=>terminal.close())
     try{

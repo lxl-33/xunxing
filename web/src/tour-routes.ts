@@ -2,6 +2,7 @@
 // https://hk.space.museum/tc/web/spm/resources/teachers-corner/starry-sky-of-the-four-seasons.html
 // https://science.nasa.gov/solar-system/planets/
 export type TourStop={target:string,intro:string}
+export type SavedTour={id:string,title:string,stops:TourStop[]}
 export type Itinerary={title:string,stops:TourStop[],overview?:string}
 type Route={zh:string,en:string,aliases:string[],stops:[string,string,string][],overview?:[string,string]}
 const winter:Route={
@@ -58,14 +59,18 @@ export function itinerary(route:RouteId,zh:boolean):Itinerary{
         stops:r.stops.map(([target,cn,en])=>({target,intro:zh?cn:en}))}
 }
 
-// Match only an explicit, standalone request. Let the model handle questions,
-// negations, a different starting star, or any other additional constraints.
-export function tourCommand(prompt:string){
+export function builtinRoute(name:string){
+    const key=normalize(name)
+    return ids.find(id=>{
+        const r=routes[id]
+        return [id,r.zh,r.en,...r.aliases].some(alias=>normalize(alias)===key)
+    })
+}
+
+// Only match a standalone request. Leave extra constraints to the model.
+export function tourCommand(prompt:string,lookup?:(title:string)=>string|undefined){
     const text=normalize(prompt).replace(/[。！!？?]+$/,'')
     const name=text.match(/^(?:请[，,]?)?(?:我想|我要|帮我|带我去?|给我|我们来)?(?:找找|找到|找|看看|看|游览|寻找|参观)(?:一下|下)?(.+)$/)?.[1]
         ??text.match(/^(?:请问[，,]?)?(.+)在(?:哪里|哪儿|哪|何处)$/)?.[1]
-    return ids.find(id=>{
-        const r=routes[id]
-        return [r.zh,r.en,...r.aliases].some(alias=>normalize(alias)===name)
-    })
+    return name?builtinRoute(name)??lookup?.(name):undefined
 }

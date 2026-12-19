@@ -26,7 +26,7 @@ function request(body:unknown){
     })
 }
 
-export function setupChat(msg:ReturnType<typeof language>['messages'],historyTurns?:number){
+export function setupChat(msg:ReturnType<typeof language>['messages'],historyTurns?:number,savedTour?:(title:string)=>string|undefined){
     const history=new ChatHistory(historyTurns)
     const reset=document.getElementById('chat-reset') as HTMLButtonElement
     const form=document.querySelector<HTMLFormElement>('#chat-form')!
@@ -37,7 +37,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
     input.setAttribute('aria-label',msg.aiChat)
     async function ask(prompt:string){
         const turn=history.begin(prompt)
-        const route=tourCommand(prompt)
+        const route=tourCommand(prompt,savedTour)
         if(route&&window.fieldSkyTool){
             const result=await window.fieldSkyTool('sky_tour',{route}) as {tour?:{title:string,name:string}}
             if(!result.tour)return msg.tourFailed

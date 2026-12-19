@@ -1,6 +1,7 @@
 import {searchTargets, type Star} from './sky.js'
 import {minRate,maxRate} from './clock.js'
 import {observe,type ObservationScene} from './sky-observations.js'
+import type {SavedTour} from './tour-routes.js'
 
 type Field={enum?:string[],type:'string'|'boolean'|'number'|'integer',minimum?:number,maximum?:number,maxLength?:number}
     |{type:'array',items:ParametersSchema,minItems:number,maxItems:number}
@@ -12,6 +13,12 @@ function tool(name:string,description:string,properties:Record<string,Field>={})
     return {type:'function',name,description,strict:true,parameters:parameters(properties)}
 }
 const choice=(...values:string[]):Field=>({type:'string',enum:values})
+const tourFields:Record<string,Field>={
+    title:{type:'string',maxLength:40},
+    stops:{type:'array',minItems:2,maxItems:12,items:parameters({target:{type:'string',maxLength:100},intro:{type:'string',maxLength:200}})}
+}
+const savedTour=parameters({id:{type:'string',maxLength:40},...tourFields})
+export function validTour(value:unknown):value is SavedTour{return matches(savedTour,value)}
 export const skyTools=[
     tool('sky_state','读取当前视角、视场范围、选择、观测时间和倍速。未设置地点时不可推断当地可见性。'),
     tool('sky_cities','列出可离线定位的城市。'),
@@ -35,11 +42,13 @@ export const skyTools=[
     tool('sky_read','按精确 id 读取本地百科简介、事实、关联目标和辨星提示。只读，不打开面板。',{id:{type:'string'}}),
     tool('sky_guides','按中英文名称查辨星图形，例如腰带三星、冬季大三角。传 * 列出最多 12 个可点亮图形。不改变视角。',{query:{type:'string'}}),
     tool('sky_guide','按 sky_guides 返回的条目 id 展开百科并点亮星群。只在用户要求展示或标记时调用。',{id:{type:'string'}}),
-    tool('sky_tour','开始逐站讲解。冬季大钻石或冬季六边形选 winter-hexagon，从北河三出发。五大行星选 planets。启动后等待用户点击下一站。',{route:choice('winter-hexagon','planets')}),
-    tool('sky_tour_custom','一次规划 2–12 个不同天体并停在第一站。按指定顺序给出路线标题、每站的恒星或日月行星精确名称或 id（target）和简短的纯文本讲解（intro）。只问知识时不调用。',{
-        title:{type:'string',maxLength:40},
-        stops:{type:'array',minItems:2,maxItems:12,items:parameters({target:{type:'string',maxLength:100},intro:{type:'string',maxLength:200}})}
+    tool('sky_tour','开始逐站讲解。冬季大钻石或冬季六边形选 winter-hexagon，从北河三出发。五大行星选 planets。已保存路线用 sky_tour_list 的 id。启动后等待用户点击下一站。',{route:{type:'string',maxLength:40}}),
+    tool('sky_tour_list','列出内置和本机已保存的游览，返回 id、标题和站数，不移动星图。'),
+    tool('sky_tour_read','按 sky_tour_list 返回的 id 读取完整路线和各站讲解，不移动星图。',{route:{type:'string',maxLength:40}}),
+    tool('sky_tour_batch','仅在明确要求制作并保存游览时调用。一次新增 1–20 条，不启动。id 用小写字母开头，只含小写字母、数字和连字符。标题和 id 唯一。每条编排 2–12 个不同目标，target 填恒星或日月行星的准确名称或 id，intro 填各站的纯文本讲解。整批校验，重复提交同一内容不会新增。',{
+        tours:{type:'array',minItems:1,maxItems:20,items:savedTour}
     }),
+    tool('sky_tour_custom','一次规划 2–12 个不同天体并停在第一站。按指定顺序给出路线标题、每站的恒星或日月行星精确名称或 id（target）和简短的纯文本讲解（intro）。只问知识时不调用。',tourFields),
     tool('sky_tour_step','仅在用户明确提出时前往下一站、上一站、重新居中或退出当前游览。',{action:choice('next','previous','recenter','exit')}),
     tool('sky_panel','打开应用面板。只有用户要求打开时使用。',{panel:choice('time','location','weather','starVerse','search','constellations','graphics','tools')}),
 
@@ -92,7 +101,7 @@ export function skyController(c:Controls){
         const schema=skyTools.find(t=>t.name===name)?.parameters
         if(!schema)return {error:'unknown_tool'}
         if(!matches(schema,args))return {error:'invalid_arguments'}
-        if(name==='sky_tour'||name==='sky_tour_custom'||name==='sky_tour_step'){
+        if(name.startsWith('sky_tour')){
             for(const feature of ['tour','search'])if(!c.enabled(feature))return {error:'feature_disabled',feature}
             return c.extra(name,args)
         }

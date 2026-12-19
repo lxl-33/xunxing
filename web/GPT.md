@@ -125,6 +125,46 @@ enabled = true
 
 游览动作返回 `tour`。其中 `index` 从 1 开始，`count` 为总站数，`overview` 表示是否在看全景。退出后 `tour` 为 `null`。用户可自行换站，追问时用 `sky_state` 读取最新的 `state.tour`。每次只按用户要求前进或后退一站。
 
+### 用 MCP 批量制作游览
+
+给已连接寻星的 AI 一句话就能开始制作。
+
+> 帮我做一组冬夜辨星游览，主题是冬季大三角、猎户的肩与脚、双子座的两兄弟。每条从最容易认的星开始，每站写一句辨认提示，再引向下一站。先查星表，最后用 sky_tour_batch 一次保存，暂时不要播放。
+
+AI 负责编排和撰写，寻星用本地星表核对目标。要在手机上保存，用 `--android` 连接正在前台运行的调试版。保存后，打开「工具 → 搜索天体」可直接选路线，也能输入标题筛选。在手机上对北落师门说「我要找冬季大三角之旅」可以离线打开同名路线。播放从第一站开始，点「下一站」继续。
+
+下面是一次 `sky_tour_batch` 调用的参数示例。
+
+```json
+{
+  "tours": [
+    {
+      "id": "winter-triangle",
+      "title": "冬季大三角之旅",
+      "stops": [
+        {"target": "天狼星", "intro": "先找夜空中最亮的恒星。把它记作三角形的第一个角。"},
+        {"target": "南河三", "intro": "从天狼星向北看，找到小犬座的南河三。还差一颗颜色偏红的星。"},
+        {"target": "参宿四", "intro": "猎户肩头的参宿四泛着橙红色。把它连回天狼星，冬季大三角就闭合了。"}
+      ]
+    },
+    {
+      "id": "orion-pair",
+      "title": "猎户的肩与脚",
+      "stops": [
+        {"target": "参宿四", "intro": "找到猎户腰带上排成一线的三颗星。先看腰带一侧的橙红色肩星。"},
+        {"target": "参宿七", "intro": "斜着越过腰带，就到了猎户脚边。对比刚才的肩星，参宿七的蓝白色显眼吗？"}
+      ]
+    }
+  ]
+}
+```
+
+- 每批 1–20 条，本机最多保存 128 条。每条的 `id` 由小写字母开头，只用小写字母、数字和连字符，最长 40 字符。标题、目标和讲解的长度限制与 `sky_tour_custom` 相同。每条路线中同一颗星只能出现一次。
+- 成功时 `saved` 列出新增路线，原样重试的路线在 `unchanged` 中。不能覆盖既有 ID 或重用标题。失败时整批不写入。目标错误会给出 `route`、从 1 开始的 `stop` 和原始 `target`。可先用 `sky_search` 核实，改好后整批重试。
+- `sky_tour_list` 传 `{}` 查看目录。`sky_tour_read` 传 `{"route":"winter-triangle"}` 读回各站的标准 ID 和讲解。要播放时，给 `sky_tour` 传相同参数。保存、列出和读回都不会打断当前游览。
+- 桌面 MCP 和桌面离线控制台共用 `$XDG_DATA_HOME/xunxing/tours.json`，未设置时使用 `~/.local/share/xunxing/tours.json`。手机和普通浏览器各自在本地保存，不会自动同步。跨设备复制时，将读回的自制路线 `itinerary` 放进目标端的 `tours` 数组。若另一会话已更新目录，重启当前 MCP 后重试。
+- 开启 `features.tour`、`features.search` 和 `features.skyTools`。将 `features.tour.allowBatch` 设为 `false` 可禁止批量写入，已保存的路线仍能观看。
+
 ## 通过 MCP 控制整张星图
 
 已安装上文 Playwright Core 的电脑可使用 [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)。手机打开寻星调试版、允许 ADB，客户端启动命令用 node，参数为仓库中 scripts/sky-mcp.cjs 的绝对路径和 --android。多台设备时在客户端环境设置 ANDROID_SERIAL。不传 --android 则打开独立 Chrome 星图。MCP 客户端自己负责模型，无需配置本机模型密钥。服务仅用标准输入输出，支持 initialize、ping、tools/list、tools/call。仅将它提供给信任的客户端。

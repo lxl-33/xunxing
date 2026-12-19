@@ -8,7 +8,6 @@ import { traditionalNames } from './star-names.js';
 import { starFade, zoomLimit, zoomStars } from './zoom-stars.js';
 import { skyController } from './sky-tools.js';
 import { skyTour } from './tour.js';
-import { findTours } from './tour-routes.js';
 import { objectDetails } from './details.js';
 import { musicPicker } from './music.js';
 import { galaxyLayer, loadGalaxy } from "./galaxy.js";
@@ -368,13 +367,13 @@ async function start() {
     const picker = speedPicker(clock, msg);
     bindEditor('speed', el('speed-editor'), 'speed-custom', picker.prepare);
     bindEditor('search', searchEditor, 'query', () => {
-        if (tour && !field('query').value)
+        if (tour)
             void updateSearchResults();
     });
     const chatAvailable = enabled('aiChat') && enabled('skyTools') && bridge?.supportsChat?.();
     if (chatAvailable) {
         bindEditor('ai-chat', el('chat-editor'));
-        setupChat(msg, config.features.aiChat.historyTurns);
+        setupChat(msg, config.features.aiChat.historyTurns, title => tour?.byTitle(title));
     }
     let hasSite = false;
     const coordinateText = (axis) => hasSite ? site[axis].toFixed(4) : '';
@@ -674,7 +673,11 @@ async function start() {
         dirty = true;
     }
     if (enabled('tour') && enabled('search')) {
-        tour = skyTour({ objects, name: title, zh: locale.tag.startsWith('zh'), focus: (star, field) => {
+        tour = await skyTour({ objects, name: title, zh: locale.tag.startsWith('zh'),
+            allowBatch: config.features.tour.allowBatch !== false,
+            changed: () => { if (searchEditor.open)
+                void updateSearchResults(); },
+            focus: (star, field) => {
                 cancelTap();
                 selectTarget(star, 'tour');
                 if (motion && enabled('zoom')) {
@@ -685,7 +688,8 @@ async function start() {
             }, leave: () => {
                 stopMotion();
                 updateVisibility();
-            } });
+            }
+        });
     }
     let revision = 0, submitRevision = -1;
     searchEditor.addEventListener('close', () => { submitRevision = -1; });
@@ -702,7 +706,7 @@ async function start() {
             return;
         results.replaceChildren();
         if (tour)
-            for (const match of findTours(q.trim() || msg.tourName, locale.tag.startsWith('zh'))) {
+            for (const match of tour.find(q.trim())) {
                 const b = document.createElement('button');
                 b.className = 'tour-result';
                 b.textContent = msg.tourName + ' · ' + match.title + ' (' + match.count + ')';

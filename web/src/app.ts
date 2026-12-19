@@ -8,7 +8,6 @@ import {traditionalNames} from './star-names.js'
 import {starFade,zoomLimit,zoomStars} from './zoom-stars.js'
 import {skyController} from './sky-tools.js'
 import {skyTour} from './tour.js'
-import {findTours} from './tour-routes.js'
 import {objectDetails} from './details.js'
 import {musicPicker} from './music.js'
 import {galaxyLayer,loadGalaxy} from "./galaxy.js"
@@ -236,7 +235,7 @@ async function start() {
     }
     let lineStars=lines||centerLines
     let focusedStars:Set<string>|undefined
-    let tour:ReturnType<typeof skyTour>|undefined
+    let tour:Awaited<ReturnType<typeof skyTour>>|undefined
     const highlighted=(s:Star)=>tour?.highlights.has(s[0])
     const included=(s:Star,threshold:number)=>highlighted(s) || s[3]<=threshold || (lineStars && (focusedStars??constellationStars).has(s[0]))
     const visible=(s:Star)=>included(s,currentLimit())
@@ -346,12 +345,12 @@ async function start() {
     const picker=speedPicker(clock,msg)
     bindEditor('speed',el<HTMLDialogElement>('speed-editor'),'speed-custom',picker.prepare)
     bindEditor('search',searchEditor,'query',()=>{
-        if(tour&&!field('query').value)void updateSearchResults()
+        if(tour)void updateSearchResults()
     })
     const chatAvailable=enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()
     if(chatAvailable){
         bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'))
-        setupChat(msg,config.features.aiChat.historyTurns)
+        setupChat(msg,config.features.aiChat.historyTurns,title=>tour?.byTitle(title))
     }
     let hasSite=false
     const coordinateText=(axis:keyof Site)=>hasSite?site[axis].toFixed(4):''
@@ -602,18 +601,22 @@ async function start() {
         dirty=true
     }
     if(enabled('tour')&&enabled('search')){
-        tour=skyTour({objects,name:title,zh:locale.tag.startsWith('zh'),focus:(star,field)=>{
-            cancelTap()
-            selectTarget(star,'tour')
-            if(motion&&enabled('zoom')){
-                motion.fromFov=fov
-                motion.toFov=clamp(field,config.view.minFov,config.view.maxFov)
+        tour=await skyTour({objects,name:title,zh:locale.tag.startsWith('zh'),
+            allowBatch:config.features.tour.allowBatch!==false,
+            changed:()=>{if(searchEditor.open)void updateSearchResults()},
+            focus:(star,field)=>{
+                cancelTap()
+                selectTarget(star,'tour')
+                if(motion&&enabled('zoom')){
+                    motion.fromFov=fov
+                    motion.toFov=clamp(field,config.view.minFov,config.view.maxFov)
+                }
+                updateVisibility()
+            },leave:()=>{
+                stopMotion()
+                updateVisibility()
             }
-            updateVisibility()
-        },leave:()=>{
-            stopMotion()
-            updateVisibility()
-        }})
+        })
     }
     let revision=0,submitRevision=-1
     searchEditor.addEventListener('close',()=>{submitRevision=-1})
@@ -626,7 +629,7 @@ async function start() {
         const matches=Array.isArray(found)?found:await found
         if(current!==revision||field('query').value!==q)return
         results.replaceChildren()
-        if(tour)for(const match of findTours(q.trim()||msg.tourName,locale.tag.startsWith('zh'))){
+        if(tour)for(const match of tour.find(q.trim())){
             const b=document.createElement('button')
             b.className='tour-result'
             b.textContent=msg.tourName+' · '+match.title+' ('+match.count+')'

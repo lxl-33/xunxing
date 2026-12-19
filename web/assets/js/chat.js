@@ -25,7 +25,7 @@ function request(body) {
         }
     });
 }
-export function setupChat(msg, historyTurns) {
+export function setupChat(msg, historyTurns, savedTour) {
     const history = new ChatHistory(historyTurns);
     const reset = document.getElementById('chat-reset');
     const form = document.querySelector('#chat-form');
@@ -36,7 +36,7 @@ export function setupChat(msg, historyTurns) {
     input.setAttribute('aria-label', msg.aiChat);
     async function ask(prompt) {
         const turn = history.begin(prompt);
-        const route = tourCommand(prompt);
+        const route = tourCommand(prompt, savedTour);
         if (route && window.fieldSkyTool) {
             const result = await window.fieldSkyTool('sky_tour', { route });
             if (!result.tour)

@@ -1,7 +1,6 @@
 import { clamp, rad } from './sky.js';
-import { itinerary } from './tour-routes.js';
+import { tourLibrary } from './tour-library.js';
 import { tourVoice } from './tour-voice.js';
-const normalize = (s) => s.toLowerCase().replace(/\s/g, '');
 const node = (id) => document.getElementById('tour' + id);
 const button = (id) => node(id);
 // Center on the stars' mean unit vector, independent of sky rotation.
@@ -14,7 +13,8 @@ function center(stops) {
     }
     return [Math.atan2(y, x) / rad, Math.atan2(z, Math.hypot(x, y)) / rad];
 }
-export function skyTour({ objects, name, zh, focus, leave }) {
+export async function skyTour({ objects, name, zh, allowBatch, changed, focus, leave }) {
+    const library = await tourLibrary(objects, zh, changed);
     const panel = node(''), heading = node('-name'), intro = node('-intro'), position = node('-position');
     const next = button('-next'), previous = button('-previous'), recenter = button('-recenter'), close = button('-close');
     const voice = tourVoice(button('-voice'), zh);
@@ -92,18 +92,10 @@ export function skyTour({ objects, name, zh, focus, leave }) {
     }
     // Validate the whole route before replacing a running tour or moving the sky.
     function start(plan) {
-        const stops = [];
-        for (const { target, intro } of plan.stops) {
-            const key = normalize(target);
-            const matches = objects.filter(s => [s[0], s[4], s[5], ...s[7] ?? []].some(n => normalize(n) === key));
-            if (matches.length !== 1)
-                return { error: matches.length ? 'ambiguous_target' : 'unknown_target', target };
-            const star = matches[0];
-            if (stops.some(s => s.star === star))
-                return { error: 'duplicate_target', target };
-            stops.push({ star, intro: intro.trim() });
-        }
-        active = { title: plan.title.trim(), overview: plan.overview, stops };
+        const result = library.resolve(plan);
+        if (!result.stops)
+            return { ...result, tour: undefined };
+        active = { title: plan.title.trim(), overview: plan.overview, stops: result.stops };
         for (const dialog of Array.from(document.querySelectorAll('dialog[open]')))
             dialog.close();
         for (const menu of Array.from(document.querySelectorAll('details.corner[open]')))
@@ -112,7 +104,10 @@ export function skyTour({ objects, name, zh, focus, leave }) {
         next.focus({ preventScroll: true });
         return { tour: status() };
     }
-    const launch = (route) => start(itinerary(route, zh));
+    function launch(route) {
+        const plan = library.get(route);
+        return plan ? start(plan) : { error: 'unknown_route', tour: undefined };
+    }
     function run(tool, args) {
         if (tool === 'sky_tour_step') {
             const result = step(String(args.action));
@@ -121,8 +116,17 @@ export function skyTour({ objects, name, zh, focus, leave }) {
             return result;
         }
         if (tool === 'sky_tour')
-            return launch(args.route);
-        return start({ title: String(args.title), stops: args.stops });
+            return launch(String(args.route));
+        if (tool === 'sky_tour_list')
+            return library.list();
+        if (tool === 'sky_tour_read')
+            return library.read(String(args.route));
+        if (tool === 'sky_tour_batch')
+            return allowBatch ? library.batch(args.tours)
+                : { error: 'feature_disabled', feature: 'tour.allowBatch' };
+        if (tool === 'sky_tour_custom')
+            return start({ title: String(args.title), stops: args.stops });
+        return { error: 'unknown_tool' };
     }
     close.title = zh ? '退出游览' : 'Exit tour';
     recenter.title = zh ? '重新居中' : 'Recenter';
@@ -221,5 +225,5 @@ export function skyTour({ objects, name, zh, focus, leave }) {
         }
         ctx.restore();
     }
-    return { run, launch, status, exit, draw, update, highlights, get active() { return !!active; }, get overview() { return overview; } };
+    return { run, launch, find: library.find, byTitle: library.byTitle, status, exit, draw, update, highlights, get active() { return !!active; }, get overview() { return overview; } };
 }

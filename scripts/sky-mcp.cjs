@@ -48,5 +48,5 @@ async function serve(open){
         }
     }finally{await session?.close()}
 }
-if(require.main===module)serve(process.argv.includes('--android')?android:()=>desktop(process.argv.includes('--headless')))
+if(require.main===module)serve(process.argv.includes('--android')?android:()=>desktop(process.argv.includes('--headless'),true))
     .catch(error=>{console.error(error.message);process.exitCode=1})

@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+tourBatch = "features.tour.allowBatch 默认开启。开启游览、搜索和 skyTools 后，MCP 用 sky_tour_batch 每批保存 1–20 条，每条 2–12 站。按标题搜索或用 sky_tour_list 列出，sky_tour_read 读取讲解，sky_tour 启动。关闭 allowBatch 只禁止新增。电脑和手机分别保存。"
 tour = "开启 features.tour 和 features.search 后，搜索「星际游览」「冬季大钻石」或「五大行星」即可离线逐站观看。调试版也可以对北落师门说「我要找冬季大钻石」，或连接 AI 后请它按指定顺序讲解 2–12 颗恒星或日月行星。sky_tour 启动内置路线，sky_tour_custom 自定，sky_tour_step 换站或退出，AI 工具另需 skyTools。朗读取决于设备离线语音。"
 sakuraTown = "Kitty 默认搭配樱花小镇。可在 interface.terrainByStyle 修改 kitty 对应的地景，删除该行可取消搭配。"
 themeTerrain = "interface.followTerrain 默认开启。可在 interface.terrainByStyle 为不同界面风格指定地景，例如 prince = 'sahara'。切换到未配置地景的主题会恢复上次手选地景。在有对应地景的主题下手选会暂停跟随，可到工具中重新打开「地景随主题」。不改变地景显隐或观测地点。"
@@ -179,6 +180,7 @@ description = "仅提供页面内受限动作，不监听网络端口。关闭�
 
 [features.tour]
 enabled = true
+allowBatch = true
 description = "星际游览。停在当前天体，点下一站继续，冬季大钻石末站可看六星全景。"
 
 [features.search]
