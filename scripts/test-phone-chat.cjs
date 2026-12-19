@@ -126,7 +126,7 @@ async function test(){
                 await openAI()
                 assert.equal(await page.locator('#chat-title').innerText(),'北落师门')
                 assert.equal(await page.locator('#chat-intro p').innerText(),'孤悬南天，独自明亮。')
-                assert.match(await page.locator('#chat-intro small').innerText(),/模型/)
+                assert.equal(await page.locator('#chat-intro small').count(),0)
                 assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),'带我找你')
                 assert.equal(await page.evaluate(()=>window.calls.length),0)
                 if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/fomalhaut-intro.png'})
@@ -163,7 +163,21 @@ async function test(){
                 assert.equal(await page.locator('#chat-log li').count(),2)
                 assert.equal(await page.locator('#chat-log strong').first().textContent(),'天狼星')
                 assert.equal(await page.locator('#chat-log em').textContent(),'8.6 光年')
-                for(const selector of ['#chat-editor','#chat-log .question','#chat-input']){
+                const surfaces=await page.evaluate(()=>{
+                    const root=document.documentElement,initial=root.dataset.ui
+                    return ['mist','kitty','prince'].map(theme=>{
+                        root.dataset.ui=theme
+                        const style=selector=>getComputedStyle(document.querySelector(selector))
+                        const panel=style('#chat-editor').backgroundColor
+                        const text=['#chat-editor','#chat-log .question','#chat-log .answer','#chat-input','#chat-reset']
+                        if(text.some(selector=>style(selector).textShadow!=='none'))throw Error('Text shadow in '+theme)
+                        if(style('#chat-log .answer').color!==style('body').color)throw Error('Wrong text color in '+theme)
+                        root.dataset.ui=initial
+                        return panel
+                    })
+                })
+                assert.equal(new Set(surfaces).size,3)
+                for(const selector of ['#chat-log .question','#chat-input']){
                     assert.equal(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
                 }
                 assert.ok(await page.locator('#chat-log').evaluate(log=>log.lastElementChild.getBoundingClientRect().top<=log.getBoundingClientRect().top+1))
