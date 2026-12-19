@@ -75,17 +75,17 @@ async function test(){
         const counts=[]
         for(const fov of [64,32,16,8,64]){
             await run('sky_zoom',{fov})
-            await page.waitForFunction(f=>document.querySelector('#limit-value').textContent.endsWith(f),Math.min(9,zoomLimit(3,fov,64)).toFixed(1),{timeout:5000})
-            if(fov===16)await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('faint.bin')),null,{timeout:5000})
+            await page.waitForFunction(f=>document.querySelector('#limit-value').textContent.endsWith(f),Math.min(9,zoomLimit(3,fov,56)).toFixed(1),{timeout:5000})
+            if(fov===8)await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('faint.bin')),null,{timeout:5000})
             await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
             const loads=await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('faint.bin')).length)
-            assert.equal(loads,counts.length>=2?1:0)
+            assert.equal(loads,counts.length>=3?1:0)
             counts.push(await page.evaluate(()=>window.count))
             await page.screenshot({path:'build/stars-'+fov+'.png'})
         }
         console.log('Star counts for 64°, 32°, 16°, 8°, 64°:',counts)
         assert.equal(counts[0],counts[4])
-        assert.ok(counts[1]<2*counts[0]&&counts[2]<4*counts[0])
+        assert.ok(counts[1]<1.5*counts[0]&&counts[2]<2.3*counts[0])
         assert.ok(counts[3]>counts[2]&&counts[2]>counts[1]&&counts[1]>counts[0])
         assert.deepEqual(errors,[])
     }finally{await close()}

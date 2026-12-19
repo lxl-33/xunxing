@@ -60,8 +60,8 @@ export async function loadConfig():Promise<Config>{
         c.features.zoom.wheelGain??=.0008
     }
     if(!c.guide?.zoomStars&&!c.features.zoomStars){
-        c.features.zoomStars={enabled:true,startFov:64,file:'sky/faint.bin'}
-        ;(c.guide??={}).zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 64 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
+        c.features.zoomStars={enabled:true,startFov:56,file:'sky/faint.bin'}
+        ;(c.guide??={}).zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
     }
     if(!c.guide?.aiChat&&!c.features.aiChat){
         c.features.aiChat={enabled:true}

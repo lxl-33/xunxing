@@ -227,7 +227,7 @@ async function start() {
     let limit = rangeInput(magnitude, config.magnitude, null);
     const zoomOptions = config.features.zoomStars;
     const magnitudeRate = clamp(zoomOptions?.magnitudesPerDoubling ?? 1.55, 1, 3);
-    const startFov = enabled('zoomStars') ? clamp(zoomOptions.startFov ?? 64, 1, 180) : 0;
+    const startFov = enabled('zoomStars') ? clamp(zoomOptions.startFov ?? 56, 1, 180) : 0;
     const faint = startFov && zoomOptions.file ? zoomStars(zoomOptions.file, () => { dirty = true; }) : null;
     const findGaia = enabled('search') && zoomOptions?.searchById !== false ? faint?.find : undefined;
     const currentLimit = () => startFov ? zoomLimit(limit, fov, startFov, magnitudeRate) : limit;
