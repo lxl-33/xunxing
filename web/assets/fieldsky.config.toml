@@ -227,6 +227,8 @@ description = "依次控制搜索后打开、插画、实时方位、关联跳�
 enabled = true
 historyTurns = 10
 sendSuggestion = true
+# 运行 python3 scripts/chat-picker.py 编辑默认问句库。保存后刷新网页或重新打包。留空使用内置问句。
+prompts = "chat-prompts.json"
 description = "与北落师门对话，通过电脑本地服务操作星图。输入「带我找你」可让她定位同名恒星。"
 
 [features.skyTools]

@@ -25,7 +25,7 @@ function request(body) {
         }
     });
 }
-export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true) {
+export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, prompts = 'chat-prompts.json') {
     const history = new ChatHistory(historyTurns);
     const reset = document.getElementById('chat-reset');
     const form = document.querySelector('#chat-form');
@@ -34,9 +34,22 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true) {
     const log = document.getElementById('chat-log');
     let persona;
     let hint = msg.chatHint;
-    const suggestions = [msg.chatBright, msg.chatBelt, msg.chatMoonrise, msg.chatStory, msg.chatTwinkle, msg.chatSaturn];
+    let openings = { chat: msg.chatHint, fox: msg.foxHint, cat: msg.catHint };
+    let suggestions = [msg.chatBright, msg.chatBelt, msg.chatMoonrise, msg.chatStory, msg.chatTwinkle, msg.chatSaturn];
     let index = 0;
     input.required = !sendSuggestion;
+    if (prompts)
+        void fetch(prompts).then(r => r.json()).then(data => {
+            const list = data[document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'];
+            if (!Array.isArray(list?.questions) || !list.questions.length ||
+                ![list.chat, list.fox, list.cat, ...list.questions].every(s => typeof s === 'string' && s.trim()))
+                return;
+            openings = list;
+            suggestions = list.questions;
+            hint = openings[persona === 'fox' || persona === 'cat' ? persona : 'chat'];
+            index %= suggestions.length + 1;
+            input.placeholder = index === 0 ? hint : suggestions[index - 1];
+        }).catch(() => { }); // Keep built-in prompts when the optional file is unavailable.
     async function ask(prompt) {
         const turn = history.begin(prompt);
         const route = tourCommand(prompt, savedTour);
@@ -136,7 +149,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true) {
         const key = choice === 'fox' || choice === 'cat' ? choice : 'chat';
         const name = msg[`${key}Name`];
         const label = key === 'chat' ? msg.aiChat : msg[`${key}Label`];
-        hint = msg[`${key}Hint`];
+        hint = openings[key];
         for (const node of document.querySelectorAll('[data-text="chatName"]'))
             node.textContent = name;
         document.querySelector('#chat-intro p').textContent = msg[`${key}Motto`];

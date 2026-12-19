@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 推荐语 · 寻星</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#a1e4cf;--muted:#a4b7c9;--line:#2b4054}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,#17334a,transparent 62%),#09121d;color:#eef4fa;font:15px/1.6 system-ui;min-height:100vh}
+main{max-width:960px;margin:auto;padding:6vh 24px}
+header,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:normal 32px serif;letter-spacing:.1em;margin:0 auto 0 0}
+h2{font-size:17px;margin:0 0 14px;font-weight:500}p,small,output{color:var(--muted);font-size:14px}
+section{display:grid;grid-template-columns:1fr 1.22fr;gap:18px;margin:26px 0}
+article{background:#101e2be6;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+button,select,input,textarea{font:inherit;border:1px solid #354e63;border-radius:9px;color:inherit;background:#0a1622;padding:9px 12px;max-width:100%}
+button,select{cursor:pointer}button:hover,input:focus,textarea:focus,select:focus{outline:1px solid var(--mint)}
+button:disabled{opacity:.5;cursor:default}#save{background:var(--mint);color:#09282a;font-weight:600;padding-inline:24px}
+label{display:block;color:var(--muted);margin:12px 0 0}input,textarea{width:100%;margin-top:6px;color:#f2f7fa}
+textarea{resize:vertical;line-height:2;min-height:246px}
+nav{justify-content:space-between}nav h2{margin:0}#preview{margin:16px 0 0;min-height:58px;border-top:1px solid var(--line);padding-top:16px;font:21px/1.6 serif;color:var(--mint);overflow-wrap:anywhere}
+footer{margin-top:20px}output{flex:1}#count{color:var(--mint)}
+@media(max-width:700px){section{grid-template-columns:1fr}main{padding:24px 14px}article{padding:16px}h1{font-size:26px}}
+</style>
+<main>
+<header><h1>AI 推荐语</h1><select id="lang" aria-label="编辑语言" disabled><option value="zh">中文</option><option value="en">English</option></select></header>
+<p>写下你想问的话。聊天时，留空点发送就会发出当前这句。</p>
+<section>
+<article><h2>角色开场</h2>
+<label>北落师门<input id="chat" maxlength="200" disabled></label>
+<label>狐狸<input id="fox" maxlength="200" disabled></label>
+<label>猫<input id="cat" maxlength="200" disabled></label></article>
+<article><nav><h2>轮换推荐</h2><small id="count"></small></nav>
+<label>每行一句，按行轮换。可直接粘贴多行。
+<textarea id="questions" rows="7" disabled></textarea></label></article>
+</section>
+<article><nav><h2>试读</h2><select id="role" aria-label="预览角色"><option value="chat">北落师门</option><option value="fox">狐狸</option><option value="cat">猫</option></select><button id="next">下一句 →</button></nav>
+<div id="preview" aria-live="polite"></div></article>
+<footer><output id="status">正在读取…</output><button id="save" disabled>保存到寻星</button></footer>
+<p>保存后刷新星图网页即可使用。安卓端需重新打包安装。</p>
+</main>
+<script>
+const el=id=>document.getElementById(id), keys=['chat','fox','cat'], fields=[...keys,'questions']
+let data,lang='zh',index=0,dirty=false
+const rows=()=>el('questions').value.split('\n').map(s=>s.trim()).filter(Boolean)
+function draw(){
+ const list=[el(el('role').value).value.trim(),...rows()]
+ index%=list.length
+ el('count').textContent=(list.length-1)+' / 200 句'
+ el('preview').textContent=list[index]||'请写一句开场白'
+}
+function load(){
+ for(const k of keys)el(k).value=data[lang][k]
+ el('questions').value=data[lang].questions.join('\n')
+ index=0;draw()
+}
+function collect(){
+ data[lang]={questions:rows()}
+ for(const k of keys)data[lang][k]=el(k).value.trim()
+}
+for(const id of fields)el(id).oninput=()=>{
+ dirty=true;el('status').textContent='尚未保存';el('save').disabled=false
+ if(id!=='questions')el('role').value=id
+ index=id==='questions'?rows().length:0;draw()
+}
+el('lang').onchange=e=>{collect();lang=e.target.value;load()}
+el('role').onchange=()=>{index=0;draw()}
+el('next').onclick=()=>{index++;draw()}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+el('save').onclick=async()=>{
+ collect()
+ for(const [code,d] of Object.entries(data)){
+  if(!d.questions.length||d.questions.length>200||[...keys.map(k=>d[k]),...d.questions].some(s=>!s||s.length>200)){
+   lang=el('lang').value=code;load()
+   el('status').textContent='请填好三句开场和 1–200 句推荐，每句最多 200 字。';return
+  }
+ }
+ const body=JSON.stringify(data)
+ el('save').disabled=true
+ try{
+  const r=await fetch('/apply',{method:'POST',headers:{'Content-Type':'application/json'},body})
+  if(!r.ok)throw Error()
+  collect()
+  dirty=JSON.stringify(data)!==body
+  el('save').disabled=!dirty
+  el('status').textContent=dirty?'还有改动未保存':'已保存到寻星'
+ }catch{el('status').textContent='保存失败，请检查本地服务。';el('save').disabled=false}
+}
+fetch('/prompts').then(r=>r.json()).then(d=>{
+ data=d;load();for(const k of [...fields,'lang'])el(k).disabled=false
+ el('status').textContent='已读取当前推荐语'
+}).catch(()=>el('status').textContent='无法读取推荐语，请检查本地服务。')
+</script>
+</html>

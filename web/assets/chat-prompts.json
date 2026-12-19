@@ -1,0 +1,28 @@
+{
+  "en": {
+    "chat": "Which southern light is yours?",
+    "fox": "Fox, where’s your tail hiding?",
+    "cat": "Cat, what caught your eye?",
+    "questions": [
+      "Give me a star riddle tonight",
+      "Where does Orion’s Belt point?",
+      "Take me to the next moonrise",
+      "Why do Shen and Shang miss each other?",
+      "Show me light older than Grandpa",
+      "Would Saturn float in an ocean?"
+    ]
+  },
+  "zh": {
+    "chat": "你住在南天的哪一盏灯里？",
+    "fox": "狐狸，你把尾巴藏在哪片星空？",
+    "cat": "猫，你趴在窗台上盯着哪颗星？",
+    "questions": [
+      "挑颗今晚的星，给我出道谜",
+      "顺着猎户腰带，能走到哪颗星？",
+      "把时间拨到下次月出，陪我看",
+      "带我看看参和商为何难相见",
+      "哪颗星的光比我爷爷还老？",
+      "如果土星掉进海里，会浮起来吗？"
+    ]
+  }
+}

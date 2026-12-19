@@ -4,6 +4,7 @@ const fs=require('node:fs')
 const {conversation}=require('./sky-model.cjs')
 
 async function test(){
+    const opening=JSON.parse(fs.readFileSync('web/assets/chat-prompts.json','utf8')).zh.chat
     const browser=await chromium.launch({channel:'chrome'})
     try{
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
@@ -127,7 +128,7 @@ async function test(){
                 assert.equal(await page.locator('#chat-title').innerText(),'北落师门')
                 assert.equal(await page.locator('#chat-intro p').innerText(),'孤悬南天，独自明亮。')
                 assert.equal(await page.locator('#chat-intro small').count(),0)
-                assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),'你住在南天的哪一盏灯里？')
+                assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),opening)
                 assert.equal(await page.evaluate(()=>window.calls.length),0)
                 if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/fomalhaut-intro.png'})
                 await page.click('#chat-close')
@@ -192,7 +193,7 @@ async function test(){
                 await page.click('#chat-reset')
                 assert.equal(await page.locator('#chat-log article').count(),0)
                 assert.equal(await page.locator('#chat-intro').isVisible(),true)
-                assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),'你住在南天的哪一盏灯里？')
+                assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),opening)
                 await submit('怎么找到天狼星？')
                 assert.equal(await page.evaluate(()=>window.calls.at(-1).history),undefined)
                 await page.click('#chat-close')
