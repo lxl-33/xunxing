@@ -299,7 +299,6 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
     background:radial-gradient(ellipse at 78% 0%,var(--glint),transparent 58%),linear-gradient(120deg,#13273aaf,#081421cc),var(--surface);
     backdrop-filter:blur(var(--glass-blur));box-shadow:0 -10px 48px #0004;
 }
-#object-details[data-level="2"]{max-height:calc(95dvh - env(safe-area-inset-top))}
 #object-details header{position:relative;flex:none;padding:24px 40px 12px 0;touch-action:none;user-select:none;cursor:pointer}
 #object-details .grip{position:absolute;inset:0 0 auto;width:100%;min-height:23px;padding:0;touch-action:none}
 .grip:after{content:'';display:block;margin:auto;width:37px;height:4px;border-radius:3px;background:#acc6d269}
@@ -343,8 +342,43 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
     #object-details header{padding-top:20px;padding-bottom:6px}
     #object-details footer{padding-top:6px}
 }
-#object-details[data-level="2"]:has(.chapters:not([hidden])){height:min(86dvh,840px)}
-#object-details[data-level="2"] .reading{flex:1}
+/* The reader occupies the whole viewport. Only its text column is width-limited. */
+main:has(>#object-details[data-level="2"]:not([hidden]))>:not(#object-details,dialog){visibility:hidden}
+:root main #object-details[data-level="2"]:not([hidden]){
+    --page-bg:#081421;--gutter:max(20px,(100% - 660px)/2);
+    inset:0;transform:none;width:100%;height:100%;max-height:none;z-index:8;
+    padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) 0 max(var(--gutter),env(safe-area-inset-left));
+    border:0;border-radius:0;box-shadow:none;backdrop-filter:none;
+    background:radial-gradient(ellipse 85% 290px at 80% 0,var(--glint),transparent),var(--page-bg)
+}
+:root[data-ui=atlas] main #object-details[data-level="2"]:not([hidden]){--page-bg:#211b16}
+:root[data-ui=scope] main #object-details[data-level="2"]:not([hidden]){--page-bg:#051620}
+#object-details[data-level="2"] footer{
+    order:-1;align-items:center;flex:none;gap:4px;padding:5px 0 0;margin-inline:-10px
+}
+#object-details[data-level="2"] footer button{
+    flex:none;border:0;padding-inline:10px;background:none;color:var(--muted);transition:none
+}
+#object-details[data-level="2"] footer button:last-child{
+    order:-1;display:flex;align-items:center;gap:7px;margin-right:auto;color:var(--guide-color)
+}
+#object-details[data-level="2"] footer button:last-child:before{
+    content:'';width:9px;height:9px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)
+}
+#object-details[data-level="2"] .dismiss{position:static;font-size:23px}
+#object-details[data-level="2"] header{
+    padding:12px 0 18px;cursor:default;touch-action:auto;user-select:text
+}
+#object-details[data-level="2"] h2{font:600 28px/1.4 var(--serif);overflow-wrap:anywhere}
+#object-details[data-level="2"] .portrait{margin-right:5px}
+#object-details[data-level="2"] .reading{
+    flex:1;min-height:0;padding:6px 0 calc(24px + env(safe-area-inset-bottom));overflow-wrap:anywhere
+}
+#object-details[data-level="2"] .reading em{white-space:normal}
+#object-details[data-level="2"] article p{font-size:15px;line-height:1.9}
+#object-details[data-level="2"] .story-panel>h3{font:600 20px/1.5 var(--serif)}
+#object-details[data-level="2"] .earth-event{padding-block:15px}
+#object-details[data-level="2"] .earth-event p{font-size:14px;line-height:1.75}
 .chapters{display:flex;gap:4px;border-block:1px solid var(--rim);margin-bottom:14px}
 .chapters button{flex:1;padding:6px 0;border-radius:0;font-size:14px;color:var(--muted);white-space:nowrap}
 .chapters button:nth-child(3){flex:1.4}
@@ -356,7 +390,9 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
 .story-panel blockquote{white-space:pre-line;background:linear-gradient(110deg,var(--glint),transparent);color:var(--guide-color);margin:14px 0 18px;border-left:2px solid currentColor;padding:14px 14px;font:500 18px/1.95 var(--serif)}
 .related:not(:empty){padding-top:18px}
 @media(max-height:480px){
-    #object-details[data-level="2"]{height:95dvh}
+    #object-details[data-level="2"] header{padding:2px 0 8px}
+    #object-details[data-level="2"] h2{font-size:21px;display:inline;margin-right:12px}
+    #object-details[data-level="2"] .portrait{display:none}
     .chapters{margin-bottom:4px}
     .chapters button{min-height:34px}
 }

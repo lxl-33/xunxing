@@ -96,10 +96,32 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         web.loadUrl(origin + "index.html")
     }
 
+    private var reading = false
+    private fun returnToCard() {
+        web.evaluateJavascript("window.dispatchEvent(new Event('fieldSkyDetailsBack'))", null)
+    }
+
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onBackPressed() {
+        if (reading) returnToCard() else super.onBackPressed()
+    }
+
+    @get:android.annotation.TargetApi(33)
+    private val readerBack by lazy { android.window.OnBackInvokedCallback { returnToCard() } }
+
     private val chatWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val chatDebug get() = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     inner class Bridge {
+        @JavascriptInterface fun setReading(active: Boolean) = runOnUiThread {
+            if (isDestroyed || reading == active) return@runOnUiThread
+            reading = active
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (active) onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, readerBack)
+                else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(readerBack)
+            }
+        }
         @JavascriptInterface fun supportsChat(): Boolean = chatDebug
         @JavascriptInterface fun chatStep(id: Int, body: String) {
             if (!chatDebug || body.length > 32768) return

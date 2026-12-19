@@ -111,7 +111,11 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         guide.textContent = (active ? (zh ? '收起标记' : 'Hide guide') : (zh ? '点亮' : 'Show')) + '  ·  ' + label;
         redraw();
     }
-    guide.onclick = () => highlight(active ? undefined : entries[current].guide);
+    guide.onclick = () => {
+        if (level === 2)
+            resize(1);
+        highlight(active ? undefined : entries[current].guide);
+    };
     function highlightGuide(id) {
         if (id !== current || sheet.hidden || guide.hidden || !has(id) || !entries[id]?.guide)
             return false;
@@ -182,7 +186,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         const when = yearLabel(year, zh);
         add(storyPanel, 'h3', zh ? '约 ' + when + ' · 星光出发时' : 'Around ' + when + ' · On Earth');
         const distance = Number((months / 12).toFixed(1));
-        add(storyPanel, 'p', zh ? '星光走了约 ' + distance + ' 年。距离有误差，出发年份仅供参考。' :
+        add(storyPanel, 'p', zh ? '星光走了约 ' + distance + ' 年，推算的年份可能有偏差。' :
             'Light travelled for about ' + distance + ' years. The estimated year depends on the distance measurement.');
         const rows = history ? annualEvents(history, year, zh) : [];
         if (!rows.length) {
@@ -246,32 +250,46 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
     const actions = add(sheet, 'footer');
     const center = add(actions, 'button', zh ? '居中观测' : 'Center');
     const more = add(actions, 'button');
+    const bridge = window.FieldSky;
     let current = '', level = 1;
+    window.addEventListener('fieldSkyDetailsBack', () => { if (level === 2)
+        resize(1); });
     function resize(next) {
+        const reading = next >= 2;
+        const wasReading = level === 2;
+        if (reading !== wasReading) {
+            bridge?.setReading?.(reading);
+            handle.hidden = reading;
+            if (reading)
+                actions.insertBefore(close, more);
+            else
+                head.append(close);
+        }
+        level = Math.min(2, next);
         if (next < 0) {
             sheet.hidden = true;
             current = '';
             highlight();
             return;
         }
-        level = Math.min(2, next);
         sheet.dataset.level = String(level);
         body.hidden = actions.hidden = level === 0;
         related.hidden = article.hidden = level !== 2;
         chapters.hidden = level !== 2 || !chapters.childElementCount;
         choose(0);
-        more.textContent = level === 2 ? (zh ? '收起详情  ↓' : 'Less  ↓') : (zh ? '查看详情  ↑' : 'Read more  ↑');
-        more.setAttribute('aria-expanded', String(level === 2));
-        body.scrollTop = 0;
+        more.textContent = reading ? (zh ? '返回' : 'Back') : (zh ? '查看详情  →' : 'Read more  →');
+        more.setAttribute('aria-expanded', String(reading));
+        if (reading || wasReading && level === 1)
+            more.focus({ preventScroll: true });
     }
     close.onclick = () => resize(-1);
     center.onclick = () => { resize(0); go(current); };
     more.onclick = () => resize(level === 2 ? 1 : 2);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden)
-        resize(-1); });
+        resize(level === 2 ? 1 : -1); });
     let start = 0;
     head.onpointerdown = e => {
-        if (e.target === close)
+        if (level === 2 || e.target === close)
             return;
         start = e.clientY;
         head.setPointerCapture(e.pointerId);
