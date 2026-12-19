@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 196">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#447481"/><stop offset=".12" stop-color="#284968"/>
+      <stop offset=".38" stop-color="#152b4a"/><stop offset="1" stop-color="#0a1834"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#ffdf83"/><stop offset=".48" stop-color="#e89a38"/><stop offset="1" stop-color="#b45b28"/>
+    </linearGradient>
+    <linearGradient id="coat"><stop stop-color="#266969"/><stop offset=".65" stop-color="#55a790"/><stop offset="1" stop-color="#a6c898"/></linearGradient>
+    <linearGradient id="fox" x2=".3" y2="1"><stop stop-color="#ffbd5e"/><stop offset="1" stop-color="#bd4b28"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffb856" stop-opacity=".36"/><stop offset="1" stop-color="#ffb856" stop-opacity="0"/></radialGradient>
+    <path id="spark" d="M0-6 1.7-1.6 6-2.1 2.6.9 3.7 5.4.1 2.9-4 5.2-2.6.9-6-2.2-1.4-1.5Z" fill="#ffda75" stroke="#ffedac" stroke-width=".65"/>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- B 612. Its sunlit rim sits just above the toolbar. -->
+    <ellipse cx="207" cy="99" rx="156" ry="80" fill="url(#glow)"/>
+    <path fill="url(#night)" d="M0 133Q193 46 400 133V196H0Z"/>
+    <path d="M0 133Q193 46 400 133" fill="none" stroke="#ffd881" stroke-width="2"/>
+    <path d="M0 136Q104 92 209 92Q296 92 400 135" fill="none" stroke="#dca555" stroke-width=".8"/>
+    <path d="M5 133Q76 100 137 97L120 100l38-4-46 10 18-7-39 5-24 9-38 11Zm206-42q81-1 151 29l-42-13-31-5 8 3-27-7-32-2Z" fill="#efbe69" opacity=".7"/>
+    <g fill="none" stroke="#73959a" opacity=".65">
+      <path d="M33 129q-12-2 8-10 23-8 24-4t-21 11m-7-1q6-7 22-8M116 111q18-5 28-3m106 5q32 0 33 7t-35-3m6-1q17 0 22 3m45-3q20 2 36 10"/>
+      <path d="m79 124 8-2m64-20 13-1m-58 14-5 1m204 4 6 2m-4-14 5 1m-89 6-3 1m-38-6-12 1"/>
+    </g>
+    <g fill="#ffda86">
+      <circle cx="78" cy="113" r="1.1"/><circle cx="66" cy="117" r=".7"/><circle cx="314" cy="110" r="1.2"/>
+      <circle cx="299" cy="112" r=".6"/><circle cx="164" cy="104" r="1"/><circle cx="235" cy="109" r=".8"/>
+    </g>
+    <!-- A rose beneath its bell jar. -->
+    <g transform="translate(121 96) rotate(-7)">
+      <path d="M-13 0v-21a13 13 0 1 1 26 0V0Z" fill="#b3eff8" fill-opacity=".13" stroke="#cde5da" stroke-width="1.1"/>
+      <circle cy="-36" r="2" fill="none" stroke="#ffe6a5"/>
+      <path d="M-10-10v-10q0-6 4-9" stroke="#f8fbdf" fill="none" stroke-width="1.4"/>
+      <path d="M0 0q-3-10 1-19" fill="none" stroke="#709a63" stroke-width="1.6"/>
+      <path d="M0-7q-8-1-8-8 6 2 8 8Zm0-4q1-6 8-6-2 6-8 6Z" fill="#83b97a" stroke="#253f46" stroke-width=".7"/>
+      <path d="M0-17q-6-1-6-10l3 2q3-6 6-1l4-1q-1 10-7 10" fill="#e34b40" stroke="#642636"/>
+      <path d="M-4-26q5 0 6 5m-6-3q5-4 8-1" fill="none" stroke="#ff9780" stroke-width="1.3"/>
+      <path d="M-15 0h30" stroke="#fed78c" stroke-width="2.8"/>
+    </g>
+    <!-- Seated figure, drawn from behind. -->
+    <g stroke="#253649" stroke-width="1.35">
+      <path d="M177 85q-3 7-10 8l-11 2q-4 4 8 4l23-3 7-8 13 4q11 6 9-1l-10-13Z" fill="#694337"/>
+      <path d="M177 58q-5 15-13 26l-7 6q-2 4 5 3l14-7 6-10m20-17q8 7 11 17l8 10q2 4-5 4l-13-9Z" fill="url(#coat)"/>
+      <path d="M162 89q-6-1-8 5 4 3 9-1m53-8q5-1 8 4-1 4-7 1" fill="#f9c582"/>
+      <path d="M177 58q12-8 25-1l2 21 8 12-13 5-10-2-15 2-7-3 11-17Z" fill="url(#coat)"/>
+      <path d="M175 82q11 6 29 0l-1-4q-15 4-27 0Z" fill="#a15b34"/>
+      <path d="M182 62q-1 9-3 14m12 9-3 8m13-29 1 11" fill="none" stroke="#20565c" stroke-width=".9"/>
+      <path d="M201 61q4 11 2 16m-27 12 6-5" fill="none" stroke="#e6cd7a" stroke-width="1.2"/>
+      <path d="M180 38q-9 2-4 9l8 5 1 7 11-1 1-6q12-4 8-17Z" fill="#f4b46d"/>
+      <path d="M176 44q-6-3-4-10l-6-1q6-3 6-8-4-1-5-6 5 3 12-1l-3-7 9 4q5-2 6-10l5 9q6 0 12-6l-3 10 10 2-7 6q6 6 3 10l-5-3q2 8-6 12l-1-5-6 9-2-5-7 5-1-6-4 4Z" fill="url(#light)"/>
+      <path d="M172 25q9 1 13-6m5 4q5 0 8-6m-23 18 5-4m7 10q6-4 7-10m4 6q4-5 4-10" fill="none" stroke="#da8628" stroke-width="1.5"/>
+      <path d="M174 24q8 0 12-7l5-7 2 7m6 3 6-6m-27 20 6-6" fill="none" stroke="#ffea93" stroke-width="2.5"/>
+      <!-- Windblown silk, with an inked fold at the knot. -->
+      <path d="M184 54C151 58 158 23 126 31S94 39 76 24Q85 44 111 45l-4 4C146 28 138 68 182 60Z" fill="#f6b537" stroke="#805027" stroke-width="1"/>
+      <path d="M179 58C146 54 153 27 127 34Q91 48 80 29Q96 44 123 32C154 19 150 51 179 54Z" fill="#ffe584" stroke="none"/>
+      <path d="M177 55Q153 71 139 54q7 15 24 13l15-8Z" fill="#e89727" stroke="#9b5a23" stroke-width=".8"/>
+      <path d="M177 52q12 4 24-2l3 7q-10 7-26 3Z" fill="#ffc745" stroke="#875322"/>
+      <path d="M180 54q11 4 21-2" fill="none" stroke="#ffe78c"/>
+    </g>
+    <!-- The fox and the white tip of its tail. -->
+    <g stroke="#493039" stroke-width="1.2">
+      <path d="M226 94q-5-14 5-21h10q8 11 8 22Z" fill="url(#fox)"/>
+      <path d="M227 79q-4-6-9-7l4-3-3-16q7 2 12 10l9 1 10-10-2 16 4 3-8 5-5-2-4 4Z" fill="#ec8538"/>
+      <path d="m219 53 3 12 4-6Zm31 1-6 8 5 1Z" fill="#613338"/>
+      <path d="M223 71q4 6 16 6l-6 5-7-4Z" fill="#ffefcb" stroke="none"/>
+      <path d="M233 93q11-8 24-3t23-6q-4 18-29 18-21-1-20-7Z" fill="url(#fox)"/>
+      <path d="M261 91q12 1 19-7-3 12-14 15l1-4-6 1 4-3Z" fill="#fff2d1" stroke="none"/>
+      <path d="M239 94q4-3 16-1" stroke="#ffc169" fill="none"/>
+    </g>
+    <use href="#spark" x="70" y="90"/><use href="#spark" x="304" y="68"/>
+    <use href="#spark" transform="translate(268 46) scale(.62)"/><use href="#spark" transform="translate(93 62) scale(.48)"/>
+  </g>
+</svg>

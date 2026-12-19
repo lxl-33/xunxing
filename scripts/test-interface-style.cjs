@@ -32,7 +32,7 @@ async function test(browser){
     const choose=key=>page.check('#interface-style input[value='+key+']')
     const capture=async name=>{
         if(process.env.STYLE_PREVIEW){
-            await page.waitForLoadState('networkidle')
+            await page.waitForTimeout(420)
             await page.evaluate(()=>document.fonts.ready)
             await page.screenshot({path:'build/skin/'+name+'.png'})
         }
@@ -44,7 +44,7 @@ async function test(browser){
     await open()
     assert.equal(await current(),'mist')
     await tools()
-    for(const key of ['mist','scope','frost','atlas','kitty']){
+    for(const key of ['mist','scope','frost','atlas','prince','kitty']){
         await choose(key)
         assert.equal(await current(),key)
         assert.ok(await page.isVisible('#interface-style'))
@@ -120,7 +120,7 @@ async function test(browser){
     assert.ok(await page.evaluate(()=>document.body.classList.contains('night')))
     await capture('red')
     assert.deepEqual(errors,[])
-    console.log('Five interface styles, persistence, fallback, English, small screen and rotation passed')
+    console.log('Six interface styles, persistence, fallback, English, small screen and rotation passed')
 }
 
 ;(async()=>{

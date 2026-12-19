@@ -1,0 +1,57 @@
+/* B 612 and its inhabitants are static toolbar artwork, outside the sky projection. */
+[data-ui=prince] body{
+    --accent:#ffda7e;--tint:#ffc85722;--muted:#afcce0;--rim:#efcf8e6b;--divider:#b3d9e42e;
+    --surface:rgba(13,33,62,calc(.5 + .5 * var(--glass-opacity)));color:#fff6d8
+}
+[data-ui=prince] main #home-dock{
+    border-radius:0;border:none;box-shadow:none;backdrop-filter:none;
+    background:linear-gradient(#193654,#0a1a35);border-block:1px solid var(--rim)
+}
+[data-ui=prince] main[data-icon-layout=bottom] #home-dock{
+    border:0;background:none
+}
+[data-ui=prince] main[data-icon-layout=bottom] #home-dock::before{
+    content:"";position:absolute;inset:-12px -100vw calc(-10px - env(safe-area-inset-bottom));
+    background:linear-gradient(transparent,#09172fdd 32px,#09172f)
+}
+@media(min-height:540px){
+    [data-ui=prince] main[data-icon-layout=bottom]:not(:has(.corner[open],#target-name:not(:empty),#status:not(:empty),#discovery:not([hidden]))) #home-dock::after{
+        content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+        width:min(100vw,460px,53dvh);aspect-ratio:400/196;
+        background:url("planet.svg") center bottom/contain no-repeat
+    }
+}
+[data-ui=prince] main :is(.corner summary.home-action,.shortcut.home-action){color:#ffebbc}
+[data-ui=prince] main .home-action svg{stroke:var(--accent);stroke-width:1.5}
+[data-ui=prince] main .home-action::after{font-family:var(--serif);font-weight:600}
+[data-ui=prince] main .corner[open] summary.home-action::before{
+    display:none
+}
+[data-ui=prince] .menu-frame,
+[data-ui=prince] :is(.editor:not(#chat-editor),#object-details,#discovery){
+    border-radius:0;border:1px solid var(--rim);background:linear-gradient(#173552,#0a1a34);
+    color:#fff6df;box-shadow:none
+}
+[data-ui=prince] .menu-frame :is(button,#dimmer)::before{background:var(--accent)}
+[data-ui=prince] .menu-frame button[aria-pressed]::after{
+    width:36px;height:20px;background:radial-gradient(circle at 10px 50%,#c1d4df 6px,transparent 7px),#405473
+}
+[data-ui=prince] .menu-frame button[aria-pressed=true]::after{
+    background:url("star.svg") right center/20px no-repeat,#876541
+}
+[data-ui=prince] :is(#brightness,#magnitude)::-webkit-slider-thumb{
+    width:20px;height:20px;margin-top:-8.5px;box-shadow:none;border-radius:0;
+    background:url("star.svg") center/contain no-repeat
+}
+[data-ui=prince] .editor-head h2{color:var(--accent)}
+[data-ui=prince] .editor-head h2::before{
+    content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-3px;
+    background:url("star.svg") center/contain no-repeat
+}
+[data-ui=prince] #object-details .grip::after{width:19px;height:19px;background:url("star.svg") center/contain no-repeat}
+@media(max-width:540px) and (min-height:560px){
+    [data-ui=prince] main[data-icon-layout=bottom] .menu-frame{
+        background:none;backdrop-filter:none;border:0;padding:8px 14px;
+        border-image:linear-gradient(#ffdc89 1px,#183858 2px,#0b1b35 86%) 0 fill / 0 / 0 50vw 18px
+    }
+}
