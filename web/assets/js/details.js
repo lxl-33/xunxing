@@ -1,4 +1,4 @@
-import { annualEvents, yearLabel } from './earth-history.js';
+import { annualEvents, eraStories, yearLabel } from './earth-history.js';
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
 export function lightJourney(ms, months, events) {
     const date = new Date(ms);
@@ -163,7 +163,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
                 if (!response.ok)
                     throw Error(historyPath);
                 const data = await response.json();
-                if (!data?.eclipses || !data.events || !data.physics)
+                if (!data?.events || data.periods !== undefined && !Array.isArray(data.periods))
                     throw Error('Invalid history');
                 history = data;
             }).catch(error => { failed = true; console.warn('History unavailable', error); }).then(() => {
@@ -176,7 +176,8 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         const key = year + '-' + String(journey.departure.getMonth() + 1).padStart(2, '0');
         const first = journey.nearby.find(e => e.date.startsWith(key)) ?? journey.nearby[0];
         const when = first ? monthFormat.format(journey.departure) : yearLabel(year, zh);
-        const headline = first?.[lang][0] ?? history?.events[year]?.[0]?.[lang][1];
+        const headline = first?.[lang][0] ?? history?.events[year]?.[0]?.[lang][1] ??
+            (history && eraStories(history, year, zh).length ? (zh ? '时代背景' : 'Life at the time') : '');
         earth.hidden = false;
         earth.textContent = (zh ? '星光出发约在 ' + when : 'Light left around ' + when) + (headline ? '  ·  ' + headline : '') + '  →';
         if (chapter === 4)
@@ -188,24 +189,34 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
         const distance = Number((months / 12).toFixed(1));
         add(storyPanel, 'p', zh ? '星光走了约 ' + distance + ' 年，推算的年份可能有偏差。' :
             'Light travelled for about ' + distance + ' years. The estimated year depends on the distance measurement.');
-        const rows = history ? annualEvents(history, year, zh) : [];
-        if (!rows.length) {
+        if (!history) {
             add(storyPanel, 'p', failed ? (zh ? '离线年表加载失败。' : 'The offline timeline could not be loaded.') :
-                !history && historyPath ? (zh ? '正在读取年表…' : 'Loading timeline…') :
-                    (zh ? '这一年还没有收录大事记。' : 'No events are stored for this year.'));
+                historyPath ? (zh ? '正在读取年表…' : 'Loading timeline…') :
+                    (zh ? '未启用离线年表。' : 'The offline timeline is disabled.'));
             return;
         }
-        for (const [date, title, text] of rows) {
+        const rows = annualEvents(history, year, zh);
+        const context = rows.length < 3 ? eraStories(history, year, zh) : [];
+        if (!rows.length && !context.length) {
+            add(storyPanel, 'p', zh ? '这一年还没有收录大事记。' : 'No events are stored for this year.');
+            return;
+        }
+        function render([date, title, text]) {
             const row = add(storyPanel, 'section', '', 'earth-event');
             add(row, 'span', date, 'event-date');
             add(row, 'h3', title);
             add(row, 'p', text);
         }
-        const other = (history?.events[year]?.length ?? 0) + Number(!!history?.physics[year]);
-        if (rows.length > other)
-            add(storyPanel, 'cite', zh ?
-                '日食据 NASA 五千年日食表推算' + (year <= 1582 ? '，早期日期采用儒略历。' : '。') :
-                'Eclipses from NASA’s Five Millennium Catalog' + (year <= 1582 ? ' (early dates use the Julian calendar).' : '.'));
+        const worldStart = history.events[year]?.findIndex(e => e.world);
+        rows.forEach((row, i) => {
+            if (i === worldStart)
+                add(storyPanel, 'small', zh ? '同年 · 世界' : 'Elsewhere that year', 'era-label');
+            render(row);
+        });
+        if (context.length) {
+            add(storyPanel, 'small', zh ? '时代背景 · 中国' : 'Historical context · China', 'era-label');
+            context.forEach(render);
+        }
     }
     function choose(index) {
         chapter = index;

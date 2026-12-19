@@ -48,6 +48,6 @@
 - 在 [星座标签](assets/constellation-labels.json) 或 [恒星目录](assets/catalog.json) 查找现有 ID。英文和中文使用同一 ID。设置 `accent`、`source`、`related`，可选 `image` 和 `guide`。关联项指向真实已收录对象。辨星线用至少两个真实 HIP 编号依次连接，只有闭合图形才设 `closed`。
 - `zh` 和 `en` 各含 `subtitle`、`intro`、`highlights`、`facts`、`sections`。高亮词按出现顺序逐字匹配。英文自然转述，诗词译写注明性质。避免把中文典故逐字硬译。
 - 当前 `stories[0]` 展示在神话，其余展示在各地星空。`poem` 包含 `quote`。每则有 `title`、`body`、`credit`，段落用 JSON 的 `\n\n` 分开。当前界面需要至少两则 stories 和 poem 才显示文化栏目。缺项时检查实际显示，必要时单独改进渲染逻辑。
-- 可选 `lightMonths` 和按日期排序的 `events`。每项写 `date`（YYYY-MM-DD）、`source`、`credit`、可选 `references` 和中英文各自的 `[标题, 短句]`。当前筛选出发月及相邻两个月。事件详情和来源保留在数据里，列表从简。缺少匹配的月度记录时，按同年查找离线年表。用 [NASA 日食目录](https://eclipse.gsfc.nasa.gov/5MCSE/5MCSEcatalog.txt) 和 [诺贝尔奖名单](https://api.nobelprize.org/v1/prize.json) 运行 `node scripts/earth-history.mjs 5MCSEcatalog.txt prize.json` 生成 `years.json`。脚本内的历史短讯附有原始出处。年表沿用天文学纪年，0 对应公元前 1 年，日食日期遵循 NASA 的历法。
+- 可选 `lightMonths` 和按日期排序的 `events`。每项写 `date`（YYYY-MM-DD）、`source`、`credit`、可选 `references` 和中英文各自的 `[标题, 短句]`。当前筛选出发月及相邻两个月。事件详情和来源保留在数据里，列表从简。缺少匹配的月度记录时，按同年查找离线年表。在 [中国史条目](../scripts/china-history.mjs) 和 [世界史条目](../scripts/earth-history.mjs) 核对原典、年月和中英文短讯，运行 `node scripts/earth-history.mjs` 重建 `years.json`。采用天文学纪年，0 对应公元前 1 年。中国史优先，公历日期写 MMDD，日不详写 00，年内时间不详写 0，古代月份保留原历。缺少当年记录时，可将确实涵盖该年的社会生活、文化或长期工程另列为「时代背景」，最多两则。不得挪用其他年份的事件，或批量填入日食、获奖人名单。
 - 运行 `node scripts/test-details.mjs`。现有用例主要覆盖猎户座和天狼星。新增对象时补测新 ID、中英文搜索、素材、星点、关联目标和适用的日期边界，别把样板特有的三星连线当成所有星座的要求。
 - 手机尺寸实测点选、搜索、切栏、滚动、辨星、跳转和夜视。查看有无截字、错位和遮挡。修改 TypeScript 后重新生成对应 JS。按仓库约定验证后单独提交，说明实测范围。按用户要求打包或安装。
