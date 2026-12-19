@@ -1,5 +1,5 @@
 // Run from the repository root with playwright-core and Chrome available.
-// Bake the two horizons once so opening the picker never allocates a WebGL context.
+// Bake the horizons once so opening the picker never allocates a WebGL context.
 const {chromium}=require('playwright-core')
 const {writeFileSync}=require('node:fs')
 
@@ -26,6 +26,7 @@ async function render(){
             const ctx=canvas.getContext('2d')
             const scenes={
                 yangtze:{az:178,alt:2,fov:36,lat:30,time:Date.UTC(2026,1,15,11),sun:{az:208,alt:-2.5},starlight:.06},
+                sahara:{az:180,alt:-2,fov:30,lat:24,time:Date.UTC(2026,5,21,12),sun:{az:257,alt:-4},starlight:.35},
                 cabin:{az:177,alt:1,fov:32,lat:23,time:Date.UTC(2026,3,15,16),sun:{az:330,alt:-15},starlight:.86},
             }
             const output={}
@@ -55,6 +56,7 @@ async function render(){
             return output
         })
         for(const [name,data] of Object.entries(previews)){
+            if(process.argv[2]&&process.argv[2]!==name)continue
             writeFileSync('web/assets/terrain/preview-'+name+'.webp',Buffer.from(data,'base64'))
         }
     }finally{await browser.close()}

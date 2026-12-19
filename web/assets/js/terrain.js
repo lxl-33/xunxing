@@ -1,6 +1,9 @@
 import { rad } from './sky.js';
 import { galacticAxes, galacticLight } from './galaxy.js';
 import { terrainLight } from './terrain-light.js';
+export function isTerrain(name) {
+    return name === 'yangtze' || name === 'cabin' || name === 'sahara';
+}
 export async function loadTerrain(name, galaxy) {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
@@ -29,6 +32,7 @@ export async function loadTerrain(name, galaxy) {
         uniform float focal;
         uniform bool equidistant;
         uniform bool skyPass;
+        uniform bool desert;
         ${terrainLight}
         ${galacticLight}
         void main(){
@@ -71,7 +75,12 @@ export async function loadTerrain(name, galaxy) {
                 vec3 mist=mix(zenith,horizon,exp(-2.5*max(altitude,0.)))+sunset*.13;
                 color=mix(color,mist*exposure,air);
             }
-            if(river){
+            if(desert){
+                // Keep a little reflected sky light on the lee slopes at night.
+                vec3 night=vec3(.04,.063,.14)+base*vec3(.25,.23,.22);
+                night+=vec3(.19,.12,.045)*smoothstep(.65,1.,base.r);
+                color=mix(night*exposure,color,max(daylight,twilight));
+            }else if(river){
                 float water=waterAt(st);
                 if(water>.001){
                     // Suppress the baked rose tint outside twilight.
@@ -115,7 +124,7 @@ export async function loadTerrain(name, galaxy) {
     }
     let lastGround = '', lastSky = '', lastFrame;
     let panorama = null;
-    // Both panoramas share a projection. Keep rendering the current one while
+    // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next) {
         const image = new Image();
@@ -140,6 +149,7 @@ export async function loadTerrain(name, galaxy) {
         gl.deleteTexture(panorama);
         panorama = replacement;
         gl.uniform1i(uniform('river'), Number(next === 'yangtze'));
+        gl.uniform1i(uniform('desert'), Number(next === 'sahara'));
         lastGround = lastSky = '';
     }
     await changeTerrain(name);

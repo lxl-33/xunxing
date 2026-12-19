@@ -1,5 +1,5 @@
 const english = {
-    interfaceStyle: 'Interface style', mist: 'Mist', scope: 'Scope', atlas: 'Atlas', frost: 'Frost', prince: 'Prince', skyTint: 'Match sky to theme',
+    interfaceStyle: 'Interface style', mist: 'Mist', scope: 'Scope', atlas: 'Atlas', frost: 'Frost', prince: 'Prince', skyTint: 'Match sky to theme', followTerrain: 'Match landscape to theme',
     dockToggle: 'Auto arrange', dockFree: 'Free layout', dockBottom: 'Bottom row', dockTop: 'Top row', dockLeft: 'Left column', dockRight: 'Right column', aiChat: 'Chat with Fomalhaut (AI)', chatName: 'Fomalhaut', chatMotto: 'Alone in the southern sky, I shine.',
     chatSend: 'Send', chatThinking: 'Thinking…', chatNext: 'What else?', chatHint: 'Show me where you are',
     chatReset: 'New chat', chatInfo: 'Your computer sends recent messages and sky results to the model. Start a new chat to clear them.',
@@ -8,7 +8,7 @@ const english = {
     hourBack: '−1 h', hourNext: '+1 h', speedCustom: 'Custom',
     speed: 'Time speed', speedPlaces: 'Thousands,Hundreds,Tens,Ones', speedApply: 'Apply', speedPause: 'Pause',
     speedForward: 'Forward', speedReverse: 'Reverse', speedSwipe: 'Drag time · Flick for speed',
-    terrain: 'Landscape', yangtze: 'Yangtze River', cabin: 'Prairie cabin', terrainError: 'Could not load landscape', starVerse: 'Star verse', customVerse: 'Custom', verseCount: '{count} selected', verseHint: 'Choose one or more styles. A style is picked at random each time.', applyVerse: 'Apply and preview', chinesePoets: 'Chinese poets', foreignPoets: 'Non-Chinese poets', weather: 'Weather', refresh: 'Refresh', tools: 'Tools', graphics: 'Graphics settings', constellations: 'Constellations', back: 'Back', layerOff: 'Off', layerCenter: 'Center', layerAll: 'All', constellationNames: 'Names', boundaries: 'Borders', art: 'Art', time: 'Observing time', localTime: 'Local date and time', scrub: 'Timeline', earlier: '−{hours} h', present: 'Drag to shift time', later: '+{hours} h', live: 'Back to now',
+    terrain: 'Landscape', yangtze: 'Yangtze River', cabin: 'Prairie cabin', sahara: 'Sahara Desert', terrainError: 'Could not load landscape', starVerse: 'Star verse', customVerse: 'Custom', verseCount: '{count} selected', verseHint: 'Choose one or more styles. A style is picked at random each time.', applyVerse: 'Apply and preview', chinesePoets: 'Chinese poets', foreignPoets: 'Non-Chinese poets', weather: 'Weather', refresh: 'Refresh', tools: 'Tools', graphics: 'Graphics settings', constellations: 'Constellations', back: 'Back', layerOff: 'Off', layerCenter: 'Center', layerAll: 'All', constellationNames: 'Names', boundaries: 'Borders', art: 'Art', time: 'Observing time', localTime: 'Local date and time', scrub: 'Timeline', earlier: '−{hours} h', present: 'Drag to shift time', later: '+{hours} h', live: 'Back to now',
     limit: 'Magnitude limit', fewer: 'brightest only', more: 'all catalog stars', filtered: 'Hidden by star filter', brightness: 'Sky brightness', appName: 'Star Seeker', sky: 'Live sky map', place: 'Observing site',
     close: 'Close', search: 'Search objects', placeholder: 'Name, HIP or Gaia number',
     trackTarget: 'Center and track {name}', stopTracking: 'Stop tracking {name}', tracking: 'Tracking',
@@ -24,7 +24,7 @@ const english = {
     azimuth: 'Azimuth', altitude: 'Altitude', below: 'Below the horizon', loadError: 'Could not load the sky map'
 };
 const chinese = {
-    interfaceStyle: '界面风格', mist: '浮光', scope: '星仪', atlas: '古卷', frost: '磨砂', prince: '小王子', skyTint: '星空随主题',
+    interfaceStyle: '界面风格', mist: '浮光', scope: '星仪', atlas: '古卷', frost: '磨砂', prince: '小王子', skyTint: '星空随主题', followTerrain: '地景随主题',
     dockToggle: '自动重排', dockFree: '自由排版', dockBottom: '底部横排', dockTop: '顶部横排', dockLeft: '左侧竖排', dockRight: '右侧竖排', aiChat: '与北落师门对话（AI）', chatName: '北落师门', chatMotto: '孤悬南天，独自明亮。',
     chatSend: '发送', chatThinking: '正在思考…', chatNext: '还有呢？', chatHint: '带我找你',
     chatReset: '新对话', chatInfo: '电脑会把近期对话和星图操作结果发给模型。点击「新对话」可清空记录。',
@@ -33,7 +33,7 @@ const chinese = {
     hourBack: '−1 时', hourNext: '+1 时', speedCustom: '自定义',
     speed: '时间倍速', speedPlaces: '千,百,十,个', speedApply: '应用', speedPause: '暂停',
     speedForward: '前进', speedReverse: '后退', speedSwipe: '慢拖调时 · 快划变速',
-    terrain: '地景', yangtze: '长江暮色', cabin: '草原木屋', terrainError: '地景加载失败', starVerse: '星语', customVerse: '自定义', verseCount: '已选 {count} 种', verseHint: '可多选，每次随机显示一种风格的星语。', applyVerse: '确定并预览', chinesePoets: '中国诗人', foreignPoets: '外国诗人', weather: '天气', refresh: '刷新', tools: '工具', graphics: '图形设置', constellations: '星座', back: '返回', layerOff: '关闭', layerCenter: '居中', layerAll: '全部', constellationNames: '名称', boundaries: '边界', art: '插画', time: '观测时间', localTime: '本地日期和时间', scrub: '时间轴', earlier: '−{hours} 小时', present: '滑动调时', later: '+{hours} 小时', live: '回到现在',
+    terrain: '地景', yangtze: '长江暮色', cabin: '草原木屋', sahara: '撒哈拉沙漠', terrainError: '地景加载失败', starVerse: '星语', customVerse: '自定义', verseCount: '已选 {count} 种', verseHint: '可多选，每次随机显示一种风格的星语。', applyVerse: '确定并预览', chinesePoets: '中国诗人', foreignPoets: '外国诗人', weather: '天气', refresh: '刷新', tools: '工具', graphics: '图形设置', constellations: '星座', back: '返回', layerOff: '关闭', layerCenter: '居中', layerAll: '全部', constellationNames: '名称', boundaries: '边界', art: '插画', time: '观测时间', localTime: '本地日期和时间', scrub: '时间轴', earlier: '−{hours} 小时', present: '滑动调时', later: '+{hours} 小时', live: '回到现在',
     limit: '最暗可见星等', fewer: '仅最亮恒星', more: '全部恒星', filtered: '已被星等设置隐藏', brightness: '天空亮度', appName: '寻星', sky: '实时星图', place: '观测地点', close: '关闭', search: '搜索天体', placeholder: '名称、HIP 或 Gaia 编号',
     trackTarget: '居中并跟踪{name}', stopTracking: '停止跟踪{name}', tracking: '跟踪中',
     freeView: '自由观测', follow: '举机跟随', night: '红光', music: '背景音乐', musicError: '音乐播放失败', lines: '线条', lat: '纬度（北纬为正）', lon: '经度（东经为正）',

@@ -27,7 +27,7 @@ export const skyTools=[
     tool('sky_layout','设置首页按钮排版。bottom 底部横排，top 顶部横排，left 左下竖排，right 右下竖排，free 恢复各按钮的自由位置。',{mode:choice('bottom','top','left','right','free')}),
     tool('sky_move','切换到自由布局并移动首页按钮。x、y 是从左、上起的百分比，不能相互遮挡。',{icon:choice('speed','follow','tools','graphics'),x:{type:'number',minimum:0,maximum:100},y:{type:'number',minimum:0,maximum:100}}),
     tool('sky_switch','切换音乐、举机跟随、方位标记、恒星名称、大气、地景、银河和彩色星点。',{feature:choice('music','follow','directions','starNames','atmosphere','ground','milkyWay','colorStars'),on:{type:'boolean'}}),
-    tool('sky_terrain','更换地景为长江暮色或草原木屋。',{terrain:choice('yangtze','cabin')}),
+    tool('sky_terrain','更换地景为长江暮色、草原木屋或撒哈拉沙漠。',{terrain:choice('yangtze','cabin','sahara')}),
     tool('sky_details','用搜索返回的精确 id 选中天体并展开百科。',{id:{type:'string'}}),
     tool('sky_read','按精确 id 读取本地百科简介、事实、关联目标和辨星提示。只读，不打开面板。',{id:{type:'string'}}),
     tool('sky_guides','按中英文名称查辨星图形，例如腰带三星、冬季大三角。传 * 列出最多 12 个可点亮图形。不改变视角。',{query:{type:'string'}}),

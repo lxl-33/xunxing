@@ -22,7 +22,7 @@ import {lineReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
-import {loadTerrain,Terrain} from './terrain.js'
+import {isTerrain,loadTerrain,Terrain} from './terrain.js'
 import {landscape} from './landscape.js'
 import {skyPalette} from './sky-palette.js'
 import {speedPicker} from './speed.js'
@@ -43,7 +43,7 @@ async function start() {
     const enabled=(id:string)=>config.features[id]?.enabled===true
     const ground=config.features.ground
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
-    if(ground&&ground.terrain!=='yangtze'&&ground.terrain!=='cabin')ground.terrain='cabin'
+    if(ground&&!isTerrain(ground.terrain))ground.terrain='cabin'
     async function environmentFor(name:Terrain|null){
         const map=enabled('milkyWay')?await loadGalaxy().catch(error=>{console.warn(error);return null}):null
         try{
@@ -55,7 +55,6 @@ async function start() {
             map?.close()
         }
     }
-    const environmentReady=environmentFor(ground?.enabled?ground.terrain!:null)
     const intensity=config.features.milkyWay?.intensity
     const galaxyGain=Number.isFinite(intensity)?clamp(intensity!,0,1):.56
     const initial=(id:string)=>enabled(id)&&config.features[id].initial===true
@@ -73,14 +72,34 @@ async function start() {
     const ui=config.interface??={}
     const styles=Array.from(document.querySelectorAll<HTMLInputElement>('#interface-style input'))
     const tint=el('sky-tint')
+    const followTerrain=el('follow-terrain')
+    ui.followTerrain??=true
+    ui.terrainByStyle??={prince:'sahara'}
+    function mappedTerrain(){
+        const name=ui.terrainByStyle?.[ui.style!]
+        return enabled('ground')&&enabled('terrain')&&isTerrain(name)?name:undefined
+    }
+    // Keep the manual selection in the config while a theme temporarily overrides it.
+    const desiredTerrain=()=>ui.followTerrain&&mappedTerrain()||ground?.terrain
     ui.skyTint??=true
     function applyStyle(choice:HTMLInputElement){
         choice.checked=true
         document.documentElement.dataset.ui=ui.style=choice.value
         tint.hidden=!skyPalette(ui.style)
+        followTerrain.hidden=!mappedTerrain()
+        followTerrain.setAttribute('aria-pressed',String(ui.followTerrain))
         tint.setAttribute('aria-pressed',String(ui.skyTint))
     }
     applyStyle(styles.find(choice=>choice.value===ui.style)??styles[0])
+    let activeTerrain=desiredTerrain()
+    const environmentReady=environmentFor(ground?.enabled?activeTerrain!:null).then(result=>{
+        if(result.drawGround||!ground?.enabled||activeTerrain===ground.terrain)return result
+        activeTerrain=ground.terrain
+        ui.followTerrain=false
+        followTerrain.setAttribute('aria-pressed','false')
+        report(msg.terrainError)
+        return environmentFor(activeTerrain!)
+    })
     ui.accent??=defaultAccent
     ui.keyboardGapPx??=12
     if(/^#[a-f0-9]{6}$/i.test(ui.accent))root.setProperty('--accent',ui.accent)
@@ -416,25 +435,44 @@ async function start() {
         el('terrain-name').textContent=msg[name]
         for(const item of terrainChoices)item.setAttribute('aria-pressed',String(item.dataset.terrain===name))
     }
-    async function setTerrain(choice:Terrain){
+    function syncTerrain(){
+        const next=desiredTerrain()
+        if(ground?.enabled&&next&&next!==activeTerrain)void setTerrain(next,false)
+    }
+    async function setTerrain(choice:Terrain,manual=true){
         if(terrainTrigger.disabled)return 'busy'
-        if(drawGround&&choice===ground.terrain)return
+        const requested=desiredTerrain()
+        const override=manual&&!!mappedTerrain()
         terrainStatus.textContent=''
         terrainTrigger.disabled=true
         terrainPicker.setAttribute('aria-busy','true')
         for(const item of terrainChoices)item.disabled=true
         try{
-            if(drawGround)await drawGround.changeTerrain(choice)
+            if(drawGround){
+                if(choice!==activeTerrain)await drawGround.changeTerrain(choice)
+            }
             else{
                 const retry=await environmentFor(choice)
                 if(!retry.drawGround||galaxy&&!retry.galaxy)throw Error('Environment unavailable')
                 ;({drawGround,fallbackGalaxy,galaxy}=retry)
             }
-            ground.terrain=choice
+            activeTerrain=choice
+            if(manual){
+                ground.terrain=choice
+                if(override){
+                    ui.followTerrain=false
+                    followTerrain.setAttribute('aria-pressed','false')
+                }
+            }
             dirty=true
             showTerrain(choice)
             flushState()
         }catch{
+            if(!manual&&requested===desiredTerrain()&&mappedTerrain()){
+                ui.followTerrain=activeTerrain===mappedTerrain()
+                followTerrain.setAttribute('aria-pressed',String(ui.followTerrain))
+                flushState()
+            }
             if(terrainPicker.open)terrainStatus.textContent=msg.terrainError
             else report(msg.terrainError)
             return 'terrain_unavailable'
@@ -442,10 +480,12 @@ async function start() {
             terrainPicker.removeAttribute('aria-busy')
             terrainTrigger.disabled=false
             for(const item of terrainChoices)item.disabled=false
+            // A second style may have been chosen during image.decode().
+            if(desiredTerrain()!==requested)syncTerrain()
         }
     }
     if(ground?.enabled){
-        showTerrain(ground.terrain!)
+        showTerrain(activeTerrain!)
         bindEditor('terrain-control',terrainPicker,'terrain-title',()=>{terrainStatus.textContent=''})
         for(const item of terrainChoices)item.onclick=async()=>{
             if(!await setTerrain(item.dataset.terrain as Terrain)){
@@ -822,7 +862,14 @@ async function start() {
     configureMenuIcons(menus,config.layout,enabled('menuDrag'),flushState)
     for(const choice of styles)choice.onchange=()=>{
         applyStyle(choice)
+        syncTerrain()
         dirty=true
+        flushState()
+    }
+    followTerrain.onclick=()=>{
+        ui.followTerrain=!ui.followTerrain
+        followTerrain.setAttribute('aria-pressed',String(ui.followTerrain))
+        syncTerrain()
         flushState()
     }
     tint.onclick=()=>{
@@ -1251,7 +1298,7 @@ async function start() {
             pen.lineWidth=1
         }
     }
-    const actions=skyActions({config,enabled,site:()=>hasSite?site:null,setSite,setTerrain,track,save:flushState,
+    const actions=skyActions({config,enabled,site:()=>hasSite?site:null,setSite,terrain:()=>activeTerrain,setTerrain,track,save:flushState,
         theme:async id=>{
             if(id===config.theme.active)return
             const layer=el('plates').cloneNode(false) as HTMLElement

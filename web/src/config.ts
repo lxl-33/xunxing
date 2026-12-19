@@ -13,7 +13,7 @@ type Slot='top'|'readout'|'bottom'
 export type IconLayout='free'|'bottom'|'top'|'left'|'right'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
-    guide?:Record<string,string>,interface?:{style?:string,skyTint?:boolean,accent?:string,keyboardGapPx?:number},
+    guide?:Record<string,string>,interface?:{style?:string,skyTint?:boolean,followTerrain?:boolean,terrainByStyle?:Record<string,Terrain>,accent?:string,keyboardGapPx?:number},
     state?:Record<string,unknown>,native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,

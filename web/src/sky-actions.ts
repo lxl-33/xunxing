@@ -32,6 +32,7 @@ type Actions={
     enabled:(feature:string)=>boolean
     site:()=>Site|null
     setSite:(site:Site)=>void
+    terrain:()=>Terrain|undefined
     setTerrain:(name:Terrain)=>Promise<string|undefined>
     time:(ms:number)=>void
     now:()=>number
@@ -71,7 +72,7 @@ export function skyActions(c:Actions){
             hiddenControls:Object.entries(home).filter(([,id])=>node(id).hasAttribute('data-ai-hidden')).map(([key])=>key),
             accent:config.interface?.accent,opacity:config.glassOpacity,blur:config.glassBlurPx,
             brightness:Number((node('brightness') as HTMLInputElement).value),magnitude:Number((node('magnitude') as HTMLInputElement).value),
-            terrain:config.features.ground?.terrain,music:node('music').getAttribute('aria-pressed')==='true',
+            terrain:c.terrain(),music:node('music').getAttribute('aria-pressed')==='true',
             ...Object.fromEntries(['ground','starNames','directions','atmosphere','milkyWay','colorStars'].map(key=>[key,visible(key)])),
             layers:Object.fromEntries(Object.entries(layers).map(([key,[all,center]])=>[key,
                 document.getElementById(center)?.matches(':checked')?'center':document.getElementById(all)?.matches(':checked')?'all':'off']))}
