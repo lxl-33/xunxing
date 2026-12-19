@@ -40,7 +40,7 @@ const pen = overlay.getContext('2d');
 const field = (id) => el(id);
 const report = (text) => el('status').textContent = text;
 async function start() {
-    var _a, _b;
+    var _a, _b, _c;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
     const ground = config.features.ground;
@@ -80,7 +80,12 @@ async function start() {
     const tint = el('sky-tint');
     const followTerrain = el('follow-terrain');
     ui.followTerrain ?? (ui.followTerrain = true);
-    ui.terrainByStyle ?? (ui.terrainByStyle = { prince: 'sahara' });
+    ui.terrainByStyle ?? (ui.terrainByStyle = { prince: 'sahara', kitty: 'sakura' });
+    // Upgrade the original Prince-only table once. Keep explicit mappings and opt-outs.
+    if (!config.guide?.sakuraTown) {
+        (_a = ui.terrainByStyle).kitty ?? (_a.kitty = 'sakura');
+        (config.guide ?? (config.guide = {})).sakuraTown = 'Kitty 默认搭配樱花小镇。可在 interface.terrainByStyle 修改 kitty 对应的地景，删除该行可取消搭配。';
+    }
     function mappedTerrain() {
         const name = ui.terrainByStyle?.[ui.style];
         return enabled('ground') && enabled('terrain') && isTerrain(name) ? name : undefined;
@@ -128,7 +133,7 @@ async function start() {
     const msg = locale.messages;
     document.documentElement.lang = locale.tag;
     document.title = msg.appName;
-    const verse = (_a = config.features).starVerse ?? (_a.starVerse = { enabled: true, verses: [] });
+    const verse = (_b = config.features).starVerse ?? (_b.starVerse = { enabled: true, verses: [] });
     if (!verse.styles && !verse.style && !config.layout.top.includes('starVerse') && !config.layout.bottom.includes('starVerse') &&
         !config.layout.readout.includes('starVerse') && !config.layout.floating?.some(item => item.id === 'starVerse'))
         config.layout.top.push('starVerse');
@@ -194,7 +199,7 @@ async function start() {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let landscapeTime = 0, landscapeVisible = false;
     let aimingAtTarget = false;
-    const equidistant = ((_b = config.view).projection ?? (_b.projection = 'fixed')) === 'fixed';
+    const equidistant = ((_c = config.view).projection ?? (_c.projection = 'fixed')) === 'fixed';
     let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
     dimmer.oninput = () => {
         skyLight = clamp(Number(dimmer.value) / 100, 0, 1);

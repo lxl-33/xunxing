@@ -15,6 +15,7 @@ async function render(){
         })
         await page.goto('http://localhost/')
         const previews=await page.evaluate(async()=>{
+            const {skyPalette}=await import('/js/sky-palette.js')
             const {loadTerrain}=await import('/js/terrain.js')
             const {localFrame,screenProject,clamp}=await import('/js/sky.js')
             const {loadGalaxy}=await import('/js/galaxy.js')
@@ -26,6 +27,7 @@ async function render(){
             const ctx=canvas.getContext('2d')
             const scenes={
                 yangtze:{az:178,alt:2,fov:36,lat:30,time:Date.UTC(2026,1,15,11),sun:{az:208,alt:-2.5},starlight:.06},
+                sakura:{az:180,alt:0,fov:30,lat:31,time:Date.UTC(2026,5,21,15),sun:{az:270,alt:-16},starlight:.8},
                 sahara:{az:180,alt:-2,fov:30,lat:24,time:Date.UTC(2026,5,21,12),sun:{az:257,alt:-4},starlight:.35},
                 cabin:{az:177,alt:1,fov:32,lat:23,time:Date.UTC(2026,3,15,16),sun:{az:330,alt:-15},starlight:.86},
             }
@@ -37,7 +39,7 @@ async function render(){
                 const project=screenProject(view,0,fov,w,h)
                 const horizon=project({az:view.az,alt:0}).y
                 const draw=await loadTerrain(name,galaxy)
-                const environment=draw(view,fov,w,h,1,true,{sun,brightness:.96,atmosphere:true,seconds:12,frame,milkyWay:.56*starlight})
+                const environment=draw(view,fov,w,h,1,true,{sun,brightness:.96,atmosphere:true,seconds:12,frame,palette:name==='sakura'?skyPalette('kitty'):undefined,milkyWay:.56*starlight})
                 environment.sky(ctx)
                 for(const [,ra,dec,magnitude,,,bv] of stars){
                     const {x,y}=project(frame(ra,dec))

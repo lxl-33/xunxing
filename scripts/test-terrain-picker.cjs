@@ -24,6 +24,9 @@ const fs=require('node:fs')
         // Simulate a saved preference from before the standalone prairie was retired.
         config.features.ground.terrain='prairie'
         delete config.features.ground.initial
+        // An installed version may have saved the old Prince-only landscape table.
+        delete config.guide.sakuraTown
+        delete config.interface.terrainByStyle.kitty
         await page.addInitScript(({defaults,saved})=>{
             const usage=window.terrainUsage={contexts:0,uploads:0,closed:0,live:0}
             const context=HTMLCanvasElement.prototype.getContext
@@ -57,7 +60,7 @@ const fs=require('node:fs')
             if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:defaults})
             if(failDesert&&url.pathname==='/terrain/sahara.webp')return route.abort()
             if(failRiver&&url.pathname==='/terrain/yangtze.webp')return route.abort()
-            if(/^\/terrain\/(cabin|sahara|yangtze)\.webp$/.test(url.pathname))textures.add(url.pathname)
+            if(/^\/terrain\/(cabin|sahara|sakura|yangtze)\.webp$/.test(url.pathname))textures.add(url.pathname)
             return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
         })
         const picker=page.locator('dialog#terrain-picker')
@@ -131,8 +134,8 @@ const fs=require('node:fs')
         await open()
         await visible(false)
         await selected('cabin')
-        assert.deepEqual(await options.evaluateAll(items=>items.map(item=>item.dataset.terrain).sort()),['cabin','sahara','yangtze'])
-        for(const id of ['cabin','sahara','yangtze']){
+        assert.deepEqual(await options.evaluateAll(items=>items.map(item=>item.dataset.terrain).sort()),['cabin','sahara','sakura','yangtze'])
+        for(const id of ['cabin','sahara','sakura','yangtze']){
             const preview=picker.locator('[data-terrain="'+id+'"] img')
             assert.equal(await preview.getAttribute('src'),'terrain/preview-'+id+'.webp')
             await preview.evaluate(image=>image.decode())
@@ -198,7 +201,17 @@ const fs=require('node:fs')
             for(const key of ['prince','kitty'])document.querySelector('#interface-style [value='+key+']').click()
         })
         await ready()
+        await selected('sakura','cabin')
+        assert.equal(await follow.getAttribute('aria-pressed'),'true')
+        await page.reload()
+        await ready()
+        await selected('sakura','cabin')
+        await follow.evaluate(b=>b.click())
+        await ready()
         await selected('cabin')
+        await follow.evaluate(b=>b.click())
+        await ready()
+        await selected('sakura','cabin')
         await style('prince')
         await ready()
         await selected('sahara','cabin')
@@ -216,13 +229,19 @@ const fs=require('node:fs')
         await selected('yangtze')
         assert.equal((await tool('sahara')).terrain,'sahara')
         await selected('sahara')
+        assert.equal((await tool('sakura')).terrain,'sakura')
+        await selected('sakura')
         const saved=parse(await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')))
         saved.features.ground.initial=false
         saved.language='en'
+        saved.interface.style='kitty'
+        saved.interface.terrainByStyle.kitty='yangtze'
         await page.evaluate(toml=>localStorage.setItem('fieldsky.config.toml',toml),stringify(saved))
         await page.reload()
         await menu()
         await visible(false)
+        await selected('yangtze','sakura')
+        assert.equal(await picker.locator('[data-text=sakura]').textContent(),'Cherry Blossom Town')
         assert.equal(await page.getByRole('button',{name:'Landscape',exact:true}).count(),1)
         await open()
         await picker.locator('[data-terrain=cabin]').click()

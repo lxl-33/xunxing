@@ -76,7 +76,12 @@ async function start() {
     const tint=el('sky-tint')
     const followTerrain=el('follow-terrain')
     ui.followTerrain??=true
-    ui.terrainByStyle??={prince:'sahara'}
+    ui.terrainByStyle??={prince:'sahara',kitty:'sakura'}
+    // Upgrade the original Prince-only table once. Keep explicit mappings and opt-outs.
+    if(!config.guide?.sakuraTown){
+        ui.terrainByStyle.kitty??='sakura'
+        ;(config.guide??={}).sakuraTown='Kitty 默认搭配樱花小镇。可在 interface.terrainByStyle 修改 kitty 对应的地景，删除该行可取消搭配。'
+    }
     function mappedTerrain(){
         const name=ui.terrainByStyle?.[ui.style!]
         return enabled('ground')&&enabled('terrain')&&isTerrain(name)?name:undefined

@@ -2,7 +2,7 @@
 # Check WebGL 1 repeat textures and their north-facing wraps with ImageMagick.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for image in web/assets/terrain/{yangtze,cabin,sahara}.webp; do
+for image in web/assets/terrain/{yangtze,cabin,sahara,sakura}.webp; do
     echo "Checking $image"
     test "$(identify -format '%wx%h' "$image")" = 4096x1024
     convert "$image" -depth 8 rgba:- | node --input-type=module -e '

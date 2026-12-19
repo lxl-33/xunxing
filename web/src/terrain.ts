@@ -3,9 +3,9 @@ import {Direction,rad} from './sky.js'
 import {galacticAxes,galacticLight} from './galaxy.js'
 import {terrainLight} from './terrain-light.js'
 
-export type Terrain='yangtze'|'cabin'|'sahara'
+export type Terrain='yangtze'|'cabin'|'sahara'|'sakura'
 export function isTerrain(name:unknown):name is Terrain{
-    return name==='yangtze'||name==='cabin'||name==='sahara'
+    return name==='yangtze'||name==='cabin'||name==='sahara'||name==='sakura'
 }
 type Light={sun:Direction,brightness:number,atmosphere:boolean,seconds:number,showGround?:boolean,frame?:Parameters<typeof galacticAxes>[0],milkyWay?:number,palette?:SkyPalette}
 
@@ -36,6 +36,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
         uniform bool equidistant;
         uniform bool skyPass;
         uniform bool desert;
+        uniform bool village;
         ${terrainLight}
         ${galacticLight}
         void main(){
@@ -78,7 +79,16 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
                 vec3 mist=mix(zenith,horizon,exp(-2.5*max(altitude,0.)))+sunset*.13;
                 color=mix(color,mist*exposure,air);
             }
-            if(desert){
+            if(village){
+                // Pink blossoms carry the cool night tint. Only amber windows and lanterns glow.
+                float lamps=smoothstep(.16,.35,base.r-base.b)*smoothstep(.46,.76,base.g);
+                vec3 night=base*vec3(.60,.49,.75)+vec3(.015,.008,.045);
+                night*=.74+.26*smoothstep(.35,.93,base.r);
+                float petals=smoothstep(.62,.98,base.r)*smoothstep(.52,.79,base.b);
+                night+=vec3(.29,.14,.12)*petals;
+                color=mix(night*exposure,color,max(daylight,twilight*.76));
+                color=mix(color,base*vec3(1.12,1.04,.91),lamps*(1.-daylight));
+            }else if(desert){
                 // Keep a little reflected sky light on the lee slopes at night.
                 vec3 night=vec3(.04,.063,.14)+base*vec3(.25,.23,.22);
                 night+=vec3(.19,.12,.045)*smoothstep(.65,1.,base.r);
@@ -146,6 +156,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
         panorama=replacement
         gl.uniform1i(uniform('river'),Number(next==='yangtze'))
         gl.uniform1i(uniform('desert'),Number(next==='sahara'))
+        gl.uniform1i(uniform('village'),Number(next==='sakura'))
         lastGround=lastSky=''
     }
     await changeTerrain(name)
