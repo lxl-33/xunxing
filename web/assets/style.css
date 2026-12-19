@@ -10,6 +10,10 @@
     font-family:"Noto Serif SC";src:url("fonts/noto-serif-sc.woff2") format("woff2");
     font-style:normal;font-weight:200 900;font-display:swap
 }
+@font-face{
+    font-family:"FieldSky Symbols";src:url("fonts/symbols.woff2") format("woff2");
+    unicode-range:U+2070,U+21BA,U+2610-2611,U+2726-2727;font-display:swap
+}
 :root{
     color-scheme:dark;
     --accent:#e4c592;
@@ -21,8 +25,8 @@
     --surface:rgba(13,19,28,var(--glass-opacity,.68));
     --shadow:0 8px 30px #0004;
     --literary:"LXGW WenKai",var(--serif);
-    --sans:"Noto Sans SC",system-ui,sans-serif;
-    --serif:"Noto Serif SC",Georgia,"Noto Serif CJK SC","Songti SC",serif;
+    --sans:"Noto Sans SC","FieldSky Symbols",system-ui,sans-serif;
+    --serif:"Noto Serif SC","FieldSky Symbols",Georgia,"Noto Serif CJK SC","Songti SC",serif;
     background:#020508;
     color:#f0f0ed;
     font:15px/1.45 var(--sans);
@@ -323,7 +327,7 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 .grip:after{content:'';display:block;margin:auto;width:37px;height:4px;border-radius:3px;background:#acc6d269}
 #object-details h2{color:var(--guide-color);font-size:24px;font-weight:600;letter-spacing:.04em}
 #object-details small{font-size:13px;color:#b2c6d6;white-space:pre-wrap}
-#object-details .dismiss{position:absolute;right:-10px;top:24px;font:25px/1 sans-serif;width:44px;padding:0;color:#bacbd5}
+#object-details .dismiss{position:absolute;right:-10px;top:24px;font:25px/1 var(--sans);width:44px;padding:0;color:#bacbd5}
 .portrait{float:right;width:88px;height:66px;margin:-5px 0 0;background:radial-gradient(closest-side,#c9984522,transparent)}
 #object-details.stellar[data-level="1"]{max-height:max(53dvh,min(470px,70dvh))}
 #object-details.basic-star h2{overflow-wrap:anywhere;font-size:21px;font-variant-numeric:tabular-nums}
@@ -356,7 +360,7 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
     display:flex;align-items:center;gap:9px;min-height:44px;margin:-3px 0 0;padding:6px 0;
     color:var(--guide-color);text-align:left;background:none;border:0;border-top:1px solid var(--rim)
 }
-.guide-toggle:before{content:'✧';font:21px/1 system-ui}
+.guide-toggle:before{content:'✧';font:21px/1 var(--sans)}
 #object-details .guide-toggle:is([aria-pressed=true],:active){
     background:linear-gradient(90deg,var(--glint),transparent);border-top-color:var(--guide-color)
 }
