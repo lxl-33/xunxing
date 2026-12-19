@@ -60,3 +60,8 @@
 [data-ui=mist] .editor-head h2{font:400 19px var(--sans)}
 
 #speed-editor::backdrop{background:transparent}
+
+/* Shared ornaments for the poem and the assistant's greeting. */
+[data-ui=mist]{--reading-symbol:none;--reading-mark:"✦"}
+[data-ui=kitty]{--reading-symbol:url("ui/kitty/bow.svg")}
+[data-ui=prince]{--reading-symbol:url("ui/prince/star.svg")}

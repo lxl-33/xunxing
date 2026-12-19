@@ -185,6 +185,19 @@ export async function loadConfig() {
         throw Error('time');
     if (!(c.view.minFov > 0 && c.view.minFov <= c.view.fov && c.view.fov <= c.view.maxFov && c.view.maxFov < 180))
         throw Error('view.fov');
+    // Older Android installations serve the saved TOML instead of the packaged one.
+    if (window.FieldSky && !c.guide?.readingColors && !c.interface?.reading) {
+        try {
+            const bundled = parse(await (await fetch('fieldsky.config.toml?bundled')).text());
+            if (bundled.interface?.reading && bundled.guide?.readingColors) {
+                const ui = c.interface ?? (c.interface = {});
+                const guide = c.guide ?? (c.guide = {});
+                ui.reading = bundled.interface.reading;
+                guide.readingColors = bundled.guide.readingColors;
+            }
+        }
+        catch { /* Theme variables remain available without a palette. */ }
+    }
     return c;
 }
 export function rangeInput(input, r, saved) {

@@ -1,4 +1,8 @@
 @font-face{
+    font-family:"LXGW WenKai";src:url("fonts/wenkai.woff2") format("woff2");
+    font-weight:400;font-display:swap
+}
+@font-face{
     font-family:"Noto Sans SC";src:url("fonts/noto-sans-sc.woff2") format("woff2");
     font-style:normal;font-weight:100 900;font-display:swap
 }
@@ -16,6 +20,7 @@
     --tint:color-mix(in srgb,var(--accent) 12%,transparent);
     --surface:rgba(13,19,28,var(--glass-opacity,.68));
     --shadow:0 8px 30px #0004;
+    --literary:"LXGW WenKai",var(--serif);
     --sans:"Noto Sans SC",system-ui,sans-serif;
     --serif:"Noto Serif SC",Georgia,"Noto Serif CJK SC","Songti SC",serif;
     background:#020508;
@@ -238,16 +243,28 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #star-verse{
     position:absolute;inset:0;z-index:5;display:grid;place-content:center;
     padding:0 10vw 10dvh;pointer-events:none;text-align:center;text-wrap:balance;
-    color:#fff2d8;background:transparent;
-    font:400 clamp(18px,5vw,26px)/1.85 var(--serif);
-    letter-spacing:.06em;text-shadow:0 1px 3px #000,0 0 10px #000;
+    color:var(--reading-verse,inherit);
+    isolation:isolate;
+    font:400 clamp(21px,6vw,30px)/1.8 var(--literary);
+    letter-spacing:.045em;
     animation:verse-fade .55s ease-out both;
 }
 @keyframes verse-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#star-verse{animation:none}}
-#star-verse span{white-space:pre-line}
-#star-verse .verse-translation{margin-top:10px;font-size:.88em;line-height:1.65;color:#f6e7cf}
-#star-verse small{margin-top:14px;font:400 14px/1.6 var(--sans);letter-spacing:.04em;color:#d0d9df}
+#star-verse span{white-space:pre-line;overflow-wrap:anywhere;text-wrap:balance}
+#star-verse::before{
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:var(--surface);backdrop-filter:blur(5px);
+    mask-image:radial-gradient(ellipse 88% 39% at 50% 45%,black 38%,transparent)
+}
+#star-verse button::before{
+    content:var(--reading-mark,"");font:20px/26px var(--sans);height:26px;width:130px;margin-bottom:15px;
+    background:var(--reading-symbol) center/27px 25px no-repeat,
+        linear-gradient(to right,transparent,currentColor 32%,transparent 33% 67%,currentColor 68%,transparent) center/100% 1px no-repeat;
+    color:var(--reading-credit,var(--accent))
+}
+#star-verse .verse-translation{margin-top:10px;font-size:.88em;line-height:1.65;color:var(--reading-translation,var(--muted))}
+#star-verse small{margin-top:17px;font:400 16px/1.6 var(--literary);letter-spacing:.06em;color:var(--reading-credit,var(--accent))}
 #verse-control{display:flex;align-items:center;gap:13px;padding-block:2px;pointer-events:auto;color:inherit;font-size:15px}
 #verse-control::before{
     content:"";flex:none;width:20px;height:20px;background:var(--accent);
@@ -446,16 +463,20 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
 #speed-editor #speed-live{flex:1.5}
 @media(max-height:340px){.speed-wheel{--row:32px}}
 
-#star-verse button{display:grid;justify-items:center;letter-spacing:inherit;text-shadow:inherit;font-weight:inherit;max-height:85dvh;overflow:auto}
-#star-verse em{font:12px/2 var(--sans);color:var(--accent);margin-top:8px}
+#star-verse button{display:grid;justify-items:center;letter-spacing:inherit;font-weight:inherit;max-height:80dvh;max-width:min(84vw,32em);overflow:auto;padding:12px 0}
+#star-verse em{font:12px/2 var(--sans);letter-spacing:.06em;color:var(--muted);margin-top:8px}
+#verse-reader #verse-title,#verse-picker #verse-heading{font:400 24px/1.45 var(--literary);color:var(--reading-heading,var(--accent))}
+#verse-picker label:has(:checked){color:var(--reading-highlight,var(--accent))}
+#verse-picker input:checked,#verse-apply{background:var(--reading-highlight,var(--accent));border-color:transparent}
 #verse-reader[open]{display:flex;flex-direction:column;width:min(480px,calc(100% - 24px));max-height:85dvh}
 #verse-reader .editor-head button{flex:none}
 #verse-reader article{overflow:auto;overscroll-behavior:contain;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere;padding:0 5px 10px}
-#verse-reader blockquote{margin:20px 0;font:18px/1.95 var(--serif);color:#fff2d8}
-#verse-reader mark{background:none;color:var(--accent)}
-#verse-reader h3{margin:22px 0 5px;color:var(--accent);font-size:14px}
+#verse-reader blockquote{margin:20px 0;font:20px/1.85 var(--literary);color:var(--reading-verse,inherit)}
+#verse-reader mark{background:none;color:var(--reading-highlight,var(--accent))}
+#verse-reader h3{margin:22px 0 5px;color:var(--reading-heading,var(--accent));font:400 19px/1.5 var(--literary)}
 #verse-reader p{font-size:15px;margin:0}
-#verse-reader small{color:var(--muted)}
+#verse-reader small{color:var(--reading-credit,var(--muted))}
+#verse-reader .verse-translation{color:var(--reading-translation,var(--muted));font:18px/1.8 var(--literary)}
 
 /* Keep the projection and its scale intact while reading a single star. */
 main.star-preview{--star-sheet:min(46dvh,430px)}

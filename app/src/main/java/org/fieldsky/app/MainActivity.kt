@@ -65,7 +65,10 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 val path = uri.path.orEmpty().removePrefix("/")
                 if (uri.scheme == "https" && uri.authority == "appassets.androidplatform.net" &&
                     path.split("/").none { it == ".." }) {
-                    if (path == configFile.name) return WebResourceResponse("text/plain", "UTF-8", configFile.inputStream())
+                    if (path == configFile.name) {
+                        val source = if (uri.query == "bundled") assets.open(path) else configFile.inputStream()
+                        return WebResourceResponse("text/plain", "UTF-8", source)
+                    }
                     val mime = when (path.substringAfterLast('.')) {
                         "html" -> "text/html"
                         "js" -> "application/javascript"

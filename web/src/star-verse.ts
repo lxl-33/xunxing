@@ -151,7 +151,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
         }
         if(zh&&line.zh){
             add('h3',full===line.text?'译文':'摘句译文')
-            add('p',line.zh)
+            add('p',line.zh)?.classList.add('verse-translation')
         }
         if(line.comment){
             add('h3',zh?'点评':'Reading')

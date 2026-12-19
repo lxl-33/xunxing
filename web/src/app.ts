@@ -101,6 +101,12 @@ async function start() {
     function applyStyle(choice:HTMLInputElement){
         choice.checked=true
         document.documentElement.dataset.ui=ui.style=choice.value
+        const palette=ui.reading?.[choice.value]
+        for(const role of ['verse','translation','credit','heading','question','highlight','quote']){
+            const value=palette?.[role]
+            if(typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value))root.setProperty('--reading-'+role,value)
+            else root.removeProperty('--reading-'+role)
+        }
         showColors()
         followTerrain.hidden=!mappedTerrain()
         followTerrain.setAttribute('aria-pressed',String(ui.followTerrain))

@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+readingColors = "星语和 AI 随界面风格自动配色。在 interface.reading 下按 mist、kitty、prince 设置六位十六进制颜色。verse 为诗句，translation 为译文，credit 为出处，heading 为标题，question 为提问，highlight 为重点和发送，quote 为引用和数据。省略或无效时取当前主题色。"
 mistTerrain = "浮光默认搭配长江暮色。可在 interface.terrainByStyle 修改 mist 对应的地景，删除该行可取消搭配。"
 tourBatch = "features.tour.allowBatch 默认开启。开启游览、搜索和 skyTools 后，MCP 用 sky_tour_batch 每批保存 1–20 条，每条 2–12 站。按标题搜索或用 sky_tour_list 列出，sky_tour_read 读取讲解，sky_tour 启动。关闭 allowBatch 只禁止新增。电脑和手机分别保存。"
 tour = "开启 features.tour 和 features.search 后，搜索「星际游览」「冬季大钻石」或「五大行星」即可离线逐站观看。调试版也可以对北落师门说「我要找冬季大钻石」，或连接 AI 后请它按指定顺序讲解 2–12 颗恒星或日月行星。sky_tour 启动内置路线，sky_tour_custom 自定，sky_tour_step 换站或退出，AI 工具另需 skyTools。朗读取决于设备离线语音。"
@@ -61,6 +62,33 @@ skyTint = true
 followTerrain = true
 accent = "#e4c592"
 keyboardGapPx = 12
+
+[interface.reading.mist]
+verse = "#F6F4EA"
+translation = "#C4E4EE"
+credit = "#F1CE95"
+heading = "#ACDFEF"
+question = "#C2CBFF"
+highlight = "#F5CF91"
+quote = "#98DFCD"
+
+[interface.reading.kitty]
+verse = "#FFF0F3"
+translation = "#E3CEFF"
+credit = "#FFB5C9"
+heading = "#FFB0C7"
+question = "#DCC5FF"
+highlight = "#FFD299"
+quote = "#AEE5DB"
+
+[interface.reading.prince]
+verse = "#FFF2C9"
+translation = "#B9E3FA"
+credit = "#FFCF78"
+heading = "#FFDB80"
+question = "#A8DFFF"
+highlight = "#FFB899"
+quote = "#A9E6D9"
 
 [interface.terrainByStyle]
 mist = "yangtze"

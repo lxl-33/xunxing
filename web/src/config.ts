@@ -13,7 +13,7 @@ type Slot='top'|'readout'|'bottom'
 export type IconLayout='free'|'bottom'|'top'|'left'|'right'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
-    guide?:Record<string,string>,interface?:{style?:string,skyTint?:boolean,followTerrain?:boolean,terrainByStyle?:Record<string,Terrain>,accent?:string,keyboardGapPx?:number},
+    guide?:Record<string,string>,interface?:{reading?:Record<string,Record<string,string>>,style?:string,skyTint?:boolean,followTerrain?:boolean,terrainByStyle?:Record<string,Terrain>,accent?:string,keyboardGapPx?:number},
     state?:Record<string,unknown>,native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
@@ -177,6 +177,18 @@ export async function loadConfig():Promise<Config>{
     if(!(c.time.hoursEachSide>0 && c.time.stepMinutes>0 && c.time.firstYear<=c.time.lastYear
         && Number.isFinite(c.time.glideMs)&&c.time.glideMs>=0&&c.time.glideMs<=1600))throw Error('time')
     if(!(c.view.minFov>0 && c.view.minFov<=c.view.fov && c.view.fov<=c.view.maxFov && c.view.maxFov<180))throw Error('view.fov')
+    // Older Android installations serve the saved TOML instead of the packaged one.
+    if(window.FieldSky&&!c.guide?.readingColors&&!c.interface?.reading){
+        try{
+            const bundled=parse(await (await fetch('fieldsky.config.toml?bundled')).text()) as unknown as Config
+            if(bundled.interface?.reading&&bundled.guide?.readingColors){
+                const ui=c.interface??={}
+                const guide=c.guide??={}
+                ui.reading=bundled.interface.reading
+                guide.readingColors=bundled.guide.readingColors
+            }
+        }catch{/* Theme variables remain available without a palette. */}
+    }
     return c
 }
 export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
