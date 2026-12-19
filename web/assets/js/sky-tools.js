@@ -1,10 +1,11 @@
 import { searchTargets } from './sky.js';
 import { minRate, maxRate } from './clock.js';
 import { observe } from './sky-observations.js';
+function parameters(properties) {
+    return { type: 'object', properties, required: Object.keys(properties), additionalProperties: false };
+}
 function tool(name, description, properties = {}) {
-    return { type: 'function', name, description, strict: true, parameters: {
-            type: 'object', properties, required: Object.keys(properties), additionalProperties: false
-        } };
+    return { type: 'function', name, description, strict: true, parameters: parameters(properties) };
 }
 const choice = (...values) => ({ type: 'string', enum: values });
 export const skyTools = [
@@ -30,6 +31,12 @@ export const skyTools = [
     tool('sky_read', '按精确 id 读取本地百科简介、事实、关联目标和辨星提示。只读，不打开面板。', { id: { type: 'string' } }),
     tool('sky_guides', '按中英文名称查辨星图形，例如腰带三星、冬季大三角。传 * 列出最多 12 个可点亮图形。不改变视角。', { query: { type: 'string' } }),
     tool('sky_guide', '按 sky_guides 返回的条目 id 展开百科并点亮星群。只在用户要求展示或标记时调用。', { id: { type: 'string' } }),
+    tool('sky_tour', '开始逐站讲解。冬季大钻石或冬季六边形选 winter-hexagon，从北河三出发。五大行星选 planets。启动后等待用户点击下一站。', { route: choice('winter-hexagon', 'planets') }),
+    tool('sky_tour_custom', '一次规划 2–12 个不同天体并停在第一站。按指定顺序给出路线标题、每站的恒星或日月行星精确名称或 id（target）和简短的纯文本讲解（intro）。只问知识时不调用。', {
+        title: { type: 'string', maxLength: 40 },
+        stops: { type: 'array', minItems: 2, maxItems: 12, items: parameters({ target: { type: 'string', maxLength: 100 }, intro: { type: 'string', maxLength: 200 } }) }
+    }),
+    tool('sky_tour_step', '仅在用户明确提出时前往下一站、上一站、重新居中或退出当前游览。', { action: choice('next', 'previous', 'recenter', 'exit') }),
     tool('sky_panel', '打开应用面板。只有用户要求打开时使用。', { panel: choice('time', 'location', 'weather', 'starVerse', 'search', 'constellations', 'graphics', 'tools') }),
     tool('sky_search', '搜索全部 88 个星座、恒星和日月行星。传中文名、英文名、星座缩写、HIP 或完整 Gaia DR3 编号（用字符串），例如「小犬座」「Canis Minor」「CMi」。无需百科条目。', { query: { type: 'string' } }),
     tool('sky_position', '按搜索得到的 id 查星图时刻的方位角（北0东90）、高度角、星座和是否在视野中。地平线上不代表肉眼可见。不会移动星图。', { id: { type: 'string' } }),
@@ -46,9 +53,16 @@ export const skyTools = [
     tool('sky_speed', '设置整数倍速，负数后退（最低 −1101），正数前进（最高 2003），0 暂停，1 正常流逝。', { rate: { type: 'integer', minimum: minRate, maximum: maxRate } }),
     tool('sky_live', '将观测时间恢复到现在，倍速恢复为 1。')
 ];
+function matches(schema, args) {
+    return !!args && typeof args === 'object' && !Array.isArray(args) && Object.keys(args).length === schema.required.length &&
+        schema.required.every(k => Object.hasOwn(args, k) && valid(schema.properties[k], args[k]));
+}
 function valid(field, value) {
+    if (field.type === 'array')
+        return Array.isArray(value) && value.length >= field.minItems && value.length <= field.maxItems &&
+            Array.from(value).every(item => matches(field.items, item));
     if (field.type === 'string')
-        return typeof value === 'string' && value.trim().length > 0 && value.length <= 100 && (!field.enum || field.enum.includes(value));
+        return typeof value === 'string' && value.trim().length > 0 && value.length <= (field.maxLength ?? 100) && (!field.enum || field.enum.includes(value));
     if (field.type === 'boolean')
         return typeof value === 'boolean';
     return typeof value === 'number' && Number.isFinite(value) && (field.type !== 'integer' || Number.isInteger(value))
@@ -59,9 +73,14 @@ export function skyController(c) {
         const schema = skyTools.find(t => t.name === name)?.parameters;
         if (!schema)
             return { error: 'unknown_tool' };
-        if (!args || typeof args !== 'object' || Array.isArray(args) || Object.keys(args).length !== schema.required.length ||
-            !schema.required.every(k => Object.hasOwn(args, k) && valid(schema.properties[k], args[k])))
+        if (!matches(schema, args))
             return { error: 'invalid_arguments' };
+        if (name === 'sky_tour' || name === 'sky_tour_custom' || name === 'sky_tour_step') {
+            for (const feature of ['tour', 'search'])
+                if (!c.enabled(feature))
+                    return { error: 'feature_disabled', feature };
+            return c.extra(name, args);
+        }
         const feature = { sky_search: 'search', sky_center: 'search', sky_speed: 'speed', sky_live: 'time', sky_night: 'night',
             sky_position: 'search', sky_visible: 'search', sky_separation: 'search', sky_plan: 'search',
             sky_track: 'target', sky_shift: 'time', sky_guides: 'search' }[name];

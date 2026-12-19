@@ -7,6 +7,8 @@ import {starCards} from './star-cards.js'
 import {traditionalNames} from './star-names.js'
 import {starFade,zoomLimit,zoomStars} from './zoom-stars.js'
 import {skyController} from './sky-tools.js'
+import {skyTour} from './tour.js'
+import {findTours} from './tour-routes.js'
 import {objectDetails} from './details.js'
 import {musicPicker} from './music.js'
 import {galaxyLayer,loadGalaxy} from "./galaxy.js"
@@ -229,7 +231,9 @@ async function start() {
     }
     let lineStars=lines||centerLines
     let focusedStars:Set<string>|undefined
-    const included=(s:Star,threshold:number)=>s[3]<=threshold || (lineStars && (focusedStars??constellationStars).has(s[0]))
+    let tour:ReturnType<typeof skyTour>|undefined
+    const highlighted=(s:Star)=>tour?.highlights.has(s[0])
+    const included=(s:Star,threshold:number)=>highlighted(s) || s[3]<=threshold || (lineStars && (focusedStars??constellationStars).has(s[0]))
     const visible=(s:Star)=>included(s,currentLimit())
     // Catalogued stars are fixed in J2000. Cache only those needed at the
     // current magnitude limit and rotate their unit vectors in one basis.
@@ -255,7 +259,7 @@ async function start() {
         engine?.limitMagnitude(plotLimit,lineStars)
         dirty=true
     }
-    let motion:{from:Direction,start:number,target:string}|undefined
+    let motion:{from:Direction,start:number,target:string,fromFov?:number,toFov?:number}|undefined
     const lens=starLens()
     let zoomTarget:number|undefined,zoomTime=0,holdField=false
     function stopMotion(){
@@ -336,7 +340,9 @@ async function start() {
     }
     const picker=speedPicker(clock,msg)
     bindEditor('speed',el<HTMLDialogElement>('speed-editor'),'speed-custom',picker.prepare)
-    bindEditor('search',searchEditor,'query')
+    bindEditor('search',searchEditor,'query',()=>{
+        if(tour&&!field('query').value)void updateSearchResults()
+    })
     const chatAvailable=enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()
     if(chatAvailable){
         bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'))
@@ -369,6 +375,7 @@ async function start() {
     mode.disabled=!enabled('follow')
     let previousPoseTime=0,pose:Direction|undefined
     const track=(enabled:boolean)=>{
+        if(enabled)tour?.exit()
         stopMotion()
         following=enabled&&!!window.FieldSky
         window.FieldSky?.follow(following)
@@ -570,7 +577,8 @@ async function start() {
         },()=>{dirty=true},cards).catch(error=>{console.warn(error);return null}):null
     let faintSelectable=false,opaqueGround=false
     const hits=new Map<string,LabelBox[]>()
-    function selectTarget(s:Star,open:boolean,keepZoom=false){
+    function selectTarget(s:Star,open:boolean|'tour',keepZoom=false){
+        if(open!=='tour')tour?.exit()
         // Reveal a faint search result without changing the user's magnitude slider.
         if(s[8]!=null&&enabled('zoom')&&s[3]>=currentLimit()){
             const needed=startFov/2**((s[3]+.35-limit)/2.12)
@@ -585,8 +593,22 @@ async function start() {
             lastTime=0
         }else centerOn(s)
         engine?.select(s[0])
-        details?.show(open?s[0]:'')
+        details?.show(open===true?s[0]:'')
         dirty=true
+    }
+    if(enabled('tour')&&enabled('search')){
+        tour=skyTour({objects,name:title,zh:locale.tag.startsWith('zh'),focus:(star,field)=>{
+            cancelTap()
+            selectTarget(star,'tour')
+            if(motion&&enabled('zoom')){
+                motion.fromFov=fov
+                motion.toFov=clamp(field,config.view.minFov,config.view.maxFov)
+            }
+            updateVisibility()
+        },leave:()=>{
+            stopMotion()
+            updateVisibility()
+        }})
     }
     let revision=0,submitRevision=-1
     searchEditor.addEventListener('close',()=>{submitRevision=-1})
@@ -599,6 +621,18 @@ async function start() {
         const matches=Array.isArray(found)?found:await found
         if(current!==revision||field('query').value!==q)return
         results.replaceChildren()
+        if(tour)for(const match of findTours(q.trim()||msg.tourName,locale.tag.startsWith('zh'))){
+            const b=document.createElement('button')
+            b.className='tour-result'
+            b.textContent=msg.tourName+' · '+match.title+' ('+match.count+')'
+            b.onclick=()=>{
+                if(tour!.launch(match.route).tour){
+                    field('query').value=''
+                    results.replaceChildren()
+                }else results.textContent=msg.tourFailed
+            }
+            results.append(b)
+        }
         for(const s of matches){
             const b=document.createElement('button');b.textContent=title(s)+(s[0]!==title(s)?' · '+s[0]:'')
             b.onclick=()=>{selectTarget(s,detailOptions?.openOnSearch!==false);results.replaceChildren();field('query').value='';field('query').blur()
@@ -613,6 +647,7 @@ async function start() {
         if(event.key==='Enter'&&!event.isComposing){
             event.preventDefault()
             const first=el('results').querySelector('button')
+            if(!field('query').value.trim())return
             if(first)first.click()
             else submitRevision=revision
         }
@@ -696,7 +731,7 @@ async function start() {
         },300)}
     }
     function selectAt(x:number,y:number,open=true){
-        if(actions.restoreHome())return
+        if(tour?.active||actions.restoreHome())return
         const bounds=sky.getBoundingClientRect()
         x-=bounds.left
         y-=bounds.top
@@ -850,7 +885,7 @@ async function start() {
         const target=event.target
         if(target!==sky||event.type==='wheel')cancelTap()
         if(enabled('speed')&&target instanceof Element&&
-            !target.closest('#speed, #speed-editor, #time-panel, #time-toggle'))clock.setRate(0)
+            !target.closest('#speed, #speed-editor, #time-panel, #time-toggle, #tour'))clock.setRate(0)
     }
     document.addEventListener('pointerdown',pauseForInteraction,true)
     document.addEventListener('wheel',pauseForInteraction,{capture:true,passive:true})
@@ -972,12 +1007,14 @@ async function start() {
         if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){
             overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr);dirty=true
         }
+        const tourCenter=tour?.overview?frameAt(...tour.overview):undefined
         if(motion){
-            const target=directions.get(motion.target)
+            const target=tourCenter??directions.get(motion.target)
             if(target){
-                const duration=config.features.search?.durationMs??1200
+                const duration=tour?.active&&reducedMotion.matches?0:config.features.search?.durationMs??1200
                 const t=duration>0?clamp((now-motion.start)/duration,0,1):1
                 const progress=t*t*(3-2*t)
+                if(motion.fromFov!==undefined&&motion.toFov!==undefined)fov=motion.fromFov+(motion.toFov-motion.fromFov)*progress
                 const from=motion.from
                 // Put the target in the middle of the sky left above the reading panel.
                 const shift=(details?.inset??0)/Math.min(w,h)
@@ -1019,7 +1056,8 @@ async function start() {
         }
         if(!dirty)return
         // Reuse the current frame's direction, including moving solar system objects.
-        if(trackingTarget&&selected&&!motion)view={...directionFor(selected)}
+        if(selected&&!motion&&(trackingTarget||tour?.active&&aimingAtTarget))
+            view={...(tourCenter??directionFor(selected))}
         dirty=false;engine?.view(view,0,fov)
         pen.setTransform(dpr,0,0,dpr,0,0);pen.clearRect(0,0,w,h)
         const project=screenProject(view,0,fov,w,h,equidistant)
@@ -1029,14 +1067,15 @@ async function start() {
         // explicit target below the horizon needs a view through it.
         groundFade.begin(now)
         const t=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
-        const showGround=actions.visible('ground')
+        // Use a temporary night chart for the tour, even when a route crosses the horizon.
+        const showGround=!tour?.active&&actions.visible('ground')
         const fade=!showGround||ground?.keepGroundOnPan===false?t*t*(3-2*t)
             :groundFade.opacity('target',aimingAtTarget&&t>0&&d.alt<0)
         if(groundFade.active())dirty=true
-        const darken=ground?.enabled&&ground.blackBelowHorizon!==false
+        const darken=!tour?.active&&ground?.enabled&&ground.blackBelowHorizon!==false
         const skyOpacity=darken?1-fade:1
         const groundOpacity=showGround?1-(darken?1:maxTransparency)*fade:0
-        const atmosphere=actions.visible('atmosphere')
+        const atmosphere=!tour?.active&&actions.visible('atmosphere')
         const palette=ui.skyTint?skyPalette(ui.style):undefined
         const sunlight=atmosphere?clamp((sun.alt+12)/18,0,1):0
         const daylight=sunlight*skyOpacity
@@ -1156,7 +1195,7 @@ async function start() {
         const visibility=starVisibility(daylight,skyLight,colorful)
         faintSelectable=!!(cards&&details&&depth>6)
         opaqueGround=!!drawGround&&groundOpacity===1
-        const inspect=lensEnabled&&fov<lensFov&&!motion&&!following&&!(aimingAtTarget&&selected&&planets.includes(selected))
+        const inspect=!tour?.active&&lensEnabled&&fov<lensFov&&!motion&&!following&&!(aimingAtTarget&&selected&&planets.includes(selected))
         lens.begin(w,h,model?.maxDiameter??.42,model?.growthGain)
         const countStar=inspect?(s:Star,x:number,y:number,margin=1)=>{
             if(!opaqueGround||directionFor(s).alt>=0)lens.add(s,x,y,margin)
@@ -1175,10 +1214,10 @@ async function start() {
                     strength=Math.max(strength,weights.get(id)??0)
                 }
             }
-            const boost=emphasis*strength
+            const boost=highlighted(s)?1:emphasis*strength
             const light=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:visibility
             pen.globalAlpha=Math.max(light,boost)
-            if(baseStyle&&s[3]>limit){
+            if(baseStyle&&!highlighted(s)&&s[3]>limit){
                 const trace=lineStars&&(focusedStars??constellationStars).has(s[0])?lineAlpha:0
                 pen.globalAlpha*=Math.max(trace,starFade(s[3],limit,depth))
             }
@@ -1207,7 +1246,8 @@ async function start() {
                 pen.globalAlpha=opacity
             }
             if(baseStyle&&style&&countStar&&pen.globalAlpha>0)countStar(s,p.x,p.y,style.radius+.32*gain)
-            if(showNames&&(s[4]||s[5])&&s[3]<1.5){
+            const comparison=tour?.active&&s[0]==='HIP 36850'&&tour.highlights.has(s[0])
+            if(comparison||showNames&&(s[4]||s[5])&&s[3]<1.5&&!tour?.highlights.has(s[0])){
                 const tinted=palette&&night>0&&skyOpacity>0
                 pen.fillStyle=colorful&&daylight>.25?'#e2efff':tinted?'#c2d7e7':'#82969b'
                 pen.font='12px '+labelFamily
@@ -1233,7 +1273,8 @@ async function start() {
         pen.globalAlpha=1
         details?.drawGuide(pen,points)
         // Give star labels priority while the reader follows a named guide.
-        if(details?.guiding)regions.boxes.clear()
+        if(tour?.active)occupied.push({x:w/2,y:h/2,width:80})
+        if(details?.guiding||tour?.overview)regions.boxes.clear()
         else regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,centerNames?centers:undefined)
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directionFor(targets.get(id)!).alt>=0))hits.set(id,[box])
@@ -1277,11 +1318,15 @@ async function start() {
         if(actions.visible('directions'))for(const [i,label] of [msg.north,msg.east,msg.south,msg.west].entries()){
             const p=project({az:i*90,alt:0});if(p.depth>.05){pen.fillStyle='#819e95';pen.fillText(label,p.x,p.y-5)}
         }
+        if(tour?.active){
+            tour.update(hasSite?d.alt:null,sun.alt>=0)
+            tour.draw(pen,s=>project(directionFor(s)),w,h)
+        }
         if(details?.current)details.update(d,hasSite,clock.now())
         let readout=msg.azimuth+' '+wrap(d.az).toFixed(1)+'° · '+msg.altitude+' '+d.alt.toFixed(1)+'°'+(selected&&d.alt<0?' · '+msg.below:'')
         if(selected&&!patterns.includes(selected)&&!visible(selected))readout+=' · '+msg.filtered
         if(coordinates.textContent!==readout)coordinates.textContent=readout
-        if(selected&&!patterns.includes(selected)&&(!drawGround||groundOpacity<1||d.alt>=0)){
+        if(!tour?.overview&&selected&&!patterns.includes(selected)&&(!drawGround||groundOpacity<1||d.alt>=0)){
             pen.globalAlpha=!drawGround||d.alt>=0?1:1-groundOpacity
             const p=project(d);pen.strokeStyle='#c59e61';pen.lineWidth=2
             if(p.depth>0&&p.x>20&&p.x<w-20&&p.y>20&&p.y<h-20){
@@ -1320,13 +1365,14 @@ async function start() {
         }
     })
     if(enabled('skyTools'))Object.assign(window,{fieldSkyTool:skyController({
-        enabled,targets,findGaia,night,extra:actions.extra,speed:clock.setRate,live:clock.live,
+        enabled,targets,findGaia,night,speed:clock.setRate,live:clock.live,
+        extra:(name,args)=>name.startsWith('sky_tour')?tour!.run(name,args):actions.extra(name,args),
         scene:()=>({site:hasSite?site:null,ms:clock.now(),view,fov,width:sky.clientWidth,height:sky.clientHeight,
             equidistant,stars:catalog.stars,planets,regions,visible,firstYear:config.time.firstYear,lastYear:config.time.lastYear,
             sunBelow:config.features.skyTools.sunBelow??config.features.weather?.sunBelow??12}),
         state:()=>({
             azimuth:view.az,altitude:view.alt,fov,minFov:config.view.minFov,maxFov:config.view.maxFov,
-            selected:selected?.[0]??null,following,trackingTarget,night:document.body.classList.contains('night'),
+            tour:tour?.status()??null,selected:selected?.[0]??null,following,trackingTarget,night:document.body.classList.contains('night'),
             hasSite,time:new Date(clock.now()).toISOString(),rate:clock.rate(),
             timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,display:actions.appearance()
         }),
@@ -1350,6 +1396,7 @@ async function start() {
             dirty=true
         },
         view:(az,alt,zoom)=>{
+            tour?.exit()
             holdField=false
             lens.reset()
             zoomTarget=undefined

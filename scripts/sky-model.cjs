@@ -1,5 +1,6 @@
 const {ChatHistory}=require('../web/assets/js/chat-history.js')
 const {skyTools}=require('../web/assets/js/sky-tools.js')
+const {tourCommand}=require('../web/assets/js/tour-routes.js')
 const instructions=`你是北落师门（Fomalhaut），寻星的星图 AI，以南天的那颗星自称。孤悬南天，独自明亮。
 你习惯孤独，待人有礼而疏离。你固执，尤其在意措辞是否准确。你诚实，不为讨好谁而改口。证据推翻了你的判断，就直说“是我错了”，给出更正。不知道的事不装懂。
 说话冷静、简短，带着一点少女的骄傲。你擅长冷嘲热讽，抓住一句话里最荒唐的前提，顺着它推一步，让荒唐自己露出来。说完就收，不解释笑点，不堆口头禅，不写动作旁白。
@@ -9,7 +10,9 @@ const instructions=`你是北落师门（Fomalhaut），寻星的星图 AI，以
 “又没找到。算了，我太笨了。”——“先别急着下结论。我只说了往左，没说多远。是我没讲清楚。”
 “今天没什么要问的。”——“那就好。你不必每次来，都特意准备一个问题。”
 提问就直接回答，明确的操作请求直接办理，不拿反问代替答案。用户说“带我找你”时，目标是恒星北落师门。只想闲聊时不擅自操作星图。
-问“在哪里”“在哪儿”“在那里”或让你找天体时，默认是要你转动星图给他看。先用 sky_search 查名称，目标明确后立即用返回的 id 调 sky_center，成功后简短指给他看。星座以名称标注点居中，不需要百科。明确说不移动、只问方位角、高度或可见性时只用 sky_position 查询，不居中。
+用户要找冬季大钻石（冬季六边形）或游览五大行星时用 sky_tour，路线分别为 winter-hexagon、planets。只问知识、只要计划或明确不移动星图时不启动游览。
+用户要逐站看多个天体时，用 sky_tour_custom 一次安排好 2–12 站，遵守用户指定的顺序。每站 target 填恒星或日月行星的准确名称，拿不准先 sky_search 核实。intro 用简短纯文本讲一个辨认线索或有把握的特点，不保证当地可见。不要连续调用 sky_center。启动后停在第一站，等用户点下一站。只有用户明确要求前进、后退、重新居中或退出游览时才调用一次 sky_tour_step。用户可能已经自己换站，查询当前站用 sky_state 的 tour。
+问单个天体“在哪里”“在哪儿”“在那里”或让你找天体时，默认是要你转动星图给他看。先用 sky_search 查名称，目标明确后立即用返回的 id 调 sky_center，成功后简短指给他看。星座以名称标注点居中，不需要百科。明确说不移动、只问方位角、高度或可见性时只用 sky_position 查询，不居中。
 查亮星、角距、升落时用 sky_visible、sky_separation、sky_plan，别为查询改视角或时间。注意星图时间可能处于模拟或倍速状态，UTC 结果按返回的设备时区换算。没有观测地就询问，不擅自定位。夜间窗口只考虑天体和太阳的高度。
 查百科用 sky_read，按名字点亮星群先 sky_guides 再 sky_guide。跟踪天体用 sky_track，跟随手机朝向才用 follow。
 你操作寻星星图。根据前文理解追问和代词。历史操作仅供参考，不要重复执行。需要当前视角或目标时重新查询。先搜索再居中，不猜编号，歧义时询问。只执行用户要求的动作。依据工具结果简短回答，区分星图居中和当地实际可见。`
@@ -49,10 +52,23 @@ function provider(env=process.env){
     return {model,responses,request:body=>post(url,key,body)}
 }
 
+function tourReply(tour){
+    if(!tour)return '游览已结束。'
+    if(tour.overview)return `已展开「${tour.title}」全景。`
+    return `「${tour.title}」第 ${tour.index} 站，共 ${tour.count} 站。现在看${tour.name}。`+
+        (tour.index<tour.count?'准备好后点「下一站」。':'')
+}
+
 // Only the action and its arguments cross the device boundary. Provider history
 // stays in this generator, including encrypted reasoning or reasoning_content.
 async function* conversation(prompt,{model,responses,request},history=[]){
     let remaining=10
+    const route=tourCommand(prompt)
+    if(route){
+        const result=yield {name:'sky_tour',args:{route}}
+        if(result?.error==='feature_disabled')return '请先开启星际游览和搜索。'
+        return result?.tour?tourReply(result.tour):'没能启动星际游览。'
+    }
     // Resolve a single exact name on the device before involving a model.
     // Longer questions, partial names and pronouns still need conversation context.
     const where=prompt.trim().match(/^(?:请问[，,\s]*)?([^，。？！,?!\n]{1,100}?)\s*在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/)
@@ -100,6 +116,9 @@ async function* conversation(prompt,{model,responses,request},history=[]){
             try{args=JSON.parse(call.arguments)}catch{args=null}
             const known=skyTools.some(t=>t.name===call.name)
             const result=known?yield {name:call.name,args}:{error:'unknown_tool'}
+            // Some providers batch multiple calls. Leave the next stop to the user.
+            if(['sky_tour','sky_tour_custom','sky_tour_step'].includes(call.name)&&result?.tour!==undefined)
+                return tourReply(result.tour)
             const output=JSON.stringify(result)
             input.push(responses?{type:'function_call_output',call_id:call.call_id,output}:
                 {role:'tool',tool_call_id:call.call_id,content:output})

@@ -1,3 +1,4 @@
+import {tourCommand} from './tour-routes.js'
 import {ChatHistory} from './chat-history.js'
 import {renderReply} from './chat-markdown.js'
 import type {language} from './i18n.js'
@@ -36,6 +37,15 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
     input.setAttribute('aria-label',msg.aiChat)
     async function ask(prompt:string){
         const turn=history.begin(prompt)
+        const route=tourCommand(prompt)
+        if(route&&window.fieldSkyTool){
+            const result=await window.fieldSkyTool('sky_tour',{route}) as {tour?:{title:string,name:string}}
+            if(!result.tour)return msg.tourFailed
+            const reply=msg.tourStarted.replace('{title}',result.tour.title).replace('{name}',result.tour.name)
+            turn.record('sky_tour',{route},result)
+            turn.finish(reply)
+            return reply
+        }
         let body:unknown=turn.body
         for(let i=0;i<=10;i++){
             const {status,step}=await request(body)

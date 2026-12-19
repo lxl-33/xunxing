@@ -1,3 +1,4 @@
+import { tourCommand } from './tour-routes.js';
 import { ChatHistory } from './chat-history.js';
 import { renderReply } from './chat-markdown.js';
 let sequence = 0;
@@ -35,6 +36,16 @@ export function setupChat(msg, historyTurns) {
     input.setAttribute('aria-label', msg.aiChat);
     async function ask(prompt) {
         const turn = history.begin(prompt);
+        const route = tourCommand(prompt);
+        if (route && window.fieldSkyTool) {
+            const result = await window.fieldSkyTool('sky_tour', { route });
+            if (!result.tour)
+                return msg.tourFailed;
+            const reply = msg.tourStarted.replace('{title}', result.tour.title).replace('{name}', result.tour.name);
+            turn.record('sky_tour', { route }, result);
+            turn.finish(reply);
+            return reply;
+        }
         let body = turn.body;
         for (let i = 0; i <= 10; i++) {
             const { status, step } = await request(body);

@@ -83,7 +83,7 @@ enabled = true
 
 已有 Node.js 服务可从 `scripts/fieldsky-gpt.cjs` 导入 skyTools 作为 Responses 的 tools 参数。用 `const execute = await connect(page)` 绑定受信任的 Playwright 星图页面。对 function_call 调用 `await execute(call.name, JSON.parse(call.arguments))`，将返回值序列化为 function_call_output 并保留原 call_id。完整循环见 scripts/sky-model.cjs 的 conversation 函数。禁止将模型文本当作脚本执行。
 
-搜索返回 matches 数组，空数组表示无结果。其他成功调用返回 state。失败返回 error，如 unknown_target、invalid_arguments、invalid_fov、feature_disabled、page_hidden。搜索和居中受 search 开关约束，夜视、倍速和恢复现在分别受 night、speed、time 开关约束。
+搜索返回 matches 数组，空数组表示无结果。居中和调整视角返回 state，游览动作返回 tour。失败返回 error，如 unknown_target、invalid_arguments、invalid_fov、feature_disabled、page_hidden。搜索和居中受 search 开关约束，夜视、倍速和恢复现在分别受 night、speed、time 开关约束。
 
 ## 本机配置页
 
@@ -102,6 +102,28 @@ enabled = true
 页面重载或应用进程结束后不保留历史。界面最多显示 20 组消息，默认向模型提供最近 10 轮成功问答和操作摘要，可通过 `features.aiChat.historyTurns` 设置 0–20，0 关闭记忆。长回复截取前 3000 个字符，接近请求体限制时优先舍弃较早的轮次。更换模型前请先清空对话，以免将历史发给新的服务商。聊天内容、视角和工具结果会经电脑发给已配置的模型，可能产生费用。手机不保存模型密钥。
 
 入口受 features.aiChat 和 features.skyTools 控制。菜单位置由 layout.top 中的 aiChat 配置。升级时，旧的可见首页入口会移到工具菜单。仅调试版启用本机通道，发布版和普通网页不显示。浏览器模拟测试运行 `node scripts/test-phone-chat.cjs`。
+
+### 星际游览
+
+开启 `features.tour` 和 `features.search` 后，在手机调试版的「北落师门」里输入「我要找冬季大钻石」。星图会停在北河三，显示第一站的讲解。点「下一站」继续，点「上一站」回看。看完六颗亮星，点「看全景」认一认整颗钻石。输入「带我游览太阳系行星」可依次看水星、金星、火星、木星和土星。这两条口令在手机上离线可用。也可以打开「搜索天体」，直接选择内置路线。
+
+游览会临时隐藏地景和日光，不调整观测地点和日期。设好观测地点后，卡片会提示白昼或地平线下的目标。拖动星图后可点准星回到本站。点扬声器可听设备的离线语音朗读，换站或退出即停止。设备缺少对应语音时可阅读文字。
+
+连接模型后，可以说「带我依次看火星、木星和土星，每站讲一个辨认线索」。模型一次安排好路线和每站的讲解，换站无需再请求模型。星图中居中显示的目标在当地可能还没升起。
+
+在离线控制台或 MCP 中，`sky_tour` 启动内置路线，`sky_tour_custom` 接受 1–40 字的标题和 2–12 站。每站的 `target` 填星表中恒星、日月或行星的准确名称或 ID，`intro` 填 1–200 字的纯文本讲解。可用 `sky_search` 先核对名称。
+
+```jsonl
+["sky_tour",{"route":"winter-hexagon"}]
+["sky_tour_step",{"action":"next"}]
+["sky_tour_step",{"action":"previous"}]
+["sky_tour_step",{"action":"recenter"}]
+["sky_tour_step",{"action":"exit"}]
+["sky_tour",{"route":"planets"}]
+["sky_tour_custom",{"title":"火星与木星","stops":[{"target":"Mars","intro":"先找火星暖红的色调。"},{"target":"Jupiter","intro":"再看木星，和刚才的火星比一比颜色。"}]}]
+```
+
+游览动作返回 `tour`。其中 `index` 从 1 开始，`count` 为总站数，`overview` 表示是否在看全景。退出后 `tour` 为 `null`。用户可自行换站，追问时用 `sky_state` 读取最新的 `state.tour`。每次只按用户要求前进或后退一站。
 
 ## 通过 MCP 控制整张星图
 

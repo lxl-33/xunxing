@@ -1,0 +1,73 @@
+/* Reserve the reading area in the projection itself, including in landscape. */
+main:has(>#tour:not([hidden])){
+    --tour-height:calc(clamp(240px,30dvh,252px) + env(safe-area-inset-bottom));
+    --tour-width:0px
+}
+main:has(>#tour:not([hidden]))>:is(.corner,.controls,.shortcut,#home-dock,#slot-floating,#star-verse,#star-count),
+main:has(dialog[open]) #tour{visibility:hidden}
+main:has(>#tour:not([hidden]))>:is(canvas,#plates){
+    width:calc(100% - var(--tour-width));height:calc(100% - var(--tour-height))
+}
+#tour{
+    position:absolute;bottom:0;left:0;right:0;z-index:4;
+    height:var(--tour-height);color:#f6f4eb;
+    padding:0 max(18px,calc((100% - 510px)/2)) calc(14px + env(safe-area-inset-bottom));
+    background:radial-gradient(ellipse at 0 0,#1c344984,transparent 85%),linear-gradient(165deg,#0b1928,#060e19);
+    display:flex;flex-direction:column;box-shadow:0 -14px 40px #02081240
+}
+#tour-progress{position:absolute;inset:0 0 auto;height:2px;background:var(--rim)}
+#tour-progress::before{display:block;content:"";height:100%;width:var(--completed);background:var(--accent)}
+#tour header,#tour .tour-heading,#tour footer,#tour-next{display:flex;align-items:center;gap:10px}
+#tour header{flex:none;color:var(--accent);font-size:13px;letter-spacing:.04em;height:46px}
+#tour-count{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+#tour-title,#tour-name,#tour-alias,#tour-upcoming{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tour header>svg{flex:none}
+#tour button{flex:none}
+#tour svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#tour .tour-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--muted)}
+#tour-close{margin-left:auto;margin-right:-10px}
+#tour .tour-heading{height:38px;flex:none}
+#tour-name{font:600 25px/1.4 var(--serif);letter-spacing:.04em}
+#tour-alias{font:italic 16px/1.4 Georgia,serif;color:#b9ccd9}
+#tour-position{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#tour-intro{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;margin:6px 0 12px;line-height:1.72;color:#dee8f0;font-size:15px}
+#tour footer{margin-top:auto;flex:none;gap:6px}
+#tour footer button{border-radius:12px}
+#tour #tour-voice[aria-pressed=true]{color:var(--accent);background:var(--tint)}
+#tour-voice[aria-pressed=true] .speaker,#tour-voice[aria-pressed=false] .stop{display:none}
+#tour-previous{font-size:14px;color:#e8f0fb;padding-inline:10px}
+#tour-previous:disabled{opacity:.35}
+#tour #tour-next{min-width:0;flex:1;justify-content:center;padding:8px;background:var(--accent);color:#101c29;gap:5px;font-weight:600}
+#tour-advance{white-space:nowrap}
+#tour-upcoming:not(:empty)::before{content:"· ";}
+#tour-next svg{flex:none;width:16px}
+#tour-upcoming:empty{display:none}
+#results .tour-result{color:var(--accent);display:flex;align-items:center;gap:10px}
+#results .tour-result::before{content:"✧";font-size:20px}
+@media(max-width:355px),(max-height:650px){
+    main:has(>#tour:not([hidden])){--tour-height:calc(212px + env(safe-area-inset-bottom))}
+    #tour{padding-inline:14px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+    #tour header{height:41px}
+    #tour .tour-heading{height:33px}
+    #tour-intro{font-size:14px;line-height:1.55;margin:5px 0 9px}
+    #tour footer{gap:2px}
+    #tour-previous{padding-inline:7px}
+    #tour-next{font-size:14px}
+}
+@media(orientation:landscape) and (min-width:520px){
+    main:has(>#tour:not([hidden])){--tour-height:0px;--tour-width:clamp(280px,40vw,420px)}
+    #tour{left:auto;width:var(--tour-width);height:100%;padding:env(safe-area-inset-top) calc(15px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 15px;border-left:1px solid var(--rim)}
+    #tour header{margin-top:auto}
+    #tour footer{margin-top:10px;margin-bottom:auto}
+}
+#tour-next{container-type:inline-size}
+@container(max-width:122px){
+    #tour-upcoming{display:none}
+}
+@container(max-width:147px){
+    :lang(en) #tour-upcoming{display:none}
+}
+@media(orientation:portrait) and (max-width:410px){
+    :lang(en) main:has(>#tour:not([hidden])){--tour-height:calc(266px + env(safe-area-inset-bottom))}
+    #tour .tour-heading{gap:6px}
+}

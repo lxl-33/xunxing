@@ -113,7 +113,16 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private val chatWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val chatDebug get() = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
+    private val tourVoice = TourVoice(this) { id, ok ->
+        emit("tourVoiceEnd", JSONObject().put("id", id).put("ok", ok))
+    }
+
     inner class Bridge {
+        @JavascriptInterface fun speakTour(id: Int, text: String, zh: Boolean) = runOnUiThread {
+            if (foreground) tourVoice.speak(id, text, zh)
+        }
+        @JavascriptInterface fun stopTourVoice() = runOnUiThread { tourVoice.stop() }
+
         @JavascriptInterface fun setReading(active: Boolean) = runOnUiThread {
             if (isDestroyed || reading == active) return@runOnUiThread
             reading = active
@@ -242,6 +251,6 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         updateSensor()
         if (gpsPending) startGps()
     }
-    override fun onPause() { foreground = false; updateSensor(); stopGps(); web.onPause(); super.onPause() }
-    override fun onDestroy() { chatWorker.shutdownNow(); web.removeJavascriptInterface("FieldSky"); web.destroy(); super.onDestroy() }
+    override fun onPause() { foreground = false; tourVoice.stop(); updateSensor(); stopGps(); web.onPause(); super.onPause() }
+    override fun onDestroy() { tourVoice.shutdown(); chatWorker.shutdownNow(); web.removeJavascriptInterface("FieldSky"); web.destroy(); super.onDestroy() }
 }

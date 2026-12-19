@@ -10,6 +10,10 @@ export async function loadConfig() {
         localStorage.setItem('fieldsky.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
+    if (!c.guide?.tour && !c.features.tour) {
+        c.features.tour = { enabled: true };
+        (c.guide ?? (c.guide = {})).tour = 'features.tour 和 features.search 开启时，搜索「星际游览」或对北落师门说「我要找冬季大钻石」，点下一站逐个看星。';
+    }
     // Only replace zoom stops shipped by earlier builds.
     if (!c.guide?.singleStar) {
         const guide = c.guide ?? (c.guide = {});
