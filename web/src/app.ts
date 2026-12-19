@@ -76,7 +76,11 @@ async function start() {
     let redLight=initial('night')
     const followTerrain=el('follow-terrain')
     ui.followTerrain??=true
-    ui.terrainByStyle??={prince:'sahara',kitty:'sakura'}
+    ui.terrainByStyle??={mist:'yangtze',prince:'sahara',kitty:'sakura'}
+    if(!config.guide?.mistTerrain){
+        if(ui.terrainByStyle.mist===undefined)ui.terrainByStyle.mist='yangtze'
+        ;(config.guide??={}).mistTerrain='浮光默认搭配长江暮色。可在 interface.terrainByStyle 修改 mist 对应的地景，删除该行可取消搭配。'
+    }
     // Upgrade the original Prince-only table once. Keep explicit mappings and opt-outs.
     if(!config.guide?.sakuraTown){
         ui.terrainByStyle.kitty??='sakura'

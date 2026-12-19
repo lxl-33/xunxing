@@ -20,7 +20,12 @@ const fs=require('node:fs')
         Object.assign(config.features.pan,{startPx:0,jitterPx:0})
         for(const key of ['centerNames','centerLines','centerArt'])config.features[key].initial=false
         config.features.ground.terrain='yangtze'
+        assert.equal(config.interface.followTerrain,true)
+        assert.equal(config.interface.terrainByStyle.mist,'yangtze')
         const defaults=stringify(config)
+        delete config.guide.mistTerrain
+        delete config.interface.terrainByStyle.mist
+        config.interface.followTerrain=false
         // Simulate a saved preference from before the standalone prairie was retired.
         config.features.ground.terrain='prairie'
         delete config.features.ground.initial
@@ -181,6 +186,10 @@ const fs=require('node:fs')
             await page.waitForFunction(()=>typeof window.fieldSkyTool==='function'&&!document.querySelector('#terrain-control').disabled)
         }
         await switchGround(false)
+        assert.equal(await follow.getAttribute('aria-pressed'),'false')
+        await follow.evaluate(b=>b.click())
+        await ready()
+        await selected('yangtze','cabin')
         failDesert=true
         await style('prince')
         await ready()
@@ -196,7 +205,7 @@ const fs=require('node:fs')
         await selected('sahara','cabin')
         await style('mist')
         await ready()
-        await selected('cabin')
+        await selected('yangtze','cabin')
         await page.evaluate(()=>{
             for(const key of ['prince','kitty'])document.querySelector('#interface-style [value='+key+']').click()
         })
@@ -235,6 +244,7 @@ const fs=require('node:fs')
         saved.features.ground.initial=false
         saved.language='en'
         saved.interface.style='kitty'
+        saved.interface.followTerrain=true
         saved.interface.terrainByStyle.kitty='yangtze'
         await page.evaluate(toml=>localStorage.setItem('fieldsky.config.toml',toml),stringify(saved))
         await page.reload()

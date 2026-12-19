@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+mistTerrain = "浮光默认搭配长江暮色。可在 interface.terrainByStyle 修改 mist 对应的地景，删除该行可取消搭配。"
 tourBatch = "features.tour.allowBatch 默认开启。开启游览、搜索和 skyTools 后，MCP 用 sky_tour_batch 每批保存 1–20 条，每条 2–12 站。按标题搜索或用 sky_tour_list 列出，sky_tour_read 读取讲解，sky_tour 启动。关闭 allowBatch 只禁止新增。电脑和手机分别保存。"
 tour = "开启 features.tour 和 features.search 后，搜索「星际游览」「冬季大钻石」或「五大行星」即可离线逐站观看。调试版也可以对北落师门说「我要找冬季大钻石」，或连接 AI 后请它按指定顺序讲解 2–12 颗恒星或日月行星。sky_tour 启动内置路线，sky_tour_custom 自定，sky_tour_step 换站或退出，AI 工具另需 skyTools。朗读取决于设备离线语音。"
 sakuraTown = "Kitty 默认搭配樱花小镇。可在 interface.terrainByStyle 修改 kitty 对应的地景，删除该行可取消搭配。"
@@ -62,6 +63,7 @@ accent = "#e4c592"
 keyboardGapPx = 12
 
 [interface.terrainByStyle]
+mist = "yangtze"
 prince = "sahara"
 kitty = "sakura"
 
