@@ -1,6 +1,6 @@
 import {minRate,maxRate,type observationClock} from './clock.js'
 
-export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{time:string,speed:string,speedPlaces:string,speedPause:string,speedForward:string,speedReverse:string,speedSwipe:string}){
+export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{time:string,speed:string,speedPlaces:string,speedPause:string,speedForward:string,speedReverse:string}){
     const dialog=document.getElementById('speed-editor') as HTMLDialogElement
     const trigger=document.getElementById('speed')!
     const output=document.getElementById('speed-value')!
@@ -10,7 +10,7 @@ export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{time:
     const forward=document.getElementById('speed-forward')!
     const reverse=document.getElementById('speed-reverse')!
     const hint=document.querySelector<HTMLElement>('.time-scale [data-text="present"]')!
-    if(clock.canSwipe)hint.textContent=msg.speedSwipe
+    if(clock.canSwipe)hint.textContent=''
     const presets=Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-speed]'))
     function expand(open:boolean){
         precision.hidden=!open
@@ -131,7 +131,7 @@ export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{time:
     function update(){
         const swipe=clock.swipeRate()
         if(swipe!==lastSwipe){
-            hint.textContent=swipe===undefined?msg.speedSwipe:(swipe<0?msg.speedReverse:msg.speedForward)+' '+Math.abs(swipe)+'×'
+            hint.textContent=swipe===undefined?'':(swipe<0?msg.speedReverse:msg.speedForward)+' '+Math.abs(swipe)+'×'
             hint.toggleAttribute('data-flick',swipe!==undefined)
             lastSwipe=swipe
         }

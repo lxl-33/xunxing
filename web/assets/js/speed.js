@@ -10,7 +10,7 @@ export function speedPicker(clock, msg) {
     const reverse = document.getElementById('speed-reverse');
     const hint = document.querySelector('.time-scale [data-text="present"]');
     if (clock.canSwipe)
-        hint.textContent = msg.speedSwipe;
+        hint.textContent = '';
     const presets = Array.from(dialog.querySelectorAll('[data-speed]'));
     function expand(open) {
         precision.hidden = !open;
@@ -145,7 +145,7 @@ export function speedPicker(clock, msg) {
     function update() {
         const swipe = clock.swipeRate();
         if (swipe !== lastSwipe) {
-            hint.textContent = swipe === undefined ? msg.speedSwipe : (swipe < 0 ? msg.speedReverse : msg.speedForward) + ' ' + Math.abs(swipe) + '×';
+            hint.textContent = swipe === undefined ? '' : (swipe < 0 ? msg.speedReverse : msg.speedForward) + ' ' + Math.abs(swipe) + '×';
             hint.toggleAttribute('data-flick', swipe !== undefined);
             lastSwipe = swipe;
         }
