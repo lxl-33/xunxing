@@ -58,3 +58,5 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
 #chat-editor #chat-reset{font-size:13px;color:var(--heading);white-space:nowrap}
 #chat-editor #chat-close{position:absolute;right:12px;bottom:8px;color:var(--muted);font-size:14px}
 main [data-ai-hidden]{visibility:hidden}
+#chat-editor[data-persona="fox"] #chat-title::before{content:"";background-image:url(ui/prince/fox.svg)}
+#chat-editor[data-persona="cat"] #chat-title::before{content:"";background-image:url(ui/kitty/cat.svg)}

@@ -35,10 +35,11 @@ function createServer(token,config){
         }catch{return send(400,{error:'invalid_json'})}
         if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'invalid_body'})
         let steps
-        if(Object.keys(body).every(key=>key==='prompt'||key==='history')&&
+        if(Object.keys(body).every(key=>key==='prompt'||key==='history'||key==='persona')&&
+            (body.persona===undefined||['fox','cat','fomalhaut'].includes(body.persona))&&
             (body.history===undefined||validHistory(body.history))&&typeof body.prompt==='string'&&body.prompt.trim()&&body.prompt.length<=4000){
             if(active+pending.size>=32)return send(429,{error:'busy'})
-            steps=conversation(body.prompt,config,body.history)
+            steps=conversation(body.prompt,config,body.history,body.persona)
         }else if(Object.keys(body).length===2&&typeof body.cursor==='string'&&body.result&&
             typeof body.result==='object'&&!Array.isArray(body.result)){
             const entry=pending.get(body.cursor)

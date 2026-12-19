@@ -33,8 +33,8 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
     const input=document.querySelector<HTMLInputElement>('#chat-input')!
     const button=form.querySelector('button')!
     const log=document.getElementById('chat-log')!
-    input.placeholder=msg.chatHint
-    input.setAttribute('aria-label',msg.aiChat)
+    let persona:string|undefined
+    let hint=msg.chatHint
     async function ask(prompt:string){
         const turn=history.begin(prompt)
         const route=tourCommand(prompt,savedTour)
@@ -46,7 +46,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             turn.finish(reply)
             return reply
         }
-        let body:unknown=turn.body
+        let body:unknown=persona?{...turn.body,persona}:turn.body
         for(let i=0;i<=10;i++){
             const {status,step}=await request(body)
             if(status===0||status===401)return msg.chatOffline
@@ -82,7 +82,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         log.style.height=''
         reset.hidden=true
         input.value=''
-        input.placeholder=msg.chatHint
+        input.placeholder=hint
         input.focus()
     }
     form.onsubmit=async event=>{
@@ -113,5 +113,17 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             reset.disabled=button.disabled=false
             revealLatest()
         }
+    }
+    return (choice:string)=>{
+        persona=choice==='fox'||choice==='cat'?choice:undefined
+        const key=choice==='fox'||choice==='cat'?choice:'chat'
+        const name=msg[`${key}Name`]
+        const label=key==='chat'?msg.aiChat:msg[`${key}Label`]
+        hint=msg[`${key}Hint`]
+        for(const node of document.querySelectorAll<HTMLElement>('[data-text="chatName"]'))node.textContent=name
+        document.querySelector<HTMLElement>('#chat-intro p')!.textContent=msg[`${key}Motto`]
+        document.getElementById('chat-editor')!.dataset.persona=key
+        input.setAttribute('aria-label',label)
+        if(!log.querySelector('article'))input.placeholder=hint
     }
 }

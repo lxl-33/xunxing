@@ -32,8 +32,8 @@ export function setupChat(msg, historyTurns, savedTour) {
     const input = document.querySelector('#chat-input');
     const button = form.querySelector('button');
     const log = document.getElementById('chat-log');
-    input.placeholder = msg.chatHint;
-    input.setAttribute('aria-label', msg.aiChat);
+    let persona;
+    let hint = msg.chatHint;
     async function ask(prompt) {
         const turn = history.begin(prompt);
         const route = tourCommand(prompt, savedTour);
@@ -46,7 +46,7 @@ export function setupChat(msg, historyTurns, savedTour) {
             turn.finish(reply);
             return reply;
         }
-        let body = turn.body;
+        let body = persona ? { ...turn.body, persona } : turn.body;
         for (let i = 0; i <= 10; i++) {
             const { status, step } = await request(body);
             if (status === 0 || status === 401)
@@ -88,7 +88,7 @@ export function setupChat(msg, historyTurns, savedTour) {
         log.style.height = '';
         reset.hidden = true;
         input.value = '';
-        input.placeholder = msg.chatHint;
+        input.placeholder = hint;
         input.focus();
     };
     form.onsubmit = async (event) => {
@@ -125,5 +125,19 @@ export function setupChat(msg, historyTurns, savedTour) {
             reset.disabled = button.disabled = false;
             revealLatest();
         }
+    };
+    return (choice) => {
+        persona = choice === 'fox' || choice === 'cat' ? choice : undefined;
+        const key = choice === 'fox' || choice === 'cat' ? choice : 'chat';
+        const name = msg[`${key}Name`];
+        const label = key === 'chat' ? msg.aiChat : msg[`${key}Label`];
+        hint = msg[`${key}Hint`];
+        for (const node of document.querySelectorAll('[data-text="chatName"]'))
+            node.textContent = name;
+        document.querySelector('#chat-intro p').textContent = msg[`${key}Motto`];
+        document.getElementById('chat-editor').dataset.persona = key;
+        input.setAttribute('aria-label', label);
+        if (!log.querySelector('article'))
+            input.placeholder = hint;
     };
 }

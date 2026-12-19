@@ -98,9 +98,12 @@ async function start() {
         const selected=redLight?red:ui.skyTint?tint:natural
         selected.checked=true
     }
+    let updateChat:ReturnType<typeof setupChat>|undefined
+    const chatPersona=()=>ui.assistantByStyle?.[ui.style!]??(ui.style==='prince'?'fox':ui.style==='kitty'?'cat':'fomalhaut')
     function applyStyle(choice:HTMLInputElement){
         choice.checked=true
         document.documentElement.dataset.ui=ui.style=choice.value
+        updateChat?.(chatPersona())
         const palette=ui.reading?.[choice.value]
         for(const role of ['verse','translation','credit','heading','question','highlight','quote','page','text']){
             const value=palette?.[role]
@@ -372,7 +375,8 @@ async function start() {
     const chatAvailable=enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()
     if(chatAvailable){
         bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'))
-        setupChat(msg,config.features.aiChat.historyTurns,title=>tour?.byTitle(title))
+        updateChat=setupChat(msg,config.features.aiChat.historyTurns,title=>tour?.byTitle(title))
+        updateChat(chatPersona())
     }
     let hasSite=false
     const coordinateText=(axis:keyof Site)=>hasSite?site[axis].toFixed(4):''

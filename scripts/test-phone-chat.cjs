@@ -220,6 +220,26 @@ async function test(){
                 assert.deepEqual(await state(),centered)
                 assert.equal(await page.locator('#chat-log.show-target').count(),0)
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
+            if(mode==='legacy'||mode==='english'){
+                const english=mode==='english'
+                for(const [style,persona,name] of [['prince','fox',english?'Fox':'狐狸'],['kitty','cat',english?'Cat':'猫'],['mist',undefined,english?'Fomalhaut':'北落师门']]){
+                    await page.locator('#interface-style input[value="'+style+'"]').evaluate(node=>node.click())
+                    assert.equal(await page.textContent('#ai-chat'),name)
+                    assert.equal(await page.textContent('#chat-title'),name)
+                    assert.ok((await page.getAttribute('#chat-input','aria-label')).includes(name))
+                    if(persona){
+                        const image=await page.locator('#chat-title').evaluate(node=>getComputedStyle(node,'::before').backgroundImage)
+                        assert.ok(image.includes(persona+'.svg'))
+                    }
+                    await page.evaluate(()=>{
+                        document.querySelector('#chat-input').value='怎么找到天狼星？'
+                        document.querySelector('#chat-form').requestSubmit()
+                    })
+                    await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
+                    assert.equal(await page.evaluate(()=>window.calls.at(-1).persona),persona)
+                    if(style==='kitty')assert.ok(await page.evaluate(()=>window.calls.at(-1).history.length))
+                }
+            }
             assert.deepEqual(errors,[])
             await page.close()
         }
