@@ -3,7 +3,11 @@ const {readFileSync,mkdirSync}=require('node:fs')
 const {desktop,connect}=require('./fieldsky-gpt.cjs')
 const {run:ask}=require('./sky-model.cjs')
 
-const expected={M45:'Tau',M78:'Ori',M31:'And',M42:'Ori',M7:'Sco',M13:'Her',M1:'Tau',M8:'Sgr',M16:'Ser',M57:'Lyr',M33:'Tri',M51:'CVn'}
+const expected={
+    M45:'Tau',M78:'Ori',M31:'And',M42:'Ori',M7:'Sco',M13:'Her',M1:'Tau',M8:'Sgr',M16:'Ser',M57:'Lyr',M33:'Tri',M51:'CVn',
+    M44:'Cnc',M11:'Sct','NGC 5139':'Cen','NGC 104':'Tuc',M81:'UMa',M82:'UMa',M101:'UMa',M104:'Vir',M87:'Vir',M64:'Com',
+    LMC:'Dor',SMC:'Tuc',M20:'Sgr',M27:'Vul',M17:'Sgr','NGC 7293':'Aqr',B33:'Ori','NGC 3372':'Car'
+}
 const sisters=['Alcyone','Merope','Electra','Celaeno','Taygeta','Asterope','Maia']
 const {stars}=require('../web/assets/catalog.json')
 async function test(){
@@ -32,19 +36,33 @@ async function test(){
         const before=await state()
         const all=await search('深空天体')
         assert.deepEqual(all.map(o=>o.id).sort(),Object.keys(expected).sort())
-        for(const {id,zh,en,type} of all){
-            for(const query of [id,zh,en,'Messier '+id.slice(1)])assert.equal((await search(query))[0].id,id,query)
+        for(const [query,kind,count] of [['星云','nebula',12],['星团','cluster',7],['星系','galaxy',11]]){
+            const group=await search(query)
+            assert.equal(group.length,count,query)
+            assert.ok(group.every(o=>o.type===kind),query)
+            assert.deepEqual(group,all.filter(o=>o.type===kind))
+        }
+        for(const {id,zh,en,type,aliases} of all){
+            const names=[id,zh,en]
+            if(/^M\d+$/.test(id))names.push('Messier '+id.slice(1))
+            else assert.ok(!aliases.some(a=>/^(Messier|梅西耶)/.test(a)),id)
+            for(const query of names)assert.equal((await search(query))[0].id,id,query)
             const pos=await run('sky_position',{id})
             assert.equal(pos.constellation,expected[id],id)
             assert.equal(pos.type,type)
-            assert.ok(Number.isFinite(pos.magnitude))
+            if(id==='B33')assert.equal(pos.magnitude,null)
+            else assert.ok(Number.isFinite(pos.magnitude),id)
             const read=await run('sky_read',{id})
             assert.equal(read.title,zh)
             assert.equal(read.facts.length,3)
+            assert.equal(read.facts[0][1],pos.magnitude?.toFixed(1)??'—',id)
             assert.equal(read.related.length,1)
+            assert.ok(expected[read.related[0]],id)
         }
         for(const [q,id] of [['七姐妹星','M45'],['七姐妹星团','M45'],['Seven Sisters','M45'],['m 45','M45'],
-            ['奥特曼的故乡在哪里？','M78'],['光之国','M78'],['NGC 2068','M78'],['M 78 星云','M78']])
+            ['奥特曼的故乡在哪里？','M78'],['光之国','M78'],['NGC 2068','M78'],['M 78 星云','M78'],
+            ['Messier 33','M33'],['Barnard 33','B33'],['NGC104','NGC 104'],['M104','M104'],['Caldwell 63','NGC 7293'],
+            ['上帝之眼','NGC 7293'],['天鹅星云','M17'],['大麦哲伦星系','LMC'],['47 Tuc','NGC 104'],['M87*','M87']])
             assert.deepEqual((await search(q)).map(m=>m.id),[id],q)
         assert.equal((await run('sky_plan',{id:'M78'})).estimated,true)
         const sep=await run('sky_separation',{id:'M78',otherId:'HIP 26727'})
@@ -60,7 +78,10 @@ async function test(){
         await page.locator('.deep-sky-groups button').first().waitFor()
         await capture('search')
         await page.getByRole('button',{name:'星云',exact:true}).click()
-        assert.equal(await page.locator('#results button').count(),6)
+        assert.equal(await page.locator('#results button').count(),12)
+        await page.fill('#query','深空天体')
+        assert.equal(await page.locator('#results button').count(),all.length)
+        assert.match(await page.locator('#results button').last().innerText(),/船底座大星云/)
         await page.fill('#query','七姐妹星')
         assert.equal(await page.locator('#results button').count(),1)
         await page.press('#query','Enter')
@@ -87,6 +108,14 @@ async function test(){
         await capture('m78')
         await sheet.locator('.related button').click()
         assert.equal((await state()).selected,'M42')
+        await run('sky_details',{id:'B33'})
+        assert.equal(await page.textContent('#object-title'),'马头星云')
+        await more.click()
+        await settled()
+        await page.waitForFunction(()=>document.querySelector('.sky-photo img')?.naturalWidth>0)
+        await capture('horsehead')
+        await sheet.locator('.related button').click()
+        assert.equal((await state()).selected,'M78')
         await run('sky_night',{on:true})
         assert.equal((await state()).night,true)
         await page.setViewportSize({width:320,height:640})
@@ -116,7 +145,7 @@ async function test(){
         assert.equal((await search('七姐妹星'))[0].id,'M45')
         assert.equal((await run('sky_center',{id:'M45'})).state.selected,'M45')
         assert.deepEqual(errors,[])
-        console.log('12 deep-sky objects, positions, aliases, seven stars, offline photos, mobile UI and feature switches passed')
+        console.log(all.length,'deep-sky objects, positions, aliases, seven stars, offline photos, mobile UI and feature switches passed')
     }finally{await close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

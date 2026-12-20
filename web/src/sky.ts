@@ -1,5 +1,5 @@
 export type Star = [id:string, ra:number, dec:number, magnitude:number, chinese:string, english:string, bv?:number|null, aliases?:string[], faintIndex?:number]
-    & {deepSky?:{kind:'cluster'|'galaxy'|'nebula',fitFov:number}}
+    & {deepSky?:{kind:'cluster'|'galaxy'|'nebula',fitFov:number,magnitude:number|null}}
 export type Catalog = {stars:Star[], lines:[number,number][], groups:Record<string,[start:number,count:number]>}
 export type Site = {lat:number, lon:number}
 export type Direction = {az:number, alt:number}
@@ -33,7 +33,11 @@ export function search(stars:Iterable<Star>, query:string) {
     const q=queryText(query)
     if (!q) return []
     const group=groups.get(q)
-    if(group)return Array.from(stars).filter(s=>s.deepSky&&(group==='all'||group===s.deepSky.kind)).slice(0,12)
+    if(group){
+        const results:Star[]=[]
+        for(const s of stars)if(s.deepSky&&(group==='all'||group===s.deepSky.kind))results.push(s)
+        return results
+    }
     const exact:Star[]=[], partial:Star[]=[]
     for (const star of stars) {
         const names=[star[0],star[4],star[5],...star[7]??[]].map(normalize)

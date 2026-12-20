@@ -1,3 +1,5 @@
+const caldwell = (n) => 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-' + n + '/';
+const clouds = 'https://www.esa.int/ESA_Multimedia/Images/2015/09/The_Magellanic_Clouds_and_an_interstellar_filament';
 // Approximate J2000 centres in degrees. The field frames the object and its
 // landmarks on a phone. It is not the angular size of the object.
 const objects = [
@@ -110,6 +112,169 @@ const objects = [
         heading: ['两团光如何相连？', 'How are the two patches linked?'],
         body: ['大的一团是几乎正对我们的涡状星系，小的是它的伴星系。沿照片中的一条旋臂向外看，它仿佛一直伸向较小的邻居。要用眼睛分辨旋臂，需要很暗的天空和较大口径的望远镜。', 'The larger patch is the nearly face-on Whirlpool Galaxy. Follow one spiral arm in the photograph as it appears to reach toward its smaller companion. Seeing the arms by eye takes dark skies and a larger telescope.'],
         related: 'M31', photo: 'heic0506a', credit: 'NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)'
+    }, {
+        id: 'M44', ra: 130.1, dec: 19.6667, mag: 3.7, field: 5, constellation: 'Cnc',
+        kind: 'cluster', type: ['疏散星团', 'Open cluster'], names: ['蜂巢星团', 'Beehive Cluster'],
+        aliases: ['鬼宿星团', '鬼星团', '积尸气', '蜂窝星团', 'Praesepe', 'The Beehive', 'NGC 2632'],
+        distance: ['600 光年', '600 ly'], highlight: ['巨蟹座', 'Cancer'],
+        intro: ['从双子座的北河三望向狮子座的轩辕十四，在两者之间的巨蟹座里找一团淡雾。举起双筒镜，雾里会冒出一群星。', 'Look between Pollux and Regulus for a misty patch in Cancer. Lift a pair of binoculars and watch the mist break into stars.'],
+        heading: ['换一副眼睛数星星', 'A second look at the haze'],
+        body: ['先把双筒镜架稳，沿着几颗最亮的星慢慢往外数。再放下镜子，看看那些微弱的星光如何重新融成一团。低倍率能把这座蜂巢完整地装进视野。', 'Steady the binoculars and count outwards from the brightest stars. Lower them and see how the fainter pinpoints merge back into a glow. Low power keeps the whole Beehive in view.'],
+        related: 'M45', photo: 'noao-m44bash', credit: 'KPNO/NOIRLab/NSF/AURA/Tom Bash and John Fox/Adam Block'
+    }, {
+        id: 'M11', ra: 282.775, dec: -6.2667, mag: 6.3, field: 3, constellation: 'Sct',
+        kind: 'cluster', type: ['疏散星团', 'Open cluster'], names: ['野鸭星团', 'Wild Duck Cluster'],
+        aliases: ['野鸭群星团', 'NGC 6705'],
+        distance: ['6200 光年', '6,200 ly'], highlight: ['盾牌座', 'Scutum'],
+        intro: ['沿银河从天鹰座向西南扫到盾牌座。双筒镜里有一小团浓密的星光，换用望远镜，试着从中认出一个 V 字。', 'Sweep southwest along the Milky Way from Aquila into Scutum. Look for a compact glow in binoculars, then try to trace a V through a telescope.'],
+        heading: ['哪几颗星在领飞？', 'Leading the flock'],
+        body: ['这个名字来自几颗亮星的排列，像一群野鸭列队飞过。把视线从亮星之间移向外围，会发现许多更暗的成员，让整个星团看起来比那个小小的 V 字大得多。', 'A few of the brighter stars suggest a flock of ducks in flight. Let your eye wander beyond them and the many fainter members extend well past the little V.'],
+        related: 'M7', photo: 'eso1430a', credit: 'ESO'
+    }, {
+        id: 'NGC 5139', ra: 201.697, dec: -47.4795, mag: 3.7, field: 4, constellation: 'Cen',
+        source: caldwell(80), kind: 'cluster', type: ['球状星团', 'Globular cluster'], names: ['半人马座欧米伽星团', 'Omega Centauri'],
+        aliases: ['欧米伽星团', '半人马座ω', '半人马座奥米伽', '半人马座球状星团', 'ω Centauri', 'Omega Cen', 'C80', 'Caldwell 80'],
+        distance: ['1.7 万光年', '17,000 ly'], highlight: ['半人马座', 'Centaurus'],
+        intro: ['在南半球的暗夜，从南十字座向东北望向半人马座，找一颗像是没有对准焦的星。用双筒镜看，它会变成一颗光球。', 'On a dark southern night, look northeast of the Southern Cross in Centaurus for what resembles an out-of-focus star. Binoculars reveal a ball of light.'],
+        heading: ['一颗星的名字，千万颗星的光', 'One name for millions of stars'],
+        body: ['欧米伽原是给这一个光点的希腊字母编号。把目光移向照片的边缘，那里能分辨出一颗颗星。越往中心，它们挤得越密。这个星团里约有一千万颗恒星。', 'The Greek letter Omega once labelled a single point of light. Look at the rim of the photograph, where you can pick out individual stars, then work inward as the crowd thickens. The cluster holds about ten million stars.'],
+        related: 'NGC 104', photo: 'eso0844a', credit: 'ESO'
+    }, {
+        id: 'NGC 104', ra: 6.0236, dec: -72.0813, mag: 4, field: 7, constellation: 'Tuc',
+        source: caldwell(106), kind: 'cluster', type: ['球状星团', 'Globular cluster'], names: ['杜鹃座47星团', '47 Tucanae'],
+        aliases: ['杜鹃座47', '杜鹃座四十七', '杜鹃座球状星团', '47 Tuc', 'C106', 'Caldwell 106'],
+        distance: ['1.67 万光年', '16,700 ly'], highlight: ['小麦哲伦星云', 'Small Magellanic Cloud'],
+        intro: ['从南半球看，先找到小麦哲伦星云。沿它的西缘用双筒镜慢慢扫过，留意一颗比周围星点更蓬松的圆球。', 'From the Southern Hemisphere, sweep the western edge of the Small Magellanic Cloud with binoculars. Look for a round glow softer than the surrounding stars.'],
+        heading: ['同在镜中，相隔多远？', 'Neighbours in the eyepiece'],
+        body: ['这一大一小两团光很容易放进同一个视野。小小的光球属于银河系，远处那片铺得更开的光却来自另一个星系，距离超过它的十倍。', 'Both patches of light can fit in one binocular field. The compact ball belongs to our Milky Way. The wider glow comes from a separate galaxy more than ten times farther away.'],
+        related: 'SMC', photo: 'eso1302a', credit: 'ESO/M.-R. Cioni/VISTA Magellanic Cloud survey. Acknowledgment: Cambridge Astronomical Survey Unit'
+    }, {
+        id: 'M81', ra: 148.8882, dec: 69.0653, mag: 6.9, field: 3, constellation: 'UMa',
+        kind: 'galaxy', type: ['旋涡星系', 'Spiral galaxy'], names: ['波德星系', 'Bode’s Galaxy'],
+        aliases: ['波得星系', '波特星系', '博德星系', "Bode's Galaxy", 'Bode Galaxy', 'NGC 3031'],
+        distance: ['1160 万光年', '11.6 million ly'], highlight: ['天枢', 'Dubhe'],
+        intro: ['沿北斗斗身的对角线，从天玑指向天枢，再延长约一倍。用低倍望远镜找一对光斑，其中较圆、较亮的一团就是 M81。', 'Draw a diagonal across the Big Dipper’s bowl from Phecda to Dubhe and continue about the same distance. At low power, look for the rounder, brighter of two smudges.'],
+        heading: ['把两座星系放进同一视野', 'Two galaxies in one field'],
+        body: ['向北挪一点，细长的雪茄星系 M82 就在旁边。它们在天空中相隔约 0.6°，比满月的直径稍大。先对比两者的轮廓，再放大看 M81 明亮的核心。', 'Just north lies the slender Cigar Galaxy, M82. Their centres are about 0.6° apart, a little more than the width of the full Moon. Compare their outlines before zooming in on the bright core of M81.'],
+        related: 'M82', photo: 'heic0710a', credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)'
+    }, {
+        id: 'M82', ra: 148.9675, dec: 69.6802, mag: 8.4, field: 3, constellation: 'UMa',
+        kind: 'galaxy', type: ['星暴星系', 'Starburst galaxy'], names: ['雪茄星系', 'Cigar Galaxy'],
+        aliases: ['雪茄状星系', 'NGC 3034'],
+        distance: ['1200 万光年', '12 million ly'], highlight: ['波德星系', 'Bode’s Galaxy'],
+        intro: ['把大熊座的波德星系放在低倍视野中，在它以北约半度找一条细长的光痕。它的外形很像一支雪茄。', 'Centre Bode’s Galaxy in Ursa Major at low power. Look just over half a degree north for a slender streak of light shaped like a cigar.'],
+        heading: ['红色的气流从哪里来？', 'A wind from the centre'],
+        body: ['照片里，红色的丝缕从星系中央向两侧伸出。这里正密集地诞生新星。大质量恒星吹出的风和超新星爆发一起，把气体推到星系盘之外。', 'Red filaments stream out on either side of the centre in this photograph. Stars are forming rapidly here. Winds from massive stars and supernova explosions drive gas out of the disk.'],
+        related: 'M81', photo: 'heic0604a', credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF).'
+    }, {
+        id: 'M101', ra: 210.802, dec: 54.3487, mag: 7.9, field: 5, constellation: 'UMa',
+        kind: 'galaxy', type: ['旋涡星系', 'Spiral galaxy'], names: ['风车星系', 'Pinwheel Galaxy'],
+        aliases: ['大风车星系', '大熊座风车星系', 'NGC 5457'],
+        distance: ['2500 万光年', '25 million ly'], highlight: ['开阳', 'Mizar'],
+        intro: ['用北斗斗柄末端的开阳和摇光作底边，在靠近北极星的一侧想象一个近似等边三角形。用望远镜在顶点附近寻找一片淡光。', 'Use Mizar and Alkaid at the end of the Big Dipper’s handle as the base of a nearly equilateral triangle. Search near its tip on the Polaris side with a telescope.'],
+        heading: ['风车的叶片', 'Tracing the arms'],
+        body: ['这座星系的盘面几乎正对着我们。沿照片中一条旋臂往外看，途中会遇到许多亮斑，那些地方有新星正在诞生。目视时先试着看见中央最亮的一片。', 'The disk faces us almost squarely. Follow one arm outwards in the photograph and look for the bright knots where stars are forming. At the eyepiece, try to pick up the brighter centre first.'],
+        related: 'M51', photo: 'heic0602a', credit: 'Image: European Space Agency & NASA. Acknowledgements: Project Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Image processing: Davide De Martin (ESA/Hubble). CFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum. NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF'
+    }, {
+        id: 'M104', ra: 189.9976, dec: -11.6231, mag: 8, field: 3, constellation: 'Vir',
+        kind: 'galaxy', type: ['侧视星系', 'Edge-on galaxy'], names: ['草帽星系', 'Sombrero Galaxy'],
+        aliases: ['墨西哥草帽星系', '宽边帽星系', '草帽状星系', 'NGC 4594'],
+        distance: ['2800 万光年', '28 million ly'], highlight: ['角宿一', 'Spica'],
+        intro: ['从室女座最亮的角宿一往西移约 11°，相当于伸直手臂时一拳的宽度。用望远镜找一个两头尖、中央鼓起的光斑。', 'Move about 11° west from Spica in Virgo, roughly a fist at arm’s length. Look through a telescope for a glow with tapered tips and a rounded middle.'],
+        heading: ['帽檐上的一道暗线', 'A line across the brim'],
+        body: ['我们从接近侧面的方向望向这座星系。明亮的中央隆起像帽顶，环绕它的尘埃挡住了后方的星光，沿着帽檐画出一道暗线。', 'We see this galaxy nearly edge-on. Its bright central bulge forms the crown of the hat. A ring of dust blocks the light behind it and draws a dark line across the brim.'],
+        related: 'M64', photo: 'opo0328a', credit: 'NASA/ESA and The Hubble Heritage Team (STScI/AURA)'
+    }, {
+        id: 'M87', ra: 187.7059, dec: 12.3911, mag: 9.6, field: 4, constellation: 'Vir',
+        kind: 'galaxy', type: ['巨椭圆星系', 'Giant elliptical galaxy'], names: ['室女座A星系', 'Virgo A'],
+        aliases: ['室女A', '室女座A', '室女座星系团中心星系', 'M87星系', 'M87黑洞', 'M87*', 'NGC 4486'],
+        distance: ['5400 万光年', '54 million ly'], highlight: ['室女座星系团', 'Virgo Cluster'],
+        intro: ['从狮子座尾巴的五帝座一向东，在室女座星系团里找一团中心更亮的圆光。这里也是人类首次拍到黑洞阴影的地方。', 'Look east of Denebola in Leo for a round glow with a brighter centre in the Virgo Cluster. This galaxy hosts the first black hole whose shadow was imaged.'],
+        heading: ['照片中的细线', 'A thread of light'],
+        body: ['这张可见光照片里，星系中心伸出一道细细的喷流。它来自中央黑洞附近。事件视界望远镜用射电波看到的那枚亮环，尺度比眼前这幅画面小得多。', 'A narrow jet emerges from near the central black hole in this visible-light image. The bright ring seen in radio waves by the Event Horizon Telescope occupies a far smaller patch of sky.'],
+        related: 'M104', photo: 'eso1907b', credit: 'ESO'
+    }, {
+        id: 'M64', ra: 194.1828, dec: 21.6834, mag: 9.8, field: 3, constellation: 'Com',
+        kind: 'galaxy', type: ['旋涡星系', 'Spiral galaxy'], names: ['黑眼星系', 'Black Eye Galaxy'],
+        aliases: ['黑眼睛星系', '睡美人星系', '黑眼圈星系', 'Sleeping Beauty Galaxy', 'Blackeye Galaxy', 'NGC 4826'],
+        distance: ['1700 万光年', '17 million ly'], highlight: ['后发座', 'Coma Berenices'],
+        intro: ['在牧夫座大角星以西的后发座，用望远镜寻找一团中心明亮的椭圆光斑。光斑一侧那道弯曲的黑影需要更好的观测条件。', 'In Coma Berenices, west of Arcturus, look through a telescope for an oval glow with a bright centre. The curved dark mark on one side is more elusive.'],
+        heading: ['黑眼圈里有什么？', 'What makes the black eye?'],
+        body: ['照片里的黑色弧线紧贴明亮的星系核心。那一带有浓密的尘埃，遮住了后方恒星发出的可见光。在它的边缘，还能看到一簇簇年轻的蓝星。', 'The dark arc hugs the bright nucleus. Dense dust here hides the visible light of stars behind it. Look along its edge for groups of young blue stars.'],
+        related: 'M104', photo: 'opo0404a', credit: 'NASA/ESA and The Hubble Heritage Team (AURA/STScI)'
+    }, {
+        id: 'LMC', ra: 80.8942, dec: -69.7561, mag: .9, field: 16, constellation: 'Dor',
+        source: clouds, kind: 'galaxy', type: ['矮星系', 'Dwarf galaxy'], names: ['大麦哲伦星云', 'Large Magellanic Cloud'],
+        aliases: ['大麦哲伦云', '大麦哲伦星系', '大麦云'],
+        distance: ['16 万光年', '160,000 ly'], highlight: ['剑鱼座', 'Dorado'],
+        intro: ['在南半球无月的夜里，远离银河最亮的部分，寻找一片横跨剑鱼座和山案座的乳白色微光。先用肉眼看全貌，再拿起双筒镜。', 'On a moonless southern night, look away from the brightest part of the Milky Way for a milky patch spanning Dorado and Mensa. Take it in with the naked eye before reaching for binoculars.'],
+        heading: ['云里藏着一座星系', 'A galaxy in a cloud'],
+        body: ['名字里虽有“星云”，这片光却来自银河系附近的一座矮星系。看这张近红外照片，试着沿着最密集的星光描出一道长棒，再找找棒两端的稀疏星群。', 'This cloud is a nearby dwarf galaxy. In this near-infrared view, trace the long bar where stars crowd together, then look for looser groups of stars at either end.'],
+        related: 'SMC', photo: 'eso1914a', credit: 'ESO/VMC Survey'
+    }, {
+        id: 'SMC', ra: 13.1583, dec: -72.8003, mag: 2.7, field: 10, constellation: 'Tuc',
+        source: clouds, kind: 'galaxy', type: ['矮星系', 'Dwarf galaxy'], names: ['小麦哲伦星云', 'Small Magellanic Cloud'],
+        aliases: ['小麦哲伦云', '小麦哲伦星系', 'NGC 292'],
+        distance: ['20 万光年', '200,000 ly'], highlight: ['杜鹃座', 'Tucana'],
+        intro: ['在南天的杜鹃座里找一小片不随风飘动的淡光。它比大麦哲伦星云小，也更暗，等眼睛适应黑暗后再找更容易。', 'In the southern constellation of Tucana, look for a pale cloud that stays still in the wind. It is smaller and dimmer than the Large Magellanic Cloud. Give your eyes time to adjust.'],
+        heading: ['西边还有一颗小光球', 'A small globe to the west'],
+        body: ['用双筒镜扫向这座矮星系的西缘，看看能否找到杜鹃座47星团。光球和淡云在天空中挨得很近，星团却比星系近了约十八万光年。', 'Sweep binoculars along the western edge of this dwarf galaxy to find the star cluster 47 Tucanae. They look close together, yet light from the little globe travels about 180,000 fewer light-years.'],
+        related: 'NGC 104', photo: 'eso1714a', credit: 'ESO/VISTA VMC'
+    }, {
+        id: 'M20', ra: 270.5958, dec: -23.03, mag: 6.3, field: 4, constellation: 'Sgr',
+        kind: 'nebula', type: ['弥漫星云', 'Diffuse nebula'], names: ['三叶星云', 'Trifid Nebula'],
+        aliases: ['三裂星云', '三瓣星云', 'NGC 6514'],
+        distance: ['5000 光年', '5,000 ly'], highlight: ['礁湖星云', 'Lagoon Nebula'],
+        intro: ['在人马座的银河里找到礁湖星云，向北挪约 1.4°，找一小团更暗的光。用低倍广角目镜，有机会把两片星云一起收入眼底。', 'Find the Lagoon Nebula in Sagittarius and move about 1.4° north to a fainter patch. A low-power, wide-field eyepiece can frame both nebulae together.'],
+        heading: ['谁把花瓣分开了？', 'What divides the petals?'],
+        body: ['顺着照片中红色区域的暗纹看，几条尘埃带把发光的气体分成了三瓣。红光来自被年轻恒星照亮的氢气，旁边的蓝光则是尘埃散射的星光。', 'Follow the dark lanes of dust that split the red glow into three lobes. Hydrogen lit by young stars gives off the red light. Dust nearby scatters blue starlight.'],
+        related: 'M8', photo: 'eso0930b', credit: 'ESO'
+    }, {
+        id: 'M27', ra: 299.9014, dec: 22.7211, mag: 7.5, field: 4, constellation: 'Vul',
+        kind: 'nebula', type: ['行星状星云', 'Planetary nebula'], names: ['哑铃星云', 'Dumbbell Nebula'],
+        aliases: ['双锥星云', 'NGC 6853'],
+        distance: ['1200 光年', '1,200 ly'], highlight: ['夏季大三角', 'Summer Triangle'],
+        intro: ['在夏季大三角里，从牛郎星朝天津四望去。越过天箭座，在狐狸座用望远镜寻找一团中间略窄、两头较宽的光。', 'Inside the Summer Triangle, look from Altair towards Deneb. Just beyond Sagitta in Vulpecula, use a telescope to find a glow with a pinched waist and two broad ends.'],
+        heading: ['一颗恒星留下的哑铃', 'A dumbbell left by a star'],
+        body: ['先看照片里最亮的两瓣，再看它们之间更淡的外缘。中央的恒星曾经把外层气体抛向太空，如今留下的炽热星核仍在照亮这些气体。', 'Start with the two bright lobes, then trace the fainter rim between them. The central star once shed its outer layers into space. Its hot exposed core still lights up the gas.'],
+        related: 'M57', photo: 'eso9846a', credit: 'ESO/I. Appenzeller, W. Seifert, O. Stahl, M. Zamani'
+    }, {
+        id: 'M17', ra: 275.1083, dec: -16.1767, mag: 6, field: 6, constellation: 'Sgr',
+        kind: 'nebula', type: ['发射星云', 'Emission nebula'], names: ['欧米伽星云', 'Omega Nebula'],
+        aliases: ['天鹅星云', '欧米茄星云', '马蹄星云', 'Swan Nebula', 'Horseshoe Nebula', 'NGC 6618'],
+        distance: ['5500 光年', '5,500 ly'], highlight: ['鹰状星云', 'Eagle Nebula'],
+        intro: ['从鹰状星云向南约 2.5°，在人马座一带用望远镜找一道明亮的短条。试着看清一端弯回去的小钩。', 'Move about 2.5° south from the Eagle Nebula into Sagittarius. Look through a telescope for a bright bar and try to make out the hook that curves back at one end.'],
+        heading: ['天鹅的脖子在哪里？', 'Can you see the swan?'],
+        body: ['把亮条看作浮在水面的身体，弯钩就像天鹅的长颈。照片显示，在目镜里能辨认的轮廓以外，还铺着大片被年轻恒星照亮的气体。', 'Imagine the bar as a body floating on water and the hook as the swan’s long neck. The photograph reveals glowing gas lit by young stars far beyond the outline visible through the eyepiece.'],
+        related: 'M16', photo: 'eso1119a', credit: 'ESO/INAF-VST/OmegaCAM. Acknowledgement: OmegaCen/Astro-WISE/Kapteyn Institute'
+    }, {
+        id: 'NGC 7293', ra: 337.4107, dec: -20.8372, mag: 7.3, field: 4, constellation: 'Aqr',
+        source: caldwell(63), kind: 'nebula', type: ['行星状星云', 'Planetary nebula'], names: ['螺旋星云', 'Helix Nebula'],
+        aliases: ['螺旋状星云', '上帝之眼', '上帝的眼睛', '神之眼', 'Eye of God', 'C63', 'Caldwell 63'],
+        distance: ['650 光年', '650 ly'], highlight: ['北落师门', 'Fomalhaut'],
+        intro: ['从北落师门向西北移约一拳的距离，在宝瓶座里用低倍望远镜寻找一片很淡的圆光。选没有月光、远离灯火的夜晚。', 'Look about a fist northwest of Fomalhaut in Aquarius. Use low power to search for a faint round glow on a moonless night away from city lights.'],
+        heading: ['为什么看起来像一只眼睛？', 'Why does it look like an eye?'],
+        body: ['从我们的方向看去，层层气体围成一圈明亮的环，里面的光淡得多。看向“瞳孔”中央，那颗小小的白矮星正是抛出这些气体的恒星留下的星核。', 'From our viewpoint the layers of gas form a bright ring around a much fainter centre. Look into the pupil for a tiny white dwarf, the exposed core of the star that shed the gas.'],
+        related: 'M57', photo: 'eso0907a', credit: 'ESO'
+    }, {
+        id: 'B33', ra: 85.2458, dec: -2.4583, mag: null, field: 3, constellation: 'Ori',
+        source: 'https://science.nasa.gov/image-article/apod-2022-december-29-horsehead-and-flame/',
+        kind: 'nebula', type: ['暗星云', 'Dark nebula'], names: ['马头星云', 'Horsehead Nebula'],
+        aliases: ['马首星云', '巴纳德33', 'Barnard 33', 'Horse Head Nebula'],
+        distance: ['1500 光年', '1,500 ly'], highlight: ['参宿一', 'Alnitak'],
+        intro: ['找到猎户座腰带东端的参宿一。马头就在它以南约半度，差不多隔着一个满月的宽度。这个暗影很难目视，先在照片里认一认。', 'Find Alnitak at the eastern end of Orion’s Belt. The Horsehead is about half a degree south, one full Moon away. This shadow is hard to see at the eyepiece, so try the photograph first.'],
+        heading: ['在红光里找剪影', 'A silhouette against red light'],
+        body: ['沿着红色背景的边缘找马鼻和鬃毛。浓密的尘埃遮住了后方发光星云 IC 434 的光，才显出马头的轮廓。这里看的是遮光形成的暗影，因此卡片没有列出视星等。', 'Trace the nose and mane against the red glow of IC 434. Dense dust blocks light from that nebula behind it. We see the Horsehead in silhouette, so no apparent magnitude is listed here.'],
+        related: 'M78', photo: 'eso0202a', credit: 'ESO'
+    }, {
+        id: 'NGC 3372', ra: 161.28, dec: -59.6846, mag: 4.8, field: 6, constellation: 'Car',
+        source: caldwell(92), kind: 'nebula', type: ['发射星云', 'Emission nebula'], names: ['船底座大星云', 'Carina Nebula'],
+        aliases: ['海山二星云', '船底座星云', '船底座η星云', 'Eta Carinae Nebula', 'C92', 'Caldwell 92'],
+        distance: ['7500 光年', '7,500 ly'], highlight: ['南十字座', 'Southern Cross'],
+        intro: ['在南半球，沿着银河从南十字座往西扫。在船底座，一大片亮雾在暗夜里用肉眼就能看见。双筒镜能帮你找出亮雾间的暗道。', 'From southern skies, sweep west along the Milky Way from the Southern Cross. Under dark skies the bright haze in Carina is visible to the naked eye. Binoculars reveal dark lanes across it.'],
+        heading: ['沿着尘埃带找海山二', 'Through the dust to Eta Carinae'],
+        body: ['照片里，弯曲的尘埃带把明亮的气体隔成几片。在星云最亮的区域附近，藏着海山二。这个由两颗大质量恒星组成的系统，正不断向周围吹出强劲的星风。', 'Curving dust lanes divide the glowing gas into patches. Near the brightest part of the nebula lies Eta Carinae, a pair of massive stars blowing powerful winds into their surroundings.'],
+        related: 'M42', photo: 'eso0905a', credit: 'ESO'
     }
 ];
 const colors = { cluster: '#90d8e2', nebula: '#eab3ca', galaxy: '#e9cb92' };
@@ -117,19 +282,23 @@ export function deepSkyCatalog(patterns) {
     const entries = {};
     const targets = objects.map(o => {
         const constellation = patterns.find(s => s[0] === o.constellation);
-        const aliases = [...o.aliases, 'Messier ' + o.id.slice(1), '梅西耶' + o.id.slice(1), ...o.type];
-        const target = [o.id, o.ra, o.dec, o.mag, ...o.names, null, aliases];
-        target.deepSky = { kind: o.kind, fitFov: o.field };
+        const aliases = [...o.aliases, ...o.type];
+        if (/^M\d+$/.test(o.id))
+            aliases.push('Messier ' + o.id.slice(1), '梅西耶' + o.id.slice(1));
+        // The chart uses a finite numeric slot for fixed targets. Keep the
+        // catalogue value separate so a dark silhouette has no reported magnitude.
+        const target = [o.id, o.ra, o.dec, o.mag ?? 0, ...o.names, null, aliases];
+        target.deepSky = { kind: o.kind, fitFov: o.field, magnitude: o.mag };
         function copy(i) {
             return {
                 subtitle: o.type[i] + '  ·  ' + constellation[i === 0 ? 4 : 5],
                 intro: o.intro[i], highlights: [o.highlight[i]],
-                facts: [[i ? 'Magnitude' : '视星等', o.mag.toFixed(1)], [i ? 'Distance ≈' : '约距地球', o.distance[i]], [i ? 'Catalogue' : '星表编号', o.id]],
+                facts: [[i ? 'Magnitude' : '视星等', o.mag?.toFixed(1) ?? '—'], [i ? 'Distance ≈' : '约距地球', o.distance[i]], [i ? 'Catalogue' : '星表编号', o.id]],
                 sections: [[o.heading[i], o.body[i]]]
             };
         }
         entries[o.id] = { zh: copy(0), en: copy(1), guide: o.guide, related: o.related, accent: colors[o.kind],
-            source: 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-' + o.id.slice(1) + '/',
+            source: o.source ?? 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-' + o.id.slice(1) + '/',
             photo: { src: 'deep-sky/' + o.photo + '.jpg', credit: o.credit } };
         return target;
     });

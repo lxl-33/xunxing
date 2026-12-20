@@ -33,8 +33,13 @@ export function search(stars, query) {
     if (!q)
         return [];
     const group = groups.get(q);
-    if (group)
-        return Array.from(stars).filter(s => s.deepSky && (group === 'all' || group === s.deepSky.kind)).slice(0, 12);
+    if (group) {
+        const results = [];
+        for (const s of stars)
+            if (s.deepSky && (group === 'all' || group === s.deepSky.kind))
+                results.push(s);
+        return results;
+    }
     const exact = [], partial = [];
     for (const star of stars) {
         const names = [star[0], star[4], star[5], ...star[7] ?? []].map(normalize);
