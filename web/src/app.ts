@@ -1316,6 +1316,7 @@ async function start() {
         if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth)
         const complete=inspect&&(depth<=6||!!faint?.ready())
         const showNames=actions.visible('starNames')
+        const autoNames=actions.autoStarNames()
         for(const {star:s,style:baseStyle} of onScreen){
             const p=points.get(s[0])!
             if(details?.has(s[0])&&(!opaqueGround||directionFor(s).alt>=0))
@@ -1364,7 +1365,10 @@ async function start() {
             }
             if(baseStyle&&style&&countStar&&pen.globalAlpha>0)countStar(s,p.x,p.y,pointRadius)
             const comparison=tour?.active&&s[0]==='HIP 36850'&&tour.highlights.has(s[0])
-            if(comparison||showNames&&!discPreview(s[0])&&(s[4]||s[5])&&s[3]<1.5&&!tour?.highlights.has(s[0])){
+            // A saved selection survives panning. Only label it while actively aiming.
+            const focused=aimingAtTarget&&selected===s
+            const brightLabel=s[3]<1.5&&(autoNames||layer(s[0])>=2||highlighted(s))
+            if(comparison||showNames&&(focused||brightLabel)&&(s[4]||s[5])&&!discPreview(s[0])&&!tour?.highlights.has(s[0])){
                 const tinted=palette&&night>0&&skyOpacity>0
                 pen.fillStyle=colorful&&daylight>.25?'#e2efff':tinted?'#c2d7e7':'#82969b'
                 pen.font='12px '+labelFamily

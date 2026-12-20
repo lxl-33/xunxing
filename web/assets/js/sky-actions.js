@@ -24,13 +24,12 @@ function gps(timeout) {
 }
 export function skyActions(c) {
     const { config, enabled } = c;
-    const hidden = new Set();
-    const visible = (key) => enabled(key) && !hidden.has(key);
+    const overrides = new Map();
+    const visible = (key, initial = true) => enabled(key) && (overrides.get(key) ?? initial);
+    // An explicit switch applies to all names. Only automatic labels start hidden.
+    const autoStarNames = () => visible('starNames', config.features.starNames?.initial === true);
     function setVisible(key, on) {
-        if (on)
-            hidden.delete(key);
-        else
-            hidden.add(key);
+        overrides.set(key, on);
         if (key === 'ground')
             node('ground').setAttribute('aria-pressed', String(visible(key)));
         c.redraw();
@@ -57,7 +56,8 @@ export function skyActions(c) {
             accent: config.interface?.accent, opacity: config.glassOpacity, blur: config.glassBlurPx,
             brightness: Number(node('brightness').value), magnitude: Number(node('magnitude').value),
             terrain: c.terrain(), music: node('music').getAttribute('aria-pressed') === 'true',
-            ...Object.fromEntries(['ground', 'starNames', 'directions', 'atmosphere', 'milkyWay', 'colorStars'].map(key => [key, visible(key)])),
+            starNames: autoStarNames(),
+            ...Object.fromEntries(['ground', 'directions', 'atmosphere', 'milkyWay', 'colorStars'].map(key => [key, visible(key)])),
             layers: Object.fromEntries(Object.entries(layers).map(([key, [all, center]]) => [key,
                 document.getElementById(center)?.matches(':checked') ? 'center' : document.getElementById(all)?.matches(':checked') ? 'all' : 'off'])) };
     }
@@ -298,5 +298,5 @@ export function skyActions(c) {
         c.save();
         return appearance();
     }
-    return { visible, appearance, extra, restoreHome, showGround };
+    return { visible, autoStarNames, appearance, extra, restoreHome, showGround };
 }
