@@ -1,0 +1,63 @@
+// Exercise the WebGL waterfront at fixed camera, solar angle and wind time.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+;(async()=>{
+    const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+    try{
+        const page=await browser.newPage()
+        await page.route('**/*',route=>{
+            const url=new URL(route.request().url())
+            if(url.origin!=='http://localhost')return route.abort()
+            return route.fulfill(url.pathname==='/'?{body:'<!doctype html>',contentType:'text/html'}:{path:'web/assets'+url.pathname})
+        })
+        await page.goto('http://localhost/')
+        const results=await page.evaluate(async preview=>{
+            const {loadTerrain}=await import('/js/terrain.js')
+            const {skyPalette}=await import('/js/sky-palette.js')
+            const draw=await loadTerrain(null)
+            const canvas=document.createElement('canvas')
+            const w=canvas.width=540,h=canvas.height=820
+            const ctx=canvas.getContext('2d')
+            const out=[]
+            for(const name of ['yangtze']){
+                await draw.changeTerrain(name)
+                for(const alt of [-22,-3,24]){
+                    const render=(seconds,moonAlt=14)=>{
+                        const pass=draw({az:180,alt:5},64,w,h,1,true,{
+                            sun:{az:193,alt},moon:{az:174,alt:moonAlt},brightness:1,seconds,
+                            atmosphere:true,palette:skyPalette(name==='sakura'?'kitty':'mist')
+                        })
+                        ctx.clearRect(0,0,w,h)
+                        pass.sky(ctx)
+                        pass.ground(ctx)
+                        return ctx.getImageData(0,0,w,h).data
+                    }
+                    const start=render(0),next=render(4),tick=render(4+1/16),back=render(0)
+                    const image=preview?canvas.toDataURL():undefined
+                    const dark=render(0,-35)
+                    let sky=0,water=0,flashes=0,moon=0
+                    for(let i=0;i<start.length;i+=4){
+                        const y=Math.floor(i/(4*w))
+                        if(start[i]!==back[i])throw Error('Wind did not reset')
+                        const delta=Math.abs(next[i]-start[i])
+                        if(y<290&&delta>3)sky++
+                        if(y>550&&y<632){
+                            if(delta>3)water++
+                            if(Math.abs(tick[i]-next[i])>60)flashes++
+                            if(start[i+2]-dark[i+2]>4)moon++
+                        }
+                    }
+                    out.push({name,alt,sky,water,flashes,moon,image})
+                }
+            }
+            return out
+        },!!process.env.WATER_PREVIEW)
+        for(const {name,alt,sky,water,flashes,moon,image} of results){
+            console.log({name,alt,sky,water,flashes,moon})
+            if(image)fs.writeFileSync(process.env.WATER_PREVIEW+name+alt+'.png',Buffer.from(image.split(',')[1],'base64'))
+            assert.ok(sky>500&&water>500&&flashes<500)
+            if(name==='yangtze'&&alt===-22)assert.ok(moon>500)
+        }
+    }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1})

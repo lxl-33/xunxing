@@ -53,6 +53,7 @@ vec3 cloudBank(vec3 sky,vec2 compass,float h,float solar){
     // wind field at every step, including when the observer turns or zooms.
     vec2 ray=compass*cos(h)/sqrt(.024+sin(h)*sin(h));
     vec2 uv=cloudUV(ray*735.);
+    if(river)uv=uv*vec2(.83,1.06)+vec2(.32,.57);
     vec2 shear=ray*(.002+.011*smoothstep(.03,.55,h));
     vec3 light=source(sun);
     vec2 towardsSun=mat2(.0018,.0012,-.0012,.0018)*light.xy*13.;
@@ -165,7 +166,7 @@ vec3 skyColor(vec2 compass,float h) {
     float solar=dot(vec2(cos(h),sin(h)),vec2((2.*facing-1.)*cos(radians(sun.y)),sin(radians(sun.y))));
     sky+=vec3(1.,.87,.69)*daylight*(.10*pow(max(0.,solar),6.)+.22*pow(max(0.,solar),120.));
     if(h>.012&&h<1.25){
-        if(desert)return cloudBank(sky,compass,h,solar);
+        if(desert||river)return cloudBank(sky,compass,h,solar);
         // Intersect the view ray with a shallow atmospheric shell. Several
         // scales of wind shear move thin cloud banks at different rates.
         vec2 p=compass*cos(h)*2.1/sqrt(.018+sin(h)*sin(h));
@@ -194,24 +195,59 @@ float waterAt(vec2 uv) {
     return smoothstep(455.,505.,p.x)*(1.-smoothstep(1740.,1870.,p.x))*
         smoothstep(bank,bank+5.,p.y)*(1.-smoothstep(shore-8.,shore,p.y))*(1.-boat);
 }
-vec3 ripples(vec3 base,vec2 compass,float h) {
-    // Two travelling wave trains on the horizontal plane, plus short wind chop.
+// Narrow veils move between the blue ridges, leaving the near bank clear.
+vec3 gorge(vec3 color,vec3 base,vec2 compass,float h){
+    if(!atmosphere||h<-.012||h>.23)return color;
+    float farBank=smoothstep(.012,.099,base.b-base.r);
+    vec2 uv=compass*1.3+vec2(.004*seconds,h*4.);
+    float wisp=texture2D(relief,uv).g;
+    float height=h-.032-.048*(wisp-.5);
+    float veil=exp(-740.*height*height)*farBank*smoothstep(-.012,.014,h);
+    vec3 mist=mix(vec3(.18,.26,.39),vec3(.77,.86,.93),daylight)+sunset*.65;
+    return mix(color,mist*exposure,veil*(.09+.29*wisp));
+}
+
+// Reflect the opposite slope and the strip of open sky between the cliffs.
+// The short waves are locked to the river plane and fade out at the far bank.
+vec3 riverSurface(vec3 base,vec2 st,vec2 compass,float h){
     float depth=max(0.,-tan(h));
-    vec2 p=compass/sqrt(.0016+depth*depth);
-    vec2 q=vec2(p.x*3.,p.y*14.);
-    float longWave=sin(dot(p,vec2(3.3,14.))-seconds*2.7+noiseAt(q*.1)*4.);
-    float chop=noiseAt(q+vec2(.32,-2.2)*seconds)-.5;
-    float crossWave=noiseAt(q*1.82+vec2(.86,1.5)*seconds)-.5;
-    // Fine waves merge in the distance. Attenuate their specular highlights
-    // before they become a row of flickering points at the waterline.
-    float slope=(.19*longWave+.82*chop+.61*crossWave)*smoothstep(.02,.14,depth);
-    float sparkle=smoothstep(.36,.79,slope);
-    float glint=pow(facing,16.)*twilight;
-    vec3 reflected=mix(horizon,zenith,.16+.24*clamp(-h*2.+slope,0.,1.));
-    vec3 reflectedLight=reflected*exposure;
-    return mix(base,reflectedLight,.19+.14*slope)
-        +(.18+.5*daylight+.28*twilight)*vec3(.72,.87,1.)*(slope*.095+sparkle*.21)
-        +sunset*glint*sparkle*.46;
+    vec2 p=compass/sqrt(.004+depth*depth);
+    vec2 q=vec2(p.x*2.8,p.y*10.);
+    float swell=noiseAt(q*.38+vec2(.09,-.46)*seconds)-.5;
+    float chop=noiseAt(q+vec2(.27,-1.3)*seconds)-.5;
+    float crossWave=noiseAt(q*1.89+vec2(.56,1.04)*seconds)-.5;
+    float slope=(.53*swell+.68*chop+.43*crossWave)*smoothstep(.016,.105,depth);
+    vec2 mirror=vec2(st.x+.003*slope,.25-(depth*.53+.068*slope));
+    vec2 blur=vec2(.001,.008);
+    vec4 cliff=.5*texture2D(terrain,mirror)+.25*(texture2D(terrain,mirror-blur)+texture2D(terrain,mirror+blur));
+    vec3 sky=mix(horizon,zenith,clamp(depth*1.4+.15*slope,0.,1.))+sunset*.18;
+    vec3 bank=cliff.rgb*mix(vec3(.16,.24,.40),vec3(.84,.95,1.),daylight)+sunset*.16;
+    vec3 reflection=mix(sky,bank,cliff.a*.81);
+    vec3 color=mix(base,reflection*exposure,.24+.16*slope);
+    if(!atmosphere)return color;
+    vec3 solar=source(sun),lunar=source(moon);
+    float phase=.5-.5*dot(solar,lunar);
+    float silver=phase*smoothstep(.01,.25,lunar.z)*(1.-daylight);
+    vec3 light=daylight>.01?solar:lunar;
+    float track=dot(compass,light.xy)/max(.001,length(light.xy));
+    float alignment=exp(-max(0.,1.-track)*130.);
+    float path=exp(-6.*abs(depth-max(0.,light.z)))*alignment;
+    float glitter=smoothstep(.08,.49,slope);
+    vec3 sunbeam=mix(vec3(1.,.90,.66),vec3(1.,.51,.21),twilight)*daylight;
+    color+=(sunbeam+vec3(.75,.92,1.2)*silver)*path*(.13+.87*glitter)*exposure;
+    return color+vec3(.62,.82,1.)*(.04+.09*daylight)*slope*exposure;
+}
+
+// Fixed wheelhouse lights and their broken trails behind the freighter.
+vec3 shipLights(vec2 st){
+    vec2 p=st*vec2(4096.,1024.)-vec2(1863.,250.);
+    if(!atmosphere||abs(p.x)>42.||p.y< -14.||p.y>90.)return vec3(0.);
+    float dx=min(abs(p.x),abs(abs(p.x)-6.));
+    float lamp=exp(-.56*(dx*dx+p.y*p.y))+.13*exp(-.026*dot(p,p));
+    float chop=noiseAt(vec2(p.x*.13,p.y*.52)+vec2(.13,-1.4)*seconds);
+    float offset=p.x+(chop-.5)*(.32*p.y);
+    float trail=smoothstep(14.,18.,p.y)*exp(-.058*max(0.,p.y-18.)-.015*offset*offset);
+    return vec3(1.,.69,.34)*(lamp+.64*trail*smoothstep(.33,.83,chop))*(1.-daylight)*exposure;
 }
 vec3 meadow(vec3 base,vec3 albedo,vec2 compass,float h) {
     // Grass bends in gusts, changing how much sky the blade tips reflect.

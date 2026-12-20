@@ -93,14 +93,16 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
                 color=mix(night*exposure,color,max(daylight,twilight*.76));
                 color=mix(color,base*vec3(1.12,1.04,.91),lamps*(1.-daylight));
             }else if(river){
+                color=gorge(color,base,compass,altitude);
                 float water=waterAt(st);
                 if(water>.001){
                     // Suppress the baked rose tint outside twilight.
                     float rose=smoothstep(.0,.145,base.r-base.b);
                     float luma=dot(color,vec3(.25,.62,.13));
                     vec3 waterColor=mix(color,luma*vec3(.83,.98,1.1),rose*(1.-twilight));
-                    color=mix(color,ripples(waterColor,compass,altitude),water);
+                    color=mix(color,riverSurface(waterColor,st,compass,altitude),water);
                 }
+                color+=shipLights(st);
             }else{
                 if(altitude<-.115)color=meadow(color,base,compass,altitude);
                 float lamps=smoothstep(.105,.31,base.r-base.b)*smoothstep(.28,.65,base.r);
@@ -138,7 +140,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
     // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next:Terrain|null){
-        const files=next==='sahara'?['dunes.webp','sand-color.jpg','sand-normal.jpg','sand-range.webp']:[]
+        const files=next==='sahara'?['dunes.webp','sand-color.jpg','sand-normal.jpg','sand-range.webp']:next==='yangtze'?['dunes.webp']:[]
         const [image,...maps]=await Promise.all(next?[next+'.webp',...files].map(async file=>{
             const source=new Image()
             source.src='terrain/'+file
@@ -174,7 +176,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
         panorama=replacement
         for(const map of materials)gl.deleteTexture(map)
         materials=uploaded
-        samplers.forEach((key,i)=>gl.uniform1i(uniform(key),materials.length?3+i:0))
+        samplers.forEach((key,i)=>gl.uniform1i(uniform(key),materials[i]?3+i:0))
         gl.uniform1i(uniform('river'),Number(next==='yangtze'))
         gl.uniform1i(uniform('desert'),Number(next==='sahara'))
         gl.uniform1i(uniform('village'),Number(next==='sakura'))
