@@ -5,6 +5,9 @@ Wants=network-online.target
 
 [Service]
 DynamicUser=yes
+StateDirectory=fieldsky
+StateDirectoryMode=0700
+Environment=SKY_USAGE_DB=/var/lib/fieldsky/usage.sqlite
 WorkingDirectory=/opt/fieldsky
 EnvironmentFile=/etc/fieldsky/gateway.env
 LoadCredential=client.token:/etc/fieldsky/client.token

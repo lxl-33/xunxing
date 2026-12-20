@@ -1,6 +1,6 @@
 # 寻星 AI 服务
 
-公网只接受 `POST https://xunxing.space/v1/sky`。Caddy 通过 TCP 443 上的 TLS-ALPN-01 自动签发和续期证书。域名应直连这台主机，不能让其他代理终止证书验证连接。80 保持关闭，8787 只监听回环地址。浏览器直接打开根路径返回 404，未带令牌的 POST 返回 401。
+公网只接受 `POST https://xunxing.space/v1/sky`。Caddy 通过 TCP 443 上的 TLS-ALPN-01 自动签发和续期证书。域名应直连这台主机，不能让其他代理终止证书验证连接。80 保持关闭，8787 只监听回环地址。浏览器直接打开根路径返回 404，没有有效签名或调试令牌的请求返回 401。
 
 ## 修改模型和密钥
 
@@ -12,18 +12,36 @@ sudo systemctl is-active fieldsky caddy
 curl -sS -X POST -w ' HTTP %{http_code}\n' https://xunxing.space/v1/sky
 ```
 
-只更换模型密钥无需重新配对。配对令牌独立存放在服务器的 `/etc/fieldsky/client.token`，仅允许 root 与管理员专用组 lxluuu 读取，权限 0640。替换令牌时在服务器执行以下命令，随后给所有受信任的手机重新配对。
+Android 用户安装后直接使用，模型密钥只在服务端配置。为兼容命令行和调试隧道，另将访问令牌存放在服务器的 `/etc/fieldsky/client.token`，仅允许 root 与管理员专用组 lxluuu 读取，权限 0640。替换令牌时在服务器执行以下命令，随后更新使用这个令牌的调试客户端，不影响自动签名的手机。
 
 ```sh
 sudo sh -ec 'umask 077; cd /etc/fieldsky; openssl rand -hex 32 > client.token.new; chgrp lxluuu client.token.new; chmod 0640 client.token.new; mv client.token.new client.token'
 sudo systemctl restart fieldsky
 ```
 
-新调试包安装后，在电脑仓库根目录执行 `./dev ai remote`。脚本通过本机 SSH 别名 xunxing 读取配对令牌，再以 HTTPS 验证。成功后可拔掉 USB。手机只保存客户端令牌。通过 `./dev ai tunnel` 可临时改用 USB 和 SSH，`./dev ai stop` 关闭转发。协议与工具见 [GPT.md](../../web/GPT.md)。
+调试版可以选择本地服务或旧站。默认站点下，`./dev ai remote` 仅清除本地调试覆盖，恢复手机自动签名。`./dev ai tunnel` 临时改用 USB 和 SSH，`./dev ai stop` 关闭转发。协议与工具见 [GPT.md](../../web/GPT.md)。
+
+## 免配对和限额
+
+首次提问时，Android 在系统密钥库生成 P-256 密钥。请求携带公钥、时间戳、随机数、应用范围内的设备标识摘要和签名。网关验证请求路径、设备摘要及原始正文，允许 5 分钟时钟误差，拒绝已使用的随机数。后续游标只能由同一公钥和设备使用一次。匿名签名只能证明请求者持有相应私钥，无法认证正版 APK 或真实身份。更换设备身份和来源地址仍可能绕过单项限制。
+
+以下均在服务器的 `gateway.env` 配置，修改后重启 fieldsky。每日额度于北京时间零点重置，分钟额度使用连续 60 秒窗口。收到有效新提问时扣一次，即使随后模型超时也计数。一次提问的多轮工具回复不重复扣提问次数。HTTP 429 的 Retry-After 表示建议等待秒数。
+
+| 范围 | 每分钟 | 每天 | 配置前缀 |
+| --- | ---: | ---: | --- |
+| 设备摘要与安装公钥分别计数 | 8 | 50 | SKY_DEVICE |
+| 公网 IPv4 或 IPv6 /64 | 40 | 100 | SKY_IP |
+| 全站提问 | 150 | 5000 | SKY_SITE |
+| 全站实际模型调用 | 100 | 2000 | SKY_MODEL |
+
+- 各前缀分别加 `_MINUTE` 和 `_DAY`。同一网络每小时最多接入 20 个新安装密钥（SKY_IP_NEW_KEYS_HOUR）。已配对的旧客户端共用一份设备额度，也受网络和全站限制。
+- 全站最多同时保留 32 个会话，单设备最多 2 个，同一网络最多 10 个。未认证流量也受入口限制。模型调用前独立记账，单轮请求最多 96 KiB，输出默认上限 2048 tokens（SKY_OUTPUT_TOKENS）。这是调用量保护，实际费用取决于模型和输入输出长度。
+- 仅信任由直连 Caddy 覆盖的 X-Sky-IP。若前置 CDN 或其他代理，需先配置可信来源并复核真实 IP，否则不同用户会共享代理的限额。禁止公开 8787。
+- systemd 设置 SKY_USAGE_DB 指向 `/var/lib/fieldsky/usage.sqlite`，持久化加盐后的标识、限额事件和防重放记录，不保存提问或回答。事件保留约 24 小时，随机数约 10 分钟，在后续请求中清理。单进程运行，重启保留计数。未配置该路径的开发服务只接受旧的令牌方式。
 
 ## 服务文件和验证
 
-- 使用 Node.js 24，程序路径为 `/opt/fieldsky/bin/node`。手动安装的运行时需要定期核对安全更新。将仓库的 `scripts/sky-server.cjs`、`scripts/sky-model.cjs` 和 `web/assets/js` 中依赖的模块按原目录结构部署到 `/opt/fieldsky`，由 root 持有，服务用户只读。先运行 `node scripts/test-sky-server.cjs`。
+- 使用 Node.js 24，程序路径为 `/opt/fieldsky/bin/node`。手动安装的运行时需要定期核对安全更新。将仓库的 `scripts/sky-server.cjs`、`scripts/sky-model.cjs`、`scripts/sky-access.cjs` 和 `web/assets/js` 中依赖的模块按原目录结构部署到 `/opt/fieldsky`，由 root 持有，服务用户只读。先运行 `node scripts/test-sky-server.cjs` 和 `node scripts/test-sky-access.cjs`。
 - 将 [fieldsky.service](fieldsky.service) 安装为 `/etc/systemd/system/fieldsky.service`，配置文件目录权限为 root:lxluuu 0750。systemd 启动时读取环境文件，通过 LoadCredential 交付客户端令牌。修改单元后运行 `sudo systemctl daemon-reload` 和 `sudo systemctl restart fieldsky`。
 - 使用 Caddy 2，将 [Caddyfile](Caddyfile) 安装到 `/etc/caddy/Caddyfile`。运行 `sudo caddy validate --config /etc/caddy/Caddyfile` 后再 `sudo systemctl reload caddy`。首次部署执行 `sudo systemctl enable --now fieldsky caddy`。
-- 不记录请求正文或认证头。个人服务使用共享令牌，公开分发前还需用户鉴权及用量配额。模型调用可能产生费用。
+- 不记录请求正文或认证头。不要将模型密钥或调试令牌打入 APK。模型调用可能产生费用。
