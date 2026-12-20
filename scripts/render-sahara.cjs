@@ -14,6 +14,9 @@ function encode(name,format,size,buffer){
 const {sin,cos,sqrt,atan2,PI}=Math
 const width=4096,height=1024,tau=2*PI
 const pixels=Buffer.alloc(width*height*4)
+// Keep sub-centimetre range precision for the near material. A coarse
+// logarithmic distance alone makes projected grains swim across contours.
+const range=Buffer.alloc(width*height*3)
 const byte=x=>Math.min(255,Math.max(0,Math.round(x)))
 
 // Crescent ridges have a long windward ramp and a steep, narrow slip face.
@@ -24,7 +27,10 @@ function ridge(x,y,phase){
     return (1-sqrt(.00004+1-wave))*(.84+.16*cos(y*1.6+phase))
 }
 function elevation(x,y){
-    x-=50
+    // Look down the crest into the basin to the south.
+    const east=-.707107*x+.707107*y
+    y=-.707107*x-.707107*y
+    x=east-50
     const u=.79*x+.613*y,v=.79*y-.613*x
     return 12*ridge(u/22+1.7,v/31,.7)
         +4.8*ridge((u-.46*v)/10-1.9,(v+.46*u)/14,2.3)
@@ -48,6 +54,11 @@ for(let i=0;i<width;i++){
             pixels[k+1]=byte(128+100*(elevation(x,y-e)-elevation(x,y+e))/(2*e))
             pixels[k+2]=byte(26*Math.log2(1+d))
             pixels[k+3]=255
+            const index=3*(row*width+i)
+            const depth=Math.min(65535,Math.round(d*1024))
+            range[index]=depth>>8
+            range[index+1]=depth&255
+            range[index+2]=0
             row--
         }
         last=r
@@ -59,6 +70,7 @@ for(let i=0;i<width;i++){
 console.log({eye,top,bottom})
 if(bottom>256||top<1)throw Error('Silhouette outside panorama')
 encode('sahara','rgba',width+'x'+height,pixels)
+encode('sand-range','rgb',width+'x'+height,range)
 
 // One texel per half metre. Shadow rays sample the same relief as the camera.
 // Pack two periodic cloud fields into the unused G/B channels. The larger

@@ -239,8 +239,10 @@ const fs=require('node:fs')
         await selected('yangtze')
         assert.equal((await tool('sahara')).terrain,'sahara')
         await selected('sahara')
+        assert.equal(await page.evaluate(()=>window.terrainUsage.live),7) // Panorama, sky, noise and four desert maps
         assert.equal((await tool('sakura')).terrain,'sakura')
         await selected('sakura')
+        assert.equal(await page.evaluate(()=>window.terrainUsage.live),3)
         const saved=parse(await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')))
         saved.features.ground.initial=false
         saved.language='en'

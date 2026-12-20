@@ -63,7 +63,7 @@ export async function loadTerrain(name, galaxy) {
             if(pixel.a<.002)discard;
 
             if(desert){
-                gl_FragColor=vec4(duneColor(pixel.rgb,compass,altitude),pixel.a);
+                gl_FragColor=vec4(duneColor(pixel.rgb,compass,st),pixel.a);
                 return;
             }
             // Far blue ridges share the air colour of the adjacent sky. Keep
@@ -133,31 +133,31 @@ export async function loadTerrain(name, galaxy) {
     }
     let lastGround = '', lastSky = '', lastFrame;
     let panorama = null;
-    let relief = null;
+    let materials = [];
+    const samplers = ['relief', 'sandColor', 'sandNormal', 'sandRange'];
     // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next) {
-        const image = new Image();
-        if (next) {
-            image.src = 'terrain/' + next + '.webp';
-            await image.decode();
-        }
-        const heights = new Image();
-        if (next === 'sahara') {
-            heights.src = 'terrain/dunes.webp';
-            await heights.decode();
-        }
-        let nextRelief = null;
+        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : [];
+        const [image, ...maps] = await Promise.all(next ? [next + '.webp', ...files].map(async (file) => {
+            const source = new Image();
+            source.src = 'terrain/' + file;
+            await source.decode();
+            return source;
+        }) : []);
+        const uploaded = [];
         const replacement = texture(0, gl.CLAMP_TO_EDGE);
         try {
-            if (next)
+            if (image)
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
             else
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-            if (next === 'sahara') {
-                nextRelief = texture(3, gl.REPEAT);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heights);
-                // Filter distant cloud detail as it crosses the horizon.
+            for (const map of maps) {
+                const isRange = samplers[uploaded.length] === 'sandRange';
+                uploaded.push(texture(3 + uploaded.length, isRange ? gl.CLAMP_TO_EDGE : gl.REPEAT));
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, map);
+                if (isRange)
+                    continue;
                 gl.generateMipmap(gl.TEXTURE_2D);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
             }
@@ -165,9 +165,12 @@ export async function loadTerrain(name, galaxy) {
                 throw Error('Terrain upload failed');
         }
         catch (error) {
-            gl.deleteTexture(nextRelief);
-            gl.activeTexture(gl.TEXTURE3);
-            gl.bindTexture(gl.TEXTURE_2D, relief);
+            for (const map of uploaded)
+                gl.deleteTexture(map);
+            materials.forEach((map, i) => {
+                gl.activeTexture(gl.TEXTURE3 + i);
+                gl.bindTexture(gl.TEXTURE_2D, map);
+            });
             gl.activeTexture(gl.TEXTURE0);
             gl.deleteTexture(replacement);
             gl.bindTexture(gl.TEXTURE_2D, panorama);
@@ -175,9 +178,10 @@ export async function loadTerrain(name, galaxy) {
         }
         gl.deleteTexture(panorama);
         panorama = replacement;
-        gl.deleteTexture(relief);
-        relief = nextRelief;
-        gl.uniform1i(uniform('relief'), relief ? 3 : 0);
+        for (const map of materials)
+            gl.deleteTexture(map);
+        materials = uploaded;
+        samplers.forEach((key, i) => gl.uniform1i(uniform(key), materials.length ? 3 + i : 0));
         gl.uniform1i(uniform('river'), Number(next === 'yangtze'));
         gl.uniform1i(uniform('desert'), Number(next === 'sahara'));
         gl.uniform1i(uniform('village'), Number(next === 'sakura'));
@@ -206,7 +210,7 @@ export async function loadTerrain(name, galaxy) {
         const scale = Math.min(dpr, 1920 / Math.max(w, h));
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
         // Keep thin cloud edges at display resolution up to a mobile pixel budget.
-        const skyScale = relief ? Math.min(1, 1440 / Math.max(width, height)) : .5;
+        const skyScale = materials.length ? Math.min(1, 1440 / Math.max(width, height)) : .5;
         const sw = Math.ceil(width * skyScale), sh = Math.ceil(height * skyScale);
         // Cache sky and ground independently. Desert slopes also track the Moon.
         const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, seconds, palette?.id].join('/');
@@ -215,7 +219,7 @@ export async function loadTerrain(name, galaxy) {
         const day = lit && sun.alt >= 14;
         const moon = light.moon ?? { az: 0, alt: -90 };
         const skyLight = day ? camera + '/day' : lighting;
-        const groundKey = relief && atmosphere ? [camera, sun.az, sun.alt, moon.az, moon.alt].join('/') : skyLight;
+        const groundKey = materials.length && atmosphere ? [camera, sun.az, sun.alt, moon.az, moon.alt].join('/') : skyLight;
         // A broad daytime glow can reuse the cloud pass between wind ticks.
         // Keep the solar disc exact, and never quantize twilight or the camera.
         const sunMoved = day && (!previousSun || Math.abs(sun.alt - previousSun.alt) > .08 ||
