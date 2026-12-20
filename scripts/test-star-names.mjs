@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {attachNames,traditionalNames} from '../web/assets/js/star-names.js'
-import {search} from '../web/assets/js/sky.js'
+import {search,searchTargets} from '../web/assets/js/sky.js'
 const read=file=>JSON.parse(readFileSync('web/assets/'+file))
 const names=read('sky/chinese.json')
 const {stars}=read('catalog.json')
 assert.equal(Object.keys(names.bright).length,2489)
+// Loading traditional names must invalidate a search made against the base catalogue.
+assert.deepEqual(search(stars,'河鼓二'),[])
 const dim=attachNames(stars,names)
 assert.equal(dim.length,570)
 const all=stars.concat(dim)
@@ -21,6 +23,26 @@ for(const [query,id,zh] of [
     assert.equal(first[4],zh)
 }
 assert.equal(new Set(dim.map(s=>s[8])).size,dim.length)
+const partials=Array.from({length:15},(_,i)=>['HIP '+i,0,0,1,'','Star '+i])
+const match=['Test',0,0,1,'','',null,['S tar']]
+function* candidates(){yield* partials;yield match;yield match}
+assert.deepEqual(search(candidates(),' STar 在哪里？'),[match,match,...partials.slice(0,10)])
+const targets=new Map([[match[0],match]])
+match[7][0]='Changed'
+assert.deepEqual(searchTargets(targets,'star'),[])
+assert.deepEqual(searchTargets(targets,'changed'),[match])
+match[7].push('Second')
+assert.deepEqual(searchTargets(targets,'second'),[match])
+match[7].pop()
+assert.deepEqual(searchTargets(targets,'second'),[])
+match[4]='新星'
+match[5]='Nova'
+assert.deepEqual(searchTargets(targets,'Nova'),[match])
+assert.deepEqual(searchTargets(targets,'新星'),[match])
+targets.set(partials[0][0],partials[0])
+assert.deepEqual(searchTargets(targets,'star'),[partials[0]])
+targets.delete(partials[0][0])
+assert.deepEqual(searchTargets(targets,'star'),[])
 assert.deepEqual(await traditionalNames(stars,''),[])
 assert.throws(()=>attachNames(stars,{}))
 console.log('Chinese names, system aliases and 64-bit identifiers passed')

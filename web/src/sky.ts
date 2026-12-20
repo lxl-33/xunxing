@@ -9,7 +9,8 @@ export const clamp = (x:number, min:number, max:number) => Math.max(min, Math.mi
 export function validSite(s:Site|null):s is Site {
     return !!s && Number.isFinite(s.lat) && Number.isFinite(s.lon) && Math.abs(s.lat)<=90 && Math.abs(s.lon)<=180
 }
-const queryText=(s:string)=>s.toLowerCase().replace(/\s/g,'').replace(/在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/,'')
+const normalize=(s:string)=>s.toLowerCase().replace(/\s/g,'')
+const queryText=(s:string)=>normalize(s).replace(/在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/,'')
 export function searchTargets(targets:Map<string,Star>,query:string,find?:(key:bigint)=>Promise<Star|undefined>){
     const number=queryText(query).match(/^(?:gaia(?:dr3)?)?([1-9]\d{12,18})$/)?.[1]
     if(!number)return search(targets.values(),query)
@@ -28,8 +29,22 @@ const groups=new Map([
     ['星团','cluster'],['cluster','cluster'],['clusters','cluster'],
     ['深空天体','all'],['deepsky','all']
 ])
+// Cache names per object, not per iterable. The catalogue can gain targets
+// while open, and a name extension can edit an existing star's aliases in place.
+const nameCache=new WeakMap<Star,{source:string[],terms:string[]}>()
+function searchNames(star:Star){
+    const cached=nameCache.get(star),aliases=star[7]
+    if(cached){
+        const {source}=cached
+        if(source[0]===star[0]&&source[1]===star[4]&&source[2]===star[5]&&
+            source.length===3+(aliases?.length??0)&&!aliases?.some((name,i)=>name!==source[i+3]))return cached.terms
+    }
+    const source=[star[0],star[4],star[5],...aliases??[]]
+    const terms=source.map(normalize)
+    nameCache.set(star,{source,terms})
+    return terms
+}
 export function search(stars:Iterable<Star>, query:string) {
-    const normalize = (s:string) => s.toLowerCase().replace(/\s/g,'')
     const q=queryText(query)
     if (!q) return []
     const group=groups.get(q)
@@ -39,10 +54,11 @@ export function search(stars:Iterable<Star>, query:string) {
         return results
     }
     const exact:Star[]=[], partial:Star[]=[]
+    const contains=(name:string)=>name.includes(q)
     for (const star of stars) {
-        const names=[star[0],star[4],star[5],...star[7]??[]].map(normalize)
+        const names=searchNames(star)
         if (names.includes(q)) exact.push(star)
-        else if (partial.length<12 && names.some(n=>n.includes(q))) partial.push(star)
+        else if (partial.length<12 && names.some(contains)) partial.push(star)
     }
     return [...exact,...partial].slice(0,12)
 }
