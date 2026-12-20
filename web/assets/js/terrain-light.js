@@ -123,68 +123,115 @@ vec3 skyColor(vec2 compass,float h) {
     return sky;
 }
 
-// Angular limits of the open water. The shoreline, boat and cliffs remain fixed.
-float waterAt(vec2 uv) {
-    vec2 p=uv*vec2(2048.,512.);
-    float shore=195.+24.*smoothstep(623.,730.,p.x)-14.*smoothstep(1210.,1450.,p.x)-30.*smoothstep(1500.,1820.,p.x);
-    float bank=130.+30.*smoothstep(1470.,1860.,p.x);
-    float boat=(1.-smoothstep(31.,36.,abs(p.x-911.)))*(1.-smoothstep(134.,138.,p.y));
-    return smoothstep(455.,505.,p.x)*(1.-smoothstep(1740.,1870.,p.x))*
-        smoothstep(bank,bank+5.,p.y)*(1.-smoothstep(shore-8.,shore,p.y))*(1.-boat);
+// The distant bank is at row 528 in the packed texture. The nearer ferry
+// has its own waterline, including the slope of the bow and stern.
+float waterAt(vec2 st){
+    vec2 p=st*vec2(8192.,2048.)-vec2(3630.,528.);
+    float bow=217.-max(0.,p.y-15.)*.96;
+    float hull=smoothstep(.5,3.,p.x-.18*max(0.,p.y-22.))*(1.-smoothstep(bow-2.,bow,p.x));
+    return smoothstep(-.5,1.5,p.y)*(1.-hull*(1.-smoothstep(28.,30.,p.y)));
 }
-// Narrow veils move between the blue ridges, leaving the near bank clear.
+float windows(vec3 base,vec2 pos){
+    bool ferry=abs(pos.x-3740.)<111.&&pos.y>507.;
+    bool village=abs(pos.x-6220.)<690.&&pos.y>275.;
+    bool jetty=abs(pos.x-545.)<273.&&pos.y>396.;
+    if(!ferry&&!village&&!jetty)return 0.;
+    return smoothstep(.22,.50,base.r-base.b)*smoothstep(.26,.51,base.g)*smoothstep(.59,.84,base.r);
+}
 vec3 gorge(vec3 color,vec3 base,vec2 compass,float h){
-    if(!atmosphere||h<-.012||h>.23)return color;
-    float farBank=smoothstep(.012,.099,base.b-base.r);
-    vec2 uv=compass*1.3+vec2(.004*seconds,h*4.);
-    float wisp=texture2D(relief,uv).g;
-    float height=h-.032-.048*(wisp-.5);
-    float veil=exp(-740.*height*height)*farBank*smoothstep(-.012,.014,h);
-    vec3 mist=mix(vec3(.18,.26,.39),vec3(.77,.86,.93),daylight)+sunset*.65;
-    return mix(color,mist*exposure,veil*(.09+.29*wisp));
+    float light=windows(base,vec2(fract(atan(compass.x,compass.y)/tau)*8192.,512.-h*(h>0.?4.:3.)*2048./tau));
+    vec3 night=base*vec3(.30,.41,.58)+vec3(.002,.009,.022);
+    color=mix(night*exposure,color,max(daylight,twilight));
+    color=mix(color,base*vec3(1.43,1.07,.76),light*(1.-daylight));
+    if(!atmosphere||h<-.012)return color;
+    // Low mist in the valley only; the upper cliffs remain rock steady.
+    if(h<.115){
+        float farBank=smoothstep(.06,.21,base.b-base.r);
+        float wisp=noiseAt(compass*13.+vec2(.056*seconds,h*35.));
+        float height=h-.023-.03*(wisp-.5);
+        float veil=exp(-1100.*height*height)*farBank*smoothstep(-.012,.014,h);
+        vec3 mist=mix(vec3(.18,.26,.39),vec3(.77,.86,.93),daylight)+sunset*.65;
+        color=mix(color,mist*exposure,veil*(.08+.28*wisp));
+    }
+    // The autumn waterfall faces east-southeast. Break the highlights into
+    // descending streaks while leaving the cliff faces in shadow.
+    if(compass.x>.90&&compass.y<-.20&&compass.y>-.39){
+        float foam=smoothstep(.52,.82,base.g)*smoothstep(.045,.11,base.b-base.r);
+        float spray=noiseAt(vec2(275.*compass.y,82.*h+seconds*4.));
+        color+=vec3(.22,.26,.30)*foam*(spray-.5)*exposure;
+    }
+    return color;
 }
 
-// Reflect the opposite slope and the strip of open sky between the cliffs.
-// The short waves are locked to the river plane and fade out at the far bank.
+// World-space river plane. The water laps over a gently sloping shingle
+// bar at the observer's feet. World positions converge at the nadir.
 vec3 riverSurface(vec3 base,vec2 st,vec2 compass,float h){
-    float depth=max(0.,-tan(h));
-    vec2 p=compass/sqrt(.004+depth*depth);
-    vec2 q=vec2(p.x*2.8,p.y*10.);
-    float swell=noiseAt(q*.38+vec2(.09,-.46)*seconds)-.5;
-    float chop=noiseAt(q+vec2(.27,-1.3)*seconds)-.5;
-    float crossWave=noiseAt(q*1.89+vec2(.56,1.04)*seconds)-.5;
-    float slope=(.53*swell+.68*chop+.43*crossWave)*smoothstep(.016,.105,depth);
-    vec2 mirror=vec2(st.x+.003*slope,.25-(depth*.53+.068*slope));
-    vec2 blur=vec2(.001,.008);
-    vec4 cliff=.5*texture2D(terrain,mirror)+.25*(texture2D(terrain,mirror-blur)+texture2D(terrain,mirror+blur));
-    vec3 sky=mix(horizon,zenith,clamp(depth*1.4+.15*slope,0.,1.))+sunset*.18;
-    vec3 bank=cliff.rgb*mix(vec3(.16,.24,.40),vec3(.84,.95,1.),daylight)+sunset*.16;
-    vec3 reflection=mix(sky,bank,cliff.a*.81);
-    vec3 color=mix(base,reflection*exposure,.24+.16*slope);
-    if(!atmosphere)return color;
-    vec3 solar=source(sun),lunar=source(moon);
-    float phase=.5-.5*dot(solar,lunar);
-    float silver=phase*smoothstep(.01,.25,lunar.z)*(1.-daylight);
-    vec3 light=daylight>.01?solar:lunar;
-    float track=dot(compass,light.xy)/max(.001,length(light.xy));
-    float alignment=exp(-max(0.,1.-track)*130.);
-    float path=exp(-6.*abs(depth-max(0.,light.z)))*alignment;
-    float glitter=smoothstep(.08,.49,slope);
-    vec3 sunbeam=mix(vec3(1.,.90,.66),vec3(1.,.51,.21),twilight)*daylight;
-    color+=(sunbeam+vec3(.75,.92,1.2)*silver)*path*(.13+.87*glitter)*exposure;
-    return color+vec3(.62,.82,1.)*(.04+.09*daylight)*slope*exposure;
+    float d=st.y*2048.-528.;
+    vec2 p=compass*(1.5*cos(h)/max(.01,-sin(h)));
+    float distanceM=length(p);
+    float shore=2.82+.52*compass.y+.24*compass.x+.45*(noiseAt(p*.96)-.5);
+    vec2 q=mat2(.94,.34,-.34,.94)*p;
+    float swell=noiseAt(q*vec2(1.52,3.5)+vec2(.31,.58)*seconds)-.5;
+    float chop=noiseAt(q*vec2(4.1,10.7)+vec2(.51*seconds,swell-.96*seconds))-.5;
+    float facet=noiseAt(q*vec2(14.,26.)+vec2(.38*seconds,chop+1.54*seconds))-.5;
+    float ripple=sin(q.y*64.+swell*7.+chop*4.+facet*2.+seconds*2.8);
+    ripple+=.42*sin(dot(q,vec2(53.,102.))+3.*chop+facet*2.-4.*seconds);
+    float slope=(.66*swell+.48*chop+.14*ripple*smoothstep(90.,314.,d))*smoothstep(1.,68.,d);
+    float wet=distanceM-shore+.14*sin(seconds*1.8+q.x)+.13*slope;
+    vec3 gravel=vec3(0.);
+    if(wet<1.45){
+        // Mirror at tile boundaries so stones never split across a seam.
+        vec2 uv=abs(fract(q*.147+vec2(.24,.74))*2.-1.);
+        vec3 rock=texture2D(relief,uv).rgb;
+        wet+=.43*(.44-rock.g);
+        gravel=rock*(mix(vec3(.20,.29,.47),vec3(1.08,1.05,.99),daylight)+sunset*.45)*exposure;
+        gravel*=1.-.38*smoothstep(-.20,.0,wet);
+        if(wet<-.04)return gravel;
+    }
+    float far=1.-smoothstep(75.,455.,d);
+    vec3 sky=mix(zenith,horizon,.24+.76*far)+sunset*.40;
+    vec3 water=mix(vec3(.036,.086,.142),vec3(.115,.35,.36),daylight);
+    water=mix(water,sky,atmosphere?.15+.24*far:.06)*exposure;
+    if(d<455.){
+        float boat=(1.-smoothstep(102.,116.,abs(st.x*8192.-3740.)))*smoothstep(26.,33.,d)*(1.-smoothstep(54.,105.,d));
+        float y=527.-d*1.12+boat*63.+slope*(8.+.21*d);
+        vec2 uv=vec2(st.x+slope*(.00076+.000015*d),y/1024.);
+        vec2 blur=vec2(.00019,.0018)*(1.+d*.027);
+        vec4 cliff=.5*texture2D(terrain,uv)+.25*(texture2D(terrain,uv-blur)+texture2D(terrain,uv+blur));
+        vec3 bank=cliff.rgb*(mix(vec3(.25,.38,.54),vec3(.88,.98,1.),daylight)+sunset*.47);
+        bank+=windows(cliff.rgb,uv*vec2(8192.,1024.))*vec3(1.25,.64,.17)*(1.-daylight);
+        water=mix(water,bank*exposure,cliff.a*far*.74);
+        water=mix(base,water,smoothstep(0.,3.,d));
+    }
+    float crest=smoothstep(.22,.55,slope);
+    water+=vec3(.16,.22,.26)*exposure*(.68*slope+.61*crest);
+    float glints=smoothstep(.39,.68,slope+.24*facet);
+    water+=smoothstep(62.,225.,d)*exposure*vec3(.39,.49,.58)*(.55*glints+.08*facet);
+    if(atmosphere){
+        vec3 solar=source(sun),lunar=source(moon);
+        float silver=.5*(1.-dot(solar,lunar))*smoothstep(.01,.25,lunar.z)*(1.-daylight);
+        vec3 light=daylight>.01?solar:lunar;
+        vec3 ray=vec3(compass*cos(h),-sin(h));
+        float alignment=exp(-max(0.,1.-dot(ray,light))*90.);
+        vec3 sunbeam=mix(vec3(1.,.92,.71),vec3(1.,.53,.26),twilight)*daylight;
+        water+=(sunbeam+vec3(.76,.91,1.15)*silver)*alignment*(.13+1.23*crest)*exposure;
+    }
+    if(wet<1.45){
+        water=mix(gravel,water,smoothstep(-.02,1.45,wet));
+        float swash=(1.-smoothstep(.005,.052,abs(wet)))*smoothstep(-.35,.36,chop+.2*ripple);
+        water+=vec3(.28,.35,.39)*swash*exposure*(.34+.66*daylight);
+    }
+    return water;
 }
 
-// Fixed wheelhouse lights and their broken trails behind the freighter.
 vec3 shipLights(vec2 st){
-    vec2 p=st*vec2(4096.,1024.)-vec2(1863.,250.);
-    if(!atmosphere||abs(p.x)>42.||p.y< -14.||p.y>90.)return vec3(0.);
-    float dx=min(abs(p.x),abs(abs(p.x)-6.));
-    float lamp=exp(-.56*(dx*dx+p.y*p.y))+.13*exp(-.026*dot(p,p));
-    float chop=noiseAt(vec2(p.x*.13,p.y*.52)+vec2(.13,-1.4)*seconds);
-    float offset=p.x+(chop-.5)*(.32*p.y);
-    float trail=smoothstep(14.,18.,p.y)*exp(-.058*max(0.,p.y-18.)-.015*offset*offset);
-    return vec3(1.,.69,.34)*(lamp+.64*trail*smoothstep(.33,.83,chop))*(1.-daylight)*exposure;
+    vec2 p=st*vec2(8192.,2048.)-vec2(3807.,517.);
+    if(!atmosphere||abs(p.x)>210.||p.y< -10.||p.y>198.)return vec3(0.);
+    float glow=exp(-.015*dot(p,p));
+    float chop=noiseAt(vec2(p.x*.061,p.y*.28)+vec2(.22,-1.2)*seconds);
+    float offset=p.x+(chop-.5)*(.25*p.y);
+    float trail=smoothstep(40.,47.,p.y)*exp(-.024*max(0.,p.y-41.)-.004*offset*offset);
+    return vec3(1.,.62,.21)*(.39*glow+.91*trail*smoothstep(.31,.83,chop))*(1.-daylight)*exposure;
 }
 // A tapered petal with two lobes at the outer edge. Distances are
 // normalized to the long and short radii of a single blossom.

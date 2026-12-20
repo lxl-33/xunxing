@@ -14,7 +14,7 @@ async function render(){
             return route.fulfill({path:'web/assets'+url.pathname})
         })
         await page.goto('http://localhost/')
-        const previews=await page.evaluate(async()=>{
+        const previews=await page.evaluate(async target=>{
             const {skyPalette}=await import('/js/sky-palette.js')
             const {loadTerrain}=await import('/js/terrain.js')
             const {localFrame,screenProject,clamp}=await import('/js/sky.js')
@@ -33,6 +33,7 @@ async function render(){
             }
             const output={}
             for(const [name,view] of Object.entries(scenes)){
+                if(target&&target!==name)continue
                 const {fov,lat,time,sun,starlight}=view
                 const site={lat,lon:118}
                 const frame=localFrame(site,time)
@@ -56,9 +57,8 @@ async function render(){
                 output[name]=canvas.toDataURL('image/webp',.9).split(',')[1]
             }
             return output
-        })
+        },process.argv[2])
         for(const [name,data] of Object.entries(previews)){
-            if(process.argv[2]&&process.argv[2]!==name)continue
             writeFileSync('web/assets/terrain/preview-'+name+'.webp',Buffer.from(data,'base64'))
         }
     }finally{await browser.close()}

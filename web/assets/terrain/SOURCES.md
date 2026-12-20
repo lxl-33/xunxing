@@ -13,3 +13,9 @@
 `node scripts/render-terrain-previews.cjs sakura` 更新选择器预览。
 两档纹理的地平线都在第 512 行，湖面从第 630 行开始。西侧瀑布的水流坐标以
 8192 像素版为准，如移动汤屋原画，需同步调整 terrain-light.ts 中的 cascade。
+
+# 长江暮色
+
+原画和江滩卵石材质由 OpenAI 图像生成工具绘制，位于 artwork/terrain/yangtze。
+场景取意三峡，并非实测地形。运行 `node scripts/render-yangtze.cjs` 生成远岸、渡船和近岸材质，
+再用 `node scripts/render-terrain-previews.cjs yangtze` 更新预览。远岸水线位于第 528 行。

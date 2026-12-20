@@ -59,8 +59,8 @@ export async function loadTerrain(name, galaxy) {
             }
             // The upper quarter spans 22.5° of skyline. The rest reaches the nadir.
             vec2 st=vec2(fract(azimuth/tau),.25-altitude*(altitude>0.?4.:3.)/tau);
-            // The lake is procedural, so the painted bank uses twice the vertical resolution.
-            vec4 pixel=texture2D(terrain,village?vec2(st.x,2.*st.y):st);
+            // Near surfaces are procedural. Pack the two waterfronts at twice the vertical resolution.
+            vec4 pixel=texture2D(terrain,village||river?vec2(st.x,2.*st.y):st);
             float petals=village?petalMask(st):0.;
             vec3 pink=mix(vec3(1.,.55,.71),vec3(1.,.87,.91),daylight)*exposure;
             if(pixel.a<.002){
@@ -143,18 +143,19 @@ export async function loadTerrain(name, galaxy) {
     const samplers = ['relief', 'sandColor', 'sandNormal', 'sandRange'];
     // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
-    async function changeTerrain(next) {
-        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['dunes.webp'] : [];
+    async function changeTerrain(next, hd = true) {
+        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['riverbed.webp'] : [];
         const [image, ...maps] = await Promise.all(next ? [next + '.webp', ...files].map(async (file) => {
             const source = new Image();
-            if(file==='sakura.webp'&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192){
-                source.src='terrain/sakura-8k.webp'
-                try{
-                    await source.decode()
-                    return source
-                }catch{ /* Fall back to the standard panorama. */ }
+            if (hd && (next==='sakura'||next==='yangtze') && file === next + '.webp' && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192) {
+                source.src = 'terrain/' + next + '-8k.webp';
+                try {
+                    await source.decode();
+                    return source;
+                }
+                catch { /* Fall back to the standard panorama. */ }
             }
-            source.src='terrain/'+file
+            source.src = 'terrain/' + file;
             await source.decode();
             return source;
         }) : []);
@@ -187,6 +188,9 @@ export async function loadTerrain(name, galaxy) {
             gl.activeTexture(gl.TEXTURE0);
             gl.deleteTexture(replacement);
             gl.bindTexture(gl.TEXTURE_2D, panorama);
+            // A device can support 8K textures but lack the memory for this upload.
+            if (image?.naturalWidth === 8192 && !gl.isContextLost())
+                return changeTerrain(next, false);
             throw error;
         }
         gl.deleteTexture(panorama);
