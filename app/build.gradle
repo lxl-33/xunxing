@@ -29,6 +29,10 @@ if (node && magick && !providers.gradleProperty('fieldskyRawAssets').isPresent()
 android {
     namespace 'org.xunxing.app'
     compileSdk 36
+    // WOFF2 is already compressed. Let WebView read it without inflating a second layer.
+    androidResources {
+        noCompress += ['woff2']
+    }
     defaultConfig {
         applicationId 'org.xunxing.app'
         minSdk 28

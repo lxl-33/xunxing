@@ -105,7 +105,21 @@ const fs=require('node:fs')
             assert.equal(parse(saved).features.ground.terrain,manual)
             assert.ok(textures.has('/terrain/'+id+'.webp')||textures.has('/terrain/'+id+'-8k.webp'))
         }
-        await page.goto('http://localhost/')
+        // Hold the Milky Way response until independent startup requests
+        // have begun. No reliance on a machine-specific time budget.
+        let release
+        const held=new Promise(resolve=>{release=resolve})
+        await page.route('**/sky/milky-way.webp',async route=>{
+            await held
+            await route.fallback()
+        },{times:1})
+        const parallel=Promise.all([
+            page.waitForRequest(/\/terrain\/cabin(-8k)?\.webp$/),
+            page.waitForRequest('**/sky/chinese.json'),
+            page.waitForRequest('**/sky/milky-way.webp')
+        ])
+        await page.goto('http://localhost/',{waitUntil:'domcontentloaded'})
+        try{await parallel}finally{release()}
         await menu()
         await visible(true)
         assert.equal(await page.getByRole('button',{name:'地景',exact:true}).count(),1)

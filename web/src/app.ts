@@ -48,9 +48,14 @@ async function start() {
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&!isTerrain(ground.terrain))ground.terrain='cabin'
     async function environmentFor(name:Terrain|null){
-        const map=enabled('milkyWay')?await loadGalaxy().catch(error=>{console.warn(error);return null}):null
+        const mapReady=enabled('milkyWay')?loadGalaxy().catch(error=>{console.warn(error);return null}):null
+        // Let the panorama decode alongside the Milky Way. If WebGL fails
+        // first we still need the bitmap for the Canvas renderer.
+        const needsRenderer=name!==null||!!(await mapReady)
+        const terrainReady=needsRenderer?loadTerrain(name,mapReady).catch(error=>{console.warn(error);return null}):null
+        const map=await mapReady
         try{
-            const drawGround=name||map?await loadTerrain(name,map).catch(error=>{console.warn(error);return null}):null
+            const drawGround=await terrainReady
             const fallbackGalaxy=!drawGround&&map?galaxyLayer(map):null
             return {drawGround,fallbackGalaxy,galaxy:!!map}
         }finally{
@@ -161,10 +166,11 @@ async function start() {
     const labelFamily=getComputedStyle(document.documentElement).getPropertyValue('--sans').trim()||'sans-serif'
     const labelsReady=document.fonts.load('500 14px '+labelFamily,'北落师门A').catch(()=>[])
     const starsReady:Promise<Catalog>=fetch('catalog.json').then(r=>r.json())
-    const [catalog,regions,figures,initialPlates,environment]=await Promise.all([
+    const [catalog,regions,figures,initialPlates,environment,namedFaint]=await Promise.all([
         starsReady,constellationMap(locale.tag,labelFamily),fetch('art.json').then(r=>r.json() as Promise<Figure[]>),
         starsReady.then(c=>loadPlates(el('plates'),c,enabled('art')?config.theme.entries[config.theme.active].manifest:null)),
-        environmentReady,starVerse(verse,locale.tag,state,msg),labelsReady
+        environmentReady,starsReady.then(c=>traditionalNames(c.stars,config.features.starNames?.catalog??'sky/chinese.json')),
+        starVerse(verse,locale.tag,state,msg),labelsReady
     ])
     for(const node of Array.from(document.querySelectorAll<HTMLElement>('[data-text]'))){
         node.textContent=msg[node.dataset.text as MessageKey]
@@ -590,7 +596,6 @@ async function start() {
     })
     // Every constellation has a position, even when it has no encyclopedia entry.
     const patterns=regions.labels.map<Star>(({id,point,cn,en})=>[id,point[0],point[1],0,cn,en])
-    const namedFaint=await traditionalNames(catalog.stars,config.features.starNames?.catalog??'sky/chinese.json')
     const deepSky=enabled('deepSky')?deepSkyCatalog(patterns):undefined
     const deepField=config.features.deepSky?.startFov??40
     const targets=new Map([...patterns,...objects,...(deepSky?.targets??[]),...(faint?namedFaint:[])].map(s=>[s[0],s]))

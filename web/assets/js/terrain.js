@@ -21,18 +21,17 @@ export function groundRows(alt, focal, w, h, width, height, fixed) {
         return 0;
     return Math.min(height + 2, 2 + Math.ceil(height * (.5 + (fixed ? lower : Math.tan(lower)) * focal / h)));
 }
-export async function loadTerrain(name, galaxy) {
+export async function loadTerrain(name, galaxyReady) {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     if (!gl)
         throw Error('WebGL unavailable');
+    const hdSupported = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192;
     const program = gl.createProgram();
     function shader(type, source) {
         const part = gl.createShader(type);
         gl.shaderSource(part, source);
         gl.compileShader(part);
-        if (!gl.getShaderParameter(part, gl.COMPILE_STATUS))
-            throw Error(gl.getShaderInfoLog(part));
         gl.attachShader(program, part);
         gl.deleteShader(part);
     }
@@ -136,8 +135,13 @@ export async function loadTerrain(name, galaxy) {
             gl_FragColor=vec4(color,pixel.a);
         }`);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-        throw Error(gl.getProgramInfoLog(program));
+    // A status query may block until the GPU finishes compiling. Give it
+    // the whole panorama decode before waiting for the result.
+    const initial = await decodeTerrain(name, hdSupported);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const logs = gl.getAttachedShaders(program)?.map(shader => gl.getShaderInfoLog(shader)).join('\n');
+        throw Error([gl.getProgramInfoLog(program), logs].join('\n'));
+    }
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -165,13 +169,11 @@ export async function loadTerrain(name, galaxy) {
     let panorama = null;
     let materials = [];
     const samplers = ['relief', 'sandColor', 'sandNormal', 'sandRange'];
-    // Keep rendering the current panorama while
-    // the next is decoded, and only replace it after a successful upload.
-    async function changeTerrain(next, hd = true) {
+    function decodeTerrain(next, hd) {
         const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['current.webp'] : next === 'cabin' ? ['meadow.webp'] : [];
-        const [image, ...maps] = await Promise.all(next ? [next + '.webp', ...files].map(async (file) => {
+        return Promise.all(next ? [next + '.webp', ...files].map(async (file) => {
             const source = new Image();
-            if (hd && file === next + '.webp' && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192) {
+            if (hd && file === next + '.webp') {
                 source.src = 'terrain/' + next + '-8k.webp';
                 try {
                     await source.decode();
@@ -183,6 +185,12 @@ export async function loadTerrain(name, galaxy) {
             await source.decode();
             return source;
         }) : []);
+    }
+    // Keep the previous panorama until all replacement textures are ready.
+    async function changeTerrain(next, hd = hdSupported) {
+        return upload(next, await decodeTerrain(next, hd));
+    }
+    function upload(next, [image, ...maps]) {
         const uploaded = [];
         const replacement = texture(0, gl.CLAMP_TO_EDGE);
         try {
@@ -228,13 +236,14 @@ export async function loadTerrain(name, galaxy) {
         gl.uniform1i(uniform('village'), Number(next === 'sakura'));
         lastGround = lastSky = '';
     }
-    await changeTerrain(name);
+    await upload(name, initial);
     // A repeatable noise field makes the same wind patterns visible on return.
     let seed = 431;
     const noise = Uint8Array.from({ length: 256 * 256 }, () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 24));
     texture(1, gl.REPEAT);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 256, 256, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, noise);
     gl.uniform1i(uniform('noiseMap'), 1);
+    const galaxy = await galaxyReady;
     const hasGalaxy = !!galaxy;
     if (galaxy) {
         texture(2, gl.CLAMP_TO_EDGE);
