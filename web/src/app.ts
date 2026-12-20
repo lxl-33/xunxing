@@ -964,7 +964,7 @@ async function start() {
         const target=event.target
         if(target!==sky||event.type==='wheel')cancelTap()
         if(enabled('speed')&&target instanceof Element&&
-            !target.closest('#speed, #speed-editor, #time-panel, #time-toggle, #tour'))clock.setRate(0)
+            target.id!=='chat-editor'&&!target.closest('#sky, #chat-log, #speed, #speed-editor, #time-panel, #time-toggle, #tour'))clock.setRate(0)
     }
     document.addEventListener('pointerdown',pauseForInteraction,true)
     document.addEventListener('wheel',pauseForInteraction,{capture:true,passive:true})
