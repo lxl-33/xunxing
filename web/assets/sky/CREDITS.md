@@ -55,3 +55,10 @@ WHERE phot_g_mean_mag < 9.5 AND teff_gspphot IS NOT NULL
 - 有效温度取模型中值，要求 16% 至 84% 分位区间宽度不超过中值的 10%。不根据星色推断缺失温度。
 - 距离要求正视差、正误差且信噪比大于 10。信噪比大于 20、模型距离区间宽度不超过 20%、与视差倒数相差小于 10% 时使用模型距离。其余通过筛选的用视差倒数近似。人工百科保留专门核对的距离。
 - FSP1 后为字典字节数和记录数（小端 uint32），再接 UTF-8 光谱字典和按编号升序的 16 字节记录。每条为 uint64 编号与四个 uint16，依次存光谱索引、温度 K、视差（0.02 mas）、模型距离（0.1 pc）。零表示缺测。编号与星图一致，HIP 小于一百万，Gaia 保持 64 位，打包时检查唯一性。
+
+# 月球
+
+月面来自 NASA 科学可视化工作室 [CGI Moon Kit，编号 4720](https://science.nasa.gov/svs/cgi-moon-kit/)，由 NASA、GSFC、Arizona State University、MIT 与 LRO 团队提供数据。
+使用 [LROC WAC 颜色图](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg) 及 [LOLA 激光测高数据](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif)。
+下载高程文件后用 `python3 scripts/lunar-relief.py ldem_16_uint.tif` 生成正面半球高度网格，需 NumPy 与 Pillow。
+月面以月北朝上展示，未模拟天平动。局部坡度作了视觉增强，不能用于测量。

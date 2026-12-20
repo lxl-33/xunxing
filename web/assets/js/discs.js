@@ -1,3 +1,5 @@
+import { lunarModel } from './lunar-model.js';
+import { stellarSurface } from './star-surface.js';
 import { clamp, rad } from './sky.js';
 export function discRadius(id, fov, scale = 1) {
     if (id !== 'Sun' && id !== 'Moon')
@@ -76,18 +78,62 @@ function surface(solar) {
     surfaces.set(solar, canvas);
     return canvas;
 }
-export function drawDisc(ctx, x, y, r, light) {
+let lunar;
+let loading = false;
+let photosphere;
+export function drawDisc(ctx, x, y, r, light, conditions) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(r, r);
+    const low = conditions ? clamp((16 - conditions.altitude) / 16, 0, 1) : 0;
+    const day = conditions?.day ?? 0;
     const outer = light ? 2.8 : 4;
-    const halo = ctx.createRadialGradient(0, 0, .97, 0, 0, outer);
-    const rgb = light ? '170,207,255' : '255,187,73';
-    const intensity = light ? .07 + .28 * (1 - light.cosine) : 1;
-    for (const [stop, alpha] of [[0, .84], [.045, .47], [.18, .22], [.5, .07], [1, 0]])
+    const halo = ctx.createRadialGradient(0, 0, .985, 0, 0, outer);
+    const rgb = light ? '181,209,255' : low > .5 ? '255,156,71' : '255,230,168';
+    const intensity = light ? .21 * (1 - light.cosine) * (1 - day) : .84;
+    for (const [stop, alpha] of [[0, .73], [.021, .44], [.085, .21], [.23, .09], [.52, .03], [1, 0]])
         halo.addColorStop(stop, 'rgba(' + rgb + ',' + alpha * intensity + ')');
     ctx.fillStyle = halo;
     ctx.fillRect(-outer, -outer, outer * 2, outer * 2);
+    if (conditions?.models) {
+        const diameter = r * 2 * devicePixelRatio;
+        const size = diameter <= 128 ? 128 : diameter <= 256 ? 256 : diameter <= 512 ? 512 : 896;
+        if (light) {
+            if (!loading) {
+                loading = true;
+                lunarModel().then(render => { lunar = render; conditions.redraw(); }).catch(error => console.warn(error));
+            }
+            const model = lunar?.(size, light.angle, light.cosine, day);
+            if (model) {
+                ctx.drawImage(model, -1.01, -1.01, 2.02, 2.02);
+                ctx.restore();
+                return;
+            }
+        }
+        else {
+            const render = photosphere ?? (photosphere = stellarSurface());
+            const brightness = ctx.globalAlpha;
+            ctx.globalAlpha = 1;
+            ctx.drawImage(render('Sun', '255,224,158', 0, 0, Math.min(size, 512)), -1, -1, 2, 2);
+            // The setting Sun loses more blue light along the longer path.
+            ctx.beginPath();
+            ctx.arc(0, 0, 1, 0, Math.PI * 2);
+            ctx.clip();
+            const warmth = ctx.createLinearGradient(0, -1, 0, 1);
+            warmth.addColorStop(0, 'rgba(255,164,48,' + (.45 * low) + ')');
+            warmth.addColorStop(1, 'rgba(255,75,19,' + (.73 * low) + ')');
+            ctx.fillStyle = warmth;
+            ctx.fillRect(-1, -1, 2, 2);
+            ctx.fillStyle = 'rgba(255,251,215,' + (.34 * (1 - low)) + ')';
+            ctx.fillRect(-1, -1, 2, 2);
+            if (brightness < 1) {
+                ctx.fillStyle = 'rgba(48,19,0,' + (1 - brightness) * .55 + ')';
+                ctx.fillRect(-1, -1, 2, 2);
+            }
+            ctx.restore();
+            return;
+        }
+    }
     ctx.beginPath();
     ctx.arc(0, 0, 1, 0, 2 * Math.PI);
     ctx.clip();

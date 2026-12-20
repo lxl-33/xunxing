@@ -1510,7 +1510,7 @@ async function start() {
             const pointRadius = style ? style.radius + extra : Math.max(.65, 2.7 - s[3] * .33);
             if (r) {
                 const lightDirection = s[0] === 'Moon' ? moonLight(directions.get('Moon'), sun, project) : undefined;
-                drawDisc(pen, p.x, p.y, r, lightDirection);
+                drawDisc(pen, p.x, p.y, r, lightDirection, { models: config.features.discModels?.enabled !== false, day: daylight, altitude: atmosphere ? sun.alt : 90, redraw: () => { dirty = true; } });
             }
             else if (canvasSky || boost > 0) {
                 const rgb = starColor(s[6], s[3], fov, colourGain);
