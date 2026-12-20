@@ -44,6 +44,12 @@ const fs=require('node:fs')
             const gl=WebGLRenderingContext.prototype
             const upload=gl.texImage2D,create=gl.createTexture,drop=gl.deleteTexture
             gl.texImage2D=function(...args){
+                // Simulate an 8K-capable GPU failing its first meadow upload.
+                const source=args.at(-1)
+                if(source instanceof HTMLImageElement&&source.src.endsWith('/cabin-8k.webp')&&!window.retriedMeadow){
+                    window.retriedMeadow=true
+                    throw Error('Simulated texture allocation failure')
+                }
                 if(args.at(-1) instanceof ImageBitmap&&args.at(-1).width===4096)usage.uploads++
                 return upload.apply(this,args)
             }
@@ -107,6 +113,7 @@ const fs=require('node:fs')
         await visible(false)
         assert.equal(await picker.isVisible(),false)
         await selected('cabin')
+        assert.ok(textures.has('/terrain/cabin.webp'),'expected the standard meadow after failed HD upload')
         await page.keyboard.press('Escape')
         // Pan to Sirius without targeting it. Only the independent switch can
         // reveal the star, since keepGroundOnPan is still on.
@@ -180,7 +187,7 @@ const fs=require('node:fs')
             const name=n%2?'cabin':'yangtze'
             assert.equal((await tool(name)).terrain,name)
         }
-        assert.deepEqual(await page.evaluate(()=>window.terrainUsage),{contexts:1,uploads:1,closed:1,live:3})
+        assert.deepEqual(await page.evaluate(()=>window.terrainUsage),{contexts:1,uploads:1,closed:1,live:4})
         const style=id=>page.evaluate(id=>document.querySelector('#interface-style [value='+id+']').click(),id)
         const follow=page.locator('#follow-terrain')
         const ready=async()=>{

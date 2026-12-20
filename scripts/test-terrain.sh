@@ -2,12 +2,12 @@
 # Check WebGL 1 repeat textures and their north-facing wraps with ImageMagick.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for image in web/assets/terrain/{yangtze,yangtze-8k,cabin,sahara,sahara-8k,sakura,sakura-8k}.webp; do
+for image in web/assets/terrain/{yangtze,cabin,sahara,sakura}{,-8k}.webp; do
     echo "Checking $image"
     width=4096 height=1024 horizon=512
     if [[ "$image" == *-8k.webp ]]; then width=8192; fi
     if [[ "$image" == *sahara-8k.webp ]]; then height=2048; fi
-    if [[ "$image" == *sahara*.webp || "$image" == *cabin.webp ]]; then horizon=$((height/4)); fi
+    if [[ "$image" == *sahara*.webp ]]; then horizon=$((height/4)); fi
     test "$(identify -format '%wx%h' "$image")" = "${width}x${height}"
     convert "$image" -depth 8 rgba:- | IMAGE="$image" HORIZON="$horizon" WIDTH="$width" HEIGHT="$height" node --input-type=module -e '
 import assert from "node:assert/strict"

@@ -19,3 +19,10 @@
 原画和江滩卵石材质由 OpenAI 图像生成工具绘制，位于 artwork/terrain/yangtze。
 场景取意三峡，并非实测地形。运行 `node scripts/render-yangtze.cjs` 生成远岸、渡船和近岸材质，
 再用 `node scripts/render-terrain-previews.cjs yangtze` 更新预览。远岸水线位于第 528 行。
+
+# 草原木屋
+
+四段草原原画及俯视草地材质由 OpenAI 图像生成工具绘制，位于 artwork/terrain/meadow。
+运行 `node scripts/render-meadow.cjs` 拼接山脊，生成全景及无缝草地材质，
+再用 `node scripts/render-terrain-previews.cjs cabin` 更新预览。木屋、营火位置和小径与
+terrain-light.ts 的 meadow 函数对应，移动原画时需同步调整。

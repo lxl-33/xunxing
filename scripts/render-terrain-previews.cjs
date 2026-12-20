@@ -29,7 +29,7 @@ async function render(){
                 yangtze:{az:178,alt:2,fov:36,lat:30,time:Date.UTC(2026,1,15,11),sun:{az:208,alt:-2.5},starlight:.06},
                 sakura:{az:178,alt:2,fov:40,lat:31,time:Date.UTC(2026,5,21,15),sun:{az:270,alt:-16},starlight:.8},
                 sahara:{az:180,alt:-2,fov:30,lat:24,time:Date.UTC(2026,5,21,12),sun:{az:257,alt:-4},starlight:.35},
-                cabin:{az:177,alt:1,fov:32,lat:23,time:Date.UTC(2026,3,15,16),sun:{az:330,alt:-15},starlight:.86},
+                cabin:{az:183,alt:2,fov:36,lat:23,time:Date.UTC(2026,3,15,16),sun:{az:330,alt:-15},starlight:.86},
             }
             const output={}
             for(const [name,view] of Object.entries(scenes)){

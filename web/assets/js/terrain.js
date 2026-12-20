@@ -59,8 +59,8 @@ export async function loadTerrain(name, galaxy) {
             }
             // The upper quarter spans 22.5° of skyline. The rest reaches the nadir.
             vec2 st=vec2(fract(azimuth/tau),.25-altitude*(altitude>0.?4.:3.)/tau);
-            // Near surfaces are procedural. Pack the two waterfronts at twice the vertical resolution.
-            vec4 pixel=texture2D(terrain,village||river?vec2(st.x,2.*st.y):st);
+            // Near surfaces are procedural. Only the desert stores a full elevation map.
+            vec4 pixel=texture2D(terrain,desert?st:vec2(st.x,2.*st.y));
             float petals=village?petalMask(st):0.;
             vec3 pink=mix(vec3(1.,.55,.71),vec3(1.,.87,.91),daylight)*exposure;
             if(pixel.a<.002){
@@ -105,9 +105,7 @@ export async function loadTerrain(name, galaxy) {
                 }
                 color+=shipLights(st);
             }else{
-                if(altitude<-.115)color=meadow(color,base,compass,altitude);
-                float lamps=smoothstep(.105,.31,base.r-base.b)*smoothstep(.28,.65,base.r);
-                color=mix(color,base*vec3(1.,.94,.82),lamps*(1.-.56*daylight));
+                color=meadow(color,base,compass,altitude,st);
             }
             gl_FragColor=vec4(color,pixel.a);
         }`);
@@ -144,10 +142,10 @@ export async function loadTerrain(name, galaxy) {
     // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next, hd = true) {
-        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['riverbed.webp'] : [];
+        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['riverbed.webp'] : next === 'cabin' ? ['meadow.webp'] : [];
         const [image, ...maps] = await Promise.all(next ? [next + '.webp', ...files].map(async (file) => {
             const source = new Image();
-            if (hd && next!=='cabin' && file === next + '.webp' && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192) {
+            if (hd && file === next + '.webp' && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192) {
                 source.src = 'terrain/' + next + '-8k.webp';
                 try {
                     await source.decode();

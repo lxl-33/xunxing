@@ -415,15 +415,63 @@ vec3 lanternLake(vec2 st,vec2 compass){
     return water;
 }
 
-vec3 meadow(vec3 base,vec3 albedo,vec2 compass,float h) {
-    // Grass bends in gusts, changing how much sky the blade tips reflect.
-    float green=smoothstep(.008,.049,albedo.g-albedo.r);
-    float grass=green*smoothstep(.115,.237,-h)*(1.-smoothstep(.94,1.5,-h));
-    vec2 p=compass/max(.115,-tan(h));
-    float gust=noiseAt(p*2.1-vec2(.69,.19)*seconds)-.5;
-    float blades=noiseAt(p*vec2(25.,12.)-vec2(1.65,.6)*seconds);
-    float lean=sin(dot(p,vec2(12.,5.))-seconds*2.8+5.*gust);
-    return base+grass*(.29+.71*daylight)*vec3(.91,1.,.78)*
-        (gust*.107+lean*.017+(.43-blades)*.041);
+// Grassland, 8192 x 1024 reference coordinates. Only the cabin and camp
+// contain lit windows; horses, larches and sunlit rocks must stay dark.
+vec3 meadow(vec3 color,vec3 albedo,vec2 compass,float h,vec2 st){
+    vec2 texel=st*vec2(8192.,2048.);
+    float night=(1.-daylight)*(1.-.75*twilight);
+    float lunar=atmosphere?smoothstep(-.02,.32,sin(radians(moon.y)))*.5*(1.-dot(source(sun),source(moon))):0.;
+    vec3 fill=night*(vec3(.125,.165,.242)+vec3(.10,.12,.14)*lunar);
+    color+=fill*albedo*exposure;
+    bool cabin=abs(texel.x-4096.)<285.&&texel.y>425.&&texel.y<603.;
+    bool camp=abs(texel.x-6144.)<958.&&texel.y>473.&&texel.y<739.;
+    if(cabin||camp){
+        float glass=smoothstep(.14,.48,albedo.r-albedo.b)*smoothstep(.43,.85,albedo.r);
+        color*=1.-.33*daylight*glass;
+        color=mix(color,albedo*vec3(1.24,1.04,.74),glass*(1.-.83*daylight));
+        if(camp){
+            vec2 d=texel-vec2(6136.,636.);
+            float flame=noiseAt(vec2(5.,6.3*seconds))-.5;
+            vec2 r=d/vec2(157.,69.);
+            color+=vec3(1.,.41,.087)*exp(-dot(r,r))*(.21+.15*flame)*(1.-daylight)*exposure;
+            if(abs(d.x)<44.&&abs(d.y)<70.){
+                float spark=noiseAt(d*vec2(.12,.046)+vec2(.54,6.8)*seconds);
+                float plume=1.-smoothstep(0.,1.,length((d+vec2((spark-.5)*17.,17.))/vec2(24.,48.)));
+                color+=vec3(1.,.64,.21)*plume*(.26+.94*spark);
+            }
+        }
+    }
+    if(h>-.096)return color;
+    // Project to a horizontal plane. The wind field travels across the
+    // whole meadow, even when looking straight down or crossing north.
+    vec2 p=compass*(1.6*cos(h)/-sin(h));
+    vec2 wind=vec2(.78,.31)*seconds;
+    float gust=noiseAt(p*1.07-wind)-.5;
+    float tips=noiseAt(p*vec2(3.2,5.3)-wind*2.3)-.5;
+    float lean=sin(p.x*5.6+p.y*2.7-2.3*seconds+4.*gust);
+    float grass=smoothstep(.003,.07,albedo.g-albedo.r+.016);
+    float bend=.76*gust+.37*tips+.19*lean;
+    color+=grass*smoothstep(.096,.19,-h)*bend*vec3(.11,.13,.073)*(.35+.65*daylight)*exposure;
+    if(h>-.162)return color;
+    // Overlap the painted seed heads with the close blades before the
+    // panorama runs out. The footpath curves around the observer to the west.
+    vec2 warp=vec2(noiseAt(p*.63),noiseAt(p*.68+13.))-.5;
+    vec2 uv=(p+.38*warp+vec2(.053,.021)*bend)/3.7;
+    vec3 turf=texture2D(relief,uv).rgb;
+    float patch=noiseAt(p*.74);
+    turf*=vec3(1.08,.89,1.09)*(.82+.36*patch+.14*bend);
+    float path=abs(p.x+1.02+.18*sin(p.y*1.75)-.146*min(7.2,-p.y));
+    if(path<.68&&p.y<1.4){
+        float grit=noiseAt(p*156.);
+        float gravel=noiseAt(p*33.+1.3*warp);
+        float edge=path+.14*(gravel-.5)+.17*(patch-.5)+.11*(turf.g-.4);
+        float trail=(1.-smoothstep(.205,.43,edge))*(1.-smoothstep(-1.,1.4,p.y));
+        vec3 soil=vec3(.49,.39,.31)*(.63+.33*gravel+.4*grit);
+        soil+=vec3(.125,.115,.095)*smoothstep(.75,.93,gravel);
+        turf=mix(turf,soil,trail);
+    }
+    vec3 light=mix(vec3(.15,.20,.31),vec3(.98,1.,1.02),daylight)+fill+twilight*vec3(.21,.16,.17)+sunset*.17;
+    float fade=smoothstep(.163,.285,-h+.038*(patch-.5)+.016*tips);
+    return mix(color,turf*light*exposure,max(fade,smoothstep(.251,.284,-h)));
 }
 `;
