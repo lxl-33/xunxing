@@ -4,4 +4,4 @@
 
 新增语言时，在 src/i18n.ts 中提供完整的 Messages 词典，注册语言标签和天体名称的显示规则。搜索始终保留中英文别名和星表编号。新增可搜索别名时需同步更新 sky.ts 的搜索字段和星表生成脚本。
 
-在 app/src/main/res/xml/locales_config.xml 登记新语言，并添加对应的 Android 应用名资源。原生定位事件传递消息键，界面负责翻译。修改 TypeScript 后，在仓库根目录用 TypeScript 5.9 运行 `tsc -p .`，将 web/assets/js 中的生成文件一并提交，再构建 APK。
+在 app/src/main/res/xml/locales_config.xml 登记新语言，并添加对应的 Android 应用名资源。原生定位事件传递消息键，界面负责翻译。修改 TypeScript 后，按[测试与验收标准](../TESTING.md)使用与 CI 一致的编译器，更新并核对 web/assets/js 中的生成文件，与源码一并提交。

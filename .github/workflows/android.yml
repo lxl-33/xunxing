@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
+      - name: Verify packaged JavaScript and run quick tests
+        run: ./dev test js quick
       - uses: android-actions/setup-android@v3
         with:
           packages: "platforms;android-36 build-tools;36.0.0"
@@ -30,7 +32,6 @@ jobs:
           echo "code=$((16 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
       - name: Build APK
         run: |
-          npx --yes --package typescript@6.0.3 tsc
           ./gradlew :app:assembleRelease -PfieldskyVersionCode=${{ steps.version.outputs.code }} -PfieldskyVersionName=${{ steps.version.outputs.version }}
       - uses: actions/upload-artifact@v4
         with:
