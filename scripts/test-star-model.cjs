@@ -148,7 +148,9 @@ async function test(){
                 radii.push(await page.evaluate(()=>window.pointRadius))
             }
             console.log(id,'point radii',radii)
-            assert.ok(radii[0]>0&&radii[1]>radii[0]&&radii[2]>radii[1])
+            assert.ok(radii[0]>0&&radii[0]<1.1)
+            assert.equal(radii[1],radii[0])
+            assert.equal(radii[2],radii[0])
             assert.equal(radii[0],radii[3])
         }
         // Rigel and its faint companion remain two even inside the same halo.

@@ -15,7 +15,7 @@ const fs=require('node:fs')
         page.on('console',msg=>{if(msg.type()==='warning')console.warn(msg.text())})
         const {image,samples}=await page.evaluate(async()=>{
             const {drawPlanet,planetRadius}=await import('/js/planet-model.js')
-            const {solarDirections,phaseCosine}=await import('/js/solar.js')
+            const {solarDirections,phaseCosine,planetAppearance}=await import('/js/solar.js')
             const {localFrame,screenProject}=await import('/js/sky.js')
             const canvas=document.createElement('canvas')
             canvas.width=1200;canvas.height=600
@@ -28,8 +28,17 @@ const fs=require('node:fs')
                 const dirs=solarDirections(site,ms),dir=dirs.get(id)
                 const project=screenProject(dir,0,8,300,300,true)
                 const x=i%4*300+150,y=i<4?150:450
-                const r=planetRadius(id,.05,324)
-                if(planetRadius(id,64,324)!==0)throw Error('Model at wide angle')
+                const {magnitude,angularRadius}=planetAppearance(id,ms)
+                if(!Number.isFinite(magnitude)||!(angularRadius>0))throw Error(id+' appearance')
+                if(id==='Neptune'){
+                    if(!(magnitude>7&&magnitude<9))throw Error('Neptune magnitude '+magnitude)
+                    if(planetRadius(id,1,390,angularRadius)!==0)throw Error('Neptune at 1 degree')
+                    const diameter=2*planetRadius(id,.05,390,angularRadius)
+                    if(!(diameter>4&&diameter<6))throw Error('Neptune diameter '+diameter)
+                }
+                if(id==='Jupiter'&&!(magnitude<0&&planetRadius(id,1,390,angularRadius)>1.5))throw Error('Jupiter at 1 degree')
+                const r=planetRadius(id,.001,324,angularRadius)
+                if(planetRadius(id,64,324,angularRadius)!==0)throw Error('Model at wide angle')
                 await new Promise((resolve,reject)=>{
                     const timeout=setTimeout(()=>reject(Error(id+' failed to load')),10000)
                     function draw(){

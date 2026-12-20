@@ -36,7 +36,7 @@ import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,searchTar
 import {loadEngine,solarNames} from './engine.js'
 import {discRadius,drawDisc,moonLight} from './discs.js'
 import {drawPlanet,planetRadius} from './planet-model.js'
-import {solarDirections} from './solar.js'
+import {planetAppearance,solarDirections} from './solar.js'
 import {language, MessageKey} from './i18n.js'
 declare global {interface Window {FieldSky?:PhoneAiBridge&{configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
@@ -245,7 +245,7 @@ async function start() {
     const magnitude=field('magnitude')
     let limit=rangeInput(magnitude,config.magnitude,null)
     const zoomOptions=config.features.zoomStars
-    const growthStep=clamp(zoomOptions?.pointGrowth??.65,0,1.5)
+    const growthStep=clamp(zoomOptions?.pointGrowth??0,0,1.5)
     const magnitudeRate=clamp(zoomOptions?.magnitudesPerDoubling??1.55,1,3)
     const startFov=enabled('zoomStars')?clamp(zoomOptions.startFov??56,1,180):0
     const faint=startFov&&zoomOptions.file?zoomStars(zoomOptions.file,()=>{dirty=true}):null
@@ -285,7 +285,8 @@ async function start() {
     let focusedStars:Set<string>|undefined
     let tour:Awaited<ReturnType<typeof skyTour>>|undefined
     const highlighted=(s:Star)=>tour?.highlights.has(s[0])
-    const included=(s:Star,threshold:number)=>highlighted(s) || s[3]<=threshold
+    const included=(s:Star,threshold:number)=>highlighted(s)||s[3]<=threshold||
+        aimingAtTarget&&selected===s&&planetIds.has(s[0])
     const lineAnchor=(s:Star)=>lineStars&&(focusedStars??constellationStars).has(s[0])
     const visible=(s:Star)=>included(s,currentLimit())
     // Catalogued stars are fixed in J2000. Cache only those needed at the
@@ -300,12 +301,15 @@ async function start() {
     let plotted:Plotted[]=[]
     const onScreen:Plotted[]=[]
     const planetIds=new Set(planets.map(p=>p[0]))
+    const angularRadii=new Map<string,number>()
+    let appearanceMinute:number|undefined
     const layer=(id:string)=>id==='Moon'?3:id==='Sun'?2:planetIds.has(id)?1:0
     function updateVisibility(){
         // Paint the opaque discs over the star field, with the Moon nearest.
         // Rebuild only at quarter-magnitude boundaries, not every pinch frame.
         plotLimit=bucket(currentLimit())
-        plotted=objects.filter(s=>included(s,plotLimit)||lineAnchor(s)).sort((a,b)=>layer(a[0])-layer(b[0])).map(star=>{
+        // Moving planets may cross the limit between catalogue updates, even beyond magnitude 6.
+        plotted=objects.filter(s=>planetIds.has(s[0])||included(s,plotLimit)||lineAnchor(s)).sort((a,b)=>layer(a[0])-layer(b[0])).map(star=>{
             let item=prepared.get(star)
             if(!item){item=prepare(star);prepared.set(star,item)}
             return item
@@ -1162,6 +1166,14 @@ async function start() {
             engine?.time(site,ms)
             directions.clear()
             const solar=engine?null:solarDirections(site,ms)
+            if(appearanceMinute!==Math.floor(ms/60000)){
+                appearanceMinute=Math.floor(ms/60000)
+                for(const p of planets)if(layer(p[0])===1){
+                    const {magnitude,angularRadius}=planetAppearance(p[0],ms)
+                    p[3]=magnitude
+                    angularRadii.set(p[0],angularRadius)
+                }
+            }
             for(const p of planets)directions.set(p[0],solar?.get(p[0])??engine!.direction(p[0]))
             if(selected)directionFor(selected)
             lastTime=now;dirty=true
@@ -1265,7 +1277,7 @@ async function start() {
         const gpuSky=environment&&(atmosphere||milkyWay>0)
         const depth=currentLimit()
         const growth=pointGrowth(limit,fov,startFov,magnitudeRate,growthStep)
-        const gain=startFov?clamp(Math.log2(startFov/fov)/3,0,1):0
+        const gain=startFov?clamp(Math.log2(startFov/fov)/3,0,1)*(softStars?.2:1):0
         if(bucket(depth)!==plotLimit)updateVisibility()
         const readLimit=depth>limit?limit.toFixed(1)+' → '+Math.min(9,depth).toFixed(1):limit.toFixed(1)
         if(limitValue.textContent!==readLimit)limitValue.textContent=readLimit
@@ -1327,7 +1339,8 @@ async function start() {
         regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov,layers.opacity,boundaries,centerBoundaries?centers:undefined)
         pen.globalAlpha=1
         const occupied:LabelBox[]=[]
-        const modelRadius=(id:string)=>config.features.planetModels?.enabled===false?0:planetRadius(id,fov,Math.min(w,h))
+        const modelRadius=(id:string)=>config.features.planetModels?.enabled===false
+            ?0:planetRadius(id,fov,Math.min(w,h),angularRadii.get(id)??0)
         const radius=(id:string)=>discRadius(id,fov,config.view.discScale)||modelRadius(id)*(id==='Saturn'?2.36:1)
         const discPreview=(id:string)=>details?.current===id&&layer(id)>=2&&radius(id)>48
         points.clear()
@@ -1406,13 +1419,13 @@ async function start() {
             const boost=highlighted(s)?1:emphasis*strength
             const light=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:visibility
             pen.globalAlpha=Math.max(light,boost)
-            if(baseStyle&&!highlighted(s)&&s[3]>limit){
+            if(!highlighted(s)&&s[3]>limit&&(baseStyle||!aimingAtTarget||selected!==s)){
                 pen.globalAlpha*=starFade(s[3],limit,depth)
             }
             const r=radius(s[0])
-            const style=boost?starStyle(s[3],contrast,boost,softStars&&!!baseStyle):baseStyle
+            const style=boost&&baseStyle?starStyle(s[3],contrast,boost,softStars):baseStyle
             const extra=baseStyle?growth(s[3]):0
-            const pointRadius=style?style.radius+extra:Math.max(.65,2.7-s[3]*.33)
+            const pointRadius=style?style.radius+extra:clamp(1.05-.10*s[3],.62,1.5)
             const planet=r>0&&layer(s[0])===1
             if(planet)pen.globalAlpha=1
             const rendered=planet&&drawPlanet(pen,s[0],p.x,p.y,modelRadius(s[0]),directionFor(s),sun,clock.now(),frameAt,project,()=>{dirty=true})
@@ -1425,10 +1438,10 @@ async function start() {
                 const opacity=pen.globalAlpha
                 if(style?.glow){
                     const outer=softStars&&baseStyle?Math.min(48,pointRadius*(5+6*style.glow)):pointRadius*(colorful?6:4)
-                    pen.globalAlpha=opacity*style.glow
+                    pen.globalAlpha=opacity*style.glow*(softStars?.52:1)
                     pen.drawImage(haloFor(rgb),p.x-outer,p.y-outer,outer*2,outer*2)
                 }
-                const alpha=style?Math.min(1,style.alpha*(1+gain)):1
+                const alpha=style?Math.min(1,style.alpha*(1+gain)):clamp(10**(-.1*s[3]),.25,1)
                 const light=alpha+(1-alpha)*extra*.26
                 const core=colorful?light+(1-light)*daylight*skyLight*.55:light
                 pen.globalAlpha=opacity*core
@@ -1437,10 +1450,10 @@ async function start() {
                 pen.arc(p.x,p.y,pointRadius,0,2*Math.PI)
                 pen.fill()
                 if(rays&&style?.spikes){
-                    const length=Math.min(48,(style.radius+.4*extra)*(9+6*style.spikes))
+                    const length=4+7*style.spikes
                     const height=length*.625
                     const fade=clamp(1-(lens.radius(s[0])-pointRadius)/8,0,1)
-                    pen.globalAlpha=opacity*spikeGain*style.spikes*fade*(1-.8*daylight*skyLight)
+                    pen.globalAlpha=opacity*.32*spikeGain*style.spikes*fade*(1-.8*daylight*skyLight)
                     pen.drawImage(rays,p.x-length,p.y-height,2*length,2*height)
                 }
                 pen.globalAlpha=opacity
@@ -1493,19 +1506,8 @@ async function start() {
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directionFor(targets.get(id)!).alt>=0))hits.set(id,[box])
         lens.finish(now,complete,reducedMotion.matches)
-        // Dim catalogue points can be subpixel. Keep the current point
-        // legible through confirmation without changing the core diameter.
+        // Keep the same point when the lens acquires a star. Only a gesture enlarges it.
         const guide=lens.guide
-        if(guide&&guide.core<1.8){
-            const {x,y,star,core}=guide
-            const rgb=starColor(star[6],star[3],fov,colourGain)
-            pen.save()
-            pen.globalAlpha=clamp((lensFov-fov)/lensFov*2,0,1)*clamp(1.8-core,0,1)
-            pen.drawImage(haloFor(rgb),x-8,y-8,16,16)
-            pen.fillStyle='rgb('+rgb+')'
-            pen.beginPath();pen.arc(x,y,core,0,2*Math.PI);pen.fill()
-            pen.restore()
-        }
         if(lens.single){
             lens.draw(pen,colourGain)
             if(lens.animating(now))dirty=true

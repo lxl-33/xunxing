@@ -3,16 +3,17 @@ import {clamp} from './sky.js'
 // Keep the magnitude ordering as the constellation fades in.
 export function starStyle(magnitude:number,contrast:number,boost=0,soft=true){
     const intensity=10**(-.1*contrast*magnitude)
-    const base=clamp(intensity,.21,1)
+    const base=clamp(intensity,.21,1)*(soft?.82:1)
     const disc=clamp(.55+1.85*intensity,.65,4)
-    const radius=soft?Math.min(disc,.78+.62*intensity):disc
+    // The contrast control changes brightness, not the angular footprint of a point.
+    const radius=soft?.57+.38*10**(-.085*magnitude):disc
     const glow=soft?clamp((4-magnitude)/4,0,1):clamp((1.6-magnitude)/3,0,1)
     return {
-        radius:radius+boost*(.65+.8*base),
+        radius,
         alpha:base+(1-base)*boost*.78,
-        glow:glow+(1-glow)*boost*(.25+.55*base),
+        glow,
         // Zoom and constellation emphasis must never turn faint stars into crosses.
-        spikes:soft?clamp((2.5-magnitude)/2.8,0,1):0
+        spikes:soft?clamp((1.5-magnitude)/2.4,0,1):0
     }
 }
 

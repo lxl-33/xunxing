@@ -12,11 +12,16 @@ const bodies = {
     Uranus: [257.311, -15.175, -501.1601, .977],
     Neptune: [299.36, 43.46, 541.1398, .983]
 };
-export function planetRadius(id, fov, shortSide) {
-    if (fov >= 18 || !Object.hasOwn(bodies, id))
+export function planetRadius(id, fov, shortSide, angularRadius) {
+    if (!Object.hasOwn(bodies, id))
+        return 0;
+    // Project the apparent semidiameter in degrees. Until the disc spans
+    // three CSS pixels the magnitude-based point is the more useful image.
+    const radius = angularRadius * shortSide / fov;
+    if (radius < 1.5)
         return 0;
     const span = id === 'Saturn' ? 2.36 : 1;
-    return Math.min(.41 * shortSide, 3 + 10 * ((18 / fov) ** .81 - 1)) / span;
+    return Math.min(.41 * shortSide / span, radius);
 }
 // Orthographic rays intersect an oblate spheroid and a tilted annulus.
 // All positions and shadow tests use equatorial radii as world units.

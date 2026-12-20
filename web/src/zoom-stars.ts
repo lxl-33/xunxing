@@ -8,7 +8,7 @@ export function zoomLimit(base:number,fov:number,start:number,rate=1.55){
 // Count doublings since each star first appeared, even past the catalogue limit.
 export function pointGrowth(base:number,fov:number,start:number,rate:number,step:number){
     const zoom=Math.max(0,Math.log2(start/fov))
-    return (mag:number)=>clamp((zoom-Math.max(0,mag-base)/rate)*step,0,3)
+    return (mag:number)=>clamp((zoom-Math.max(0,mag-base)/rate)*step,0,1)
 }
 export function starFade(mag:number,base:number,limit:number){
     if(mag<=base)return 1

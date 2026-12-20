@@ -143,26 +143,24 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
             const diameter=compact?minimum+size*size/(4*minimum):
                 preview&&!pleiades?size+6*(1-ramp(size,0,20)):size
             const scale=diameter/size
-            if(pleiades){
+            // Outside the compact group the regular catalogue draws these stars.
+            if(compact){
                 for(const s of members){
                     const q=project(frameAt(s[1],s[2]))
-                    if(compact){
-                        // Draw each star once, on the same scale as the photograph.
-                        grouped.add(s)
-                        q.x=p.x+(q.x-p.x)*scale
-                        q.y=p.y+(q.y-p.y)*scale
-                    }
+                    grouped.add(s)
+                    q.x=p.x+(q.x-p.x)*scale
+                    q.y=p.y+(q.y-p.y)*scale
                     const strength=clamp((6.5-s[3])/3.63,0,1)
-                    const r=.53+strength*(.96+1.25*ramp(size,42,240))
+                    const r=.58+.32*strength
                     const spread=r*5
                     const halo=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,spread)
                     halo.addColorStop(0,'rgba(176,219,255,.76)')
                     halo.addColorStop(.3,'rgba(109,169,255,.25)')
                     halo.addColorStop(1,'rgba(71,116,255,0)')
-                    ctx.globalAlpha=opacity*strength
+                    ctx.globalAlpha=opacity*strength*.5
                     ctx.fillStyle=halo
                     ctx.fillRect(q.x-spread,q.y-spread,spread*2,spread*2)
-                    ctx.globalAlpha=opacity*(.62+.38*strength)
+                    ctx.globalAlpha=opacity*(.3+.35*strength)
                     ctx.fillStyle='#e5f6ff'
                     ctx.beginPath();ctx.arc(q.x,q.y,r,0,2*Math.PI);ctx.fill()
                 }

@@ -38,6 +38,8 @@ export async function loadConfig():Promise<Config>{
         c.features.starLight={enabled:true,spikes:1}
         ;(c.guide??={}).starLight='features.starLight 为恒星加柔光，spikes 调节亮星十字星芒强度（0–1），0 仅保留柔光。enabled = false 恢复原来的星点。'
     }
+    if(c.guide?.starLight?.includes('亮于 2.5 等'))
+        c.guide.starLight=c.guide.starLight.replace('亮于 2.5 等','亮于 1.5 等')
     if(!c.guide?.deepSky&&!c.features.deepSky){
         c.features.deepSky={enabled:true,startFov:40}
     }
@@ -89,7 +91,17 @@ export async function loadConfig():Promise<Config>{
     }
     if(!c.guide?.zoomStars&&!c.features.zoomStars){
         c.features.zoomStars={enabled:true,startFov:56,file:'sky/faint.bin'}
-        ;(c.guide??={}).zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0.65 CSS 像素，范围 0–1.5），最多增加 3 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
+    }
+    if(!c.guide?.pointSizes){
+        const guide=c.guide??={}
+        const zoom=c.features.zoomStars
+        if(zoom&&(zoom.pointGrowth===undefined||zoom.pointGrowth===.65))zoom.pointGrowth=0
+        // Android keeps the original TOML, including the former centred constellation boost.
+        const lines=c.features.constellations
+        if(lines?.starEmphasis===.9)lines.starEmphasis=0
+        guide.pointSizes='行星按估算星等筛选，主动定位时例外。features.planetModels 在视直径达到 3 CSS 像素后显示球面。居中和星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗。'
+        if(c.features.planetModels)c.features.planetModels.description='按视直径投影行星球面。关闭或贴图不可用时显示星点。'
+        guide.zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
     }
     if(!c.guide?.aiChat&&!c.features.aiChat){
         c.features.aiChat={enabled:true}

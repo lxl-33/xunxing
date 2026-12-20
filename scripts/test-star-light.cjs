@@ -36,23 +36,35 @@ async function test(){
                     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
                     const {width,height}=ctx.canvas
                     const data=ctx.getImageData(width/2-24,height/2-24,48,48).data
-                    // Average all quadrants and compare equal-radius bands at 7–10 CSS px (DPR 2).
+                    // Average all quadrants at 2–4 CSS px (DPR 2), sampling the same pixels with rays off.
                     const alpha=(x,y)=>data[(y*48+x)*4+3]
                     const light=(x,y)=>(alpha(24+x,24+y)+alpha(23-x,24+y)+alpha(24+x,23-y)+alpha(23-x,23-y))/4
                     const mean=values=>values.reduce((a,b)=>a+b)/values.length
-                    const axis=[14,15,16,17,18,19]
+                    const axis=[4,5,6,7]
+                    const diagonal=mean(axis.map(x=>{
+                        // Interpolate to the same radius from the centre between pixels.
+                        const d=(x+.5)*Math.SQRT1_2-.5,i=Math.floor(d)
+                        return light(i,i)+(d-i)*(light(i+1,i+1)-light(i,i))
+                    }))
                     return {core:light(0,0),near:light(4,0),horizontal:mean(axis.map(x=>light(x,0))),
-                        vertical:mean(axis.map(y=>light(0,y))),diagonal:mean([10,11,12,13].map(d=>light(d,d)))}
+                        vertical:mean(axis.map(y=>light(0,y))),diagonal,outer:light(22,0)}
                 }
                 return {sirius:await profile('HIP 32349'),tureis:await profile('HIP 39757')} // −1.46 and 2.81 mag
             })
         }
         const {sirius,tureis}=await sample()
         console.log({sirius,tureis})
-        assert.ok(sirius.core>sirius.horizontal&&sirius.horizontal>sirius.vertical+2&&sirius.vertical>sirius.diagonal+2)
+        assert.ok(sirius.core>sirius.horizontal&&sirius.horizontal>sirius.vertical+2)
         assert.ok(tureis.core>tureis.near&&tureis.near>tureis.horizontal)
         features.starLight.spikes=0
         const soft=await sample()
+        // Subtract the circular halo before comparing the short, subpixel rays.
+        const horizontal=sirius.horizontal-soft.sirius.horizontal
+        const vertical=sirius.vertical-soft.sirius.vertical
+        console.log({horizontal,vertical,diagonal:sirius.diagonal-soft.sirius.diagonal})
+        assert.ok(horizontal<45&&horizontal>vertical+2&&vertical>2)
+        assert.ok(Math.abs(sirius.diagonal-soft.sirius.diagonal)<2)
+        assert.ok(Math.abs(sirius.outer-soft.sirius.outer)<1)
         assert.ok(soft.sirius.near>soft.sirius.diagonal&&soft.sirius.diagonal>0)
         assert.ok(Math.abs(soft.sirius.horizontal-soft.sirius.vertical)<3)
         assert.ok(Math.abs(soft.sirius.horizontal-soft.sirius.diagonal)<4)

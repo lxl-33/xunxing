@@ -52,10 +52,43 @@ export function solarDirections(site:Site, ms:number,target?:string):Map<string,
     return positions
 }
 
-// Cosine of Sun–planet–Earth, using the same heliocentric orbits as the chart.
-export function phaseCosine(id:string,ms:number){
+// Equatorial radii (km) and AU from JPL Solar System Dynamics:
+// https://ssd.jpl.nasa.gov/planets/phys_par.html
+const radiusKm:Record<string,number>={
+    Mercury:2440.53,Venus:6051.8,Mars:3396.19,Jupiter:71492,Saturn:60268,Uranus:25559,Neptune:24764
+}
+function geometry(id:string,ms:number){
     const t=(ms/86400000-10957.5)/36525
     const body=orbit(id,t),earth=orbit('Earth',t)
     const sight=body.map((x,i)=>x-earth[i])
-    return Math.max(-1,Math.min(1,body.reduce((sum,x,i)=>sum+x*sight[i],0)/(Math.hypot(...body)*Math.hypot(...sight))))
+    const r=Math.hypot(...body),d=Math.hypot(...sight)
+    const cosine=body.reduce((sum,x,i)=>sum+x*sight[i],0)/(r*d)
+    return {r,d,cosine:Math.max(-1,Math.min(1,cosine))}
+}
+export function phaseCosine(id:string,ms:number){
+    return geometry(id,ms).cosine
+}
+
+// Approximate V magnitude at unit distances for the chart, using geocentric
+// phase curves from Mallama & Hilton (2018), https://arxiv.org/abs/1808.01973.
+// Omit ring tilt, rotational/seasonal corrections and long-term albedo changes.
+function unitMagnitude(id:string,a:number){
+    switch(id){
+        case 'Mercury':return -.613+a*(.06328+a*(-.0016336+a*(3.3644e-5+a*(-3.4265e-7+a*(1.6893e-9-a*3.0334e-12)))))
+        case 'Venus':return a>163.7?236.05828+a*(-2.81914+a*.00839034)
+            :-4.384+a*(-.001044+a*(.0003687+a*(-2.814e-6+a*8.938e-9)))
+        case 'Mars':return -1.601+a*(.02267-a*.0001302)
+        case 'Jupiter':return -9.395+a*(-.00037+a*.000616)
+        case 'Saturn':return -8.95+a*(-.00037+a*.000616)
+        case 'Uranus':return -7.11
+        case 'Neptune':return -7
+        default:throw Error('Unknown planet '+id)
+    }
+}
+export function planetAppearance(id:string,ms:number){
+    const {r,d,cosine}=geometry(id,ms)
+    return {
+        magnitude:5*Math.log10(r*d)+unitMagnitude(id,Math.acos(cosine)/rad),
+        angularRadius:Math.asin(radiusKm[id]/(149597870.7*d))/rad
+    }
 }
