@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+wideTint = "开启 features.deepSky 和 showImages 后，wideTint 默认给广角下的星云、星系和星团染色。远景用包内实拍的颜色和轮廓，适当放大以便辨认，不代表实际角大小或肉眼亮度。拉近后按拍摄范围显示。设为 false 恢复原有广角过滤。"
 deepSky = "features.deepSky 开启后，可搜星系、星云、星团、中英文名称或编号，如七姐妹星、M45、NGC 2068。showImages 默认开启，远看亮目标有微光，放大渐显离线实拍，点选自动取景。照片经过裁切和边缘淡化，色彩与肉眼所见不同，照片中的星点仅星表收录且可见的能单独点选。关闭后恢复图标。视场不大于 startFov（度）或选中时显示未分辨目标的图标，名称随恒星名称开关。详情页实拍由 objectDetails.showIllustration 控制。"
 chatPersona = "interface.assistantByStyle 按界面风格指定 AI，浮光默认用 dongpo（苏东坡），小王子用 fox（列那狐），Kitty 用 cat（哆啦美）。仍可指定 fomalhaut（北落师门），无效值回退到北落师门。切换后下一条消息使用新角色，保留对话。更新电脑端服务后请重启服务。"
 readingStyle = "星语、AI 与星体百科共用 interface.reading 下的主题配置。titleFont 控制标题、诗词和引用，bodyFont 控制正文，可选 wenkai（霞鹜文楷）、sans（黑体）、serif（宋体）。page 为阅读底色，text 为正文色，均填六位十六进制颜色。恒星名称和右侧星图使用星色。其他天体名称、数据、编号、重点和出处分别沿用 heading、quote、translation、highlight 和 credit。"
@@ -209,6 +210,7 @@ description = "打开或刷新时将观测坐标保留两位小数发送给 Open
 [features.deepSky]
 enabled = true
 showImages = true
+wideTint = true
 startFov = 40
 
 [features.objectDetails]

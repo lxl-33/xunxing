@@ -601,7 +601,7 @@ async function start() {
     const deepField=config.features.deepSky?.startFov??40
     const targets=new Map([...patterns,...objects,...(deepSky?.targets??[]),...(faint?namedFaint:[])].map(s=>[s[0],s]))
     const deepImages=deepSky&&config.features.deepSky.showImages!==false
-        ?deepSkyLayer(deepSky.targets,deepSky.entries,targets,()=>{dirty=true}):undefined
+        ?deepSkyLayer(deepSky.targets,deepSky.entries,targets,()=>{dirty=true},config.features.deepSky.wideTint):undefined
     const detailOptions=config.features.objectDetails
     const cards=enabled('objectDetails')&&detailOptions.basicStars!==false
         ?starCards(targets,s=>{

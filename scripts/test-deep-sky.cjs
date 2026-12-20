@@ -70,6 +70,34 @@ async function test(){
         const guide=(await run('sky_read',{id:'M45'})).guide
         assert.deepEqual(guide.ids.map(id=>stars.find(s=>s[0]===id)[5]),sisters)
         assert.deepEqual(await state(),before)
+        // Every nebula must paint colour even when its angular size is below
+        // one pixel and there are already six or more objects in view.
+        const painted=await page.evaluate(async groups=>{
+            const {localFrame,screenProject}=await import('./js/sky.js')
+            const {deepSkyCatalog}=await import('./js/deep-sky.js')
+            const {deepSkyLayer}=await import('./js/deep-sky-layer.js')
+            const {targets,entries}=deepSkyCatalog(groups.map(id=>[id,0,0,0,id,id]))
+            const frame=localFrame({lat:31,lon:120},Date.UTC(2026,11,20))
+            const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
+            ctx.canvas.width=ctx.canvas.height=390
+            const layer=deepSkyLayer(targets,entries,new Map(),()=>{})
+            const results=[]
+            for(const target of targets.filter(s=>s.deepSky.kind==='nebula')){
+                const project=screenProject(frame(target[1],target[2]),0,64,390,390)
+                for(let n=0;n<160;n++){
+                    ctx.clearRect(0,0,390,390)
+                    layer.draw(ctx,frame,project,390,390,64,1,false)
+                    const pixels=ctx.getImageData(189,189,12,12).data
+                    if(layer.radii.has(target)&&pixels.some((a,i)=>i%4===3&&a>75)){
+                        results.push(target[0])
+                        break
+                    }
+                    await new Promise(requestAnimationFrame)
+                }
+            }
+            return results
+        },[...new Set(Object.values(expected))])
+        assert.deepEqual(painted,all.filter(o=>o.type==='nebula').map(o=>o.id))
         // At the default limit only Alcyone would normally be visible.
         // The group must be discoverable before selection or any zoom.
         const {azimuth,altitude}=await run('sky_position',{id:'M45'})
