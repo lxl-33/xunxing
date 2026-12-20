@@ -1,6 +1,21 @@
 # 寻星 AI 服务
 
-公网只接受 `POST https://xunxing.space/v1/sky`。Caddy 通过 TCP 443 上的 TLS-ALPN-01 自动签发和续期证书。域名应直连这台主机，不能让其他代理终止证书验证连接。80 保持关闭，8787 只监听回环地址。浏览器直接打开根路径返回 404，没有有效签名或调试令牌的请求返回 401。
+正式版使用 `POST https://xunxing.space/v1/sky`。Caddy 通过 TCP 443 上的 TLS-ALPN-01 自动签发和续期证书。域名应直连这台主机，不能让其他代理终止证书验证连接。80 保持关闭，8787 只监听回环地址。浏览器直接打开根路径返回 404，没有有效签名或调试令牌的请求返回 401。
+
+## 用 IP 内测
+
+备案期间 IP 入口仅供指定网络内测，IP 直连不能替代备案。调试版默认请求 `POST https://121.43.146.151/v1/sky`，沿用设备签名和限额。Caddy 自动续期 Let's Encrypt 短期 IP 证书，客户端正常校验证书。来源限制只作用于 IP 入口，正式版始终使用域名。
+
+新安装的调试版读取 `web/assets/fieldsky.config.toml` 中的 `native.debugAiIp`。设为 `false` 可切回域名，省略或设为 `true` 使用 IP。覆盖安装会保留手机配置，可用 `./dev config get > phone.toml` 导出，在 `[native]` 下设置 `debugAiIp = false`，再用 `./dev config put < phone.toml` 导入并重启。若曾启用本地、隧道或旧站调试，请先用 `./dev ai remote` 清除覆盖。
+
+切换 Wi-Fi 或移动网络后，如需更换允许访问的公网出口，在服务器运行 `sudoedit /etc/systemd/system/caddy.service.d/fieldsky-test.conf`，将示例地址换成测试网络的公网 IPv4。
+
+```ini
+[Service]
+Environment=FIELDSKY_TEST_IP=192.0.2.10
+```
+
+运行 `sudo systemctl daemon-reload && sudo systemctl reload caddy` 使变更生效。从测试网络运行 `curl -sS -o /dev/null -w '%{http_code}\n' -X POST https://121.43.146.151/v1/sky`，未签名应返回 401，其他公网来源应返回 404。结束内测时移除该环境变量并执行相同的重载命令，IP 接口将只允许本机回环访问。
 
 ## 修改模型和密钥
 

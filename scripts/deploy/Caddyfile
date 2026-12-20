@@ -1,5 +1,6 @@
 {
 	auto_https disable_redirects
+	default_sni 121.43.146.151
 	servers {
 		protocols h1 h2
 		timeouts {
@@ -10,20 +11,11 @@
 	}
 }
 
-xunxing.space {
-	tls {
-		issuer acme {
-			disable_http_challenge
-		}
-	}
+(sky_api) {
 	header {
 		-Server
 		X-Content-Type-Options nosniff
 		Strict-Transport-Security "max-age=2592000"
-	}
-	@sky {
-		method POST
-		path /v1/sky
 	}
 	handle @sky {
 		request_body {
@@ -37,4 +29,32 @@ xunxing.space {
 		}
 	}
 	respond 404
+}
+
+xunxing.space {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	@sky {
+		method POST
+		path /v1/sky
+	}
+	import sky_api
+}
+
+https://121.43.146.151 {
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory {
+			profile shortlived
+			disable_http_challenge
+		}
+	}
+	@sky {
+		method POST
+		path /v1/sky
+		remote_ip 127.0.0.1 {$FIELDSKY_TEST_IP:127.0.0.1}
+	}
+	import sky_api
 }
