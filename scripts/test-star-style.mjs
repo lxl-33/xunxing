@@ -6,15 +6,21 @@ for(const contrast of [.5,1.4,2]){
     for(let m=-1.5;m<=6;m+=.25){
         const normal=starStyle(m,contrast), bright=starStyle(m,contrast,.9)
         assert.ok(bright.radius>normal.radius)
+        assert.equal(normal.spikes,bright.spikes)
+        assert.equal(normal.spikes>0,m<2.5)
         for(const key of ['alpha','glow']){
             assert.ok(bright[key]>=normal[key]&&bright[key]<=1)
         }
-        for(const key of ['radius','alpha','glow'])assert.ok(bright[key]<=previous[key])
+        for(const key of ['radius','alpha','glow','spikes'])assert.ok(bright[key]<=previous[key])
         previous=bright
     }
 }
 assert.ok(starStyle(4,1.4,.9).alpha>.75)
 assert.equal(starStyle(4,1.4).glow,0)
+assert.ok(starStyle(3,1.4).glow>0)
+assert.equal(starStyle(3,1.4,0,false).glow,0)
+assert.equal(starStyle(-1.46,1.4,0,false).spikes,0)
+assert.ok(starStyle(0,1.4).radius<starStyle(0,1.4,0,false).radius)
 
 assert.equal(starVisibility(0,1,true),1)
 assert.equal(starVisibility(1,1,false),0)

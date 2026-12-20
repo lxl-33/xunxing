@@ -18,7 +18,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,winterFov?:number,dustContrast?:number,zodiacalLight?:number,showImages?:boolean,wideTint?:boolean,startFov?:number,magnitudesPerDoubling?:number,pointGrowth?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,allowCustom?:boolean,sendSuggestion?:boolean,prompts?:string,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,motionScale?:number,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,winterFov?:number,dustContrast?:number,zodiacalLight?:number,showImages?:boolean,wideTint?:boolean,startFov?:number,magnitudesPerDoubling?:number,pointGrowth?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,allowCustom?:boolean,sendSuggestion?:boolean,prompts?:string,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,spikes?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,motionScale?:number,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -34,6 +34,10 @@ export async function loadConfig():Promise<Config>{
         c.guide.chatPersona='interface.assistantByStyle 可指定 dongpo（苏东坡）、fox（列那狐）、cat（哆啦美）或 fomalhaut（北落师门）。浮光默认用苏东坡。'
     }
     assistants.mist??='dongpo'
+    if(!c.guide?.starLight&&!c.features.starLight){
+        c.features.starLight={enabled:true,spikes:1}
+        ;(c.guide??={}).starLight='features.starLight 为恒星加柔光，spikes 调节亮星十字星芒强度（0–1），0 仅保留柔光。enabled = false 恢复原来的星点。'
+    }
     if(!c.guide?.deepSky&&!c.features.deepSky){
         c.features.deepSky={enabled:true,startFov:40}
     }

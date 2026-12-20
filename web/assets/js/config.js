@@ -19,6 +19,10 @@ export async function loadConfig() {
         c.guide.chatPersona = 'interface.assistantByStyle 可指定 dongpo（苏东坡）、fox（列那狐）、cat（哆啦美）或 fomalhaut（北落师门）。浮光默认用苏东坡。';
     }
     assistants.mist ?? (assistants.mist = 'dongpo');
+    if (!c.guide?.starLight && !c.features.starLight) {
+        c.features.starLight = { enabled: true, spikes: 1 };
+        (c.guide ?? (c.guide = {})).starLight = 'features.starLight 为恒星加柔光，spikes 调节亮星十字星芒强度（0–1），0 仅保留柔光。enabled = false 恢复原来的星点。';
+    }
     if (!c.guide?.deepSky && !c.features.deepSky) {
         c.features.deepSky = { enabled: true, startFov: 40 };
     }

@@ -22,7 +22,7 @@ import {importPreferences} from './preferences.js'
 import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,defaultAccent,loadConfig,rangeInput} from './config.js'
-import {starStyle,starColor,starVisibility} from './star-style.js'
+import {starStyle,starColor,starVisibility,starSpikes} from './star-style.js'
 import {lineReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
@@ -207,6 +207,10 @@ async function start() {
     const objects=[...planets,...catalog.stars]
     const contrast=clamp(config.magnitude.contrast??1.4,.5,2)
     config.magnitude.contrast=contrast
+    const softStars=enabled('starLight')
+    const spikes=config.features.starLight?.spikes
+    const spikeGain=Number.isFinite(spikes)?clamp(spikes!,0,1):1
+    const rays=softStars&&spikeGain?starSpikes():null
     const options=config.features.constellations
     const emphasis=clamp(options?.starEmphasis??0,0,1)
     const lineOpacity=clamp(options?.lineOpacity??.32,0,1)
@@ -289,7 +293,7 @@ async function start() {
     function prepare(star:Star){
         if(planets.includes(star))return {star}
         const a=star[1]*rad,d=star[2]*rad,c=Math.cos(d)
-        return {star,x:c*Math.cos(a),y:c*Math.sin(a),z:Math.sin(d),style:starStyle(star[3],contrast)}
+        return {star,x:c*Math.cos(a),y:c*Math.sin(a),z:Math.sin(d),style:starStyle(star[3],contrast,0,softStars)}
     }
     type Plotted=ReturnType<typeof prepare>
     const prepared=new Map<Star,Plotted>()
@@ -1116,8 +1120,16 @@ async function start() {
         sprite.width=sprite.height=128
         const brush=sprite.getContext('2d')!
         const halo=brush.createRadialGradient(64,64,0,64,64,64)
-        halo.addColorStop(0,'rgba('+rgb+',.65)')
-        halo.addColorStop(.4,'rgba('+rgb+',.18)')
+        if(softStars){
+            halo.addColorStop(0,'rgb('+rgb+')')
+            halo.addColorStop(.1,'rgba('+rgb+',.86)')
+            halo.addColorStop(.2,'rgba('+rgb+',.48)')
+            halo.addColorStop(.4,'rgba('+rgb+',.17)')
+            halo.addColorStop(.7,'rgba('+rgb+',.05)')
+        }else{
+            halo.addColorStop(0,'rgba('+rgb+',.65)')
+            halo.addColorStop(.4,'rgba('+rgb+',.18)')
+        }
         halo.addColorStop(1,'rgba('+rgb+',0)')
         brush.fillStyle=halo
         brush.fillRect(0,0,128,128)
@@ -1398,7 +1410,7 @@ async function start() {
                 pen.globalAlpha*=starFade(s[3],limit,depth)
             }
             const r=radius(s[0])
-            const style=boost?starStyle(s[3],contrast,boost):baseStyle
+            const style=boost?starStyle(s[3],contrast,boost,softStars&&!!baseStyle):baseStyle
             const extra=baseStyle?growth(s[3]):0
             const pointRadius=style?style.radius+extra:Math.max(.65,2.7-s[3]*.33)
             const planet=r>0&&layer(s[0])===1
@@ -1412,7 +1424,7 @@ async function start() {
                 // Reuse a GPU-backed halo sprite per spectral tint.
                 const opacity=pen.globalAlpha
                 if(style?.glow){
-                    const outer=pointRadius*(colorful?6:4)
+                    const outer=softStars&&baseStyle?Math.min(48,pointRadius*(5+6*style.glow)):pointRadius*(colorful?6:4)
                     pen.globalAlpha=opacity*style.glow
                     pen.drawImage(haloFor(rgb),p.x-outer,p.y-outer,outer*2,outer*2)
                 }
@@ -1424,6 +1436,13 @@ async function start() {
                 pen.beginPath()
                 pen.arc(p.x,p.y,pointRadius,0,2*Math.PI)
                 pen.fill()
+                if(rays&&style?.spikes){
+                    const length=Math.min(48,(style.radius+.4*extra)*(9+6*style.spikes))
+                    const height=length*.625
+                    const fade=clamp(1-(lens.radius(s[0])-pointRadius)/8,0,1)
+                    pen.globalAlpha=opacity*spikeGain*style.spikes*fade*(1-.8*daylight*skyLight)
+                    pen.drawImage(rays,p.x-length,p.y-height,2*length,2*height)
+                }
                 pen.globalAlpha=opacity
             }
             if(baseStyle&&style&&countStar&&pen.globalAlpha>0)countStar(s,p.x,p.y,pointRadius)

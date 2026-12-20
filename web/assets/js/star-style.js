@@ -1,15 +1,40 @@
 import { clamp } from './sky.js';
 // Keep the magnitude ordering as the constellation fades in.
-export function starStyle(magnitude, contrast, boost = 0) {
+export function starStyle(magnitude, contrast, boost = 0, soft = true) {
     const intensity = 10 ** (-.1 * contrast * magnitude);
     const base = clamp(intensity, .21, 1);
-    const radius = clamp(.55 + 1.85 * intensity, .65, 4);
-    const glow = clamp((1.6 - magnitude) / 3, 0, 1);
+    const disc = clamp(.55 + 1.85 * intensity, .65, 4);
+    const radius = soft ? Math.min(disc, .78 + .62 * intensity) : disc;
+    const glow = soft ? clamp((4 - magnitude) / 4, 0, 1) : clamp((1.6 - magnitude) / 3, 0, 1);
     return {
         radius: radius + boost * (.65 + .8 * base),
         alpha: base + (1 - base) * boost * .78,
-        glow: glow + (1 - glow) * boost * (.25 + .55 * base)
+        glow: glow + (1 - glow) * boost * (.25 + .55 * base),
+        // Zoom and constellation emphasis must never turn faint stars into crosses.
+        spikes: soft ? clamp((2.5 - magnitude) / 2.8, 0, 1) : 0
     };
+}
+// A single white highlight over the coloured halo. A soft shoulder around
+// each fine ray keeps it visible between physical pixels while panning.
+export function starSpikes() {
+    const sprite = document.createElement('canvas');
+    sprite.width = 128;
+    sprite.height = 80;
+    const ctx = sprite.getContext('2d');
+    function ray(rx, ry, alpha) {
+        ctx.setTransform(rx, 0, 0, ry, 64, 40);
+        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        gradient.addColorStop(0, 'rgba(255,255,255,' + alpha + ')');
+        gradient.addColorStop(.38, 'rgba(255,255,255,' + alpha * .55 + ')');
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(-1, -1, 2, 2);
+    }
+    ray(36, 6, .44);
+    ray(5, 26, .38);
+    ray(64, 1.8, 1);
+    ray(1.6, 40, .85);
+    return sprite;
 }
 // Display approximation for Johnson B−V. Preserve the original measurements
 // for the information sheet. Quantise only the display to bound halo caching.
