@@ -18,7 +18,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,winterFov?:number,showImages?:boolean,wideTint?:boolean,startFov?:number,magnitudesPerDoubling?:number,pointGrowth?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,sendSuggestion?:boolean,prompts?:string,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,motionScale?:number,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,winterFov?:number,dustContrast?:number,zodiacalLight?:number,showImages?:boolean,wideTint?:boolean,startFov?:number,magnitudesPerDoubling?:number,pointGrowth?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,sendSuggestion?:boolean,prompts?:string,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,motionScale?:number,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -44,6 +44,11 @@ export async function loadConfig():Promise<Config>{
     if(c.features.deepSky&&c.features.deepSky.wideTint===undefined){
         c.features.deepSky.wideTint=true
         ;(c.guide??={}).wideTint='开启 features.deepSky 和 showImages 后，wideTint 默认给广角下的星云、星系和星团染色。远景用包内实拍的颜色和轮廓，适当放大以便辨认，不代表实际角大小或肉眼亮度。拉近后按拍摄范围显示。设为 false 恢复原有广角过滤。'
+    }
+    if(!c.guide?.skyGlow){
+        if(c.features.milkyWay&&c.features.milkyWay.dustContrast===undefined)c.features.milkyWay.dustContrast=.8
+        if(c.features.atmosphere&&c.features.atmosphere.zodiacalLight===undefined)c.features.atmosphere.zodiacalLight=.7
+        ;(c.guide??={}).skyGlow='features.milkyWay.dustContrast 增强银河底图暗带的局部对比，默认 0.8。features.atmosphere.zodiacalLight 控制黄道光，默认 0.7。两项均为 0–1，设为 0 关闭对应效果。黄道光随地点和时间沿黄道投影，日落后向西、日出前向东寻找，月光下减弱。亮度与范围为示意。'
     }
     if(!c.guide?.tour&&!c.features.tour){
         c.features.tour={enabled:true}

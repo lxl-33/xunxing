@@ -3,10 +3,51 @@ import {Direction,clamp,rad} from './sky.js'
 
 // NASA SVS 4851, Galactic coordinates, north up. The outer quarters of
 // this map are black. Decode only the ±45° strip needed for the texture.
-export async function loadGalaxy(){
+export async function loadGalaxy(dustContrast=0){
     const response=await fetch('sky/milky-way.webp')
     if(!response.ok)throw Error('Milky Way '+response.status)
-    return createImageBitmap(await response.blob(),0,512,4096,1024)
+    const map=await createImageBitmap(await response.blob(),0,512,4096,1024)
+    if(!dustContrast)return map
+    try{
+        const enhanced=await enhanceDust(map,dustContrast)
+        map.close()
+        return enhanced
+    }catch(error){
+        console.warn('Using original Milky Way',error)
+        return map
+    }
+}
+
+function enhanceDust(map:ImageBitmap,dustContrast:number){
+    // Compare each patch with its surroundings, so the dark lanes follow the
+    // star map itself. Compute once, before upload to either rendering path.
+    const small=document.createElement('canvas')
+    const w=small.width=1024,h=small.height=256
+    const ctx=small.getContext('2d',{willReadFrequently:true})!
+    ctx.drawImage(map,0,0,w,h)
+    const detail=ctx.getImageData(0,0,w,h)
+    // Wrap in longitude before the roughly three-degree blur.
+    const padded=document.createElement('canvas')
+    padded.width=w+64;padded.height=h
+    const brush=padded.getContext('2d')!
+    for(const x of [32-w,32,32+w])brush.drawImage(small,x,0)
+    ctx.filter='blur(9px)'
+    ctx.drawImage(padded,-32,0)
+    const mean=ctx.getImageData(0,0,w,h).data
+    const data=detail.data
+    for(let i=0;i<data.length;i+=4){
+        const delta=(data[i]-mean[i]+2*(data[i+1]-mean[i+1])+data[i+2]-mean[i+2])/4
+        const tone=128+dustContrast*clamp(delta*3,-105,80)
+        data[i]=data[i+1]=data[i+2]=tone
+    }
+    ctx.putImageData(detail,0,0)
+    const result=document.createElement('canvas')
+    result.width=map.width;result.height=map.height
+    const paint=result.getContext('2d')!
+    paint.drawImage(map,0,0)
+    paint.globalCompositeOperation='overlay'
+    paint.drawImage(small,0,0,result.width,result.height)
+    return createImageBitmap(result)
 }
 
 export const galacticLight=`

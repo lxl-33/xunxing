@@ -14,6 +14,8 @@
 从银纬绝对值 11° 起逐渐淡出，到 28° 完全透明（加色混合时为黑色）。
 这张背景仅用于显示，亮度不可用于测光。
 
+星图可增强底图中[银河暗带](https://science.nasa.gov/solar-system/skywatching/night-sky-network/augusts-night-sky-notes-the-great-rift/)与邻近星野的反差。另以太阳方向和黄道面模拟[黄道光](https://science.nasa.gov/universe/glossary/)，随晨昏、离日角、黄纬和月光衰减。亮度和宽度为显示近似，不预测观测地的实际能见度。
+
 在仓库根目录用 Node.js 和支持 OpenEXR、libwebp 的 FFmpeg 重新生成并检查纹理。
 
 ```sh

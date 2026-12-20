@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+skyGlow = "features.milkyWay.dustContrast 增强银河底图暗带的局部对比，默认 0.8。features.atmosphere.zodiacalLight 控制黄道光，默认 0.7。两项均为 0–1，设为 0 关闭对应效果。黄道光随地点和时间沿黄道投影，日落后向西、日出前向东寻找，月光下减弱。亮度与范围为示意。"
 wideTint = "开启 features.deepSky 和 showImages 后，wideTint 默认给广角下的星云、星系和星团染色。远景用包内实拍的颜色和轮廓，适当放大以便辨认，不代表实际角大小或肉眼亮度。拉近后按拍摄范围显示。设为 false 恢复原有广角过滤。"
 deepSky = "features.deepSky 开启后，可搜星系、星云、星团、中英文名称或编号，如七姐妹星、M45、NGC 2068。showImages 默认开启，远看亮目标有微光，放大渐显离线实拍，点选自动取景。照片经过裁切和边缘淡化，色彩与肉眼所见不同，照片中的星点仅星表收录且可见的能单独点选。关闭后恢复图标。视场不大于 startFov（度）或选中时显示未分辨目标的图标，名称随恒星名称开关。详情页实拍由 objectDetails.showIllustration 控制。"
 chatPersona = "interface.assistantByStyle 按界面风格指定 AI，浮光默认用 dongpo（苏东坡），小王子用 fox（列那狐），Kitty 用 cat（哆啦美）。仍可指定 fomalhaut（北落师门），无效值回退到北落师门。切换后下一条消息使用新角色，保留对话。更新电脑端服务后请重启服务。"
@@ -387,6 +388,7 @@ description = "按星表色指数为亮星和暗星着色，亮星带同色光�
 
 [features.milkyWay]
 enabled = true
+dustContrast = 0.8
 intensity = 0.56
 description = "NASA SVS 基于 Gaia DR2 制作的离线银河底图，按银道坐标随星空移动。intensity 设置亮度（0–1），大气开启时贴近地平线减弱，白天随晨昏光自然淡出。enabled = false 可跳过贴图加载。"
 
@@ -400,6 +402,7 @@ description = "放大月球查看激光测高地形和随月相改变的坑壁�
 
 [features.atmosphere]
 enabled = true
+zodiacalLight = 0.7
 description = "昼夜天空与日出日落辉光"
 
 [features.terrain]

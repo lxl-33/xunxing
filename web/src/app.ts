@@ -12,6 +12,7 @@ import {deepSkyLayer} from './deep-sky-layer.js'
 import {deepSkyCatalog,drawDeepSky} from './deep-sky.js'
 import {objectDetails} from './details.js'
 import {musicPicker} from './music.js'
+import {zodiacalLight} from './zodiacal-light.js'
 import {galaxyLayer,loadGalaxy} from "./galaxy.js"
 import {starVerse} from './star-verse.js'
 import {weatherTool} from './weather.js'
@@ -48,8 +49,13 @@ async function start() {
     const ground=config.features.ground
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&!isTerrain(ground.terrain))ground.terrain='cabin'
+    const dust=config.features.milkyWay?.dustContrast
+    const dustContrast=Number.isFinite(dust)?clamp(dust!,0,1):.8
+    const zodiac=config.features.atmosphere?.zodiacalLight
+    const zodiacGain=Number.isFinite(zodiac)?clamp(zodiac!,0,1):.7
+    const zodiacal=enabled('atmosphere')&&zodiacGain?zodiacalLight():undefined
     async function environmentFor(name:Terrain|null){
-        const mapReady=enabled('milkyWay')?loadGalaxy().catch(error=>{console.warn(error);return null}):null
+        const mapReady=enabled('milkyWay')?loadGalaxy(dustContrast).catch(error=>{console.warn(error);return null}):null
         // Let the panorama decode alongside the Milky Way. If WebGL fails
         // first we still need the bitmap for the Canvas renderer.
         const needsRenderer=name!==null||!!(await mapReady)
@@ -1256,6 +1262,7 @@ async function start() {
                 lastSkyOpacity=gpuSky?skyOpacity:-1
             }
         }
+        if(atmosphere)zodiacal?.(pen,view,fov,w,h,equidistant,frameAt,sun,directions.get('Moon'),zodiacGain*skyOpacity*skyLight)
         const target=details?.current&&selected?directions.get(selected[0]):undefined
         const center=centerArt||centerLines||centerNames||centerBoundaries?regions.at(target??view,frameAt):undefined
         const centers=center?new Set([center]):undefined

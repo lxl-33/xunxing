@@ -35,8 +35,8 @@ async function run(){
                 const base=HTMLCanvasElement.prototype,context=base.getContext
                 const ctx=CanvasRenderingContext2D.prototype,put=ctx.putImageData
                 window.writes=0
-                // The fallback fills a portrait buffer. Disc and star textures are square.
-                ctx.putImageData=function(...args){if(args[0].width!==args[0].height)window.writes++;return put.apply(this,args)}
+                // Only count the projected galaxy buffer. Photo thumbnails and the dust mask also write pixels.
+                ctx.putImageData=function(...args){if(args[0].height>2*args[0].width&&args[0].height>300)window.writes++;return put.apply(this,args)}
                 if(mode==='fallback')base.getContext=function(type,...args){return type==='webgl'?null:context.call(this,type,...args)}
             },mode)
             await page.goto('http://localhost/')
