@@ -10,7 +10,7 @@ import uuid
 if len(sys.argv) != 3:
     sys.exit("usage: ./dev {config|state} {get|put}")
 kind, action = sys.argv[1:]
-package = "org.fieldsky.app"
+package = "org.xunxing.app"
 path = f"files/fieldsky.{kind}.toml"
 if kind not in {"config", "state"} or action not in {"get", "put"}:
     sys.exit("usage: ./dev {config|state} {get|put}")

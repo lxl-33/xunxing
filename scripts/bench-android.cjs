@@ -7,7 +7,7 @@ const fs=require('node:fs')
 const assert=require('node:assert/strict')
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 function displayed(){
-    const report=execFileSync('adb',['shell','dumpsys','gfxinfo','org.fieldsky.app','framestats'],{encoding:'utf8'})
+    const report=execFileSync('adb',['shell','dumpsys','gfxinfo','org.xunxing.app','framestats'],{encoding:'utf8'})
     const times=new Set()
     let index=-1
     for(const row of report.split('\n')){
@@ -29,8 +29,8 @@ function stats(times){
 function memory(){
     const shell=(...args)=>execFileSync('adb',['shell',...args],{encoding:'utf8',timeout:5000})
     const rows=shell('ps','-A','-o','PID,NAME').trim().split('\n').map(r=>r.trim().split(/\s+/))
-    const processes=rows.filter(([,n])=>n==='org.fieldsky.app'||n?.startsWith('org.fieldsky.app:')&&n.includes('sandboxed_process'))
-    assert(processes.some(([,n])=>n==='org.fieldsky.app'),'missing app process')
+    const processes=rows.filter(([,n])=>n==='org.xunxing.app'||n?.startsWith('org.xunxing.app:')&&n.includes('sandboxed_process'))
+    assert(processes.some(([,n])=>n==='org.xunxing.app'),'missing app process')
     const samples=processes.map(([pid])=>{
         const report=shell('dumpsys','meminfo',pid)
         const match=report.match(/TOTAL PSS:\s+(\d+)/)

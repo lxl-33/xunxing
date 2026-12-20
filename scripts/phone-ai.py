@@ -40,7 +40,7 @@ def watch(device, marker, fd):
 
 
 def install_token(device, token):
-    subprocess.run(device + ['shell', '-T', "run-as org.fieldsky.app sh -c 'umask 077; cat > files/sky-token.tmp && mv files/sky-token.tmp files/sky-token'"],
+    subprocess.run(device + ['shell', '-T', "run-as org.xunxing.app sh -c 'umask 077; cat > files/sky-token.tmp && mv files/sky-token.tmp files/sky-token'"],
                    input=token.encode('ascii'), check=True, timeout=8)
 
 

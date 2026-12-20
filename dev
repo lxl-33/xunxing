@@ -43,10 +43,10 @@ case "${1:-help}" in
     run)
         if [[ $# -gt 2 ]]; then usage; exit 2; fi
         if [[ $# -eq 2 ]]; then "$adb_bin" install -r "$2"; fi
-        "$adb_bin" shell am start -W -n org.fieldsky.app/.MainActivity
+        "$adb_bin" shell am start -W -n org.xunxing.app/.MainActivity
         ;;
     logs)
-        pid=$("$adb_bin" shell pidof -s org.fieldsky.app | tr -d '\r')
+        pid=$("$adb_bin" shell pidof -s org.xunxing.app | tr -d '\r')
         [[ "$pid" =~ ^[0-9]+$ ]] || { echo '请先启动星图。' >&2; exit 1; }
         exec "$adb_bin" logcat --pid="$pid"
         ;;

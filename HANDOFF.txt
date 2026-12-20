@@ -2,7 +2,7 @@
 工作目录为本地寻星仓库根目录
 
 一、从这里接手
-当前可测试版本为 Android 0.1.7-preview，versionCode 8，包名 org.fieldsky.app。
+当前可测试版本为 Android 0.1.7-preview，versionCode 8，包名 org.xunxing.app。
 Git 分支 master，HEAD 为 9a21282（0.1.4 基线），交接时没有配置远端。
 0.1.5–0.1.7 的改动保存在工作区。先运行 git status --short --branch 和 git diff --stat，再继续修改。仅克隆 HEAD 得到的是 0.1.4。
 APK 位于 build/fieldsky-0.1.7-preview.apk，build/ 被 Git 忽略。

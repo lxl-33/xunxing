@@ -1,4 +1,4 @@
-package org.fieldsky.app
+package org.xunxing.app
 
 import android.Manifest
 import android.app.Activity

@@ -35,7 +35,7 @@ async function android(){
     const close=()=>Promise.all(devices.map(d=>d.close()))
     try{
         if(!device)throw Error('请连接一台已授权的 ADB 设备，或指定 ANDROID_SERIAL')
-        const webview=await device.webView({pkg:'org.fieldsky.app'},{timeout:10000})
+        const webview=await device.webView({pkg:'org.xunxing.app'},{timeout:10000})
         const page=await webview.page()
         if(page.url()!=='https://appassets.androidplatform.net/index.html')throw Error('星图页面地址不符')
         return {page,close}

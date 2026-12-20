@@ -58,7 +58,7 @@ node scripts/fieldsky-gpt.cjs
 
 ## Android 调试版
 
-用 `./dev build` 打包，在已授权 USB 调试的设备上安装并打开调试版，保持星图在前台。确认 ADB 服务已启动且 WebView 支持调试，然后运行 `node scripts/fieldsky-gpt.cjs --android`。多设备时设置 ANDROID_SERIAL。脚本只连接 org.fieldsky.app，不会自动安装或覆盖应用。手机上视角、夜视等变化沿用原有偏好保存规则。
+用 `./dev build` 打包，在已授权 USB 调试的设备上安装并打开调试版，保持星图在前台。确认 ADB 服务已启动且 WebView 支持调试，然后运行 `node scripts/fieldsky-gpt.cjs --android`。多设备时设置 ANDROID_SERIAL。脚本只连接 org.xunxing.app，不会自动安装或覆盖应用。手机上视角、夜视等变化沿用原有偏好保存规则。
 
 旧配置如果缺少下列段落，用 `./dev config get` 导出配置，补全后用 `./dev config put` 从标准输入导入。关闭或删除该段并重启可停用页面接口。无需在手机上保存密钥。
 

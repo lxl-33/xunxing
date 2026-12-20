@@ -27,10 +27,10 @@ if (node && magick && !providers.gradleProperty('fieldskyRawAssets').isPresent()
     tasks.named('preBuild').configure { dependsOn skyAssets }
 }
 android {
-    namespace 'org.fieldsky.app'
+    namespace 'org.xunxing.app'
     compileSdk 36
     defaultConfig {
-        applicationId 'org.fieldsky.app'
+        applicationId 'org.xunxing.app'
         minSdk 28
         targetSdk 35
         versionCode providers.gradleProperty('fieldskyVersionCode').getOrElse('16').toInteger()
