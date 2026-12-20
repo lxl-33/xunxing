@@ -61,7 +61,7 @@ async function test(){
         }
         for(const [style,lang,width,height] of [['mist','zh',390,844],['prince','zh',844,390],['kitty','en',320,620],['mist','en',1024,768],['kitty','zh',390,844],['prince','zh',390,844]]){
             const sample=style+'-'+width
-            config=base.replace('style = "mist"','style = "'+style+'"').replace('language = "auto"','language = "'+lang+'"')
+            config=base.replace('style = "prince"','style = "'+style+'"').replace('language = "auto"','language = "'+lang+'"')
             await page.emulateMedia({reducedMotion:width===1024?'reduce':'no-preference'})
             await page.setViewportSize({width,height})
             await page.reload()

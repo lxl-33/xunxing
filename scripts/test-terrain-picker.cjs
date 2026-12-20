@@ -20,6 +20,7 @@ const fs=require('node:fs')
         Object.assign(config.features.pan,{startPx:0,jitterPx:0})
         for(const key of ['centerNames','centerLines','centerArt'])config.features[key].initial=false
         config.features.ground.terrain='yangtze'
+        config.interface.style='mist' // Exercise migration of a saved Mist landscape.
         assert.equal(config.interface.followTerrain,true)
         assert.equal(config.interface.terrainByStyle.mist,'yangtze')
         const defaults=stringify(config)

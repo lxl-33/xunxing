@@ -7,6 +7,7 @@ async function run(){
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
     const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
     config.rememberPreferences=false
+    config.interface.style='mist' // Natural sky baseline for palette comparisons.
     config.observer={lat:31,lon:120}
     config.features.speed.defaultRate=0
     config.features.ground.dynamic=false
