@@ -1500,7 +1500,7 @@ async function start() {
             pen.fillStyle = 'rgba(2,5,12,' + closeUp * .74 + ')';
             pen.fillRect(0, 0, w, h);
         }
-        deepImages?.draw(pen, frameAt, project, w, h, fov, tour?.active ? 0 : 1 - .85 * daylight * (1 - closeUp), !!drawGround && groundOpacity === 1);
+        deepImages?.draw(pen, frameAt, project, w, h, fov, tour?.active ? 0 : 1 - .85 * daylight * (1 - closeUp), !!drawGround && groundOpacity === 1, details?.guiding ? false : !aimingAtTarget || !selected || !deepImages.members.includes(selected));
         plates.draw(weights, frameAt, project, view, w, h, fov, equidistant, art || centerArt);
         if (weights.size)
             drawArt(pen, frameAt, project, view, fov, w, h, equidistant, weights);
@@ -1582,6 +1582,8 @@ async function start() {
         const showNames = actions.visible('starNames');
         const autoNames = actions.autoStarNames();
         for (const { star: s, style: baseStyle } of onScreen) {
+            if (deepImages?.grouped.has(s))
+                continue;
             const p = points.get(s[0]);
             if (details?.has(s[0]) && (!opaqueGround || directionFor(s).alt >= 0))
                 hits.set(s[0], [{ x: p.x, y: p.y, width: Math.max(16, 2 * (discRadius(s[0], fov, config.view.discScale) || modelRadius(s[0]))) }]);

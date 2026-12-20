@@ -6,9 +6,11 @@
 
 梅西耶目录以外的目标另参考 [NASA 哈勃考德威尔目录](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/)、[ESA 麦哲伦星云资料](https://www.esa.int/ESA_Multimedia/Images/2015/09/The_Magellanic_Clouds_and_an_interstellar_filament) 以及 SIMBAD 的[大麦哲伦星云](https://simbad.harvard.edu/simbad/sim-id?Ident=LMC)和[小麦哲伦星云](https://simbad.harvard.edu/simbad/sim-id?Ident=Small+Magellanic+Cloud)记录。[马头星云 B33](https://science.nasa.gov/image-article/apod-2022-december-29-horsehead-and-flame/) 是遮住背景光的暗星云，卡片不标视星等。
 
-除 M44 外，下列照片为 [ESO](https://www.eso.org/public/outreach/copyright/) 和 [ESA/Hubble](https://esahubble.org/copyright/) 发布的原版 Screensize JPEG。M44 收录 [NOIRLab](https://noirlab.edu/public/images/noao-m44bash/) 经维基共享资源分发的原版 JPEG。所有照片按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 收录。照片在详情页单独显示并署名，拍摄范围、色彩与肉眼观测不同。
+除 M44 外，下列照片为 [ESO](https://www.eso.org/public/outreach/copyright/) 和 [ESA/Hubble](https://esahubble.org/copyright/) 发布的原版 Screensize JPEG。M44 收录 [NOIRLab](https://noirlab.edu/public/images/noao-m44bash/) 经维基共享资源分发的原版 JPEG。上述详情页照片按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 收录。照片在详情页单独显示并署名，拍摄范围、色彩与肉眼观测不同。
 
-星图使用这些照片的缩小、去底和边缘淡化版本。拍摄范围按各 JPEG 内嵌的 AVM 坐标近似投影，运行 `node scripts/deep-sky-frames.mjs` 可更新配准表。M45 的 b11 缺少完整坐标，以昴宿六附近的 HIP 星位拟合，截取中心天区，柔化背景并突出蓝色反射星云，亮星按星表另绘。照片范围可能只覆盖天体局部，图中光点不计入星表。
+星图使用这些照片的缩小、去底和边缘淡化版本。拍摄范围按各 JPEG 内嵌的 AVM 坐标近似投影，运行 `node scripts/deep-sky-frames.mjs` 可更新配准表。广角预览适当扩大以便辨认，放大后恢复星图比例。照片范围可能只覆盖天体局部，图中光点不计入星表。
+
+昴星团的星图另用 [Pleiades large.jpg](https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg) 的 1280 × 923 版本（NASA、ESA、AURA/Caltech、Palomar Observatory，维基共享资源标记为美国公有领域）。以七姐妹和 Atlas、Pleione 的 HIP 星位拟合中心、比例和旋转，保留照片里的反射星云和暗星。详情页仍用下列广域照片。
 
 - [M45](https://www.eso.org/public/images/b11/) — ESO/S. Brunier
 - [M78](https://www.eso.org/public/images/eso1105a/) — ESO/Igor Chekalin

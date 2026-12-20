@@ -69,6 +69,18 @@ async function test(){
         assert.ok(Math.abs(sep.degrees-2.5)<.1)
         const guide=(await run('sky_read',{id:'M45'})).guide
         assert.deepEqual(guide.ids.map(id=>stars.find(s=>s[0]===id)[5]),sisters)
+        // Independently measured star centres on the Palomar plate, in pixels.
+        const [ra,dec,x,y,width,height,rotation]=await page.evaluate(async()=>
+            (await import('./js/deep-sky-frames.js')).frames['palomar-m45'])
+        const rad=Math.PI/180,c=Math.cos(rotation*rad),s=Math.sin(rotation*rad)
+        for(const [hip,px,py] of [[17702,506,505],[17847,146,549],[17499,1064,502],[17573,862,261],
+            [17608,752,654],[17531,995,169],[17851,143,471],[17489,1080,337],[17579,846,86]]){
+            const [,a,d]=stars.find(star=>star[0]==='HIP '+hip)
+            const west=(ra-a)*Math.cos(dec*rad),south=dec-d
+            const dx=1280*(x+(c*west+s*south)/width)-px
+            const dy=923*(y+(c*south-s*west)/height)-py
+            assert.ok(Math.hypot(dx,dy)<1.2,'M45 registration HIP '+hip)
+        }
         assert.deepEqual(await state(),before)
         // Every nebula must paint colour even when its angular size is below
         // one pixel and there are already six or more objects in view.
@@ -104,6 +116,18 @@ async function test(){
         await run('sky_view',{azimuth,altitude,fov:64})
         const paint=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
         await paint()
+        // Resolve several distinct blue-white cores, not one saturated spot.
+        const cores=await page.evaluate(()=>{
+            const ctx=document.querySelector('#overlay').getContext('2d')
+            const pixels=ctx.getImageData(180,407,30,30).data,points=[]
+            for(let i=0;i<pixels.length;i+=4){
+                if(pixels[i]<125||pixels[i+2]<190)continue
+                const x=i/4%30,y=Math.floor(i/120)
+                if(points.every(([u,v])=>Math.hypot(x-u,y-v)>3))points.push([x,y])
+            }
+            return points.length
+        })
+        assert.ok(cores>=4,'distinct wide-field cores: '+cores)
         await capture('wide-cluster')
         await page.mouse.click(195,422)
         await sheet.waitFor()
@@ -111,8 +135,9 @@ async function test(){
         await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov<3)
         await settleImage()
         await capture('cluster')
-        await run('sky_zoom',{fov:1.8})
+        await run('sky_zoom',{fov:1.35})
         await paint()
+        await capture('cluster-zoom')
         // Use the same sky projection to tap Electra after another zoom.
         const star=await run('sky_position',{id:'HIP 17499'})
         const point=await page.evaluate(async ({view,star})=>{

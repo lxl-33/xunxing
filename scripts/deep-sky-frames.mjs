@@ -9,10 +9,11 @@ export const frames:Record<string,Frame>={
 `
 for(const file of readdirSync(root).filter(f=>f.endsWith('.jpg')).sort()){
     const data=readFileSync(root+file).toString('latin1')
-    // b11 lacks a plate solution. Fit the central 200 px against the HIP stars
-    // around Alcyone, using the 1280 x 1120 screensize image (77 px/degree).
-    if(file==='b11.jpg'){
-        output+="    'b11':[56.75,24.1167,.5,.5,2.5974,2.5974,-43.43],\n"
+    if(file==='b11.jpg')continue // Wide context photograph in the M45 article only.
+    if(file==='palomar-m45.jpg'){
+        // Similarity fit of nine HIP stars in the 1280 x 923 image.
+        // Pixel centroids and a registration check live in test-deep-sky.cjs.
+        output+="    'palomar-m45':[56.75,24.1167,.476116,.5353922,1.366266,.9852059,-.5172913],\n"
         continue
     }
     function pair(key){

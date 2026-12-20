@@ -9,29 +9,20 @@ const ramp=(x:number,lo:number,hi:number)=>{
 
 // Convert the dark sky in a photograph to transparency once, before scaling.
 // Feather in image coordinates so the edge never becomes a rectangular tile.
-function texture(image:HTMLImageElement,pleiades:boolean,limit=768){
+function texture(image:HTMLImageElement,pleiades:boolean,limit=pleiades?1280:1024){
     const canvas=document.createElement('canvas')
     const scale=Math.min(1,limit/Math.max(image.width,image.height))
-    const w=canvas.width=pleiades?200:Math.round(image.width*scale)
-    const h=canvas.height=pleiades?200:Math.round(image.height*scale)
+    const w=canvas.width=Math.round(image.width*scale)
+    const h=canvas.height=Math.round(image.height*scale)
     const ctx=canvas.getContext('2d')!
-    if(pleiades){
-        ctx.filter='blur(1.7px)'
-        ctx.drawImage(image,671.67,322.82,200,200,0,0,w,h)
-    }else ctx.drawImage(image,0,0,w,h)
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(image,0,0,w,h)
     const preview=limit<100
     const pixels=ctx.getImageData(0,0,w,h),data=pixels.data
     for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
         const u=(2*x+1)/w-1,v=(2*y+1)/h-1
-        const edge=1-ramp(u*u+v*v,.23,1)
-        // b11 is a wide-field exposure. Retain the blue reflection
-        // nebulosity while letting sharper catalogue stars supply the cores.
-        if(pleiades){
-            const blue=Math.max(0,data[i+2]-data[i])
-            data[i]=data[i]*.38+blue*.16
-            data[i+1]=data[i+1]*.38+blue*.43
-            data[i+2]=data[i+2]*.38+blue*1.06
-        }
+        // The outer Pleiads lie near the corners of this tighter exposure.
+        const edge=pleiades?1-ramp((u*u+v*v+u**4+v**4)*.5,.13,1):1-ramp(u*u+v*v,.23,1)
         if(preview){
             // Restore some chroma lost when hundreds of pixels blend into one.
             const grey=(data[i]+2*data[i+1]+data[i+2])/4
@@ -58,12 +49,12 @@ function texture(image:HTMLImageElement,pleiades:boolean,limit=768){
 
 export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:Map<string,Star>,redraw:()=>void,wideTint=true){
     const plates=targets.flatMap(target=>{
-        const src=entries[target[0]].photo!.src
+        const src=target[0]==='M45'?'deep-sky/palomar-m45.jpg':entries[target[0]].photo!.src
         const frame=frames[src.slice('deep-sky/'.length,-4)]
         if(!frame)return []
         const span=Math.max(frame[4],frame[5])
         // Frame the photographed region, including off-centre objects.
-        target.deepSky!.fitFov=Math.min(target.deepSky!.fitFov,span*(target[0]==='M45'?1:1.32))
+        target.deepSky!.fitFov=Math.min(target.deepSky!.fitFov,span*1.32)
         return [{target,src,frame,span}]
     }).sort((a,b)=>b.span-a.span)
     const members=[...entries.M45.guide!.ids,'HIP 17847','HIP 17851'].map(id=>stars.get(id)).filter((s):s is Star=>!!s)
@@ -85,7 +76,7 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
         const image=new Image()
         image.onload=()=>{
             try{
-                if(wideTint&&!pleiades&&!previews.has(src))previews.set(src,texture(image,false,64))
+                if(wideTint&&!previews.has(src))previews.set(src,texture(image,pleiades,64))
                 if(full){
                     const tile=texture(image,pleiades)
                     if(cache.size>=capacity)cache.delete(cache.keys().next().value!)
@@ -101,9 +92,11 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
 
     // The map contains only this frame's visible, selectable footprints.
     const radii=new Map<Star,number>()
+    const grouped=new Set<Star>()
     function draw(ctx:CanvasRenderingContext2D,frameAt:ReturnType<typeof localFrame>,project:ReturnType<typeof screenProject>,
-        w:number,h:number,fov:number,opacity:number,opaqueGround:boolean){
+        w:number,h:number,fov:number,opacity:number,opaqueGround:boolean,allowGrouping=true){
         radii.clear()
+        grouped.clear()
         if(!opacity)return
         const unit=Math.min(w,h)/fov
         ctx.save()
@@ -115,19 +108,18 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
             const group=target.deepSky!,pleiades=target[0]==='M45'
             const mag=group.magnitude??10
             const size=span*unit
-            const tint=wideTint&&!pleiades
-            if(!tint&&size<10&&mag>5)continue
+            if(!wideTint&&size<10&&mag>5)continue
             const direction=frameAt(target[1],target[2])
             if(opaqueGround&&direction.alt<0)continue
             const p=project(direction),margin=size+18
             if(p.depth<=0||p.x< -margin||p.y< -margin||p.x>w+margin||p.y>h+margin)continue
             const [ra,dec,x,y,width,height,angle]=frame
-            const full=slots>0&&size>=(tint?38:10)
+            const full=slots>0&&size>=(wideTint?38:10)
             if(full)slots--
-            const tile=full||tint?load(src,pleiades,full):undefined
+            const tile=full||wideTint?load(src,pleiades,full):undefined
             const preview=previews.get(src)
             const reveal=tile?(preview?ramp(size,38,72):ramp(size,10,38)):0
-            const glow=preview?0:(1-reveal)*clamp((6-mag)/5,.12,1)
+            const glow=preview||pleiades?0:(1-reveal)*clamp((6-mag)/5,.12,1)
             if(glow){
                 const r=8+glow*10
                 const light=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r)
@@ -139,30 +131,37 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
                 ctx.fillStyle=light
                 ctx.fillRect(p.x-r,p.y-r,r*2,r*2)
             }
+            // A minimum apparent size keeps the group readable. Join the
+            // true angular scale with matching slope before switching to detail.
+            const minimum=group.kind==='nebula'?16+9*ramp(unit,5,20):group.kind==='cluster'?26:18
+            const compact=allowGrouping&&wideTint&&pleiades&&size<2*minimum
+            const diameter=compact?minimum+size*size/(4*minimum):
+                preview&&!pleiades?size+minimum*(1-ramp(size,0,38)):size
+            const scale=diameter/size
             if(pleiades){
-                // Keep the compact asterism visible at the wide-field magnitude
-                // limit. The regular catalogue pass owns picking and star counts.
                 for(const s of members){
                     const q=project(frameAt(s[1],s[2]))
-                    const strength=(6.5-s[3])/3.63
-                    const r=.4+strength*(.76+2.1*ramp(size,18,230))
-                    const spread=r*6
+                    if(compact){
+                        // Draw each star once, on the same scale as the photograph.
+                        grouped.add(s)
+                        q.x=p.x+(q.x-p.x)*scale
+                        q.y=p.y+(q.y-p.y)*scale
+                    }
+                    const strength=clamp((6.5-s[3])/3.63,0,1)
+                    const r=.53+strength*(.96+1.25*ramp(size,42,240))
+                    const spread=r*5
                     const halo=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,spread)
-                    halo.addColorStop(0,'rgba(176,219,255,.88)')
-                    halo.addColorStop(.25,'rgba(109,169,255,.39)')
+                    halo.addColorStop(0,'rgba(176,219,255,.76)')
+                    halo.addColorStop(.3,'rgba(109,169,255,.25)')
                     halo.addColorStop(1,'rgba(71,116,255,0)')
                     ctx.globalAlpha=opacity*strength
                     ctx.fillStyle=halo
                     ctx.fillRect(q.x-spread,q.y-spread,spread*2,spread*2)
-                    ctx.globalAlpha=opacity*(.58+.4*strength)
+                    ctx.globalAlpha=opacity*(.62+.38*strength)
                     ctx.fillStyle='#e5f6ff'
                     ctx.beginPath();ctx.arc(q.x,q.y,r,0,2*Math.PI);ctx.fill()
                 }
             }
-            // Allow a coloured footprint for unresolved objects. Converge on
-            // the registered angular dimensions before showing detailed stars.
-            const minimum=group.kind==='nebula'?16+9*ramp(unit,5,20):group.kind==='cluster'?20:18
-            const diameter=preview?size+minimum*(1-ramp(size,0,38)):size
             if(preview||tile&&reveal){
                 // Project local west and south through the same camera as HIP/Gaia.
                 const origin=project(frameAt(ra,dec))
@@ -172,10 +171,10 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
                 ctx.transform((west.x-origin.x)*1000,(west.y-origin.y)*1000,
                     (south.x-origin.x)*1000,(south.y-origin.y)*1000,origin.x,origin.y)
                 ctx.rotate(angle*rad)
+                ctx.scale(scale,scale)
                 if(preview&&reveal<1){
-                    const scale=diameter/size
-                    ctx.globalAlpha=opacity*(1-reveal)*(.68+.16*ramp(size,0,38))
-                    ctx.drawImage(preview,-x*width*scale,-y*height*scale,width*scale,height*scale)
+                    ctx.globalAlpha=opacity*(1-reveal)*(pleiades?.55:.68+.16*ramp(size,0,38))
+                    ctx.drawImage(preview,-x*width,-y*height,width,height)
                 }
                 if(tile&&reveal){
                     const oversample=size/Math.max(tile.width,tile.height)
@@ -184,9 +183,9 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
                 }
                 ctx.restore()
             }
-            if(preview||pleiades||reveal>.45||glow>.18&&!failed.has(src))radii.set(target,Math.max(10,diameter*.33))
+            if(preview||pleiades||reveal>.45||glow>.18&&!failed.has(src))radii.set(target,compact?Math.max(15,diameter*.45):Math.max(10,diameter*.36))
         }
         ctx.restore()
     }
-    return {draw,radii}
+    return {draw,radii,grouped,members}
 }
