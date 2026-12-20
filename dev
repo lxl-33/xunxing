@@ -10,7 +10,7 @@ usage() {
 ./dev build           用 Gradle 构建调试 APK（使用仓库中的已生成 JS）
 ./dev run [APK]       启动手机上的星图；给出 APK 时先覆盖安装
 ./dev ai tunnel       经 USB 和 SSH 试用远程 AI，./dev ai stop 停止
-./dev ai remote       调试版切回免配对的寻星 HTTPS 服务（旧站仍需 SSH）
+./dev ai remote       清除调试配对，切回免配对的寻星 HTTPS 服务
 ./dev ai              将调试版连接到电脑上的本地 AI 服务（自动恢复短暂断连，./dev ai stop 停止）
 ./dev logs            查看当前星图进程日志
 多台设备同时连接时，可用 ANDROID_SERIAL 指定设备。

@@ -25,7 +25,7 @@ class PairingTest(unittest.TestCase):
             reply.status = 400
             reply.read.return_value = b'{"error":"invalid_body"}'
         self.token = 'ab' * 32
-        self.output.side_effect = ['phone\n', self.token + '\n', 'UsbFfs tcp:48787 tcp:48787\n']
+        self.output.side_effect = ['phone\n', self.token + '\n', '']
 
     def pair(self, host, mode='remote'):
         config = f'[features.aiChat]\nremoteHost = "{host}"'
@@ -42,11 +42,6 @@ class PairingTest(unittest.TestCase):
         self.https.assert_not_called()
         self.assertEqual(self.run.call_args.kwargs['input'], b'')
 
-    def test_legacy_https(self):
-        self.pair('i-love-ai-api.top')
-        self.https.assert_called_once_with('i-love-ai-api.top', timeout=15)
-        self.check_token('remote:')
-
     def test_new_tunnel_does_not_reuse_old_loopback_or_socket(self):
         self.pair('xunxing.space', 'tunnel')
         forward = self.run.call_args_list[1].args[0]
@@ -56,22 +51,27 @@ class PairingTest(unittest.TestCase):
         self.assertEqual(self.run.call_args_list[2].args[0][-2:], ['tcp:48788'] * 2)
         self.check_token('xunxing-tunnel:')
 
-    def test_legacy_tunnel(self):
-        self.pair('i-love-ai-api.top', 'tunnel')
-        self.http.assert_called_once_with('127.0.0.1', 48787, timeout=15)
-        self.check_token('tunnel:')
+    def test_existing_tunnel_keeps_its_reverse_rule(self):
+        self.output.side_effect = ['phone', self.token, 'UsbFfs tcp:48788 tcp:48788\n']
+        self.run.return_value.returncode = 0
+        self.pair('xunxing.space', 'tunnel')
+        self.assertEqual(self.run.call_count, 2)
+        self.check_token('xunxing-tunnel:')
 
     def test_untrusted_host_is_rejected_before_ssh(self):
-        with self.assertRaises(SystemExit):
-            self.pair('xunxing.space.invalid')
+        for mode in ('remote', 'tunnel'):
+            with self.subTest(mode=mode), self.assertRaises(SystemExit):
+                self.pair('xunxing.space.invalid', mode)
         self.output.assert_not_called()
         self.run.assert_not_called()
+        self.https.assert_not_called()
+        self.http.assert_not_called()
 
     def test_failed_probe_preserves_pairing(self):
-        self.https.return_value.getresponse.return_value.status = 401
+        self.http.return_value.getresponse.return_value.status = 401
         with self.assertRaises(SystemExit):
-            self.pair('i-love-ai-api.top')
-        self.run.assert_not_called()
+            self.pair('xunxing.space', 'tunnel')
+        self.assertFalse(any('shell' in c.args[0] for c in self.run.call_args_list))
 
 
 if __name__ == '__main__':

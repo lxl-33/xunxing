@@ -78,15 +78,13 @@ internal fun localChatStep(context: Context, body: String, debug: Boolean, debug
     val chatUrl = if (debug && debugAiIp) testUrl else domainUrl
     val payload = body.toByteArray()
     if (payload.size > 32768) return JSONObject().put("status", 413)
-    // Debug pairings can only select hard-coded destinations. Old xunxing pairings
-    // automatically use the same signed requests as a fresh installation.
+    // Reject retired pairings before opening a connection. Never forward their
+    // bearer tokens to the current service. ./dev ai remote clears the override.
     val file = File(context.filesDir, "sky-token")
     val pairing = if (debug && file.isFile) file.readText().trim() else ""
     val url = when {
         pairing.isEmpty() || pairing.startsWith("xunxing:") -> chatUrl
-        pairing.startsWith("remote:") -> "https://i-love-ai-api.top/v1/sky"
         pairing.startsWith("xunxing-tunnel:") -> "http://127.0.0.1:48788/v1/sky"
-        pairing.startsWith("tunnel:") -> "http://127.0.0.1:48787/v1/sky"
         ':' !in pairing -> "http://127.0.0.1:8787/v1/sky"
         else -> return JSONObject().put("status", 401)
     }

@@ -6,7 +6,7 @@
 
 备案期间 IP 入口仅供指定网络内测，IP 直连不能替代备案。调试版默认请求 `POST https://121.43.146.151/v1/sky`，沿用设备签名和限额。Caddy 自动续期 Let's Encrypt 短期 IP 证书，客户端正常校验证书。来源限制只作用于 IP 入口，正式版始终使用域名。
 
-新安装的调试版读取 `web/assets/fieldsky.config.toml` 中的 `native.debugAiIp`。设为 `false` 可切回域名，省略或设为 `true` 使用 IP。覆盖安装会保留手机配置，可用 `./dev config get > phone.toml` 导出，在 `[native]` 下设置 `debugAiIp = false`，再用 `./dev config put < phone.toml` 导入并重启。若曾启用本地、隧道或旧站调试，请先用 `./dev ai remote` 清除覆盖。
+新安装的调试版读取 `web/assets/fieldsky.config.toml` 中的 `native.debugAiIp`。设为 `false` 可切回域名，省略或设为 `true` 使用 IP。覆盖安装会保留手机配置，可用 `./dev config get > phone.toml` 导出，在 `[native]` 下设置 `debugAiIp = false`，再用 `./dev config put < phone.toml` 导入并重启。若曾启用本地或隧道调试，请先用 `./dev ai remote` 清除覆盖。
 
 切换 Wi-Fi 或移动网络后，如需更换允许访问的公网出口，在服务器运行 `sudoedit /etc/systemd/system/caddy.service.d/fieldsky-test.conf`，将示例地址换成测试网络的公网 IPv4。
 
@@ -34,7 +34,7 @@ sudo sh -ec 'umask 077; cd /etc/fieldsky; openssl rand -hex 32 > client.token.ne
 sudo systemctl restart fieldsky
 ```
 
-调试版可以选择本地服务或旧站。默认站点下，`./dev ai remote` 仅清除本地调试覆盖，恢复手机自动签名。`./dev ai tunnel` 临时改用 USB 和 SSH，`./dev ai stop` 关闭转发。协议与工具见 [GPT.md](../../web/GPT.md)。
+调试版只支持寻星云服务、寻星 SSH 隧道和本机服务。已停用的配对会在联网前返回 401。运行 `./dev ai remote` 可清除调试配对，恢复手机自动签名。`./dev ai tunnel` 临时改用 USB 和 SSH，`./dev ai stop` 关闭转发。协议与工具见 [GPT.md](../../web/GPT.md)。
 
 ## 免配对和限额
 
