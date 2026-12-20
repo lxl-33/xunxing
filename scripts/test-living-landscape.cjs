@@ -74,7 +74,21 @@ async function test(browser,terrain,dynamic,reducedMotion){
         await window.fieldSkyTool('sky_switch',{feature:'ground',on:false})
         await frames()
         const skyOnly=horizon()
+        async function checkIdle(){
+            await frames()
+            const clear=ground.clearRect
+            let paints=0
+            ground.clearRect=function(...args){paints++;return clear.apply(this,args)}
+            await wait(260)
+            await frames()
+            delete ground.clearRect
+            if(paints)throw Error('Hidden terrain triggered '+paints+' full redraws')
+        }
+        await checkIdle()
         await window.fieldSkyTool('sky_switch',{feature:'ground',on:true})
+        await window.fieldSkyTool('sky_view',{azimuth:180,altitude:80,fov:15})
+        await checkIdle()
+        await window.fieldSkyTool('sky_view',{azimuth:180,altitude:8,fov:64})
         const dusk=await at('15:40'),night=await at('23:00')
         return {rate,time,end,terrain:display.terrain,foreground,landmark,clouds,skyOnly,day,dusk,night}
     },terrain)

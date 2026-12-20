@@ -7,7 +7,23 @@ export type Terrain='yangtze'|'cabin'|'sahara'|'sakura'
 export function isTerrain(name:unknown):name is Terrain{
     return name==='yangtze'||name==='cabin'||name==='sahara'||name==='sakura'
 }
-type Light={sun:Direction,moon?:Direction,brightness:number,atmosphere:boolean,seconds:number,showGround?:boolean,frame?:Parameters<typeof galacticAxes>[0],milkyWay?:number,palette?:SkyPalette}
+type Light={sun:Direction,moon?:Direction,brightness:number,atmosphere:boolean,seconds:number,showGround?:boolean,playing?:boolean,frame?:Parameters<typeof galacticAxes>[0],milkyWay?:number,palette?:SkyPalette}
+
+// The foreground shader discards everything above .393 radians. Find a
+// conservative strip of sky across the full width, including overscan.
+export function groundRows(alt:number,focal:number,w:number,h:number,width:number,height:number,fixed:boolean){
+    const limit=.394,zenith=Math.PI/2-alt*rad
+    const x=w*(.5+1/width)/focal,y=h*(.5+1/height)/focal
+    // The equidistant map cannot increase distances from the zenith in
+    // the projection plane. This bound also covers the level river band.
+    // For perspective, sin(altitude) = cos(atan(y)-zenith)/sqrt(1+x²/(1+y²)).
+    const span=fixed?Math.sqrt((Math.PI/2-limit)**2-x*x):Math.acos(Math.sin(limit)*Math.hypot(1,x))
+    const top=fixed?y:Math.atan(y),lower=zenith-span
+    // A wide view may extend past the zenith and show terrain again.
+    if(!(lower<top&&top<=zenith+span))return height+2
+    if(lower<=-top)return 0
+    return Math.min(height+2,2+Math.ceil(height*(.5+(fixed?lower:Math.tan(lower))*focal/h)))
+}
 
 export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
     const canvas=document.createElement('canvas')
@@ -220,12 +236,18 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
     // Use one context and one buffer for both passes. The lower-resolution sky
     // goes behind the stars. The opaque terrain is composited in front of them.
     const axes=new Float32Array(9)
-    let previousSun:Direction|undefined
+    let previousSun:Direction|undefined,groundSun:Direction|undefined,groundMoon:Direction|undefined
+    function moved(current:Direction,previous?:Direction){
+        return !previous||Math.abs(current.alt-previous.alt)>.08||
+            Math.abs((current.az-previous.az)*Math.cos(current.alt*rad))>.08
+    }
     function draw(view:Direction,fov:number,w:number,h:number,dpr:number,equidistant:boolean,light:Light){
         const {sun,brightness,atmosphere,seconds,showGround=true,frame,palette}=light
         const intensity=hasGalaxy&&frame?light.milkyWay??0:0
         const scale=Math.min(dpr,1920/Math.max(w,h))
         const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale))
+        const focal=Math.min(w,h)/(equidistant?fov*rad:2*Math.tan(fov*rad/2))
+        const rows=showGround?groundRows(view.alt,focal,w,h,width,height,equidistant):0
         // Keep sky gradients at display resolution up to a mobile pixel budget.
         const skyScale=materials.length?Math.min(1,1440/Math.max(width,height)):.5
         const sw=Math.ceil(width*skyScale),sh=Math.ceil(height*skyScale)
@@ -236,13 +258,16 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
         const day=lit&&sun.alt>=14
         const moon=light.moon??{az:0,alt:-90}
         const skyLight=day?camera+'/day':lighting
-        const groundKey=materials.length&&atmosphere?[camera,seconds,sun.az,sun.alt,moon.az,moon.alt].join('/'):skyLight+'/'+seconds
+        // During playback reuse the terrain between wind ticks for small light
+        // changes. A pan, time jump or pause still gets an immediate update.
+        const windClock=light.playing&&seconds>0&&atmosphere
+        const groundKey=windClock?camera+'/wind/'+seconds:
+            materials.length&&atmosphere?[camera,seconds,sun.az,sun.alt,moon.az,moon.alt].join('/'):skyLight+'/'+seconds
         // A broad daytime glow can reuse the sky pass between ground updates.
         // Keep the solar disc exact, and never quantize twilight or the camera.
-        const sunMoved=day&&(!previousSun||Math.abs(sun.alt-previousSun.alt)>.08||
-            Math.abs((sun.az-previousSun.az)*Math.cos(sun.alt*rad))>.08)
+        const sunMoved=day&&moved(sun,previousSun)
         const skyKey=skyLight+'/'+intensity
-        const updateGround=showGround&&groundKey!==lastGround
+        const updateGround=rows>0&&(groundKey!==lastGround||windClock&&(moved(sun,groundSun)||moved(moon,groundMoon)))
         const updateSky=(atmosphere||intensity>0)&&(lastSky!==skyKey||sunMoved||intensity>0&&frame!==lastFrame)
         if(updateGround||updateSky){
             // Overscan each pass by one texel so bilinear filtering at the
@@ -254,7 +279,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
             }
             gl.uniform2f(uniform('view'),view.az*rad,view.alt*rad)
             gl.uniform1i(uniform('equidistant'),Number(equidistant))
-            gl.uniform1f(uniform('focal'),Math.min(w,h)/(equidistant?fov*rad:2*Math.tan(fov*rad/2)))
+            gl.uniform1f(uniform('focal'),focal)
             gl.uniform2f(uniform('sun'),sun.az*rad,sun.alt)
             gl.uniform2f(uniform('moon'),moon.az*rad,moon.alt)
             gl.uniform1f(uniform('exposure'),Math.pow(brightness,.6))
@@ -277,9 +302,12 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
                 gl.enable(gl.SCISSOR_TEST)
                 gl.scissor(0,0,width+2,height+2)
                 gl.clear(gl.COLOR_BUFFER_BIT)
-                gl.disable(gl.SCISSOR_TEST)
+                gl.scissor(0,0,width+2,rows)
                 pass(0,width,height,false)
+                gl.disable(gl.SCISSOR_TEST)
                 lastGround=groundKey
+                groundSun=sun
+                groundMoon=moon
             }
             if(updateSky){
                 gl.uniform1f(uniform('milkyWay'),intensity)
@@ -295,8 +323,11 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
         }
         return {
             updateSky,
+            groundVisible:rows>0,
             sky:(ctx:CanvasRenderingContext2D)=>ctx.drawImage(canvas,1,1,sw,sh,0,0,w,h),
-            ground:(ctx:CanvasRenderingContext2D)=>ctx.drawImage(canvas,1,sh+3,width,height,0,0,w,h)
+            ground:(ctx:CanvasRenderingContext2D)=>{
+                if(rows)ctx.drawImage(canvas,1,sh+3,width,height,0,0,w,h)
+            }
         }
     }
     return Object.assign(draw,{changeTerrain})

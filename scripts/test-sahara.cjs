@@ -60,6 +60,27 @@ const fs=require('node:fs')
                 }
                 out.push({alt,sky,sand,relit,image,panDelta:panDelta/count})
             }
+            // A stationary camera can reuse the lit foreground between wind
+            // ticks. A pan, large time change or pause must refresh it now.
+            const gl=WebGLRenderingContext.prototype,original=gl.drawArrays
+            let passes=0
+            gl.drawArrays=function(...args){
+                if(this.isEnabled(this.SCISSOR_TEST))passes++
+                return original.apply(this,args)
+            }
+            try{
+                const frame=(az,alt,seconds,playing=true)=>draw({az,alt:14},64,w,h,1,true,{
+                    sun:{az:184,alt},moon:{az:35,alt:-40},brightness:1,seconds,atmosphere:true,playing
+                })
+                frame(180,35,1)
+                frame(180,35.02,1)
+                if(passes!==1)throw Error('Ground cache missed between wind ticks')
+                frame(180,35.04,1.07)
+                frame(181,35.04,1.07)
+                frame(181,36,1.07)
+                frame(181,36.01,1.07,false)
+                if(passes!==5)throw Error('Stale ground lighting')
+            }finally{gl.drawArrays=original}
             return out
         },!!process.env.SAHARA_PREVIEW)
         for(const {alt,sky,sand,relit,image,panDelta} of results){

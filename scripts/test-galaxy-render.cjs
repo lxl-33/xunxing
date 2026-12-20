@@ -35,7 +35,8 @@ async function run(){
                 const base=HTMLCanvasElement.prototype,context=base.getContext
                 const ctx=CanvasRenderingContext2D.prototype,put=ctx.putImageData
                 window.writes=0
-                ctx.putImageData=function(...args){if(args[0].width!==256||args[0].height!==256)window.writes++;return put.apply(this,args)}
+                // The fallback fills a portrait buffer. Disc and star textures are square.
+                ctx.putImageData=function(...args){if(args[0].width!==args[0].height)window.writes++;return put.apply(this,args)}
                 if(mode==='fallback')base.getContext=function(type,...args){return type==='webgl'?null:context.call(this,type,...args)}
             },mode)
             await page.goto('http://localhost/')
@@ -70,6 +71,13 @@ async function run(){
                 // A paused observation must repaint on a style or tint change alone.
                 const style=async id=>{
                     document.querySelector('#interface-style [value='+id+']').click()
+                    // A theme switch can also decode a panorama and change
+                    // the sky buffer size. Sample only the completed scene.
+                    const deadline=performance.now()+10000
+                    while(document.querySelector('#terrain-control').disabled){
+                        if(performance.now()>deadline)throw Error('Terrain switch timed out')
+                        await tick()
+                    }
                     await tick()
                     return sample()
                 }

@@ -1377,9 +1377,9 @@ async function start() {
             galaxyGain * (.72 + .28 * skyLight) * night * night * (3 - 2 * night) : 0;
         const environment = drawGround && (groundOpacity > 0 || (atmosphere || milkyWay) && skyOpacity > 0) ? drawGround(view, fov, w, h, dpr, equidistant, {
             sun, moon: directions.get('Moon'), brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: groundOpacity > 0,
-            frame: frameAt, milkyWay, palette
+            frame: frameAt, milkyWay, palette, playing: clock.rate() !== 0
         }) : null;
-        landscapeVisible = !!environment && (groundOpacity > 0 || atmosphere);
+        landscapeVisible = !!environment?.groundVisible;
         const gpuSky = environment && (atmosphere || milkyWay > 0);
         const depth = currentLimit();
         const growth = pointGrowth(limit, fov, startFov, magnitudeRate, growthStep);
@@ -1675,7 +1675,7 @@ async function start() {
         }
         if (layers.active())
             dirty = true;
-        if (environment && groundOpacity > 0) {
+        if (environment?.groundVisible) {
             pen.globalAlpha = groundOpacity;
             environment.ground(pen);
             pen.globalAlpha = 1;
