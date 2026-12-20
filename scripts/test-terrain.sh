@@ -7,16 +7,31 @@ for image in web/assets/terrain/{yangtze,cabin,sahara,sakura,sakura-8k}.webp; do
     width=4096
     if [[ "$image" == *sakura-8k.webp ]]; then width=8192; fi
     test "$(identify -format '%wx%h' "$image")" = "${width}x1024"
-    convert "$image" -depth 8 rgba:- | WIDTH="$width" node --input-type=module -e '
+    horizon=256
+    if [[ "$image" == *sakura*.webp ]]; then horizon=512; fi
+    convert "$image" -depth 8 rgba:- | HORIZON="$horizon" WIDTH="$width" node --input-type=module -e '
 import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 const width=Number(process.env.WIDTH)
+const horizon=Number(process.env.HORIZON)
 const pixels=readFileSync(0)
 const at=(x,y)=>4*(width*y+x)
 assert.equal(pixels.length,width*1024*4)
 for(let x=0;x<width;x++){
     assert.equal(pixels[at(x,0)+3],0,"sky must be transparent")
-    assert.equal(pixels[at(x,256)+3],255,"ground must cover the horizon")
+    assert.equal(pixels[at(x,horizon)+3],255,"ground must cover the horizon")
+}
+if(horizon===512){
+    // Leave sky above the northwest cherry and check for a rounded crown.
+    const tops=[]
+    for(let x=Math.round(width*301/360);x<width*330/360;x++){
+        let y=0
+        while(y<horizon&&pixels[at(x,y)+3]<128)y++
+        tops.push(y)
+    }
+    const peak=Math.min(...tops)
+    assert.ok(peak>20&&peak<220,"missing or clipped weeping cherry")
+    assert.ok(tops[0]>peak+40&&tops.at(-1)>peak+40,"flat cherry crown")
 }
 let delta=0
 for(let y=0;y<1024;y++){

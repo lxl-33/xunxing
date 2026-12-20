@@ -23,8 +23,8 @@ const fs=require('node:fs')
             for(const name of ['yangtze','sakura']){
                 await draw.changeTerrain(name)
                 for(const alt of [-22,-3,24]){
-                    const render=(seconds,moonAlt=14,elevation=5,fov=64)=>{
-                        const pass=draw({az:180,alt:elevation},fov,w,h,1,true,{
+                    const render=(seconds,moonAlt=14,elevation=5,fov=64,az=180)=>{
+                        const pass=draw({az,alt:elevation},fov,w,h,1,true,{
                             sun:{az:193,alt},moon:{az:174,alt:moonAlt},brightness:1,seconds,
                             atmosphere:true,palette:skyPalette(name==='sakura'?'kitty':'mist')
                         })
@@ -49,6 +49,14 @@ const fs=require('node:fs')
                         }
                     }
                     if(name==='sakura'&&alt===-22){
+                        // Zoom into the western waterfall, excluding the animated lake.
+                        const falls=render(0,14,1,16,271),flow=render(.25,14,1,16,271)
+                        let moving=0
+                        for(let y=260;y<540;y++)for(let x=180;x<360;x++){
+                            const i=(w*y+x)*4+2
+                            if(Math.abs(falls[i]-flow[i])>5)moving++
+                        }
+                        if(moving<500)throw Error('Waterfall is still')
                         const down=render(0,14,-90),later=render(1,14,-90)
                         let ripples=0,petals=0
                         for(let i=0;i<down.length;i+=4){

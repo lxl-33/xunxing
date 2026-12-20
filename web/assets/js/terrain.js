@@ -59,7 +59,8 @@ export async function loadTerrain(name, galaxy) {
             }
             // The upper quarter spans 22.5° of skyline. The rest reaches the nadir.
             vec2 st=vec2(fract(azimuth/tau),.25-altitude*(altitude>0.?4.:3.)/tau);
-            vec4 pixel=texture2D(terrain,st);
+            // The lake is procedural, so the painted bank uses twice the vertical resolution.
+            vec4 pixel=texture2D(terrain,village?vec2(st.x,2.*st.y):st);
             float petals=village?petalMask(st):0.;
             vec3 pink=mix(vec3(1.,.55,.71),vec3(1.,.87,.91),daylight)*exposure;
             if(pixel.a<.002){
@@ -87,7 +88,7 @@ export async function loadTerrain(name, galaxy) {
                 color=mix(color,mist*exposure,air);
             }
             if(village){
-                color=townLight(base,color);
+                color=cascade(st,base,townLight(base,color));
                 float row=st.y*1024.;
                 if(row>315.)color=mix(color,lanternLake(st,compass),smoothstep(315.,319.,row));
                 color=mix(color,pink,petals);
