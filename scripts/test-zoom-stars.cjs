@@ -74,9 +74,9 @@ async function test(){
         await page.evaluate(()=>{
             const ctx=document.querySelector('#overlay').getContext('2d')
             const arc=ctx.arc,clear=ctx.clearRect
-            ctx.clearRect=function(...args){window.count=0;return clear.apply(this,args)}
+            ctx.clearRect=function(...args){window.points=[];return clear.apply(this,args)}
             ctx.arc=function(x,y,r,...args){
-                if(r<5&&x>=0&&x<390&&y>=0&&y<844&&this.globalAlpha>.02)window.count++
+                if(r<5&&x>=0&&x<390&&y>=0&&y<844&&this.globalAlpha>.02)window.points.push([x,y,r,this.globalAlpha])
                 return arc.call(this,x,y,r,...args)
             }
         })
@@ -88,13 +88,23 @@ async function test(){
             await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
             const loads=await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('faint.bin')).length)
             assert.equal(loads,counts.length>=3?1:0)
-            counts.push(await page.evaluate(()=>window.count))
+            counts.push(await page.evaluate(()=>window.points.length))
             await page.screenshot({path:'build/stars-'+fov+'.png'})
         }
         console.log('Star counts for 64°, 32°, 16°, 8°, 64°:',counts)
         assert.equal(counts[0],counts[4])
         assert.ok(counts[1]<1.5*counts[0]&&counts[2]<2.3*counts[0])
         assert.ok(counts[3]>counts[2]&&counts[2]>counts[1]&&counts[1]>counts[0])
+        // Line endpoints may need coordinates even when the star itself is filtered.
+        const points=()=>page.evaluate(()=>window.points)
+        const baseline=await points()
+        assert.ok(baseline.length>0)
+        for(const mode of ['center','all']){
+            await run('sky_layer',{layer:'lines',mode})
+            await run('sky_layer',{layer:'art',mode})
+            await page.waitForTimeout(750)
+            assert.deepEqual(await points(),baseline)
+        }
         assert.deepEqual(errors,[])
     }finally{await close()}
 }

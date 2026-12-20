@@ -31,9 +31,9 @@ export async function loadEngine(canvas, catalog, constellationStars, atmosphere
     const observer = engine.core.observer;
     return {
         planets,
-        limitMagnitude(limit, lines) {
+        limitMagnitude(limit) {
             background.forEach((layer, i) => { layer.visible = (10 + i) / 10 <= limit; });
-            constellation.forEach((layer, i) => { layer.visible = lines || (10 + i) / 10 <= limit; });
+            constellation.forEach((layer, i) => { layer.visible = (10 + i) / 10 <= limit; });
         },
         time(site, ms) { observer.latitude = site.lat * rad; observer.longitude = site.lon * rad; observer.utc = 40587 + ms / 86400000; },
         view(p, roll, fov) { observer.yaw = p.az * rad; observer.pitch = p.alt * rad; observer.roll = roll * rad; engine.core.fov = fov * rad; },

@@ -308,7 +308,8 @@ description = "在图层的显示配色中提供红光夜视，enabled = false �
 [features.constellations]
 # 居中模式只显示屏幕中心所在的一个星座。查看详情时聚焦所选目标所属的星座。
 # 0–1，starEmphasis 控制插画或连线星点的提亮程度，lineOpacity 控制居中连线不透明度，全图连线取其 65%。
-starEmphasis = 0.9
+# 默认不提亮，切换居中星座时保持星点原有明暗。连线端点仍受可见星等限制。
+starEmphasis = 0
 lineOpacity = 0.32
 enabled = true
 fadeMs = 550

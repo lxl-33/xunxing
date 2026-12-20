@@ -209,7 +209,7 @@ async function start() {
     const contrast = clamp(config.magnitude.contrast ?? 1.4, .5, 2);
     config.magnitude.contrast = contrast;
     const options = config.features.constellations;
-    const emphasis = clamp(options?.starEmphasis ?? .9, 0, 1);
+    const emphasis = clamp(options?.starEmphasis ?? 0, 0, 1);
     const lineOpacity = clamp(options?.lineOpacity ?? .32, 0, 1);
     const artGroups = new Map();
     for (const [id, [start, count]] of Object.entries(catalog.groups)) {
@@ -284,7 +284,8 @@ async function start() {
     let focusedStars;
     let tour;
     const highlighted = (s) => tour?.highlights.has(s[0]);
-    const included = (s, threshold) => highlighted(s) || s[3] <= threshold || (lineStars && (focusedStars ?? constellationStars).has(s[0]));
+    const included = (s, threshold) => highlighted(s) || s[3] <= threshold;
+    const lineAnchor = (s) => lineStars && (focusedStars ?? constellationStars).has(s[0]);
     const visible = (s) => included(s, currentLimit());
     // Catalogued stars are fixed in J2000. Cache only those needed at the
     // current magnitude limit and rotate their unit vectors in one basis.
@@ -303,7 +304,7 @@ async function start() {
         // Paint the opaque discs over the star field, with the Moon nearest.
         // Rebuild only at quarter-magnitude boundaries, not every pinch frame.
         plotLimit = bucket(currentLimit());
-        plotted = objects.filter(s => included(s, plotLimit)).sort((a, b) => layer(a[0]) - layer(b[0])).map(star => {
+        plotted = objects.filter(s => included(s, plotLimit) || lineAnchor(s)).sort((a, b) => layer(a[0]) - layer(b[0])).map(star => {
             let item = prepared.get(star);
             if (!item) {
                 item = prepare(star);
@@ -311,7 +312,7 @@ async function start() {
             }
             return item;
         });
-        engine?.limitMagnitude(plotLimit, lineStars);
+        engine?.limitMagnitude(plotLimit);
         dirty = true;
     }
     let motion;
@@ -1464,14 +1465,17 @@ async function start() {
         const projectStar = project.fromAxes([frameAt(0, 0), frameAt(90, 0), frameAt(0, 90)]);
         for (const item of plotted) {
             const s = item.star;
-            if (!included(s, depth))
+            // A filtered star can anchor a line without becoming a visible or tappable point.
+            const showPoint = included(s, depth);
+            if (!showPoint && !lineAnchor(s))
                 continue;
             const p = item.style ? projectStar(item.x, item.y, item.z) : project(directionFor(s));
             const margin = Math.max(50, layer(s[0]) ? 4 * radius(s[0]) : 0);
             if (p.depth <= 0 || p.x < -margin || p.x > w + margin || p.y < -margin || p.y > h + margin)
                 continue;
             points.set(s[0], p);
-            onScreen.push(item);
+            if (showPoint)
+                onScreen.push(item);
         }
         // Draw the trace first so a star's core always covers the join.
         pen.save();
@@ -1540,8 +1544,7 @@ async function start() {
             const light = s[0] === 'Sun' ? .35 + .65 * skyLight : s[0] === 'Moon' ? 1 : visibility;
             pen.globalAlpha = Math.max(light, boost);
             if (baseStyle && !highlighted(s) && s[3] > limit) {
-                const trace = lineStars && (focusedStars ?? constellationStars).has(s[0]) ? lineAlpha : 0;
-                pen.globalAlpha *= Math.max(trace, starFade(s[3], limit, depth));
+                pen.globalAlpha *= starFade(s[3], limit, depth);
             }
             const r = radius(s[0]);
             const style = boost ? starStyle(s[3], contrast, boost) : baseStyle;
