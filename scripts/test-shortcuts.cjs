@@ -127,14 +127,22 @@ async function test(browser){
         return Object.keys(positions).sort((a,b)=>positions[a][axis]-positions[b][axis]||
             positions[a][cross]-positions[b][cross])
     }
+    const checkCentered=async(selector='#home-dock')=>{
+        await page.waitForFunction(selector=>{
+            const dock=document.querySelector(selector).getBoundingClientRect()
+            const area=document.querySelector('.menu-drag-bounds').getBoundingClientRect()
+            return dock.height>0&&Math.abs((dock.top-area.top)-(area.bottom-dock.bottom))<1
+        },selector)
+    }
     const free=await positions()
     await pickLayout('left')
     const left=await positions()
     assert.deepEqual(ordered(left,'y'),ordered(free,'y'))
     assert.equal(new Set(Object.values(left).map(rect=>rect.x)).size,1)
     assert.ok(left.follow.x<40)
-    assert.ok(Math.max(...Object.values(left).map(rect=>rect.y+rect.height))>=790)
+    await checkCentered()
     await page.click('#tools-menu summary')
+    await checkCentered('#slot-top')
     assert.ok((await page.locator('#slot-top').boundingBox()).x>left['tools-menu'].x+44)
     await page.keyboard.press('Escape')
     const first=ordered(left,'y')[0],last=ordered(left,'y').at(-1)
@@ -148,7 +156,7 @@ async function test(browser){
     const right=await positions()
     assert.deepEqual(ordered(right,'y'),ordered(reordered,'y'))
     assert.ok(right.follow.x>300)
-    assert.ok(Math.max(...Object.values(right).map(rect=>rect.y+rect.height))>=790)
+    await checkCentered()
     await page.click('#tools-menu summary')
     const panel=await page.locator('#slot-top').boundingBox()
     assert.ok(panel.x+panel.width<right['tools-menu'].x)
@@ -170,6 +178,7 @@ async function test(browser){
     await pickLayout('left')
     await page.setViewportSize({width:820,height:390})
     await page.waitForFunction(()=>document.querySelector('#follow').getBoundingClientRect().bottom<=390)
+    await checkCentered()
     assert.deepEqual(errors,[])
     console.log('Legacy layout migration, free positions, all placements, sorting, drag, menus, reload and rotation passed')
 }

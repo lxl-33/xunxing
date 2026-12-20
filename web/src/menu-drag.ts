@@ -40,15 +40,17 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],settings:Config['l
                 const inside=mode==='left'?area.right-rect.right:rect.left-area.left
                 const width=Math.min(340,inside-gap-12)
                 if(width>=180){
-                    const top=clamp(rect.top,area.top+12,Math.max(area.top+12,area.bottom-244))
+                    const center=area.top+area.height/2
+                    panel.style.translate='0 -50%'
                     panel.style.width=width+'px'
                     panel.style.left=(mode==='left'?rect.right+gap:rect.left-width-gap)-origin.left+'px'
-                    panel.style.top=top-origin.top+'px'
+                    panel.style.top=center-origin.top+'px'
                     panel.style.bottom='auto'
-                    panel.style.maxHeight=Math.max(0,area.bottom-top-12)+'px'
+                    panel.style.maxHeight=Math.max(0,area.height-24)+'px'
                     return
                 }
             }
+            panel.style.translate=''
             const row=mode==='bottom'||mode==='top'
             const width=Math.min(row?420:340,area.width-24)
             const left=row?area.left+(area.width-width)/2:clamp(rect.left,area.left+12,area.right-width-12)

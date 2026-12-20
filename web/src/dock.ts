@@ -73,7 +73,7 @@ export function homeDock(items:HTMLElement[],layout:Config['layout'],bounds:HTML
         const left=area.left-surface.left
         const top=area.top-surface.top
         const x=left+(vertical?(current==='left'?10:area.width-76):along)
-        const y=top+(vertical?area.height-length-10:current==='top'?10:area.height-76)
+        const y=top+(vertical?along:current==='top'?10:area.height-76)
         Object.assign(dock.style,{
             left:x+'px',top:y+'px',width:(vertical?66:length)+'px',height:(vertical?length:66)+'px'
         })

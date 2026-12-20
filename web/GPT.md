@@ -183,7 +183,7 @@ AI 负责编排和撰写，寻星用本地星表核对目标。要在手机上�
 | 改观测地 | sky_cities 列出离线城市。sky_city 按城市设置，sky_coordinates 按用户给定经纬度设置，sky_gps 请求手机系统定位。无法定位时保留原值。 |
 | 查天气 | sky_weather 的 city 填城市名或 current。不改变观测地。查询现实天气和未来七天中的推荐时段，使用 Open-Meteo，传两位小数经纬度。网络不可用时返回错误。 |
 | 改时间 | sky_time 使用手机本地时间 YYYY-MM-DDTHH:mm，保留当前倍速。sky_speed 接受 −1101 至 2003 的整数，负数后退，正数前进，0 暂停，sky_live 恢复现在和 1 倍速。 |
-| 改外观 | sky_layer 控制星座名称、插画、连线和边界。sky_adjust 调亮度、星等、面板透明度和模糊。sky_accent 设置强调色。sky_layout 的 mode 选择 bottom（底部横排）、top（顶部横排）、left（左下竖排）、right（右下竖排）或 free（自由排版）。sky_dock 控制自由排版和底部横排。sky_move 切到自由布局后用百分比移动主页按钮，拒绝重叠。沿排版方向拖动可以换序。工具菜单的「自动重排」也可切换排版。sky_home 可临时隐藏首页控件，保留 AI 入口，点星空恢复。sky_theme 可切换配置中已登记的主题，sky_adjust 的 artOpacity 调整插画透明度。 |
+| 改外观 | sky_layer 控制星座名称、插画、连线和边界。sky_adjust 调亮度、星等、面板透明度和模糊。sky_accent 设置强调色。sky_layout 的 mode 选择 bottom（底部横排）、top（顶部横排）、left（左侧竖排居中）、right（右侧竖排居中）或 free（自由排版）。sky_dock 控制自由排版和底部横排。sky_move 切到自由布局后用百分比移动主页按钮，拒绝重叠。沿排版方向拖动可以换序。工具菜单的「自动重排」也可切换排版。sky_home 可临时隐藏首页控件，保留 AI 入口，点星空恢复。sky_theme 可切换配置中已登记的主题，sky_adjust 的 artOpacity 调整插画透明度。 |
 | 其他功能 | sky_switch 切换音乐、跟随、方位、星名、大气、地景、银河和彩色星点，后六项为本次会话开关。sky_terrain 更换地景，sky_details 打开百科，sky_panel 打开指定面板。 |
 
 sky_state 的 display 可查询当前外观。恢复默认面板样式可要求「强调色改回 #e4c592，面板不透明度 0.68，模糊 12」。启用记忆偏好时，观测地、外观、图层与按钮位置等会随应用配置保存。模型只调用登记的动作，无法执行任意脚本、改系统权限或获取密钥。

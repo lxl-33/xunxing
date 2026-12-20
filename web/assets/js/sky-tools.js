@@ -29,7 +29,7 @@ export const skyTools = [
     tool('sky_adjust', '调整天空亮度 brightness 0–100、最暗可见星等 magnitude 1–6、插画不透明度 artOpacity 0–1、面板不透明度 opacity 0–1 或模糊 blur 0–24 像素。', { setting: choice('brightness', 'magnitude', 'artOpacity', 'opacity', 'blur'), value: { type: 'number' } }),
     tool('sky_accent', '改变界面强调色，传 #RRGGBB 六位颜色。默认 #e4c592。', { color: { type: 'string' } }),
     tool('sky_dock', '开启时从自由排版切换到底部横排，关闭时切换到自由排版。', { on: { type: 'boolean' } }),
-    tool('sky_layout', '设置首页按钮排版。bottom 底部横排，top 顶部横排，left 左下竖排，right 右下竖排，free 恢复各按钮的自由位置。', { mode: choice('bottom', 'top', 'left', 'right', 'free') }),
+    tool('sky_layout', '设置首页按钮排版。bottom 底部横排，top 顶部横排，left 左侧竖排居中，right 右侧竖排居中，free 恢复各按钮的自由位置。', { mode: choice('bottom', 'top', 'left', 'right', 'free') }),
     tool('sky_move', '切换到自由布局并移动首页按钮。x、y 是从左、上起的百分比，不能相互遮挡。', { icon: choice('speed', 'follow', 'tools', 'graphics'), x: { type: 'number', minimum: 0, maximum: 100 }, y: { type: 'number', minimum: 0, maximum: 100 } }),
     tool('sky_switch', '切换音乐、举机跟随、方位标记、恒星名称、大气、地景、银河和彩色星点。', { feature: choice('music', 'follow', 'directions', 'starNames', 'atmosphere', 'ground', 'milkyWay', 'colorStars'), on: { type: 'boolean' } }),
     tool('sky_terrain', '更换地景为长江暮色、草原木屋、撒哈拉沙漠或樱花小镇。', { terrain: choice('yangtze', 'cabin', 'sahara', 'sakura') }),
