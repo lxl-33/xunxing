@@ -147,7 +147,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
         const files=next==='sahara'?['dunes.webp','sand-color.jpg','sand-normal.jpg','sand-range.webp']:next==='yangtze'?['riverbed.webp']:[]
         const [image,...maps]=await Promise.all(next?[next+'.webp',...files].map(async file=>{
             const source=new Image()
-            if(hd&&(next==='sakura'||next==='yangtze')&&file===next+'.webp'&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192){
+            if(hd&&next!=='cabin'&&file===next+'.webp'&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192){
                 source.src='terrain/'+next+'-8k.webp'
                 try{
                     await source.decode()

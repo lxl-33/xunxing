@@ -4,7 +4,7 @@
 
 - [Ground090](https://ambientcg.com/a/Ground090) 的 Color 与 NormalGL 用于近景砂砾色差及凹凸细节，对应 sand-color.jpg 和 sand-normal.jpg。
 
-地形坡度、距离、高度及云层数据由 scripts/render-sahara.cjs 生成。
+沙丘坡度、曲率、地形高度与观测距离由 `scripts/render-sahara.cjs` 生成。8K 几何贴图按有效地面覆盖率下采样为 4K，保留沙脊轮廓。
 
 # 樱花小镇
 

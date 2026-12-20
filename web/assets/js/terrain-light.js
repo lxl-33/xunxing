@@ -33,8 +33,8 @@ void illumination(float az){
     }
 }
 
-// World coordinates are east, north, up in metres. The same moving
-// density field is sampled along view rays and projected onto the dunes.
+// World coordinates are east, north, up in metres. Each scene binds its
+// own height field, meadow or shingle to the relief sampler.
 uniform sampler2D relief, sandColor, sandNormal, sandRange;
 uniform vec2 moon;
 vec3 source(vec2 angles){
@@ -44,64 +44,98 @@ vec3 source(vec2 angles){
 float terrainShadow(vec2 pos,vec3 light){
     if(light.z>.76||light.z<.001||length(pos)>155.)return 1.;
     vec2 uv=.5+pos/512.;
-    // Adjacent rays can hit different dunes. Do not average the relief
-    // across their depth discontinuity when testing a shadow ray.
-    float origin=texture2D(relief,uv,-12.).r;
-    float visible=1.,dist=1.4;
-    for(int i=0;i<8;i++){
-        float hill=texture2D(relief,uv+light.xy*dist/512.,-12.).r;
-        float clearance=light.z+((origin-hill)*42.5+.14)/dist;
-        visible=min(visible,smoothstep(-.04,.055,clearance));
-        dist*=1.76;
+    // Read the elevation at full resolution even at a depth discontinuity.
+    vec2 metres=vec2(256.,1.)*(255./1024.);
+    float origin=dot(texture2D(relief,uv,-12.).rb,metres);
+    float visible=1.,dist=1.25;
+    for(int i=0;i<10;i++){
+        float hill=dot(texture2D(relief,uv+light.xy*dist/512.,-12.).rb,metres);
+        float clearance=light.z+(origin-hill+.057)/dist;
+        visible=min(visible,smoothstep(-.038,.057,clearance));
+        dist*=1.59;
     }
-    return mix(visible,1.,smoothstep(112.,155.,length(pos)));
+    return mix(visible,1.,smoothstep(110.,155.,length(pos)));
 }
 vec3 duneColor(vec3 data,vec2 compass,vec2 st){
+    // At high magnification, filter across the projected edges of the
+    // cylindrical depth map. Do not mix sky into the silhouette.
+    if(focal>940.){
+        vec2 stepUV=vec2(.72/8192.,.72/2048.)*smoothstep(940.,2000.,focal);
+        vec4 taps=texture2D(terrain,st+stepUV)+texture2D(terrain,st-stepUV)
+            +texture2D(terrain,st+vec2(stepUV.x,-stepUV.y))
+            +texture2D(terrain,st+vec2(-stepUV.x,stepUV.y));
+        if(taps.a>3.99)data=(taps.rgb+3.*data)/7.;
+    }
     vec2 slope=(data.rg*255.-128.)*.01;
     float distanceM=exp2(data.b*255./26.)-1.;
-    float range=dot(texture2D(sandRange,st).rg,vec2(256.,1.))*255./1024.;
+    vec3 detail=texture2D(sandRange,st).rgb;
+    float code=dot(detail.rg,vec2(256.,1.))/257.;
+    float range=32.*code/max(.001,1.-code);
     float discontinuity=smoothstep(.04,.13,abs(range-distanceM)/(distanceM+1.));
-    distanceM=mix(range,distanceM,max(discontinuity,smoothstep(42.,59.,distanceM)));
+    distanceM=mix(range,distanceM,discontinuity);
     vec2 pos=compass*distanceM;
+    float crest=smoothstep(.55,.86,detail.b);
+    float hollow=1.-smoothstep(.22,.49,detail.b);
     vec3 solar=source(sun),lunar=source(moon);
     float phase=.5-.5*dot(solar,lunar);
     float moonlight=atmosphere?phase*smoothstep(0.,.25,lunar.z):0.;
     vec3 light=daylight>.01?solar:lunar;
     float shadow=daylight>.01||moonlight>.001?terrainShadow(pos,light):1.;
 
-    // Map the photographed sand in world metres. Cross-fade two rotated
-    // samples to break up repetition and keep both maps in register.
-    float closeUp=1.-smoothstep(5.,36.,distanceM);
-    vec2 uv=pos*vec2(.246,.492);
+    shadow=mix(shadow,1.,discontinuity);
+
+    // Two orientations of the same sand keep grains and normals registered.
+    vec2 uv=pos*vec2(.31,.62);
     mat2 turn=mat2(.6,.8,-.8,.6);
-    vec2 other=turn*pos*vec2(.153,.306);
+    vec2 other=turn*pos*vec2(.187,.374);
     float patch=smoothstep(.25,.73,noiseAt(pos*.38));
     vec3 sand=mix(texture2D(sandColor,uv).rgb,texture2D(sandColor,other).rgb,patch);
     vec2 micro=texture2D(sandNormal,uv).rg*2.-1.;
     vec2 fine=texture2D(sandNormal,other).rg*2.-1.;
     vec2 bump=mix(micro*vec2(1.,-1.),(fine*vec2(1.,-1.))*turn,patch);
     float albedo=dot(sand,vec3(.30,.54,.16));
-    vec3 normal=normalize(vec3(slope+.45*closeUp*bump,1.));
-    float direct=max(0.,dot(normal,solar));
-    float bounce=clamp(.5+.70*dot(slope,vec2(-.78,-.62)),0.,1.);
-    float skyView=clamp(.65+.32*normal.z-.17*length(slope),0.,1.);
-    vec3 night=vec3(.038,.053,.099)+vec3(.19,.136,.093)*bounce;
-    night+=vec3(.30,.32,.37)*moonlight*max(0.,dot(normal,lunar))*shadow;
-    // Combine diffuse sky fill and sand bounce with direct light in linear space.
-    vec3 fill=mix(vec3(.039,.026,.036),vec3(.15,.079,.046),bounce)*skyView;
-    vec3 beam=mix(vec3(1.34,.48,.112),vec3(.97,.59,.285),smoothstep(.0,.78,solar.z));
+    float closeUp=1.-smoothstep(4.,29.,distanceM);
+    // Wind ripples in metres. Fade before grazing rays lose the individual
+    // crests, and keep detail for longer when looking through a narrow field.
+    float pitchPixels=.235*focal*3.22/(10.4+distanceM*distanceM);
+    float ripples=smoothstep(2.7,7.1,pitchPixels)*(1.-smoothstep(.44,.76,length(slope)));
+    vec2 wind=vec2(.49,.872);
+    float bend=noiseAt(pos*1.07)-.5;
+    float wave=dot(pos,wind)*26.7+6.8*bend+1.7*noiseAt(pos*3.1)+2.2*patch;
+    ripples*=.64+.36*sin(dot(pos,vec2(.55,1.9))+2.8*bend);
+    float furrow=sin(wave)+.38*sin(2.*wave+.68);
+    vec3 normal=normalize(vec3(slope+.31*closeUp*bump+.123*ripples*furrow*wind,1.));
+    float bounce=clamp(.5+.84*dot(slope,vec2(-.78,-.62)),0.,1.);
+    float skyView=clamp(.64+.36*normal.z-.18*length(slope)-.18*hollow,0.,1.);
+    float facingSun=dot(normal,solar);
+    float wrap=clamp(.40+.74*facingSun,0.,1.);
+    // Cool skylight reaches the shadowed faces while sand on the opposite
+    // slope returns a diffuse amber bounce. The facing slope takes the sun.
+    vec3 night=mix(vec3(.026,.056,.154),vec3(.465,.28,.236),bounce)*skyView;
+    night+=vec3(.30,.37,.54)*moonlight*max(0.,dot(normal,lunar))*shadow;
+    vec3 fill=mix(vec3(.046,.032,.059),vec3(.184,.064,.032),wrap)*skyView;
+    vec3 beam=mix(vec3(1.58,.414,.079),vec3(1.09,.59,.22),smoothstep(.05,.86,solar.z));
     float grazing=pow(clamp(1.+dot(normal.xy,compass),0.,1.),3.);
-    vec3 sunlit=beam*direct*shadow*smoothstep(-.04,.08,solar.z);
-    vec3 day=sqrt(fill+sunlit*(1.+.16*grazing));
+    vec3 sunlit=beam*max(0.,facingSun)*shadow*smoothstep(-.025,.072,solar.z);
+    vec3 day=sqrt(fill+sunlit*(1.+.14*grazing));
     vec3 color=mix(night,day,daylight);
-    color+=vec3(.49,.216,.098)*twilight*max(0.,dot(normal,vec3(solar.xy,.28)));
-    color*=1.+closeUp*clamp((albedo-.69)*.92,-.37,.26);
-    // A little drifting dust only at exposed crests. Keep the foreground still.
-    float crest=smoothstep(.38,.74,length(slope))*smoothstep(10.,30.,distanceM);
-    float dust=noiseAt(compass*27.+slope*2.-vec2(.13,.04)*seconds);
-    color+=vec3(.072,.045,.021)*crest*smoothstep(.44,.85,dust);
-    float haze=1.-exp(-distanceM*.0055);
-    if(atmosphere)color=mix(color,horizon+sunset*.21,haze*.76);
+    color+=vec3(.66,.284,.109)*twilight*max(0.,dot(normal,vec3(solar.xy,.26)));
+    color*=1.+closeUp*clamp((albedo-.69)*.85,-.3,.24)+.048*ripples*cos(wave);
+    // Cross-bedded sand bands follow the slope into the middle distance.
+    vec2 strata=vec2(dot(pos,vec2(.39,.92)),dot(pos,vec2(-.92,.39)));
+    float streak=noiseAt(strata*vec2(.41,2.7)+.51*patch)-.5;
+    color*=1.+streak*.095*smoothstep(2.,8.,distanceM)*(1.-smoothstep(22.,52.,distanceM));
+    float grit=noiseAt(other*vec2(873.,441.));
+    float grain=(grit-.5)*.087+smoothstep(.86,.99,grit)*.085;
+    color+=grain*daylight*shadow*smoothstep(18.,58.,pitchPixels);
+    // Crests catch a thin rim of light and a little leeward spindrift.
+    float rim=crest*(.41+.59*grazing);
+    color+=mix(vec3(.12,.114,.156),vec3(.29,.19,.085),daylight)*rim;
+    float dust=noiseAt(compass*34.+slope*1.7-vec2(.23,.037)*seconds);
+    float drift=crest*smoothstep(8.,25.,distanceM)*smoothstep(.38,.83,dust);
+    color+=vec3(.065,.042,.025)*drift;
+    float haze=1.-exp(-distanceM*.0044);
+    if(atmosphere)color=mix(color,horizon+sunset*.24,haze*.82);
     return color*exposure;
 }
 
