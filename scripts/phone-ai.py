@@ -77,11 +77,16 @@ def pair_remote(tunnel):
         sys.exit('请检查 features.aiChat.remoteHost，只支持 ' + '、'.join(gateways) + '。')
     site = gateways[host]
     serial = subprocess.check_output([adb, 'get-serialno'], text=True, timeout=8).strip()
+    device = [adb, '-s', serial]
+    if host == 'xunxing.space' and not tunnel:
+        # Restore the built-in Android signing path after a local debug override.
+        install_token(device, '')
+        print('已切回寻星 HTTPS 服务。手机会自动签名，无需配对。')
+        return
     token = subprocess.check_output(['ssh', '-o', 'BatchMode=yes', site.ssh_host,
                                      site.read_token], text=True, timeout=15).strip()
     if len(token) != 64 or any(c not in '0123456789abcdef' for c in token):
         sys.exit('远程访问令牌格式有误。')
-    device = [adb, '-s', serial]
     if tunnel:
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         ssh = tunnel_args(serial, site)

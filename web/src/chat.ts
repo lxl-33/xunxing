@@ -5,7 +5,7 @@ import type {language} from './i18n.js'
 import type {skyController} from './sky-tools.js'
 
 declare global {interface Window {fieldSkyTool?:ReturnType<typeof skyController>}}
-type Reply={id:number,status:number,step?:{text?:string,name:string,args:Record<string,unknown>,cursor:string}}
+type Reply={id:number,status:number,error?:string,retryAfter?:number,step?:{text?:string,name:string,args:Record<string,unknown>,cursor:string}}
 let sequence=0
 function request(body:unknown){
     return new Promise<Reply>(resolve=>{
@@ -33,6 +33,17 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
     const input=document.querySelector<HTMLInputElement>('#chat-input')!
     const button=form.querySelector('button')!
     const log=document.getElementById('chat-log')!
+    const notice=document.createElement('small')
+    notice.id='chat-privacy'
+    notice.textContent=msg.chatPrivacy
+    notice.style.lineHeight='1.3'
+    form.before(notice)
+    function showNotice(visible:boolean){
+        notice.hidden=!visible
+        if(visible)input.setAttribute('aria-describedby',notice.id)
+        else input.removeAttribute('aria-describedby')
+    }
+    showNotice(true)
     const openings={chat:msg.chatHint,fox:msg.foxHint,cat:msg.catHint,dongpo:msg.dongpoHint}
     let key:keyof typeof openings='chat'
     let questions=[msg.chatBright,msg.chatBelt,msg.chatMoonrise,msg.chatStory,msg.chatTwinkle,msg.chatSaturn]
@@ -55,6 +66,15 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         if(validList(list?.dongpoQuestions))dongpoQuestions=list.dongpoQuestions
         suggest()
     }).catch(()=>{}) // Keep built-in prompts when the optional file is unavailable.
+    function limited(error?:string,seconds?:number){
+        if(error==='daily_limit')return msg.chatDaily
+        const reason=error==='rate_limit'?msg.chatRate:error==='service_limit'?msg.chatLimit:msg.chatBusy
+        if(!seconds||!Number.isSafeInteger(seconds)||seconds<0)return reason+msg.chatLater
+        const unit=seconds<60?'second':seconds<3600?'minute':'hour'
+        const count=Math.ceil(seconds/(unit==='second'?1:unit==='minute'?60:3600))
+        const time=new Intl.RelativeTimeFormat(document.documentElement.lang).format(count,unit)
+        return reason+msg.chatRetry.replace('{time}',time)
+    }
     async function ask(prompt:string){
         const turn=history.begin(prompt)
         const route=tourCommand(prompt,savedTour)
@@ -68,8 +88,11 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         }
         let body:unknown=key==='chat'?turn.body:{...turn.body,persona:key}
         for(let i=0;i<=10;i++){
-            const {status,step}=await request(body)
-            if(status===0||status===401)return msg.chatOffline
+            const {status,step,error,retryAfter}=await request(body)
+            if(status===0)return msg.chatOffline
+            if(error==='clock_skew')return msg.chatClock
+            if(status===401||status===403)return msg.chatAuth
+            if(status===429||error==='busy'||error==='service_limit')return limited(error,retryAfter)
             if(status===503)return msg.chatSetup
             if(status!==200||!step)return msg.chatFailed
             if(typeof step.text==='string'){
@@ -101,6 +124,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         log.classList.remove('show-target')
         log.style.height=''
         reset.hidden=true
+        showNotice(true)
         input.value=''
         index=0
         suggest()
@@ -111,6 +135,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         const prompt=input.value.trim()||(sendSuggestion?input.placeholder:'')
         if(!prompt||button.disabled)return
         reset.disabled=button.disabled=true
+        showNotice(false)
         input.value=''
         index++
         suggest()

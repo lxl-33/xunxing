@@ -77,7 +77,7 @@ export async function loadConfig():Promise<Config>{
     }
     if(!c.guide?.aiChat&&!c.features.aiChat){
         c.features.aiChat={enabled:true}
-        ;(c.guide??={}).aiChat='features.aiChat + skyTools: Android debug, ./dev ai'
+        ;(c.guide??={}).aiChat='features.aiChat + skyTools: Android HTTPS'
         if(!c.layout.top.includes('aiChat'))c.layout.top.splice(c.layout.top.indexOf('search')+1,0,'aiChat')
     }
     // Android retains its TOML on upgrade. Migrate the old default only once.
@@ -146,7 +146,7 @@ export async function loadConfig():Promise<Config>{
             top.splice(top.indexOf('search')+1,0,'aiChat')
         delete icons.aiChat
         const guide=c.guide??={}
-        guide.aiChat='工具菜单中的 aiChat 打开星图 AI，也可双击星图打开。需要 features.aiChat、features.skyTools 和调试版。features.aiChat.historyTurns 设置保留的对话轮数。'
+        guide.aiChat='工具菜单中的 aiChat 打开星图 AI，也可双击星图打开。Android 需启用 features.aiChat 和 features.skyTools，无需配对。features.aiChat.historyTurns 设置保留的对话轮数。'
         if(typeof guide.icons==='string')
             guide.icons=guide.icons.replace('、speed、aiChat','、speed').replace('、时间和北落师门','和时间')
     }

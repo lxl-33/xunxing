@@ -135,11 +135,11 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(readerBack)
             }
         }
-        @JavascriptInterface fun supportsChat(): Boolean = chatDebug
+        @JavascriptInterface fun supportsChat(): Boolean = true
         @JavascriptInterface fun chatStep(id: Int, body: String) {
-            if (!chatDebug || body.length > 32768) return
+            if (body.length > 32768) return
             chatWorker.execute {
-                val reply = try { localChatStep(filesDir, body) }
+                val reply = try { localChatStep(applicationContext, body, chatDebug) }
                     catch (_: Exception) { JSONObject().put("status", 0) }
                 runOnUiThread {
                     if (!isDestroyed && !isFinishing) emit("skyChatReply", reply.put("id", id))

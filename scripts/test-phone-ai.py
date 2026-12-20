@@ -36,13 +36,11 @@ class PairingTest(unittest.TestCase):
         self.assertEqual(self.run.call_args.args[0][:4], ['adb', '-s', 'phone', 'shell'])
         self.assertEqual(self.run.call_args.kwargs['input'], (prefix + self.token).encode())
 
-    def test_https(self):
+    def test_https_restores_default_without_fetching_a_secret(self):
         self.pair('xunxing.space')
-        self.assertEqual(self.output.call_args.args[0][-2:], ['xunxing', 'cat /etc/fieldsky/client.token'])
-        self.https.assert_called_once_with('xunxing.space', timeout=15)
-        self.https.return_value.request.assert_called_once_with('POST', '/v1/sky', '{}', {
-            'Authorization': 'Bearer ' + self.token, 'Content-Type': 'application/json'})
-        self.check_token('xunxing:')
+        self.output.assert_called_once_with(['adb', 'get-serialno'], text=True, timeout=8)
+        self.https.assert_not_called()
+        self.assertEqual(self.run.call_args.kwargs['input'], b'')
 
     def test_legacy_https(self):
         self.pair('i-love-ai-api.top')
@@ -72,7 +70,7 @@ class PairingTest(unittest.TestCase):
     def test_failed_probe_preserves_pairing(self):
         self.https.return_value.getresponse.return_value.status = 401
         with self.assertRaises(SystemExit):
-            self.pair('xunxing.space')
+            self.pair('i-love-ai-api.top')
         self.run.assert_not_called()
 
 

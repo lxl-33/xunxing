@@ -12,7 +12,7 @@ async function test(){
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
             .replace(/^style = "prince"$/m, 'style = "mist"')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-        for(const mode of ['legacy','english','custom','disabled','release']){
+        for(const mode of ['legacy','english','custom','disabled','unsupported']){
             const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english'})
             page.setDefaultTimeout(10000)
             const errors=[]
@@ -27,10 +27,14 @@ async function test(){
                 window.calls=[]
                 window.FieldSky={
                     configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return mode==='english'?'en-US':'zh-CN'},
-                    supportsChat(){return mode!=='release'},
+                    supportsChat(){return mode!=='unsupported'},
                     async chatStep(id,json){
                         const body=JSON.parse(json)
                         window.calls.push(body)
+                        if(window.failure){
+                            queueMicrotask(()=>window.dispatchEvent(new CustomEvent('skyChatReply',{detail:{id,...window.failure}})))
+                            return
+                        }
                         const markdown='## 冬夜的天狼星\n\n**天狼星** 位于大犬座，是夜空中最亮的恒星。\n\n- 视星等约 **−1.46**\n- 距离约 *8.6 光年*\n\n> 顺着猎户座腰带的三星向东南延伸。'
                         const response=window.echoPrompt?{status:200,step:{text:body.prompt}}:body.prompt==='怎么找到天狼星？'?{status:200,step:{text:markdown}}:
                             body.prompt==='long'?{status:200,step:{text:markdown+'\n\n'+('1. 观测位置 `HIP 32349`\n').repeat(30)+'\n|名称|星等|\n|---|---|\n|天狼星|−1.46|\n\n![图](https://invalid.example/test)<img src=x>'}}:
@@ -71,6 +75,8 @@ async function test(){
                 assert.equal(await ai.isVisible(),false)
                 assert.equal(await page.locator('#ai-chat.shortcut').count(),0)
                 const state=()=>page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state)
+                // Sky gestures preserve the current playback speed. Start this check paused.
+                await page.evaluate(()=>window.fieldSkyTool('sky_speed',{rate:0}))
                 await page.mouse.click(160,80)
                 const paused=await state()
                 assert.equal(paused.rate,0)
@@ -93,6 +99,9 @@ async function test(){
                 assert.ok(aboveKeyboard.y+aboveKeyboard.height<=420-12)
                 await page.setViewportSize({width:320,height:420})
                 assert.equal((await editor.boundingBox()).y,dialog.y)
+                const notice=await page.locator('#chat-privacy').boundingBox()
+                assert.ok(notice.y>=dialog.y&&notice.y+notice.height<=(await input.boundingBox()).y)
+                assert.match(await page.textContent('#chat-privacy'),/DeepSeek/)
                 await page.setViewportSize({width:320,height:740})
                 await page.evaluate(()=>window.dispatchEvent(new CustomEvent('keyboardTop',{detail:0})))
                 assert.equal((await editor.boundingBox()).y,dialog.y)
@@ -144,12 +153,14 @@ async function test(){
                 if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/dongpo-dock.png'})
                 await openAI()
                 assert.equal(await page.locator('#chat-intro').isVisible(),true)
-                for(const [query,result] of [['offline','USB'],['setup','模型和密钥'],['天狼星','<b>HIP 32349</b>']]){
+                assert.ok(await page.isVisible('#chat-privacy'))
+                for(const [query,result] of [['offline','检查网络'],['setup','模型和密钥'],['天狼星','<b>HIP 32349</b>']]){
                     await page.fill('#chat-input',query)
                     await page.press('#chat-input','Enter')
                     await page.waitForFunction(text=>document.querySelector('#chat-log article:last-child .answer')?.textContent.includes(text),result)
                 }
                 assert.equal(await page.locator('#chat-log b').count(),0)
+                assert.equal(await page.isVisible('#chat-privacy'),false)
                 assert.equal(await page.locator('#chat-intro').isVisible(),false)
                 assert.equal(await page.evaluate(()=>window.calls.length),5)
                 const submit=async text=>{
@@ -201,6 +212,7 @@ async function test(){
                 assert.ok(heading.y>=log.y&&heading.y<log.y+log.height)
                 await page.click('#chat-reset')
                 assert.equal(await page.locator('#chat-log article').count(),0)
+                assert.ok(await page.isVisible('#chat-privacy'))
                 assert.equal(await page.locator('#chat-intro').isVisible(),true)
                 assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),opening)
                 await submit('怎么找到天狼星？')
@@ -263,6 +275,25 @@ async function test(){
                     await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
                     assert.equal(await page.evaluate(()=>window.calls.at(-1).persona),persona)
                     if(style==='kitty')assert.ok(await page.evaluate(()=>window.calls.at(-1).history.length))
+                }
+                for(const [failure,zh,en] of [
+                    [{status:429,error:'daily_limit',retryAfter:903},/北京时间次日零点/,/midnight Beijing time/],
+                    [{status:429,error:'rate_limit',retryAfter:17},/频繁.*17秒/,/Too many requests.*17 seconds/],
+                    [{status:429,error:'service_limit',retryAfter:61},/使用上限.*2分钟/,/usage limit.*2 minutes/],
+                    [{status:429,error:'busy'},/正忙.*稍后/,/busy.*later/],
+                    [{status:401,error:'clock_skew'},/自动设置日期和时间/,/automatic date and time/],
+                    [{status:401,error:'unauthorized'},/设备验证失败/,/verify this device/],
+                    [{status:0},/检查网络/,/internet connection/]
+                ]){
+                    await page.evaluate(failure=>{
+                        window.failure=failure
+                        document.querySelector('#chat-input').value='test'
+                        document.querySelector('#chat-form').requestSubmit()
+                    },failure)
+                    await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
+                    const answer=await page.locator('#chat-log article:last-child .answer').textContent()
+                    assert.match(answer,english?en:zh)
+                    assert.doesNotMatch(answer,/USB|电脑|computer/)
                 }
             }
             assert.deepEqual(errors,[])
