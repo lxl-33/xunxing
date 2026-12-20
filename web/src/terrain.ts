@@ -92,7 +92,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
             if(village){
                 color=townLight(base,color);
                 float row=st.y*1024.;
-                if(row>315.)color=mix(color,lanternLake(st,compass,base),smoothstep(315.,319.,row));
+                if(row>315.)color=mix(color,lanternLake(st,compass),smoothstep(315.,319.,row));
                 color=mix(color,pink,petals);
                 pixel.a+=petals*(1.-pixel.a);
             }else if(river){
@@ -143,9 +143,16 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
     // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next:Terrain|null){
-        const files=next==='sahara'?['dunes.webp','sand-color.jpg','sand-normal.jpg','sand-range.webp']:(next==='yangtze'||next==='sakura')?['dunes.webp']:[]
+        const files=next==='sahara'?['dunes.webp','sand-color.jpg','sand-normal.jpg','sand-range.webp']:next==='yangtze'?['dunes.webp']:[]
         const [image,...maps]=await Promise.all(next?[next+'.webp',...files].map(async file=>{
             const source=new Image()
+            if(file==='sakura.webp'&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192){
+                source.src='terrain/sakura-8k.webp'
+                try{
+                    await source.decode()
+                    return source
+                }catch{ /* Fall back to the standard panorama. */ }
+            }
             source.src='terrain/'+file
             await source.decode()
             return source

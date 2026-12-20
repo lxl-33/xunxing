@@ -23,8 +23,8 @@ const fs=require('node:fs')
             for(const name of ['yangtze','sakura']){
                 await draw.changeTerrain(name)
                 for(const alt of [-22,-3,24]){
-                    const render=(seconds,moonAlt=14)=>{
-                        const pass=draw({az:180,alt:5},64,w,h,1,true,{
+                    const render=(seconds,moonAlt=14,elevation=5,fov=64)=>{
+                        const pass=draw({az:180,alt:elevation},fov,w,h,1,true,{
                             sun:{az:193,alt},moon:{az:174,alt:moonAlt},brightness:1,seconds,
                             atmosphere:true,palette:skyPalette(name==='sakura'?'kitty':'mist')
                         })
@@ -48,14 +48,30 @@ const fs=require('node:fs')
                             if(start[i+2]-dark[i+2]>4)moon++
                         }
                     }
+                    if(name==='sakura'&&alt===-22){
+                        const down=render(0,14,-90),later=render(1,14,-90)
+                        let ripples=0,petals=0
+                        for(let i=0;i<down.length;i+=4){
+                            if(down[i+3]!==255)throw Error('Hole below the observer')
+                            if(Math.abs(down[i+2]-later[i+2])>4)ripples++
+                            if(down[i]>155&&down[i]-down[i+1]>35)petals++
+                        }
+                        if(ripples<w*h*.1||petals<100)throw Error('Missing close water or petals')
+                        if(preview){
+                            out.push({name:'lake',alt,image:canvas.toDataURL()})
+                            render(1,14,-2,20)
+                            out.push({name:'bridge',alt,image:canvas.toDataURL()})
+                        }
+                    }
                     out.push({name,alt,sky,water,flashes,moon,image})
                 }
             }
             return out
         },!!process.env.WATER_PREVIEW)
         for(const {name,alt,sky,water,flashes,moon,image} of results){
-            console.log({name,alt,sky,water,flashes,moon})
             if(image)fs.writeFileSync(process.env.WATER_PREVIEW+name+alt+'.png',Buffer.from(image.split(',')[1],'base64'))
+            if(name==='lake'||name==='bridge')continue
+            console.log({name,alt,sky,water,flashes,moon})
             assert.ok(sky===0&&water>500&&flashes<500)
             if(name==='yangtze'&&alt===-22)assert.ok(moon>500)
         }

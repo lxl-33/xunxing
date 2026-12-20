@@ -186,7 +186,7 @@ vec3 shipLights(vec2 st){
     float trail=smoothstep(14.,18.,p.y)*exp(-.058*max(0.,p.y-18.)-.015*offset*offset);
     return vec3(1.,.69,.34)*(lamp+.64*trail*smoothstep(.33,.83,chop))*(1.-daylight)*exposure;
 }
-// The town is painted on a 4096 x 1024 cylinder, with the quay at row 315.
+// The town is painted on a cylinder with 1024 rows, with the quay at row 315.
 // Falling petals use integer cell counts so they pass north without popping.
 float blossoms(vec2 st,float count,float speed,float sizePx){
     float row=st.y*1024.;
@@ -205,9 +205,10 @@ float blossoms(vec2 st,float count,float speed,float sizePx){
 }
 float petalMask(vec2 st){
     float row=st.y*1024.;
-    if(row<82.||row>347.)return 0.;
+    if(row<82.||row>720.)return 0.;
     float petals=max(blossoms(st,39.,10.,2.35),blossoms(st,22.,17.,4.3));
-    return petals*smoothstep(82.,148.,row)*(1.-smoothstep(294.,347.,row));
+    float nearPetals=blossoms(st,16.,31.,6.2)*smoothstep(190.,290.,row);
+    return max(petals,nearPetals)*smoothstep(82.,148.,row)*(1.-smoothstep(315.,685.,row));
 }
 float lantern(vec3 base){
     return smoothstep(.16,.35,base.r-base.b)*smoothstep(.46,.76,base.g);
@@ -220,7 +221,41 @@ vec3 townLight(vec3 base,vec3 color){
     color=mix(night*exposure,color,max(daylight,twilight*.76));
     return mix(color,base*vec3(1.12,1.04,.91),lantern(base)*(1.-daylight));
 }
-vec3 lanternLake(vec2 st,vec2 compass,vec3 base){
+// A horizontal plane in metres keeps waves and floating petals continuous
+// across north and at the nadir, where all bearings meet.
+vec3 closeLake(vec2 p,vec3 lake){
+    vec2 drift=vec2(.045,-.027)*seconds;
+    vec2 q=p*vec2(3.,7.)-drift*5.;
+    float swell=noiseAt(q*.52)-.5;
+    float chop=noiseAt(q+vec2(swell,seconds*.61))-.5;
+    float crest=noiseAt(q*2.7+vec2(.6*seconds,chop))-.5;
+    float slope=.65*swell+.48*chop+.19*crest;
+    // Short capillary waves break the broad reflection into glints.
+    vec2 fine=q*vec2(3.2,6.8)+vec2(chop*3.,swell*5.+seconds*1.15);
+    float facet=noiseAt(fine)-.5;
+    float glint=smoothstep(.28,.42,slope+.29*facet);
+    vec3 water=lake+exposure*(vec3(.13,.125,.24)*slope+
+        vec3(.22,.14,.29)*smoothstep(.17,.45,slope)+vec3(.48,.32,.39)*glint+
+        vec3(.041,.035,.067)*facet);
+    vec2 grid=(p-drift)*1.45;
+    vec2 cell=floor(grid);
+    float seed=noiseAt(cell);
+    vec2 center=.24+.52*vec2(fract(17.*seed),fract(37.*seed));
+    vec2 delta=fract(grid)-center;
+    float age=fract(seconds*.31+seed*7.);
+    float ring=length(delta)-age*.23;
+    float ripple=(1.-smoothstep(.002,.013,abs(ring)))*(1.-age);
+    water+=vec3(.27,.19,.28)*ripple*smoothstep(.69,.86,seed)*exposure;
+    float angle=tau*seed+.37*sin(seconds*1.3+seed*30.);
+    vec2 leaf=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*delta;
+    leaf.y+=chop*.022;
+    leaf/=vec2(.052,.029)*(.64+.6*seed);
+    float shape=length(leaf)+.32*smoothstep(.45,.91,leaf.x)*(1.-smoothstep(0.,.32,abs(leaf.y)));
+    float mask=(1.-smoothstep(.78,1.12,shape))*smoothstep(.22,.38,seed);
+    vec3 pink=mix(vec3(.86,.32,.54),vec3(1.,.79,.87),smoothstep(-.6,.8,leaf.x));
+    return mix(water,pink*exposure,mask*(.77+.21*daylight));
+}
+vec3 lanternLake(vec2 st,vec2 compass){
     float d=st.y*1024.-315.;
     float nearWater=smoothstep(0.,162.,d);
     float fade=1.-smoothstep(280.,703.,d);
@@ -245,9 +280,11 @@ vec3 lanternLake(vec2 st,vec2 compass,vec3 base){
     vec3 water=mix(lake,reflection,shore.a*(1.-smoothstep(19.,253.,d))*.71);
     water+=vec3(1.,.58,.28)*lantern(shore.rgb)*(1.-daylight)*(.19+.31*slope)*(1.-smoothstep(52.,226.,d));
     water+=vec3(.27,.17,.30)*fade*(.23*slope+.34*smoothstep(.31,.71,slope))*exposure;
-    // Preserve the pale petals floating on the original lake, not its old reflections.
-    float fleck=smoothstep(.23,.42,base.r-base.g)*smoothstep(.64,.88,base.r);
-    water=mix(water,base*vec3(.88,.68,.86)*exposure,fleck*nearWater*fade);
+    if(d>115.){
+        float depression=(st.y-.25)*tau/3.;
+        vec2 plane=compass*(1.65*cos(depression)/sin(depression));
+        water=mix(water,closeLake(plane,lake),smoothstep(115.,285.,d));
+    }
     return water;
 }
 
