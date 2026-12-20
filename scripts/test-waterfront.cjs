@@ -48,6 +48,25 @@ const fs=require('node:fs')
                             if(start[i+2]-dark[i+2]>4)moon++
                         }
                     }
+                    if(name==='yangtze'&&alt===24){
+                        // A 32° upward drag at 64° FOV moves the river by half
+                        // the screen width. Its bank and sails must not bow.
+                        const level=render(0,14,0),tilted=render(0,14,-32)
+                        let drift=0
+                        for(let y=h/2;y<h/2+55;y++)for(let x=0;x<w;x++){
+                            const i=(w*y+x)*4,j=i-4*w*w/2
+                            if(Math.abs(level[i]-tilted[j])>5)drift++
+                        }
+                        if(drift>w)throw Error('River bank warped during upward drag')
+                        // At the nadir a mirrored gravel tile used to replace the current.
+                        const down=render(0,14,-90),later=render(1,14,-90)
+                        let ripples=0
+                        for(let i=0;i<down.length;i+=4){
+                            if(down[i+3]!==255)throw Error('Missing water below the observer')
+                            if(Math.abs(down[i+2]-later[i+2])>4)ripples++
+                        }
+                        if(ripples<w*h*.18)throw Error('River current missing at nadir')
+                    }
                     if(name==='sakura'&&alt===-22){
                         // Zoom into the western waterfall, excluding the animated lake.
                         const falls=render(0,14,1,16,271),flow=render(.25,14,1,16,271)

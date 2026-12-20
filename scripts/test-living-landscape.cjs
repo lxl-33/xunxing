@@ -37,8 +37,8 @@ async function test(browser,terrain,dynamic,reducedMotion){
         const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
         const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
         // The centre of the horizon projects to y=452.5. Compare the foreground
-        // with a patch of the left cliff or the cabin roof and front wall.
-        const fixed=terrain==='yangtze'?[20,387,80,17]:[195,443,96,32]
+        // with a patch below the overhanging pine or the cabin roof and front wall.
+        const fixed=terrain==='yangtze'?[12,401,54,17]:[195,443,96,32]
         const sample=()=>[ground.getImageData(30,520,360,190).data,ground.getImageData(...fixed).data,
             sky.getImageData(10,180,400,180).data]
         function compare(a,b){

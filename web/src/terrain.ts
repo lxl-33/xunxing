@@ -51,6 +51,18 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
             float up=depth*sin(view.y)+uv.y*cos(view.y);
             float altitude=atan(up,length(vec2(forward,uv.x)));
             float azimuth=view.x+atan(uv.x,forward);
+            if(river&&equidistant&&!skyPass){
+                // A narrow cylindrical band keeps the river level when panning
+                // down. Return to spherical rays before reaching the nadir or
+                // the back of a very wide view. The sky keeps its chart projection.
+                vec2 offset=plane*size*.5/focal;
+                float pitch=view.y+offset.y;
+                float band=(1.-smoothstep(.18,1.19,abs(pitch)))
+                    *(1.-smoothstep(1.05,1.54,abs(view.y)))
+                    *(1.-smoothstep(.8,1.55,abs(offset.x)));
+                altitude=mix(altitude,pitch,band);
+                azimuth=mix(azimuth,view.x+offset.x,band);
+            }
             if(!skyPass&&altitude>.393)discard;
             vec2 compass=vec2(sin(azimuth),cos(azimuth));
             illumination(azimuth);
@@ -63,7 +75,8 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
             // The upper quarter spans 22.5° of skyline. The rest reaches the nadir.
             vec2 st=vec2(fract(azimuth/tau),.25-altitude*(altitude>0.?4.:3.)/tau);
             // Near surfaces are procedural. Only the desert stores a full elevation map.
-            vec4 pixel=texture2D(terrain,desert?st:vec2(st.x,2.*st.y));
+            float row=river?min(527.5/1024.,2.*st.y):2.*st.y;
+            vec4 pixel=texture2D(terrain,desert?st:vec2(st.x,row));
             float petals=village?petalMask(st):0.;
             vec3 pink=mix(vec3(1.,.55,.71),vec3(1.,.87,.91),daylight)*exposure;
             if(pixel.a<.002){
@@ -76,11 +89,18 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
                 gl_FragColor=vec4(duneColor(pixel.rgb,compass,st),pixel.a);
                 return;
             }
+            if(river){
+                float bank=st.y*2048.-528.;
+                vec3 ink=inkWash(pixel.rgb);
+                if(bank>0.)ink=mix(ink,riverSurface(st,compass,altitude),smoothstep(0.,1.5,bank));
+                gl_FragColor=vec4(ink,pixel.a);
+                return;
+            }
             // Far blue ridges share the air colour of the adjacent sky. Keep
             // close grasses, rock, rooflines and windows distinct in silhouette.
             vec3 base=pixel.rgb;
             float blue=smoothstep(.018,.13,base.b-base.r);
-            float air=(river?.12:.065)+blue*.34;
+            float air=.065+blue*.34;
             air*=smoothstep(-.04,.105,altitude);
             vec3 ambient=mix(vec3(.148,.203,.29),vec3(1.02,1.04,1.04),daylight);
             ambient+=twilight*vec3(.18,.14,.185)+sunset*.18;
@@ -96,17 +116,6 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
                 if(row>315.)color=mix(color,lanternLake(st,compass),smoothstep(315.,319.,row));
                 color=mix(color,pink,petals);
                 pixel.a+=petals*(1.-pixel.a);
-            }else if(river){
-                color=gorge(color,base,compass,altitude);
-                float water=waterAt(st);
-                if(water>.001){
-                    // Suppress the baked rose tint outside twilight.
-                    float rose=smoothstep(.0,.145,base.r-base.b);
-                    float luma=dot(color,vec3(.25,.62,.13));
-                    vec3 waterColor=mix(color,luma*vec3(.83,.98,1.1),rose*(1.-twilight));
-                    color=mix(color,riverSurface(waterColor,st,compass,altitude),water);
-                }
-                color+=shipLights(st);
             }else{
                 color=meadow(color,base,compass,altitude,st);
             }
@@ -139,10 +148,10 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
     let panorama:WebGLTexture|null=null
     let materials:WebGLTexture[]=[]
     const samplers=['relief','sandColor','sandNormal','sandRange']
-    // All panoramas share a projection. Keep rendering the current one while
+    // Keep rendering the current panorama while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next:Terrain|null,hd=true):Promise<void>{
-        const files=next==='sahara'?['dunes.webp','sand-color.jpg','sand-normal.jpg','sand-range.webp']:next==='yangtze'?['riverbed.webp']:next==='cabin'?['meadow.webp']:[]
+        const files=next==='sahara'?['dunes.webp','sand-color.jpg','sand-normal.jpg','sand-range.webp']:next==='yangtze'?['current.webp']:next==='cabin'?['meadow.webp']:[]
         const [image,...maps]=await Promise.all(next?[next+'.webp',...files].map(async file=>{
             const source=new Image()
             if(hd&&file===next+'.webp'&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192){

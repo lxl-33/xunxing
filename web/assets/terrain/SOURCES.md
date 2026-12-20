@@ -16,9 +16,12 @@
 
 # 长江暮色
 
-原画和江滩卵石材质由 OpenAI 图像生成工具绘制，位于 artwork/terrain/yangtze。
-场景取意三峡，并非实测地形。运行 `node scripts/render-yangtze.cjs` 生成远岸、渡船和近岸材质，
+四段水墨江岸和小舟原画由 OpenAI 图像生成工具绘制，位于 artwork/terrain/yangtze。
+场景取意苏轼笔下的赤壁。运行 `node scripts/render-yangtze.cjs` 拼接远岸并打包扁舟，
 再用 `node scripts/render-terrain-previews.cjs yangtze` 更新预览。远岸水线位于第 528 行。
+扁舟和远帆的独立透明图层放在第 608 行以下，由 terrain-light.ts 的 riverSurface 处理水面及倒影。
+运行 `node scripts/render-current.cjs` 生成无缝水波材质 current.webp，RG 存两轴斜率，B 存波高。
+江心视点以下是向东流动的连续水面。月亮由星图根据观测地和时刻绘制。
 
 # 草原木屋
 

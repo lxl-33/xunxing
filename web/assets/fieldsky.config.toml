@@ -412,7 +412,7 @@ keepGroundOnPan = true
 blackBelowHorizon = true
 fadeDegrees = 40
 maxTransparency = 0.8
-description = "terrain 可选 yangtze（长江暮色，南望夔门和渡船，北看茶山与帆船，东看秋峡瀑布，西看临江古镇，俯看浅滩卵石）、cabin（草原木屋，南看木屋，北看马群，东望白桦河谷，西看蒙古包与营火，俯看野花小径）、sahara（撒哈拉沙漠，三维沙丘随日月光线明暗变化，俯看风纹与砂砾）或 sakura（樱花小镇，向南看朱桥与五重塔，东望雪山泊舟，北看鸟居，西望汤屋与瀑布，西北有垂樱。俯看湖面可见漂樱与涟漪）。各地景优先加载 8K 全景，设备不支持或加载失败时回退到 4K。全景贴图在 terrain 目录下。已移除的旧地景自动切换为 cabin。keepGroundOnPan 默认开启，俯看时保留地景，定位地平线下的天体时自动淡出。设为 false 可恢复按俯角淡出，fadeDegrees 为完全淡出的俯角（1–90 度）。两种模式下，fadeDegrees 设为 0 都会始终保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
+description = "terrain 可选 yangtze（长江暮色，取意东坡笔下的江月，南望赤壁与远帆，北望群山，东看汀柳，西看村舍。江心俯看东流的水波与月光）、cabin（草原木屋，南看木屋，北看马群，东望白桦河谷，西看蒙古包与营火，俯看野花小径）、sahara（撒哈拉沙漠，三维沙丘随日月光线明暗变化，俯看风纹与砂砾）或 sakura（樱花小镇，向南看朱桥与五重塔，东望雪山泊舟，北看鸟居，西望汤屋与瀑布，西北有垂樱。俯看湖面可见漂樱与涟漪）。各地景优先加载 8K 全景，设备不支持或加载失败时回退到 4K。全景贴图在 terrain 目录下。已移除的旧地景自动切换为 cabin。keepGroundOnPan 默认开启，俯看时保留地景，定位地平线下的天体时自动淡出。设为 false 可恢复按俯角淡出，fadeDegrees 为完全淡出的俯角（1–90 度）。两种模式下，fadeDegrees 设为 0 都会始终保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
 
 [features.directions]
 enabled = true

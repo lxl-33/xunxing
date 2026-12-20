@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="256" viewBox="0 0 512 256">
+  <!-- Two river junks in diminishing perspective. -->
+  <defs>
+    <g id="junk">
+      <path d="M-117 -29 Q-60 -10 100 -20 L122 -26 L93 -2 L-89 0Z" fill="#383833"/>
+      <path d="M-60 -19 L-52 -42 L-15 -42 L-4 -17" fill="#5b574c"/>
+      <path d="M-10 -16 L0 -228 M53 -17 L64 -148" stroke="#373932" stroke-width="5"/>
+      <path d="M-81 -54 Q-52 -130 -50 -192 L1 -218 Q37 -135 35 -49Z" fill="#c8b99e" stroke="#756e5d" stroke-width="3"/>
+      <path d="M41 -44 Q57 -81 55 -129 L76 -139 Q91 -103 104 -45Z" fill="#afa48d" stroke="#5a554c" stroke-width="3"/>
+      <path d="M-79 -56 L37 -49 M-68 -88 L33 -83 M-59 -120 L28 -122 M-53 -153 L18 -162 M-51 -183 L6 -198 M1 -218 L-9 -50 M48 -63 L96 -65 M55 -94 L88 -99 M56 -118 L81 -125" fill="none" stroke="#615c51" stroke-width="3"/>
+    </g>
+  </defs>
+  <use xlink:href="#junk" transform="translate(132 246)"/>
+  <use xlink:href="#junk" transform="translate(427 246) scale(.56)"/>
+</svg>
