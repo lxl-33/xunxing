@@ -8,6 +8,7 @@ async function test(){
     const browser=await chromium.launch({channel:'chrome'})
     try{
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+            .replace(/^style = "prince"$/m, 'style = "mist"')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         for(const mode of ['legacy','english','disabled','release']){
             const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english'})

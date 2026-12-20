@@ -1,0 +1,13 @@
+i-love-ai-api.top {
+    @sky {
+        method POST
+        path /v1/sky
+    }
+    handle @sky {
+        request_body {
+            max_size 32768
+        }
+        reverse_proxy 127.0.0.1:8787
+    }
+    respond 404
+}

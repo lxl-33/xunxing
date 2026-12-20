@@ -10,15 +10,24 @@ import org.json.JSONObject
 internal fun localChatStep(directory: File, body: String): JSONObject {
     val file = File(directory, "sky-token")
     if (!file.exists()) return JSONObject().put("status", 401)
-    val connection = URL("http://127.0.0.1:8787/v1/sky").openConnection(Proxy.NO_PROXY) as HttpURLConnection
+    // Bind the destination to the paired token. Never send it to a URL from WebView.
+    val pairing = file.readText().trim()
+    val remote = pairing.startsWith("remote:")
+    val token = pairing.substringAfter(':')
+    val url = when {
+        remote -> "https://i-love-ai-api.top/v1/sky"
+        pairing.startsWith("tunnel:") -> "http://127.0.0.1:48787/v1/sky"
+        else -> "http://127.0.0.1:8787/v1/sky"
+    }
+    val connection = URL(url).openConnection(Proxy.NO_PROXY) as HttpURLConnection
     try {
         connection.instanceFollowRedirects = false
-        connection.connectTimeout = 4000
+        connection.connectTimeout = if (remote) 12000 else 4000
         connection.readTimeout = 105000
         connection.requestMethod = "POST"
         connection.doOutput = true
         connection.setRequestProperty("Content-Type", "application/json")
-        connection.setRequestProperty("Authorization", "Bearer " + file.readText().trim())
+        connection.setRequestProperty("Authorization", "Bearer " + token)
         connection.outputStream.use { it.write(body.toByteArray()) }
         val result = JSONObject().put("status", connection.responseCode)
         if (connection.responseCode == 200) {

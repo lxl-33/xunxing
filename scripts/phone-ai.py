@@ -39,6 +39,55 @@ def watch(device, marker, fd):
                 return
 
 
+def install_token(device, token):
+    subprocess.run(device + ['shell', '-T', "run-as org.fieldsky.app sh -c 'umask 077; cat > files/sky-token.tmp && mv files/sky-token.tmp files/sky-token'"],
+                   input=token.encode('ascii'), check=True, timeout=8)
+
+
+def tunnel_args(serial):
+    socket = directory / ('sky-' + serial.encode().hex() + '.sock')
+    return ['ssh', '-o', 'BatchMode=yes', '-S', str(socket)]
+
+
+def pair_remote(tunnel):
+    import tomllib
+    host = tomllib.loads(Path('web/assets/fieldsky.config.toml').read_text())['features']['aiChat'].get('remoteHost')
+    if host != 'i-love-ai-api.top':
+        sys.exit('请检查 features.aiChat.remoteHost，只支持 i-love-ai-api.top。')
+    serial = subprocess.check_output([adb, 'get-serialno'], text=True, timeout=8).strip()
+    token = subprocess.check_output(['ssh', '-o', 'BatchMode=yes', host,
+        "sed -n 's/^SKY_TOKEN=//p' fieldsky/gateway.env"], text=True, timeout=15).strip()
+    if len(token) != 64 or any(c not in '0123456789abcdef' for c in token):
+        sys.exit('远程访问令牌格式有误。')
+    device = [adb, '-s', serial]
+    if tunnel:
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        ssh = tunnel_args(serial)
+        if subprocess.run(ssh + ['-O', 'check', host], stderr=subprocess.DEVNULL).returncode:
+            subprocess.run(ssh + ['-fNM', '-o', 'ExitOnForwardFailure=yes', '-o', 'ServerAliveInterval=30',
+                                  '-L', '127.0.0.1:48787:127.0.0.1:8787', host], check=True, timeout=20)
+        gateway = http.client.HTTPConnection('127.0.0.1', 48787, timeout=15)
+    else:
+        gateway = http.client.HTTPSConnection(host, timeout=15)
+    try:
+        gateway.request('POST', '/v1/sky', '{}', {'Authorization': 'Bearer ' + token,
+                                                 'Content-Type': 'application/json'})
+        response = gateway.getresponse()
+        if response.status != 400 or json.loads(response.read(512)).get('error') != 'invalid_body':
+            sys.exit('远程 AI 鉴权失败，保留原配对。')
+    finally:
+        gateway.close()
+    if tunnel:
+        rules = subprocess.check_output(device + ['reverse', '--list'], text=True)
+        if not any(line.split()[-2:] == ['tcp:48787'] * 2 for line in rules.splitlines()):
+            subprocess.run(device + ['reverse', '--no-rebind', 'tcp:48787', 'tcp:48787'], check=True)
+        install_token(device, 'tunnel:' + token)
+        print('已通过 SSH 配对远程 AI，请保持电脑和 USB 连接。')
+        return
+    install_token(device, 'remote:' + token)
+    print('已通过 HTTPS 验证并配对远程 AI，可以断开 USB。')
+
+
 def pair():
     if not config.is_file():
         sys.exit('请先运行 node scripts/sky-local.cjs 并在 http://127.0.0.1:8788/ 保存模型配置。')
@@ -62,8 +111,7 @@ def pair():
     serial = subprocess.check_output([adb, 'get-serialno'], text=True, timeout=8).strip()
     device = [adb, '-s', serial]
     forward(device)
-    subprocess.run(device + ['shell', '-T', "run-as org.fieldsky.app sh -c 'umask 077; cat > files/sky-token.tmp && mv files/sky-token.tmp files/sky-token'"],
-                   input=token.encode('ascii'), check=True, timeout=8)
+    install_token(device, token)
     marker = directory / ('usb-' + serial.encode().hex() + '.lock')
     with marker.open('a') as lock:
         try:
@@ -81,6 +129,8 @@ try:
     if sys.argv[2:3] == ['--watch']:
         serial = sys.argv[3]
         watch([adb, '-s', serial], directory / ('usb-' + serial.encode().hex() + '.lock'), int(sys.argv[4]))
+    elif sys.argv[2:3] in (['remote'], ['tunnel']):
+        pair_remote(sys.argv[2] == 'tunnel')
     elif sys.argv[2:3] == ['stop']:
         serial = subprocess.check_output([adb, 'get-serialno'], text=True, timeout=8).strip()
         marker = directory / ('usb-' + serial.encode().hex() + '.lock')
@@ -93,8 +143,13 @@ try:
         rules = subprocess.check_output(device + ['reverse', '--list'], text=True)
         if any(line.split()[-2:] == [port, port] for line in rules.splitlines()):
             subprocess.run(device + ['reverse', '--remove', port], check=True)
+        ssh = tunnel_args(serial)
+        if Path(ssh[-1]).exists():
+            subprocess.run(ssh + ['-O', 'exit', 'i-love-ai-api.top'], check=True)
+            if any(line.split()[-2:] == ['tcp:48787'] * 2 for line in rules.splitlines()):
+                subprocess.run(device + ['reverse', '--remove', 'tcp:48787'], check=True)
         print('已停止当前设备的 AI 转发。')
     else:
         pair()
-except (OSError, subprocess.SubprocessError):
-    sys.exit('配对失败，请检查 USB 调试授权、调试版安装和 ANDROID_SERIAL。')
+except (OSError, subprocess.SubprocessError, http.client.HTTPException, ValueError):
+    sys.exit('配对失败，请检查设备授权、调试版安装和 ANDROID_SERIAL。远程配对还需 SSH 和 HTTPS 连通。')

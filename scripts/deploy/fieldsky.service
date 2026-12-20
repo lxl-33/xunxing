@@ -1,0 +1,19 @@
+[Unit]
+Description=FieldSky AI gateway
+After=network-online.target
+
+[Service]
+User=lxluuu
+WorkingDirectory=/home/lxluuu/fieldsky
+EnvironmentFile=/home/lxluuu/fieldsky/gateway.env
+ExecStart=/home/lxluuu/fieldsky/node scripts/sky-server.cjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
