@@ -93,6 +93,7 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
                 vec3 night=vec3(.04,.063,.14)+base*vec3(.25,.23,.22);
                 night+=vec3(.19,.12,.045)*smoothstep(.65,1.,base.r);
                 color=mix(night*exposure,color,max(daylight,twilight));
+                color=sandWind(color,base,compass,altitude);
             }else if(river){
                 float water=waterAt(st);
                 if(water>.001){

@@ -393,7 +393,7 @@ description = "点击地景预览切换场景，布局 ID 为 terrain。加载�
 [features.ground]
 enabled = true
 initial = true
-# 风、薄云和水波按真实时间变化。设为 false 或开启系统减少动态效果即可静止。光照始终跟随观测时间。
+# 撒哈拉的流沙与层云、草地的风和江面水波按真实时间变化。设为 false 或开启系统减少动态效果即可静止。光照始终跟随观测时间。
 dynamic = true
 terrain = "yangtze"
 # 向下滑动或举机俯看时保留完整地面，主动定位地平线下的天体时才渐隐。

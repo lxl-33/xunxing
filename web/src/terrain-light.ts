@@ -33,6 +33,30 @@ void illumination(float az){
     }
 }
 
+// Rotate the bearing before sampling so streaks cross north continuously.
+vec2 drift(vec2 bearing,float angle){
+    float c=cos(angle),s=sin(angle);
+    return mat2(c,s,-s,c)*bearing;
+}
+
+// Short, bright streamers on windward sand. Broad gusts reveal finer
+// ripples in succession, leaving the painted dune silhouettes stationary.
+vec3 sandWind(vec3 color,vec3 base,vec2 compass,float h){
+    float depth=max(0.,-h);
+    float sand=smoothstep(.37,.90,base.r)*(1.-smoothstep(.7,1.42,depth));
+    if(sand<.001)return color;
+    vec2 wind=drift(compass,.049*seconds);
+    float gust=noiseAt(wind*6.+vec2(2.,13.)*h);
+    float slope=noiseAt(compass*4.+h*3.);
+    float row=h*85.+3.5*slope+1.3*gust;
+    vec2 flow=drift(compass,.082*seconds)*15.+vec2(row,-row);
+    float veil=noiseAt(flow);
+    float thread=noiseAt(flow*2.7+vec2(.35*seconds,0.));
+    float stream=smoothstep(.32,.82,gust)*(.55*smoothstep(.4,.9,veil)+.45*smoothstep(.64,.94,thread));
+    vec3 light=mix(vec3(.99,.63,.29),vec3(1.,.84,.53),daylight);
+    return color+light*exposure*sand*(.38*stream+.08*(gust-.5));
+}
+
 vec3 skyColor(vec2 compass,float h) {
     float height=max(0.,h);
     float haze=exp(-3.6*height);
@@ -52,6 +76,10 @@ vec3 skyColor(vec2 compass,float h) {
         // Intersect the view ray with a shallow atmospheric shell. Several
         // scales of wind shear move thin cloud banks at different rates.
         vec2 p=compass*cos(h)*2.1/sqrt(.018+sin(h)*sin(h));
+        if(desert){
+            // Stretch the low clouds along the horizon, with faster wisps below.
+            p=drift(compass,.018*seconds)*4.6+vec2(1.,-1.)*height*9.;
+        }
         p.x+=.023*seconds;
         p.y+=.009*seconds;
         mat2 turn=mat2(1.72,1.11,-1.11,1.72);
@@ -63,6 +91,16 @@ vec3 skyColor(vec2 compass,float h) {
         float fog=smoothstep(.46,.74,vapor)*smoothstep(.012,.135,h)*(1.-smoothstep(.48,1.25,h));
         vec3 litCloud=mix(vec3(.14,.17,.234),vec3(.95,.97,.986),daylight)+sunset;
         litCloud=mix(litCloud,sky*.74,smoothstep(.55,.83,vapor)*.72);
+        if(desert){
+            float edge=smoothstep(.43,.56,vapor)*(1.-smoothstep(.56,.68,vapor));
+            vec3 pearl=mix(vec3(.52,.59,.83),vec3(1.,.97,.87),daylight);
+            vec3 rim=mix(vec3(1.,.68,.46),vec3(1.,.91,.72),daylight);
+            litCloud=mix(pearl,sky*.76,smoothstep(.54,.82,vapor))+.46*sunset;
+            litCloud=mix(litCloud,rim,edge*exp(-2.8*height)*.85);
+            fog=smoothstep(.43,.71,vapor)*smoothstep(.012,.10,h)*(1.-smoothstep(.31,.86,h));
+            sky=mix(sky,litCloud,fog*(.39+.30*daylight+.24*twilight));
+            return sky;
+        }
         sky=mix(sky,litCloud,fog*(.16+.37*daylight+.34*twilight));
     }
     return sky;
