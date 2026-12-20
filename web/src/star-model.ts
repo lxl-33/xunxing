@@ -122,11 +122,11 @@ export function starLens(){
         ctx.fillRect(x-r*1.6,y-r*1.6,r*3.2,r*3.2)
         if(r>5){
             const render=surface??=stellarSurface()
-            const resolution=clamp(Math.ceil(maxRadius*devicePixelRatio*2.4/16)*16,224,352)
+            const resolution=clamp(Math.ceil(maxRadius*devicePixelRatio*2.4/16)*16,224,512)
             ctx.globalAlpha*=clamp((r-5)/12,0,1)
             ctx.translate(x,y)
             if(r>22)prominences(ctx,r,rgb,yaw,pitch,star[0])
-            ctx.drawImage(render(star[0],rgb,yaw,pitch,resolution),-r,-r,r*2,r*2)
+            ctx.drawImage(render(star[0],rgb,yaw,pitch,resolution,star[6]),-r,-r,r*2,r*2)
         }
         ctx.restore()
     }

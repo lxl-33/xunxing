@@ -77,8 +77,8 @@ export function stellarSurface() {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     let pixels, last = '';
-    function render(id, rgb, yaw, pitch, resolution) {
-        const key = [id, rgb, yaw, pitch, resolution].join('/');
+    function render(id, rgb, yaw, pitch, resolution, bv) {
+        const key = [id, rgb, yaw, pitch, resolution, bv].join('/');
         if (last === key)
             return canvas;
         const map = material ?? prepare(Infinity);
@@ -100,6 +100,13 @@ export function stellarSurface() {
             shadeTable[i * 3 + 2] = blue ** power;
         }
         const sin = Math.sin(yaw), cos = Math.cos(yaw), tilt = Math.sin(pitch), up = Math.cos(pitch);
+        // B-V is a visual proxy, not a measurement of convection or activity.
+        // Broad warm upwellings and fine cells share the rotating 3D frame.
+        const cool = clamp(((bv ?? .65) + .2) / 1.95, 0, 1);
+        const scale = 260 - 118 * cool;
+        const darkening = .40 + .27 * cool;
+        const phase = (seed & 65535) * Math.PI / 32768;
+        const ax = Math.cos(phase) * .91, ay = .4146, az = Math.sin(phase) * .91;
         const radius = resolution / 2;
         for (let j = 0, k = 0; j < resolution; j++)
             for (let i = 0; i < resolution; i++, k += 4) {
@@ -111,12 +118,18 @@ export function stellarSurface() {
                 }
                 const mu = Math.sqrt(depth), v = y * up - mu * tilt, z = mu * up + y * tilt;
                 const u = x * cos - z * sin, w = x * sin + z * cos;
-                const a = u * 225 + ox, b = v * 225 + oy, c = w * 225 + oz;
+                const a = u * scale + ox, b = v * scale + oy, c = w * scale + oz;
                 const wa = u * u * u * u, wb = v * v * v * v, wc = w * w * w * w;
-                const heat = (wa * sample(map, b, c) + wb * sample(map, c, a) + wc * sample(map, a, b)) / (wa + wb + wc);
+                const granulation = (wa * sample(map, b, c) + wb * sample(map, c, a) + wc * sample(map, a, b)) / (wa + wb + wc);
+                const plume = sample(map, (u + .48 * w) * 51 + oz, (v - .63 * w) * 51 + ox) - .55;
+                const region = u * ax + v * ay + w * az + .016 * plume;
+                const umbra = clamp((region - .989) * 128, 0, 1);
+                const rim = clamp(1 - Math.abs(region - .985) * 140, 0, 1);
+                const heat = .55 + (granulation - .55) * (.76 + .34 * cool) + plume * (.17 + .56 * cool)
+                    + (rim * .19 - umbra * .46) * (.35 + .65 * cool);
                 // A star is self-luminous. Limb darkening replaces a planet's
                 // day/night terminator. The hottest cells approach white.
-                const light = (.60 + heat * .83) * (.53 + .47 * mu);
+                const light = (.60 + heat * .83) * (1 - darkening * (1 - mu));
                 const white = clamp((heat - .52) * 1.65, 0, .86);
                 const shade = Math.min(511, Math.floor(256 * (.80 * (1 - mu) + Math.max(0, .55 - heat) * 1.6))) * 3;
                 data[k] = 255 * light * (white + (1 - white) * shadeTable[shade]);
