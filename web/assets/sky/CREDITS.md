@@ -62,3 +62,9 @@ WHERE phot_g_mean_mag < 9.5 AND teff_gspphot IS NOT NULL
 使用 [LROC WAC 颜色图](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg) 及 [LOLA 激光测高数据](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif)。
 下载高程文件后用 `python3 scripts/lunar-relief.py ldem_16_uint.tif` 生成正面半球高度网格，需 NumPy 与 Pillow。
 月面以月北朝上展示，未模拟天平动。局部坡度作了视觉增强，不能用于测量。
+
+# 行星
+
+七颗行星与土星环采用 [Solar System Scope 的 2K 行星贴图](https://www.solarsystemscope.com/textures/)，作者 Solar System Scope，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。原文件保存在 planets 目录，显示时缩放、投影至椭球并重新照明。金星展示云层。贴图用于示意，不代表当日气象。
+
+自转轴与角速度采用 [JPL NAIF PCK 00011](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc) 的主要常数项。显示经度为示意，未校正光行时和经度零点。

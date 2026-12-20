@@ -32,6 +32,7 @@ import { minRate, maxRate, observationClock } from './clock.js';
 import { clamp, localFrame, rad, screenProject, searchTargets, validSite, wrap } from './sky.js';
 import { loadEngine, solarNames } from './engine.js';
 import { discRadius, drawDisc, moonLight } from './discs.js';
+import { drawPlanet, planetRadius } from './planet-model.js';
 import { solarDirections } from './solar.js';
 import { language } from './i18n.js';
 const el = (id) => document.getElementById(id);
@@ -293,7 +294,8 @@ async function start() {
     const prepared = new Map();
     let plotted = [];
     const onScreen = [];
-    const layer = (id) => id === 'Moon' ? 2 : id === 'Sun' ? 1 : 0;
+    const planetIds = new Set(planets.map(p => p[0]));
+    const layer = (id) => id === 'Moon' ? 3 : id === 'Sun' ? 2 : planetIds.has(id) ? 1 : 0;
     function updateVisibility() {
         // Paint the opaque discs over the star field, with the Moon nearest.
         // Rebuild only at quarter-magnitude boundaries, not every pinch frame.
@@ -906,6 +908,10 @@ async function start() {
                 const dx = Math.abs(x - b.x), dy = Math.abs(y - b.y);
                 if (b === boxes[0] && !patterns.includes(star)) {
                     const distance = Math.hypot(dx, dy);
+                    if (planetIds.has(id) && distance <= b.width / 2) {
+                        best = 0;
+                        nearest = star;
+                    }
                     if (distance < best) {
                         best = distance;
                         nearest = star;
@@ -1419,7 +1425,8 @@ async function start() {
         regions.draw(pen, frameAt, project, Math.min(w, h) * 45 / fov, layers.opacity, boundaries, centerBoundaries ? centers : undefined);
         pen.globalAlpha = 1;
         const occupied = [];
-        const radius = (id) => discRadius(id, fov, config.view.discScale);
+        const modelRadius = (id) => config.features.planetModels?.enabled === false ? 0 : planetRadius(id, fov, Math.min(w, h));
+        const radius = (id) => discRadius(id, fov, config.view.discScale) || modelRadius(id) * (id === 'Saturn' ? 2.36 : 1);
         points.clear();
         onScreen.length = 0;
         const projectStar = project.fromAxes([frameAt(0, 0), frameAt(90, 0), frameAt(0, 90)]);
@@ -1428,7 +1435,7 @@ async function start() {
             if (!included(s, depth))
                 continue;
             const p = item.style ? projectStar(item.x, item.y, item.z) : project(directionFor(s));
-            const margin = layer(s[0]) ? 4 * radius(s[0]) : 50;
+            const margin = Math.max(50, layer(s[0]) ? 4 * radius(s[0]) : 0);
             if (p.depth <= 0 || p.x < -margin || p.x > w + margin || p.y < -margin || p.y > h + margin)
                 continue;
             points.set(s[0], p);
@@ -1487,7 +1494,7 @@ async function start() {
         for (const { star: s, style: baseStyle } of onScreen) {
             const p = points.get(s[0]);
             if (details?.has(s[0]) && (!opaqueGround || directionFor(s).alt >= 0))
-                hits.set(s[0], [{ x: p.x, y: p.y, width: 16 }]);
+                hits.set(s[0], [{ x: p.x, y: p.y, width: Math.max(16, 2 * (discRadius(s[0], fov, config.view.discScale) || modelRadius(s[0]))) }]);
             let strength = 0;
             if (emphasis && constellationStars.has(s[0])) {
                 if (lineAlpha && (focusedStars ?? constellationStars).has(s[0]))
@@ -1508,11 +1515,15 @@ async function start() {
             const style = boost ? starStyle(s[3], contrast, boost) : baseStyle;
             const extra = baseStyle ? growth(s[3]) : 0;
             const pointRadius = style ? style.radius + extra : Math.max(.65, 2.7 - s[3] * .33);
-            if (r) {
+            const planet = r > 0 && layer(s[0]) === 1;
+            if (planet)
+                pen.globalAlpha = 1;
+            const rendered = planet && drawPlanet(pen, s[0], p.x, p.y, modelRadius(s[0]), directionFor(s), sun, clock.now(), frameAt, project, () => { dirty = true; });
+            if (r && !planet) {
                 const lightDirection = s[0] === 'Moon' ? moonLight(directions.get('Moon'), sun, project) : undefined;
                 drawDisc(pen, p.x, p.y, r, lightDirection, { models: config.features.discModels?.enabled !== false, day: daylight, altitude: atmosphere ? sun.alt : 90, redraw: () => { dirty = true; } });
             }
-            else if (canvasSky || boost > 0) {
+            else if (!rendered && (canvasSky || boost > 0 || planet)) {
                 const rgb = starColor(s[6], s[3], fov, colourGain);
                 // Reuse a GPU-backed halo sprite per spectral tint.
                 const opacity = pen.globalAlpha;

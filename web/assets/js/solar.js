@@ -47,3 +47,10 @@ export function solarDirections(site, ms) {
     positions.set('Moon', { az: (Math.atan2(east, north) / rad + 360) % 360, alt: Math.atan2(up, Math.hypot(east, north)) / rad });
     return positions;
 }
+// Cosine of Sun–planet–Earth, using the same heliocentric orbits as the chart.
+export function phaseCosine(id, ms) {
+    const t = (ms / 86400000 - 10957.5) / 36525;
+    const body = orbit(id, t), earth = orbit('Earth', t);
+    const sight = body.map((x, i) => x - earth[i]);
+    return Math.max(-1, Math.min(1, body.reduce((sum, x, i) => sum + x * sight[i], 0) / (Math.hypot(...body) * Math.hypot(...sight))));
+}

@@ -383,6 +383,10 @@ enabled = true
 intensity = 0.56
 description = "NASA SVS 基于 Gaia DR2 制作的离线银河底图，按银道坐标随星空移动。intensity 设置亮度（0–1），大气开启时贴近地平线减弱，白天随晨昏光自然淡出。enabled = false 可跳过贴图加载。"
 
+[features.planetModels]
+enabled = true
+description = "视场小于 18° 时逐步放大七颗行星，可看金星云层、木星云带和土星环。球面按观测时间转动，尺寸、表面经度与天气仅作示意。关闭后沿用亮点。"
+
 [features.discModels]
 enabled = true
 description = "放大月球查看激光测高地形和随月相改变的坑壁阴影。太阳使用模拟光球颗粒。"
