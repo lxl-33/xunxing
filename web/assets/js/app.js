@@ -975,6 +975,9 @@ async function start() {
         if (before > 0 && enabled('zoom'))
             zoomSky((Math.max(24, before) / Math.max(24, distance())) ** pinchGain);
         else if (pointers.size === 1 && anchor && enabled('pan')) {
+            // A touch move can arrive before native scrolling cancels the pointer.
+            if (e.target === chatLog && e.pointerType !== 'mouse' && chatLog.classList.contains('scrollable'))
+                return;
             // Keep raw pointers for pinch. Move the pan anchor only outside the jitter band.
             let dx = e.clientX - anchor.x, dy = e.clientY - anchor.y;
             if (!panning) {

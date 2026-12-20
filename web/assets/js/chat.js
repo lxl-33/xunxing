@@ -133,12 +133,17 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         log.style.height = Math.ceil(latest.getBoundingClientRect().height) + 'px';
         log.scrollTop += latest.getBoundingClientRect().top - log.getBoundingClientRect().top;
     }
-    const resize = new ResizeObserver(revealLatest);
+    const resize = new ResizeObserver(entries => {
+        if (entries.some(entry => entry.target === log.lastElementChild))
+            revealLatest();
+        // The keyboard can shrink the log without changing the reply itself.
+        log.classList.toggle('scrollable', log.scrollHeight > log.clientHeight);
+    });
     reset.onclick = () => {
         history.clear();
         resize.disconnect();
         log.querySelectorAll('article').forEach(node => node.remove());
-        log.classList.remove('show-target');
+        log.classList.remove('show-target', 'scrollable');
         log.style.height = '';
         reset.hidden = true;
         showNotice(true);
@@ -170,6 +175,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         while (log.children.length > 21)
             log.children[1].remove();
         resize.disconnect();
+        resize.observe(log);
         resize.observe(turn);
         revealLatest();
         try {

@@ -21,6 +21,7 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
     padding:0 5px;overflow-wrap:anywhere;font:400 16px/1.75 var(--reading-body);letter-spacing:.015em;user-select:none;cursor:grab;
     scrollbar-width:thin;scrollbar-color:var(--heading) transparent;overflow-anchor:none
 }
+#chat-log.scrollable{touch-action:pan-y}
 #chat-log.show-target{max-height:min(42dvh,max(44px,calc(50dvh - 96px - var(--keyboard-gap,12px) - env(safe-area-inset-bottom))))}
 #chat-intro{font:18px/1.65 var(--literary);letter-spacing:.055em;padding:4px 0;color:var(--quote)}
 #chat-intro p{margin:0}
@@ -45,7 +46,7 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
 #chat-log li+li{margin-top:.24em}
 #chat-log blockquote{padding-left:.7em;border-left:2px solid var(--heading);color:var(--quote);font:17px/1.55 var(--literary)}
 #chat-log :is(code,pre){white-space:pre-wrap;font: .9em/1.6 monospace;color:var(--quote)}
-#chat-log table{display:block;overflow-x:auto;touch-action:none;font-size:.92em;border-spacing:0}
+#chat-log table{display:block;overflow-x:auto;font-size:.92em;border-spacing:0}
 #chat-log :is(td,th){text-align:left;padding:.2em 1em .2em 0;min-width:4em}
 #chat-log hr{border:0;border-top:1px solid var(--rim)}
 #chat-form{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--divider);padding-right:44px;flex:none;align-items:center}
