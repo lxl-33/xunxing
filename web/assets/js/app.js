@@ -117,12 +117,12 @@ async function start() {
         const selected = redLight ? red : ui.skyTint ? tint : natural;
         selected.checked = true;
     }
-    let updateChat;
+    let chat;
     const chatPersona = () => ui.assistantByStyle?.[ui.style] ?? (ui.style === 'prince' ? 'fox' : ui.style === 'kitty' ? 'cat' : 'fomalhaut');
     function applyStyle(choice) {
         choice.checked = true;
         document.documentElement.dataset.ui = ui.style = choice.value;
-        updateChat?.(chatPersona());
+        chat?.setPersona(chatPersona());
         const palette = ui.reading?.[choice.value];
         for (const role of ['verse', 'translation', 'credit', 'heading', 'question', 'highlight', 'quote', 'page', 'text']) {
             const value = palette?.[role];
@@ -424,8 +424,9 @@ async function start() {
     const chatAvailable = enabled('aiChat') && enabled('skyTools') && bridge?.supportsChat?.();
     if (chatAvailable) {
         bindEditor('ai-chat', el('chat-editor'));
-        updateChat = setupChat(msg, config.features.aiChat.historyTurns, title => tour?.byTitle(title), config.features.aiChat.sendSuggestion, config.features.aiChat.prompts);
-        updateChat(chatPersona());
+        const options = config.features.aiChat;
+        chat = setupChat(msg, options.historyTurns, title => tour?.byTitle(title), options.sendSuggestion, options.prompts, options.allowCustom !== false);
+        chat.setPersona(chatPersona());
     }
     let hasSite = false;
     const coordinateText = (axis) => hasSite ? site[axis].toFixed(4) : '';
@@ -898,7 +899,23 @@ async function start() {
         const previous = pendingTap;
         cancelTap();
         if (previous && Math.hypot(x - previous.x, y - previous.y) <= 32) {
-            el('ai-chat').click();
+            // Give a double tap time to become a seven-tap sequence. Never
+            // replay taps 3–6 as either a selection or a chat command.
+            if (!chat?.custom?.available) {
+                el('ai-chat').click();
+                return;
+            }
+            const count = previous.count + 1;
+            if (count === 7) {
+                fitEditor();
+                chat.custom.open();
+                return;
+            }
+            pendingTap = { ...previous, count, handled: true, timer: window.setTimeout(() => {
+                    pendingTap = undefined;
+                    if (count === 2)
+                        el('ai-chat').click();
+                }, count === 2 ? 300 : 420) };
             return;
         }
         if (previous && !previous.handled)
@@ -919,7 +936,7 @@ async function start() {
                 selectAt(x, y);
             return;
         }
-        pendingTap = { x, y, handled: !!direct, timer: window.setTimeout(() => {
+        pendingTap = { x, y, count: 1, handled: !!direct, timer: window.setTimeout(() => {
                 pendingTap = undefined;
                 if (!direct)
                     selectAt(x, y);
@@ -1045,6 +1062,7 @@ async function start() {
         panning = false;
         tap = undefined;
     }
+    sky.onpointercancel = cancelTap;
     sky.onpointerdown = startGesture;
     sky.onpointermove = moveGesture;
     sky.onlostpointercapture = endGesture;

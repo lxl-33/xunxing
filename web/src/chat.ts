@@ -1,32 +1,14 @@
 import {tourCommand} from './tour-routes.js'
 import {ChatHistory} from './chat-history.js'
 import {renderReply} from './chat-markdown.js'
+import {customSettings,customRequest,phoneCall} from './phone-ai.js'
+import {askCustomAi} from './custom-ai.js'
 import type {language} from './i18n.js'
 import type {skyController} from './sky-tools.js'
 
 declare global {interface Window {fieldSkyTool?:ReturnType<typeof skyController>}}
 type Reply={id:number,status:number,error?:string,retryAfter?:number,step?:{text?:string,name:string,args:Record<string,unknown>,cursor:string}}
-let sequence=0
-function request(body:unknown){
-    return new Promise<Reply>(resolve=>{
-        const id=++sequence
-        const timer=setTimeout(()=>finish({id,status:0}),115000)
-        function finish(reply:Reply){
-            clearTimeout(timer)
-            window.removeEventListener('skyChatReply',receive)
-            resolve(reply)
-        }
-        function receive(event:Event){
-            const reply=(event as CustomEvent<Reply>).detail
-            if(reply.id===id)finish(reply)
-        }
-        window.addEventListener('skyChatReply',receive)
-        try{window.FieldSky!.chatStep!(id,JSON.stringify(body))}
-        catch{finish({id,status:0})}
-    })
-}
-
-export function setupChat(msg:ReturnType<typeof language>['messages'],historyTurns?:number,savedTour?:(title:string)=>string|undefined,sendSuggestion=true,prompts='chat-prompts.json'){
+export function setupChat(msg:ReturnType<typeof language>['messages'],historyTurns?:number,savedTour?:(title:string)=>string|undefined,sendSuggestion=true,prompts='chat-prompts.json',allowCustom=true){
     const history=new ChatHistory(historyTurns)
     const reset=document.getElementById('chat-reset') as HTMLButtonElement
     const form=document.querySelector<HTMLFormElement>('#chat-form')!
@@ -75,9 +57,34 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             turn.finish(reply)
             return reply
         }
-        let body:unknown=key==='chat'?turn.body:{...turn.body,persona:key}
+        const initial=key==='chat'?turn.body:{...turn.body,persona:key}
+        const execute=async(name:string,args:Record<string,unknown>)=>{
+            if(document.hidden)throw Error('hidden')
+            const result=await window.fieldSkyTool!(name,args)
+            if(name==='sky_center'&&(result as {state?:{selected:string}})?.state?.selected===args.id)
+                log.classList.add('show-target')
+            turn.record(name,args,result)
+            return result
+        }
+        if(custom?.enabled){
+            try{
+                const text=await askCustomAi(initial,execute,customRequest)
+                turn.finish(text)
+                return text
+            }catch(error){
+                switch((error as Error).message){
+                    case 'hidden':return msg.chatPaused
+                    case '401':case '403':return msg.customAuth
+                    case '429':return msg.chatRate+msg.chatLater
+                    case 'storage':case 'changed':return msg.customStorage
+                    case '0':case 'network':return msg.customNetwork
+                    default:return msg.customFailed
+                }
+            }
+        }
+        let body:unknown=initial
         for(let i=0;i<=10;i++){
-            const {status,step,error,retryAfter}=await request(body)
+            const {status,step,error,retryAfter}=await phoneCall<Reply>('chatStep',body).catch(():Reply=>({id:0,status:0}))
             if(status===0)return msg.chatOffline
             if(error==='clock_skew')return msg.chatClock
             if(status===401||status===403)return msg.chatAuth
@@ -90,10 +97,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             }
             if(document.hidden)return msg.chatPaused
             if(i===10||!step.cursor||!window.fieldSkyTool)return msg.chatFailed
-            const result=await window.fieldSkyTool(step.name,step.args)
-            if(step.name==='sky_center'&&(result as {state?:{selected:string}})?.state?.selected===step.args.id)
-                log.classList.add('show-target')
-            turn.record(step.name,step.args,result)
+            const result=await execute(step.name,step.args)
             body={cursor:step.cursor,result}
         }
         return msg.chatFailed
@@ -110,7 +114,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         // The keyboard can shrink the log without changing the reply itself.
         log.classList.toggle('scrollable',log.scrollHeight>log.clientHeight)
     })
-    reset.onclick=()=>{
+    function clear(){
         history.clear()
         resize.disconnect()
         log.querySelectorAll('article').forEach(node=>node.remove())
@@ -120,6 +124,10 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         input.value=''
         index=0
         suggest()
+    }
+    const custom=customSettings(msg,allowCustom,clear,()=>button.disabled)
+    reset.onclick=()=>{
+        clear()
         input.focus()
     }
     form.onsubmit=async event=>{
@@ -153,7 +161,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             revealLatest()
         }
     }
-    return (choice:string)=>{
+    function setPersona(choice:string){
         const next=choice==='fox'||choice==='cat'||choice==='dongpo'?choice:'chat'
         if(key!==next&&(key==='dongpo'||next==='dongpo'))index=0
         key=next
@@ -165,4 +173,5 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         input.setAttribute('aria-label',label)
         suggest()
     }
+    return {setPersona,custom}
 }

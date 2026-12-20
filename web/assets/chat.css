@@ -63,3 +63,40 @@ main [data-ai-hidden]{visibility:hidden}
 #chat-editor[data-persona="cat"] #chat-title::before{content:"";background-image:url(ui/kitty/dorami.png)}
 #chat-editor[data-persona="dongpo"] #chat-title::before{content:"";background-image:url(ui/mist/dongpo.svg)}
 #chat-editor[data-persona="dongpo"] #chat-intro p{white-space:pre-line}
+
+/* Keep the custom provider visible even after the persona introduction folds. */
+#chat-editor #custom-ai-status{
+    flex:none;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:13px;color:var(--heading);border-bottom:1px solid var(--divider);margin-bottom:5px
+}
+#custom-ai-status::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 8px 1px 0}
+#custom-ai-editor{
+    padding:22px 22px 18px;--action:var(--reading-highlight,var(--accent));
+    color:var(--reading-text,#edf5fc);text-shadow:none;
+    background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--action) 9%,transparent),transparent 60%),
+        color-mix(in srgb,var(--surface) 52%,#050d19 48%);
+    border-color:color-mix(in srgb,var(--action) 28%,transparent)
+}
+#custom-ai-editor::backdrop{background:#02071378}
+#custom-ai-editor .editor-head{align-items:flex-start;margin:0}
+#custom-ai-editor .editor-head small{letter-spacing:.14em;font-size:12px;color:var(--action)}
+#custom-ai-editor .editor-head h2{margin-top:3px;font:400 28px/1.35 var(--literary)}
+#custom-ai-editor p,#custom-ai-error{color:var(--muted);font:400 13px/1.6 var(--sans);margin:10px 0 0;overflow-wrap:anywhere}
+#custom-ai-form label{margin-top:16px;color:inherit;font-size:14px}
+#custom-ai-form input{background:#0002;border-color:var(--rim);color:inherit;caret-color:var(--action);text-shadow:none}
+#custom-ai-form input:focus-visible{outline:1px solid var(--action);outline-offset:0}
+#custom-ai-error:empty{display:none}
+#custom-ai-form #custom-ai-error{color:#ffb69d}
+#custom-ai-form .editor-actions{margin-top:18px}
+#custom-ai-save{background:var(--action);color:#101925;font-weight:600;text-shadow:none}
+#custom-ai-reset{color:var(--muted);border-color:var(--rim)}
+#custom-ai-form button:disabled{opacity:.55}
+#custom-ai-notice{
+    position:absolute;bottom:calc(var(--ui-bottom) + 100px);left:50%;transform:translateX(-50%);
+    padding:11px 18px;max-width:calc(100vw - 36px);width:max-content;text-align:center;
+    color:var(--accent);background:#071424f5;border:1px solid var(--rim);pointer-events:none;z-index:6
+}
+@media(max-height:500px){
+    #custom-ai-editor{padding:12px 18px}
+    #custom-ai-form label,#custom-ai-form .editor-actions{margin-top:10px}
+}

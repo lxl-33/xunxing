@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+customAi = "Android 在星图同一处快速连点七下，打开开发者模式里的自定义 AI。填写兼容 Chat Completions 的 HTTPS 根地址或完整地址、模型名称和 API Key。保存后优先直连，失败不回退，切换时清空聊天。密钥由 Android Keystore 保护，不能写入本文件。features.aiChat.allowCustom 默认开启，设为 false 禁止新配置；已启用的服务仍可使用和清除。需开启 aiChat 与 skyTools。"
 skyGlow = "features.milkyWay.dustContrast 增强银河底图暗带的局部对比，默认 0.8。features.atmosphere.zodiacalLight 控制黄道光，默认 0.7。两项均为 0–1，设为 0 关闭对应效果。黄道光随地点和时间沿黄道投影，日落后向西、日出前向东寻找，月光下减弱。亮度与范围为示意。"
 wideTint = "开启 features.deepSky 和 showImages 后，wideTint 让夜间广角里的亮目标留一点微光，昴星团的亮星成簇显示，轻点可放大。暗星云和小星系随视场缩小渐显，近看按实拍范围和星表位置绘制。白天浏览时隐去照片，搜索并打开目标仍可观察。设为 false 可关闭广角染色与昴星团放大排列。"
 deepSky = "features.deepSky 开启后，可搜星系、星云、星团、中英文名称或编号，如七姐妹星、M45、NGC 2068。showImages 默认开启，远看亮目标有微光，放大渐显离线实拍，点选自动取景。照片经过裁切和边缘淡化，色彩与肉眼所见不同，照片中的星点仅星表收录且可见的能单独点选。关闭后恢复图标。视场不大于 startFov（度）或选中时显示未分辨目标的图标，名称随恒星名称开关。详情页实拍由 objectDetails.showIllustration 控制。"
@@ -231,6 +232,7 @@ description = "依次控制搜索后打开、插画、实时方位、关联跳�
 
 [features.aiChat]
 enabled = true
+allowCustom = true
 remoteHost = "xunxing.space"
 historyTurns = 10
 sendSuggestion = true

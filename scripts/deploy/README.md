@@ -1,5 +1,7 @@
 # 寻星 AI 服务
 
+本文介绍内置网关的部署和调试。要在手机上直接使用自己的模型，请看[自定义 AI 设置](../../README.md#在手机上直接设置)。启用后手机直连所填接口，网关与调试配对暂时停用。
+
 正式版使用 `POST https://xunxing.space/v1/sky`。Caddy 通过 TCP 443 上的 TLS-ALPN-01 自动签发和续期证书。域名应直连这台主机，不能让其他代理终止证书验证连接。80 保持关闭，8787 只监听回环地址。浏览器直接打开根路径返回 404，没有有效签名或调试令牌的请求返回 401。
 
 ## 用 IP 内测
@@ -34,7 +36,7 @@ sudo sh -ec 'umask 077; cd /etc/fieldsky; openssl rand -hex 32 > client.token.ne
 sudo systemctl restart fieldsky
 ```
 
-调试版只支持寻星云服务、寻星 SSH 隧道和本机服务。已停用的配对会在联网前返回 401。运行 `./dev ai remote` 可清除调试配对，恢复手机自动签名。`./dev ai tunnel` 临时改用 USB 和 SSH，`./dev ai stop` 关闭转发。协议与工具见 [GPT.md](../../web/GPT.md)。
+未启用手机自定义 AI 时，调试版可使用寻星云服务、寻星 SSH 隧道和本机服务。已停用的配对会在联网前返回 401。运行 `./dev ai remote` 可清除调试配对，恢复手机自动签名。`./dev ai tunnel` 临时改用 USB 和 SSH，`./dev ai stop` 关闭转发。协议与工具见 [GPT.md](../../web/GPT.md)。
 
 ## 免配对和限额
 

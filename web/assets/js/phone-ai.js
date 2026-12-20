@@ -1,0 +1,167 @@
+const events = { chatStep: 'skyChatReply', saveCustomAi: 'customAiSaved', customAiRequest: 'customAiReply' };
+let sequence = Math.floor(Math.random() * 1e9);
+// Calls from an earlier page may complete after a reload. Match both event and ID.
+export function phoneCall(method, body) {
+    const id = ++sequence, event = events[method];
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(failed, method === 'saveCustomAi' ? 15000 : 115000);
+        function clean() {
+            clearTimeout(timer);
+            window.removeEventListener(event, receive);
+        }
+        function failed() { clean(); reject(Error('network')); }
+        function receive(e) {
+            const reply = e.detail;
+            if (reply?.id !== id)
+                return;
+            clean();
+            resolve(reply);
+        }
+        window.addEventListener(event, receive);
+        try {
+            window.FieldSky[method](id, JSON.stringify(body));
+        }
+        catch {
+            failed();
+        }
+    });
+}
+export async function customRequest(body) {
+    const { status, reply, error } = await phoneCall('customAiRequest', body);
+    if (error || status !== 200)
+        throw Error(error || String(status));
+    return reply;
+}
+export function customSettings(msg, allow, clear, busy) {
+    const bridge = window.FieldSky;
+    if (!bridge?.customAiStatus)
+        return;
+    const el = (id) => document.getElementById('custom-ai-' + id);
+    const dialog = el('editor'), form = el('form');
+    const url = el('url'), model = el('model'), key = el('key');
+    const save = el('save'), reset = el('reset'), close = el('close');
+    const error = el('error'), status = el('status'), notice = el('notice');
+    let confirming = false, saving = false, hideTimer = 0;
+    function read() {
+        try {
+            const data = JSON.parse(bridge.customAiStatus());
+            if (typeof data.enabled === 'boolean' && typeof data.model === 'string' && typeof data.url === 'string')
+                return data;
+        }
+        catch { /* A failed status check cannot authorize the default service. */ }
+        return { enabled: true, url: '', model: '', error: 'storage' };
+    }
+    let saved = read();
+    model.placeholder = msg.customModelHint;
+    function badge() {
+        status.hidden = !saved.enabled;
+        status.textContent = msg.customAi + (saved.model ? ' · ' + saved.model : '');
+    }
+    function notify(text) {
+        notice.textContent = text;
+        notice.hidden = false;
+        clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => notice.hidden = true, 2600);
+    }
+    function edit() {
+        confirming = false;
+        reset.textContent = msg.customReset;
+        key.placeholder = saved.enabled && url.value.trim() === saved.url && !saved.error ? msg.customReuse : msg.customKey;
+        error.textContent = '';
+    }
+    function open() {
+        if (busy()) {
+            notify(msg.customWait);
+            return;
+        }
+        if (saving || dialog.open || !allow && !saved.enabled)
+            return;
+        url.value = saved.url;
+        model.value = saved.model;
+        key.value = '';
+        for (const input of [url, model, key])
+            input.disabled = !allow;
+        save.hidden = !allow;
+        reset.hidden = !saved.enabled;
+        edit();
+        if (saved.error)
+            error.textContent = msg.customStorage;
+        else if (!allow)
+            error.textContent = msg.customDisabled;
+        dialog.showModal();
+        dialog.scrollTop = 0;
+    }
+    function report(code) {
+        const [input, message] = code === 'url' ? [url, msg.customInvalidUrl] : code === 'model' ? [model, msg.customInvalidModel] :
+            code === 'key' ? [key, msg.customInvalidKey] : [null, msg.customStorage];
+        error.textContent = message;
+        input?.focus();
+        error.scrollIntoView({ block: 'nearest' });
+    }
+    async function persist(remove) {
+        if (saving || busy() || !allow && !remove)
+            return;
+        const address = url.value.trim(), name = model.value.trim(), token = key.value.trim();
+        if (!remove) {
+            let parsed;
+            try {
+                parsed = new URL(address);
+            }
+            catch {
+                return report('url');
+            }
+            if (parsed.protocol !== 'https:' || !/^https:\/\/[^/]/i.test(address) || /[\s?#\\]/.test(address) ||
+                parsed.username || parsed.password || parsed.port === '0')
+                return report('url');
+            if (!name)
+                return report('model');
+            if (token ? !/^[!-~]+$/.test(token) : !saved.enabled || saved.error || address !== saved.url)
+                return report('key');
+        }
+        saving = save.disabled = reset.disabled = close.disabled = true;
+        key.value = '';
+        error.textContent = '';
+        try {
+            const info = await phoneCall('saveCustomAi', remove ? { reset: true } : { url: address, model: name, key: token });
+            if (info.error || info.enabled === remove || typeof info.enabled !== 'boolean')
+                return report(info.error || 'storage');
+            saved = info;
+            badge();
+            clear();
+            dialog.close();
+            notify(remove ? msg.customRestored : msg.customSaved);
+        }
+        catch {
+            saved = read();
+            badge();
+            clear();
+            report('storage');
+        }
+        finally {
+            saving = save.disabled = reset.disabled = close.disabled = false;
+        }
+    }
+    form.oninput = edit;
+    form.onsubmit = event => { event.preventDefault(); void persist(false); };
+    reset.onclick = () => {
+        if (confirming) {
+            void persist(true);
+            return;
+        }
+        confirming = true;
+        reset.textContent = msg.customConfirm;
+        error.textContent = msg.customRemove;
+        reset.scrollIntoView({ block: 'nearest' });
+    };
+    close.onclick = () => dialog.close();
+    dialog.oncancel = event => { if (saving)
+        event.preventDefault(); };
+    dialog.onclose = () => { key.value = ''; };
+    status.onclick = open;
+    badge();
+    return {
+        get enabled() { return saved.enabled; },
+        get available() { return allow || saved.enabled; },
+        open
+    };
+}

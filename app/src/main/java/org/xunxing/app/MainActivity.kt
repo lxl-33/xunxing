@@ -115,6 +115,16 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
 
     private val chatWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val chatDebug get() = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    private val customAi by lazy { CustomAi(applicationContext) }
+
+    private fun chatTask(id: Int, event: String, task: () -> JSONObject) {
+        chatWorker.execute {
+            val reply = try { task() } catch (_: Exception) { JSONObject().put("status", 0).put("error", "storage") }
+            runOnUiThread {
+                if (!isDestroyed && !isFinishing) emit(event, reply.put("id", id))
+            }
+        }
+    }
 
     private val tourVoice = TourVoice(this) { id, ok ->
         emit("tourVoiceEnd", JSONObject().put("id", id).put("ok", ok))
@@ -136,14 +146,18 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             }
         }
         @JavascriptInterface fun supportsChat(): Boolean = true
+        @JavascriptInterface fun customAiStatus(): String = customAi.status().toString()
+        @JavascriptInterface fun saveCustomAi(id: Int, data: String) = chatTask(id, "customAiSaved") {
+            customAi.save(data)
+        }
+        @JavascriptInterface fun customAiRequest(id: Int, body: String) = chatTask(id, "customAiReply") {
+            customAi.request(body)
+        }
         @JavascriptInterface fun chatStep(id: Int, body: String) {
             if (body.length > 32768) return
-            chatWorker.execute {
-                val reply = try { localChatStep(applicationContext, body, chatDebug, nativeSettings.optBoolean("debugAiIp", true)) }
-                    catch (_: Exception) { JSONObject().put("status", 0) }
-                runOnUiThread {
-                    if (!isDestroyed && !isFinishing) emit("skyChatReply", reply.put("id", id))
-                }
+            chatTask(id, "skyChatReply") {
+                if (customAi.status().getBoolean("enabled")) JSONObject().put("status", 409)
+                else localChatStep(applicationContext, body, chatDebug, nativeSettings.optBoolean("debugAiIp", true))
             }
         }
 

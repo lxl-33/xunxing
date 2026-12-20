@@ -1,31 +1,9 @@
 import { tourCommand } from './tour-routes.js';
 import { ChatHistory } from './chat-history.js';
 import { renderReply } from './chat-markdown.js';
-let sequence = 0;
-function request(body) {
-    return new Promise(resolve => {
-        const id = ++sequence;
-        const timer = setTimeout(() => finish({ id, status: 0 }), 115000);
-        function finish(reply) {
-            clearTimeout(timer);
-            window.removeEventListener('skyChatReply', receive);
-            resolve(reply);
-        }
-        function receive(event) {
-            const reply = event.detail;
-            if (reply.id === id)
-                finish(reply);
-        }
-        window.addEventListener('skyChatReply', receive);
-        try {
-            window.FieldSky.chatStep(id, JSON.stringify(body));
-        }
-        catch {
-            finish({ id, status: 0 });
-        }
-    });
-}
-export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, prompts = 'chat-prompts.json') {
+import { customSettings, customRequest, phoneCall } from './phone-ai.js';
+import { askCustomAi } from './custom-ai.js';
+export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, prompts = 'chat-prompts.json', allowCustom = true) {
     const history = new ChatHistory(historyTurns);
     const reset = document.getElementById('chat-reset');
     const form = document.querySelector('#chat-form');
@@ -81,9 +59,39 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
             turn.finish(reply);
             return reply;
         }
-        let body = key === 'chat' ? turn.body : { ...turn.body, persona: key };
+        const initial = key === 'chat' ? turn.body : { ...turn.body, persona: key };
+        const execute = async (name, args) => {
+            if (document.hidden)
+                throw Error('hidden');
+            const result = await window.fieldSkyTool(name, args);
+            if (name === 'sky_center' && result?.state?.selected === args.id)
+                log.classList.add('show-target');
+            turn.record(name, args, result);
+            return result;
+        };
+        if (custom?.enabled) {
+            try {
+                const text = await askCustomAi(initial, execute, customRequest);
+                turn.finish(text);
+                return text;
+            }
+            catch (error) {
+                switch (error.message) {
+                    case 'hidden': return msg.chatPaused;
+                    case '401':
+                    case '403': return msg.customAuth;
+                    case '429': return msg.chatRate + msg.chatLater;
+                    case 'storage':
+                    case 'changed': return msg.customStorage;
+                    case '0':
+                    case 'network': return msg.customNetwork;
+                    default: return msg.customFailed;
+                }
+            }
+        }
+        let body = initial;
         for (let i = 0; i <= 10; i++) {
-            const { status, step, error, retryAfter } = await request(body);
+            const { status, step, error, retryAfter } = await phoneCall('chatStep', body).catch(() => ({ id: 0, status: 0 }));
             if (status === 0)
                 return msg.chatOffline;
             if (error === 'clock_skew')
@@ -104,10 +112,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
                 return msg.chatPaused;
             if (i === 10 || !step.cursor || !window.fieldSkyTool)
                 return msg.chatFailed;
-            const result = await window.fieldSkyTool(step.name, step.args);
-            if (step.name === 'sky_center' && result?.state?.selected === step.args.id)
-                log.classList.add('show-target');
-            turn.record(step.name, step.args, result);
+            const result = await execute(step.name, step.args);
             body = { cursor: step.cursor, result };
         }
         return msg.chatFailed;
@@ -126,7 +131,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         // The keyboard can shrink the log without changing the reply itself.
         log.classList.toggle('scrollable', log.scrollHeight > log.clientHeight);
     });
-    reset.onclick = () => {
+    function clear() {
         history.clear();
         resize.disconnect();
         log.querySelectorAll('article').forEach(node => node.remove());
@@ -136,6 +141,10 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         input.value = '';
         index = 0;
         suggest();
+    }
+    const custom = customSettings(msg, allowCustom, clear, () => button.disabled);
+    reset.onclick = () => {
+        clear();
         input.focus();
     };
     form.onsubmit = async (event) => {
@@ -175,7 +184,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
             revealLatest();
         }
     };
-    return (choice) => {
+    function setPersona(choice) {
         const next = choice === 'fox' || choice === 'cat' || choice === 'dongpo' ? choice : 'chat';
         if (key !== next && (key === 'dongpo' || next === 'dongpo'))
             index = 0;
@@ -187,5 +196,6 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         document.getElementById('chat-editor').dataset.persona = key;
         input.setAttribute('aria-label', label);
         suggest();
-    };
+    }
+    return { setPersona, custom };
 }
