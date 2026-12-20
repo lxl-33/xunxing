@@ -1500,7 +1500,7 @@ async function start() {
             pen.fillStyle = 'rgba(2,5,12,' + closeUp * .74 + ')';
             pen.fillRect(0, 0, w, h);
         }
-        deepImages?.draw(pen, frameAt, project, w, h, fov, tour?.active ? 0 : 1 - .85 * daylight * (1 - closeUp), !!drawGround && groundOpacity === 1, details?.guiding ? false : !aimingAtTarget || !selected || !deepImages.members.includes(selected));
+        deepImages?.draw(pen, frameAt, project, w, h, fov, tour?.active ? 0 : 1 - .85 * daylight * (1 - closeUp), !!drawGround && groundOpacity === 1, details?.guiding ? false : !aimingAtTarget || !selected || !deepImages.members.includes(selected), Math.max(closeUp, night * night * (3 - 2 * night)));
         plates.draw(weights, frameAt, project, view, w, h, fov, equidistant, art || centerArt);
         if (weights.size)
             drawArt(pen, frameAt, project, view, fov, w, h, equidistant, weights);

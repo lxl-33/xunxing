@@ -82,9 +82,9 @@ async function test(){
             assert.ok(Math.hypot(dx,dy)<1.2,'M45 registration HIP '+hip)
         }
         assert.deepEqual(await state(),before)
-        // Every nebula must paint colour even when its angular size is below
-        // one pixel and there are already six or more objects in view.
-        const painted=await page.evaluate(async groups=>{
+        // Warm the photo cache, then zoom back out. Tiny objects must not
+        // leave enlarged thumbnails or invisible touch targets in the sky.
+        const samples=await page.evaluate(async groups=>{
             const {localFrame,screenProject}=await import('./js/sky.js')
             const {deepSkyCatalog}=await import('./js/deep-sky.js')
             const {deepSkyLayer}=await import('./js/deep-sky-layer.js')
@@ -92,24 +92,35 @@ async function test(){
             const frame=localFrame({lat:31,lon:120},Date.UTC(2026,11,20))
             const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
             ctx.canvas.width=ctx.canvas.height=390
-            const layer=deepSkyLayer(targets,entries,new Map(),()=>{})
-            const results=[]
-            for(const target of targets.filter(s=>s.deepSky.kind==='nebula')){
-                const project=screenProject(frame(target[1],target[2]),0,64,390,390)
-                for(let n=0;n<160;n++){
+            const result=[]
+            for(const s of targets.filter(s=>s.deepSky.kind==='nebula'||s[0]==='M81')){
+                const layer=deepSkyLayer([s],entries,new Map(),()=>{})
+                function sample(fov,night=1){
+                    const project=screenProject(frame(s[1],s[2]),0,fov,390,390)
                     ctx.clearRect(0,0,390,390)
-                    layer.draw(ctx,frame,project,390,390,64,1,false)
-                    const pixels=ctx.getImageData(189,189,12,12).data
-                    if(layer.radii.has(target)&&pixels.some((a,i)=>i%4===3&&a>75)){
-                        results.push(target[0])
-                        break
-                    }
-                    await new Promise(requestAnimationFrame)
+                    layer.draw(ctx,frame,project,390,390,fov,1,false,true,night)
+                    const data=ctx.getImageData(0,0,390,390).data
+                    let peak=0
+                    for(let i=3;i<data.length;i+=4)peak=Math.max(peak,data[i])
+                    return {peak,hit:layer.radii.has(s)}
                 }
+                let near=sample(s.deepSky.fitFov)
+                for(let n=0;n<120&&near.peak<100;n++){
+                    await new Promise(requestAnimationFrame)
+                    near=sample(s.deepSky.fitFov)
+                }
+                result.push({id:s[0],near,medium:sample(12),wide:sample(64),day:sample(12,0)})
             }
-            return results
+            return result
         },[...new Set(Object.values(expected))])
-        assert.deepEqual(painted,all.filter(o=>o.type==='nebula').map(o=>o.id))
+        assert.equal(samples.length,13)
+        for(const {id,near,medium,wide,day} of samples){
+            assert.ok(near.hit&&near.peak>100,id+' close view')
+            assert.ok(medium.hit&&medium.peak>0,id+' zoomed preview')
+            assert.ok(wide.peak<=45,id+' oversized wide-field glow: '+wide.peak)
+            if(['M57','M81','B33'].includes(id))assert.deepEqual(wide,{peak:0,hit:false},id)
+            assert.deepEqual(day,{peak:0,hit:false},id+' daylight')
+        }
         // At the default limit only Alcyone would normally be visible.
         // The group must be discoverable before selection or any zoom.
         const {azimuth,altitude}=await run('sky_position',{id:'M45'})

@@ -21,11 +21,11 @@ function texture(image, pleiades, limit = pleiades ? 1280 : 1024) {
             const u = (2 * x + 1) / w - 1, v = (2 * y + 1) / h - 1;
             // The outer Pleiads lie near the corners of this tighter exposure.
             const edge = pleiades ? 1 - ramp((u * u + v * v + u ** 4 + v ** 4) * .5, .13, 1) : 1 - ramp(u * u + v * v, .23, 1);
-            if (preview) {
-                // Restore some chroma lost when hundreds of pixels blend into one.
+            if (preview && !pleiades) {
+                // Unresolved colour should blend with the sky, even for narrowband exposures.
                 const grey = (data[i] + 2 * data[i + 1] + data[i + 2]) / 4;
                 for (let k = i; k < i + 3; k++)
-                    data[k] = grey + 1.65 * (data[k] - grey);
+                    data[k] = grey + .55 * (data[k] - grey);
             }
             const peak = Math.max(data[i], data[i + 1], data[i + 2]);
             data[i + 3] = edge * Math.max(0, peak - 12) * 1.05;
@@ -102,7 +102,7 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
     // The map contains only this frame's visible, selectable footprints.
     const radii = new Map();
     const grouped = new Set();
-    function draw(ctx, frameAt, project, w, h, fov, opacity, opaqueGround, allowGrouping = true) {
+    function draw(ctx, frameAt, project, w, h, fov, opacity, opaqueGround, allowGrouping = true, night = 1) {
         radii.clear();
         grouped.clear();
         if (!opacity)
@@ -119,6 +119,13 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
             const size = span * unit;
             if (!wideTint && size < 10 && mag > 5)
                 continue;
+            // At naked-eye scale only bright objects contribute a trace of
+            // light. Fade the rest in as the field narrows, before loading detail.
+            const brightness = 1 - ramp(mag, 3, 5.5);
+            const zoom = 1 - ramp(fov, 8, 40);
+            const visibility = pleiades ? 1 : night * Math.max(brightness * .16, zoom * .52, ramp(size, 8, 60) * zoom);
+            if (visibility < .01)
+                continue;
             const direction = frameAt(target[1], target[2]);
             if (opaqueGround && direction.alt < 0)
                 continue;
@@ -132,7 +139,7 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
             const tile = full || wideTint ? load(src, pleiades, full) : undefined;
             const preview = previews.get(src);
             const reveal = tile ? (preview ? ramp(size, 38, 72) : ramp(size, 10, 38)) : 0;
-            const glow = preview || pleiades ? 0 : (1 - reveal) * clamp((6 - mag) / 5, .12, 1);
+            const glow = preview || pleiades || wideTint && !failed.has(src) ? 0 : (1 - reveal) * clamp((6 - mag) / 5, .12, 1);
             if (glow) {
                 const r = 8 + glow * 10;
                 const light = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
@@ -140,16 +147,15 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
                 light.addColorStop(0, 'rgba(' + color + ',.9)');
                 light.addColorStop(.32, 'rgba(' + color + ',.31)');
                 light.addColorStop(1, 'rgba(' + color + ',0)');
-                ctx.globalAlpha = opacity * glow;
+                ctx.globalAlpha = opacity * glow * visibility;
                 ctx.fillStyle = light;
                 ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
             }
-            // A minimum apparent size keeps the group readable. Join the
-            // true angular scale with matching slope before switching to detail.
-            const minimum = group.kind === 'nebula' ? 16 + 9 * ramp(unit, 5, 20) : group.kind === 'cluster' ? 26 : 18;
+            // Only the Pleiades need room to distinguish individual members.
+            const minimum = 26;
             const compact = allowGrouping && wideTint && pleiades && size < 2 * minimum;
             const diameter = compact ? minimum + size * size / (4 * minimum) :
-                preview && !pleiades ? size + minimum * (1 - ramp(size, 0, 38)) : size;
+                preview && !pleiades ? size + 6 * (1 - ramp(size, 0, 20)) : size;
             const scale = diameter / size;
             if (pleiades) {
                 for (const s of members) {
@@ -187,12 +193,12 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
                 ctx.rotate(angle * rad);
                 ctx.scale(scale, scale);
                 if (preview && reveal < 1) {
-                    ctx.globalAlpha = opacity * (1 - reveal) * (pleiades ? .55 : .68 + .16 * ramp(size, 0, 38));
+                    ctx.globalAlpha = opacity * (1 - reveal) * (pleiades ? .32 * night : visibility);
                     ctx.drawImage(preview, -x * width, -y * height, width, height);
                 }
                 if (tile && reveal) {
                     const oversample = size / Math.max(tile.width, tile.height);
-                    ctx.globalAlpha = opacity * reveal * .94 * (1 - ramp(oversample, 2, 7));
+                    ctx.globalAlpha = opacity * reveal * .94 * (pleiades ? night : visibility) * (1 - ramp(oversample, 2, 7));
                     ctx.drawImage(tile, -x * width, -y * height, width, height);
                 }
                 ctx.restore();

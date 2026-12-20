@@ -28,7 +28,7 @@ export async function loadConfig() {
     }
     if (c.features.deepSky && c.features.deepSky.wideTint === undefined) {
         c.features.deepSky.wideTint = true;
-        (c.guide ?? (c.guide = {})).wideTint = '开启 features.deepSky 和 showImages 后，wideTint 默认给广角下的星云、星系和星团染色。远景用包内实拍的颜色和轮廓，适当放大以便辨认，不代表实际角大小或肉眼亮度。拉近后按拍摄范围显示。设为 false 恢复原有广角过滤。';
+        (c.guide ?? (c.guide = {})).wideTint = '开启 features.deepSky 和 showImages 后，wideTint 让夜间广角里的亮目标留一点微光，昴星团的亮星成簇显示，轻点可放大。暗星云和小星系随视场缩小渐显，近看按实拍范围和星表位置绘制。白天浏览时隐去照片，搜索并打开目标仍可观察。设为 false 可关闭广角染色与昴星团放大排列。';
     }
     if (!c.guide?.skyGlow) {
         if (c.features.milkyWay && c.features.milkyWay.dustContrast === undefined)
