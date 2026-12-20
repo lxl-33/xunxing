@@ -1,18 +1,25 @@
 import { localFrame, rad } from './sky.js';
 import { solarDirections } from './solar.js';
-const sampleMinutes = 5, step = sampleMinutes * 60000;
+const sampleMinutes = 5, step = sampleMinutes * 60000, day = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
 const degrees = (n) => Math.round(n * 100) / 100;
-// A geometric estimate for the next 24 hours of simulation time. No refraction,
-// terrain, weather or sky brightness model is applied to these windows.
-export function observationPlan(star, site, startMs, sunBelow) {
-    const [id, ra, dec] = star, endMs = startMs + 86400000;
+function dailyEvents(star, site, startMs, sunBelow, cache) {
+    const [id, ra, dec] = star, endMs = startMs + day;
     function sample(ms) {
-        const solar = solarDirections(site, ms);
+        const solar = solarDirections(site, ms, id);
         const { alt, az } = solar.get(id) ?? localFrame(site, ms)(ra, dec);
         return { ms, alt, az, sun: solar.get('Sun').alt };
     }
-    const grid = Array.from({ length: 86400000 / step + 1 }, (_, i) => sample(startMs + i * step));
+    const grid = Array.from({ length: day / step + 1 }, (_, i) => {
+        const ms = startMs + i * step;
+        if (!cache)
+            return sample(ms);
+        const minute = Math.floor(ms / 60000);
+        const slot = ((minute % cache.length) + cache.length) % cache.length;
+        if (cache[slot]?.ms !== ms)
+            cache[slot] = sample(ms);
+        return cache[slot];
+    });
     const points = grid.slice();
     // Include daily extrema between samples, even when the target just grazes
     // the horizon. Fit sin(altitude) so a zenith crossing stays smooth.
@@ -30,11 +37,16 @@ export function observationPlan(star, site, startMs, sunBelow) {
     }
     points.sort((a, b) => a.ms - b.ms);
     const rises = [], sets = [], cuts = [startMs, endMs];
+    // The card needs the same extrema for identical bisection intervals,
+    // but can skip the separate search for twilight crossings.
+    const thresholds = { alt: 0, sun: sunBelow === null ? null : -sunBelow };
     // Find horizon and twilight crossings independently. Both can occur in the
     // same sample interval, leaving only a short overlap.
     for (let i = 1; i < points.length; i++) {
         for (const key of ['alt', 'sun']) {
-            const threshold = key === 'alt' ? 0 : -sunBelow;
+            const threshold = thresholds[key];
+            if (threshold === null)
+                continue;
             const above = points[i - 1][key] > threshold;
             if (above === (points[i][key] > threshold))
                 continue;
@@ -62,6 +74,23 @@ export function observationPlan(star, site, startMs, sunBelow) {
             peak = last;
         return { time: iso(peak.ms), altitude: degrees(peak.alt), azimuth: degrees(peak.az) % 360 };
     }
+    const horizon = rises.length || sets.length ? 'crosses' : grid[0].alt > 0 ? 'always_above' : 'always_below';
+    return { horizon, rises, sets, highest, cuts, sample, endMs };
+}
+// At 300× the open card moves forward one minute every 200 ms. Keep a
+// bounded ring for its five overlapping grid phases, scoped to one star
+// and site. Exact timestamps handle reversals and arbitrarily large jumps.
+export function starHorizon(star, site) {
+    const cache = new Array(day / 60000 + 1);
+    return (startMs) => {
+        const { horizon, rises, sets } = dailyEvents(star, site, startMs, null, cache);
+        return { horizon, rises, sets };
+    };
+}
+// A geometric estimate for the next 24 hours of simulation time. No refraction,
+// terrain, weather or sky brightness model is applied to these windows.
+export function observationPlan(star, site, startMs, sunBelow) {
+    const { horizon, rises, sets, highest, cuts, sample, endMs } = dailyEvents(star, site, startMs, sunBelow);
     cuts.sort((a, b) => a - b);
     const windows = [];
     for (let i = 1; i < cuts.length; i++) {
@@ -72,7 +101,6 @@ export function observationPlan(star, site, startMs, sunBelow) {
         if (mid.alt > 0 && mid.sun < -sunBelow)
             windows.push({ start: iso(start), end: iso(end), highest: highest(start, end) });
     }
-    const horizon = rises.length || sets.length ? 'crosses' : grid[0].alt > 0 ? 'always_above' : 'always_below';
-    return { id, start: iso(startMs), end: iso(endMs), sunBelow, estimated: true, sampleMinutes,
+    return { id: star[0], start: iso(startMs), end: iso(endMs), sunBelow, estimated: true, sampleMinutes,
         horizon, rises, sets, highest: highest(startMs, endMs), windows };
 }

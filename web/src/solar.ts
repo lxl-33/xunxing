@@ -21,7 +21,10 @@ function orbit(name:string,t:number){
     const u=x*cos(p-n)-y*sin(p-n),v=x*sin(p-n)+y*cos(p-n)
     return [u*cos(n)-v*sin(n)*cos(i),u*sin(n)+v*cos(n)*cos(i),v*sin(i)]
 }
-export function solarDirections(site:Site, ms:number):Map<string,Direction>{
+const bodies=['Sun',...Object.keys(elements).filter(id=>id!=='Earth')]
+// A visibility plan needs the Sun and at most one moving target at each sample.
+// Omitting the target keeps the full set for the live chart.
+export function solarDirections(site:Site, ms:number,target?:string):Map<string,Direction>{
     const days=ms/86400000-10957.5,t=days/36525,earth=orbit('Earth',t)
     const frame=localFrame(site,ms)
     const positions=new Map<string,Direction>()
@@ -29,10 +32,12 @@ export function solarDirections(site:Site, ms:number):Map<string,Direction>{
         const ey=y*cos(tilt)-z*sin(tilt),ez=y*sin(tilt)+z*cos(tilt)
         return [Math.atan2(ey,x)/rad,Math.atan2(ez,Math.hypot(x,ey))/rad] as const
     }
-    for(const id of ['Sun',...Object.keys(elements).filter(id=>id!=='Earth')]){
+    for(const id of bodies){
+        if(target!==undefined&&id!=='Sun'&&id!==target)continue
         const v=id==='Sun'?[0,0,0]:orbit(id,t)
         positions.set(id,frame(...equatorial(v[0]-earth[0],v[1]-earth[1],v[2]-earth[2],23.43928)))
     }
+    if(target!==undefined&&target!=='Moon')return positions
     // Leading periodic terms of lunar longitude, latitude and distance (of date).
     const l=218.31645+13.17639648*days,m=134.9634+13.06499295*days
     const d=297.8502+12.19074912*days,f=93.2721+13.22935024*days,s=357.5291+.98560028*days

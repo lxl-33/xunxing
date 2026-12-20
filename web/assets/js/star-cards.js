@@ -1,6 +1,6 @@
 import { stellarParameters } from './star-physics.js';
 import { starColor } from './star-style.js';
-import { observationPlan } from './observation-plan.js';
+import { starHorizon } from './observation-plan.js';
 function tone(bv, zh) {
     if (bv == null)
         return '—';
@@ -46,16 +46,22 @@ export function starCards(targets, region, site, zh, file) {
             accent: 'rgb(' + starColor(bv, 1) + ')' };
     }
     const format = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-GB', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    let last = '', text = '';
+    let last = '', minute = NaN, text = '';
+    let events;
     function horizon(id, ms) {
         const observer = site();
         if (!observer || !has(id))
             return '';
-        const key = [id, observer.lat, observer.lon, Math.floor(ms / 60000)].join('/');
-        if (key === last)
+        const key = [id, observer.lat, observer.lon].join('/');
+        const next = Math.floor(ms / 60000);
+        if (!events || key !== last) {
+            events = starHorizon(targets.get(id), observer);
+            last = key;
+        }
+        else if (next === minute)
             return text;
-        last = key;
-        const plan = observationPlan(targets.get(id), observer, Math.floor(ms / 60000) * 60000, 12);
+        minute = next;
+        const plan = events(minute * 60000);
         const time = (dates) => dates.map(d => format.format(new Date(d))).join(' / ') || '—';
         const above = plan.horizon === 'always_above';
         text = plan.horizon === 'crosses' ?
