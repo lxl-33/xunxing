@@ -1338,7 +1338,7 @@ async function start() {
         const milkyWay = galaxy && actions.visible('milkyWay') && skyOpacity > 0 ?
             galaxyGain * (.72 + .28 * skyLight) * night * night * (3 - 2 * night) : 0;
         const environment = drawGround && (groundOpacity > 0 || (atmosphere || milkyWay) && skyOpacity > 0) ? drawGround(view, fov, w, h, dpr, equidistant, {
-            sun, brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: groundOpacity > 0,
+            sun, moon: directions.get('Moon'), brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: groundOpacity > 0,
             frame: frameAt, milkyWay, palette
         }) : null;
         landscapeVisible = !!environment && (groundOpacity > 0 || atmosphere);

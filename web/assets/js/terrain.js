@@ -62,6 +62,10 @@ export async function loadTerrain(name, galaxy) {
             vec4 pixel=texture2D(terrain,st);
             if(pixel.a<.002)discard;
 
+            if(desert){
+                gl_FragColor=vec4(duneColor(pixel.rgb,compass,altitude),pixel.a);
+                return;
+            }
             // Far blue ridges share the air colour of the adjacent sky. Keep
             // close grasses, rock, rooflines and windows distinct in silhouette.
             vec3 base=pixel.rgb;
@@ -85,12 +89,6 @@ export async function loadTerrain(name, galaxy) {
                 night+=vec3(.29,.14,.12)*petals;
                 color=mix(night*exposure,color,max(daylight,twilight*.76));
                 color=mix(color,base*vec3(1.12,1.04,.91),lamps*(1.-daylight));
-            }else if(desert){
-                // Keep a little reflected sky light on the lee slopes at night.
-                vec3 night=vec3(.04,.063,.14)+base*vec3(.25,.23,.22);
-                night+=vec3(.19,.12,.045)*smoothstep(.65,1.,base.r);
-                color=mix(night*exposure,color,max(daylight,twilight));
-                color=sandWind(color,base,compass,altitude);
             }else if(river){
                 float water=waterAt(st);
                 if(water>.001){
@@ -135,6 +133,7 @@ export async function loadTerrain(name, galaxy) {
     }
     let lastGround = '', lastSky = '', lastFrame;
     let panorama = null;
+    let relief = null;
     // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next) {
@@ -143,22 +142,39 @@ export async function loadTerrain(name, galaxy) {
             image.src = 'terrain/' + next + '.webp';
             await image.decode();
         }
+        const heights = new Image();
+        if (next === 'sahara') {
+            heights.src = 'terrain/dunes.webp';
+            await heights.decode();
+        }
+        let nextRelief = null;
         const replacement = texture(0, gl.CLAMP_TO_EDGE);
         try {
             if (next)
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
             else
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            if (next === 'sahara') {
+                nextRelief = texture(3, gl.CLAMP_TO_EDGE);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heights);
+            }
             if (gl.getError() !== gl.NO_ERROR || gl.isContextLost())
                 throw Error('Terrain upload failed');
         }
         catch (error) {
+            gl.deleteTexture(nextRelief);
+            gl.activeTexture(gl.TEXTURE3);
+            gl.bindTexture(gl.TEXTURE_2D, relief);
+            gl.activeTexture(gl.TEXTURE0);
             gl.deleteTexture(replacement);
             gl.bindTexture(gl.TEXTURE_2D, panorama);
             throw error;
         }
         gl.deleteTexture(panorama);
         panorama = replacement;
+        gl.deleteTexture(relief);
+        relief = nextRelief;
+        gl.uniform1i(uniform('relief'), relief ? 3 : 0);
         gl.uniform1i(uniform('river'), Number(next === 'yangtze'));
         gl.uniform1i(uniform('desert'), Number(next === 'sahara'));
         gl.uniform1i(uniform('village'), Number(next === 'sakura'));
@@ -187,18 +203,19 @@ export async function loadTerrain(name, galaxy) {
         const scale = Math.min(dpr, 1920 / Math.max(w, h));
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
         const sw = Math.ceil(width / 2), sh = Math.ceil(height / 2);
-        // Neither daytime terrain nor fully dark terrain changes when just the
-        // stars move. Keep the two regions of the framebuffer independently.
+        // Cache sky and ground independently. Desert slopes also track the Moon.
         const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, seconds, palette?.id].join('/');
         const lit = atmosphere && sun.alt > -15;
         const lighting = lit ? camera + '/' + sun.az + '/' + sun.alt : camera;
         const day = lit && sun.alt >= 14;
-        const groundKey = day ? camera + '/day' : lighting;
+        const moon = light.moon ?? { az: 0, alt: -90 };
+        const skyLight = day ? camera + '/day' : lighting;
+        const groundKey = relief && atmosphere ? [camera, sun.az, sun.alt, moon.az, moon.alt].join('/') : skyLight;
         // A broad daytime glow can reuse the cloud pass between wind ticks.
         // Keep the solar disc exact, and never quantize twilight or the camera.
         const sunMoved = day && (!previousSun || Math.abs(sun.alt - previousSun.alt) > .08 ||
             Math.abs((sun.az - previousSun.az) * Math.cos(sun.alt * rad)) > .08);
-        const skyKey = groundKey + '/' + intensity;
+        const skyKey = skyLight + '/' + intensity;
         const updateGround = showGround && groundKey !== lastGround;
         const updateSky = (atmosphere || intensity > 0) && (lastSky !== skyKey || sunMoved || intensity > 0 && frame !== lastFrame);
         if (updateGround || updateSky) {
@@ -213,6 +230,7 @@ export async function loadTerrain(name, galaxy) {
             gl.uniform1i(uniform('equidistant'), Number(equidistant));
             gl.uniform1f(uniform('focal'), Math.min(w, h) / (equidistant ? fov * rad : 2 * Math.tan(fov * rad / 2)));
             gl.uniform2f(uniform('sun'), sun.az * rad, sun.alt);
+            gl.uniform2f(uniform('moon'), moon.az * rad, moon.alt);
             gl.uniform1f(uniform('exposure'), Math.pow(brightness, .6));
             gl.uniform1i(uniform('atmosphere'), Number(atmosphere));
             gl.uniform1f(uniform('seconds'), seconds);
