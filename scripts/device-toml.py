@@ -38,6 +38,8 @@ else:
                 if name in {"guide", "features", "presets", "theme.entries"}:
                     return
                 for key in sample:
+                    if name == "native" and key == "debugAiIp" and key not in value:
+                        continue  # Older installs use the app's build-specific default.
                     if (name == "magnitude" and key == "contrast") or (name == "view" and key == "projection") or key in {"guide", "state", "interface"} or (name == "layout" and key in {"icons", "floating", "edgeInsetPx", "toolsXPercent", "toolsYPercent"}):
                         continue
                     if key not in value:

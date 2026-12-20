@@ -19,7 +19,8 @@ import java.security.spec.ECGenParameterSpec
 import org.json.JSONObject
 
 private const val chatAlias = "fieldsky-chat-v1"
-private const val chatUrl = "https://xunxing.space/v1/sky"
+private const val domainUrl = "https://xunxing.space/v1/sky"
+private const val testUrl = "https://121.43.146.151/v1/sky"
 private val random = SecureRandom()
 private val chatErrors = setOf("daily_limit", "rate_limit", "service_limit", "busy", "clock_skew", "unauthorized")
 
@@ -73,7 +74,8 @@ private fun HttpURLConnection.signChat(context: Context, payload: ByteArray) {
     setRequestProperty("X-Sky-Device", device)
 }
 
-internal fun localChatStep(context: Context, body: String, debug: Boolean): JSONObject {
+internal fun localChatStep(context: Context, body: String, debug: Boolean, debugAiIp: Boolean): JSONObject {
+    val chatUrl = if (debug && debugAiIp) testUrl else domainUrl
     val payload = body.toByteArray()
     if (payload.size > 32768) return JSONObject().put("status", 413)
     // Debug pairings can only select hard-coded destinations. Old xunxing pairings

@@ -139,7 +139,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         @JavascriptInterface fun chatStep(id: Int, body: String) {
             if (body.length > 32768) return
             chatWorker.execute {
-                val reply = try { localChatStep(applicationContext, body, chatDebug) }
+                val reply = try { localChatStep(applicationContext, body, chatDebug, nativeSettings.optBoolean("debugAiIp", true)) }
                     catch (_: Exception) { JSONObject().put("status", 0) }
                 runOnUiThread {
                     if (!isDestroyed && !isFinishing) emit("skyChatReply", reply.put("id", id))
