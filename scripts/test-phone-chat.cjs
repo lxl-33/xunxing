@@ -254,7 +254,7 @@ async function test(){
                     if(style!=='kitty')assert.equal(await page.getAttribute('#chat-input','placeholder'),prompts[english?'en':'zh'][persona])
                     {
                         const image=await page.locator('#chat-title').evaluate(node=>getComputedStyle(node,'::before').backgroundImage)
-                        assert.ok(image.includes(persona+'.svg'))
+                        assert.ok(image.includes(persona==='cat'?'dorami.png':persona+'.svg'))
                     }
                     await page.evaluate(()=>{
                         document.querySelector('#chat-input').value='怎么找到天狼星？'
