@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -99,6 +99,7 @@ export async function loadConfig() {
         (_j = c.features.ground).keepGroundOnPan ?? (_j.keepGroundOnPan = true);
         (_k = c.features.ground).initial ?? (_k.initial = true);
         (_l = c.features.ground).dynamic ?? (_l.dynamic = true);
+        (_m = c.features.ground).motionScale ?? (_m.motionScale = .65);
     }
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
@@ -118,7 +119,7 @@ export async function loadConfig() {
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
     // Retire the old home shortcut without losing custom menu placements.
-    const icons = (_m = c.layout).icons ?? (_m.icons = {});
+    const icons = (_o = c.layout).icons ?? (_o.icons = {});
     if (icons.search) {
         if (icons.search.visible !== false && !c.layout.top.includes('search') && !c.layout.bottom.includes('search'))
             c.layout.top.unshift('search');
@@ -167,9 +168,9 @@ export async function loadConfig() {
         guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
         guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_o = c.time).glideMs ?? (_o.glideMs = 850);
+    (_p = c.time).glideMs ?? (_p.glideMs = 850);
     if (c.features.speed) {
-        const threshold = (_p = c.features.speed).swipePxPerMs ?? (_p.swipePxPerMs = 1.1);
+        const threshold = (_q = c.features.speed).swipePxPerMs ?? (_q.swipePxPerMs = 1.1);
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
@@ -179,7 +180,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_q = c.features).centerLines ?? (_q.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_r = c.features).centerLines ?? (_r.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);

@@ -21,6 +21,13 @@ const fs=require('node:fs')
         })
         await page.addInitScript(()=>{
             window.FieldSky={configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return 'zh-CN'},supportsChat(){return true}}
+            const raf=requestAnimationFrame.bind(window)
+            window.requestAnimationFrame=callback=>raf(t=>callback(window.testTime??t))
+            const gl=WebGLRenderingContext.prototype,viewport=gl.viewport
+            gl.viewport=function(x,y,w,h){
+                if(y===0)window.groundWidth=w-2
+                return viewport.call(this,x,y,w,h)
+            }
         })
         await page.goto('http://localhost/')
         await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('85.0°'))
@@ -73,6 +80,32 @@ const fs=require('node:fs')
             await page.touchscreen.tap(100,100)
             await page.waitForSelector('#'+id,{state:'hidden'})
         }
+        // Simulate missed refreshes during a captured pan. Only WebGL may
+        // change resolution, and a paused sky must recover without new input.
+        const sizes=await page.evaluate(async()=>{
+            const sky=document.querySelector('#sky'),overlay=document.querySelector('#overlay')
+            window.fieldSkyTool('sky_speed',{rate:0})
+            window.fieldSkyTool('sky_view',{azimuth:180,altitude:14,fov:64})
+            window.testTime=performance.now()
+            const next=async dt=>{
+                window.testTime+=dt
+                await new Promise(requestAnimationFrame)
+                return [window.groundWidth,sky.width,overlay.width]
+            }
+            const result=[await next(16)]
+            const move=(type,x)=>sky.dispatchEvent(new PointerEvent(type,{pointerId:42,clientX:x,clientY:350,buttons:1}))
+            sky.setPointerCapture=()=>{}
+            move('pointerdown',100)
+            for(const x of [125,150,175,200]){
+                move('pointermove',x)
+                result.push(await next(40))
+            }
+            move('lostpointercapture',200)
+            result.push(await next(180))
+            return result
+        })
+        assert.deepEqual(sizes.map(s=>s[0]),[400,400,400,260,260,400])
+        assert.ok(sizes.every(([,sky,stars])=>sky===400&&stars===400))
         assert.deepEqual(errors,[])
         console.log('Pan threshold, jitter, yaw cap and pinch passed')
     }finally{await browser.close()}

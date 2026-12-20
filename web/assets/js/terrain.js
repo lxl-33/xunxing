@@ -4,6 +4,25 @@ import { terrainLight } from './terrain-light.js';
 export function isTerrain(name) {
     return name === 'yangtze' || name === 'cabin' || name === 'sahara' || name === 'sakura';
 }
+// Only consecutive slow frames during camera motion justify a smaller buffer.
+// Hold that size until the camera settles so a faster frame cannot cause flicker.
+export function motionResolution(scale) {
+    let lastFrame = -1, lastMove = -Infinity, slow = 0, reduced = false;
+    return (now, moving) => {
+        if (moving) {
+            slow = lastMove === lastFrame && now - lastFrame > 25 ? slow + 1 : 0;
+            if (slow >= 2)
+                reduced = true;
+            lastMove = now;
+        }
+        else if (now - lastMove >= 160) {
+            reduced = false;
+            slow = 0;
+        }
+        lastFrame = now;
+        return reduced ? scale : 1;
+    };
+}
 // The foreground shader discards everything above .393 radians. Find a
 // conservative strip of sky across the full width, including overscan.
 export function groundRows(alt, focal, w, h, width, height, fixed) {
@@ -261,7 +280,7 @@ export async function loadTerrain(name, galaxyReady) {
     function draw(view, fov, w, h, dpr, equidistant, light) {
         const { sun, brightness, atmosphere, seconds, showGround = true, frame, palette } = light;
         const intensity = hasGalaxy && frame ? light.milkyWay ?? 0 : 0;
-        const scale = Math.min(dpr, 1920 / Math.max(w, h));
+        const scale = Math.min(dpr, 1920 / Math.max(w, h)) * (light.resolution ?? 1);
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
         const focal = Math.min(w, h) / (equidistant ? fov * rad : 2 * Math.tan(fov * rad / 2));
         const rows = showGround ? groundRows(view.alt, focal, w, h, width, height, equidistant) : 0;

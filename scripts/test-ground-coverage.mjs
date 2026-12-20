@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
-import {groundRows} from '../web/assets/js/terrain.js'
+import {groundRows,motionResolution} from '../web/assets/js/terrain.js'
 import {landscape} from '../web/assets/js/landscape.js'
 import {rad} from '../web/assets/js/sky.js'
+
+const quality=motionResolution(.65)
+for(const t of [0,16,48,64,80,96,128])assert.equal(quality(t,true),1)
+assert.equal(quality(160,true),.65)
+assert.equal(quality(176,true),.65)
+assert.equal(quality(335,false),.65)
+assert.equal(quality(336,false),1)
+assert.equal(quality(999,true),1)
+const disabled=motionResolution(1)
+for(const t of [0,60,120,180])assert.equal(disabled(t,true),1)
 
 // Check the excluded strip against the inverse sky projection, including
 // the overscan texels, a level river and views extending past the zenith.

@@ -7,7 +7,25 @@ export type Terrain='yangtze'|'cabin'|'sahara'|'sakura'
 export function isTerrain(name:unknown):name is Terrain{
     return name==='yangtze'||name==='cabin'||name==='sahara'||name==='sakura'
 }
-type Light={sun:Direction,moon?:Direction,brightness:number,atmosphere:boolean,seconds:number,showGround?:boolean,playing?:boolean,frame?:Parameters<typeof galacticAxes>[0],milkyWay?:number,palette?:SkyPalette}
+type Light={sun:Direction,moon?:Direction,brightness:number,atmosphere:boolean,seconds:number,showGround?:boolean,playing?:boolean,resolution?:number,frame?:Parameters<typeof galacticAxes>[0],milkyWay?:number,palette?:SkyPalette}
+
+// Only consecutive slow frames during camera motion justify a smaller buffer.
+// Hold that size until the camera settles so a faster frame cannot cause flicker.
+export function motionResolution(scale:number){
+    let lastFrame=-1,lastMove=-Infinity,slow=0,reduced=false
+    return (now:number,moving:boolean)=>{
+        if(moving){
+            slow=lastMove===lastFrame&&now-lastFrame>25?slow+1:0
+            if(slow>=2)reduced=true
+            lastMove=now
+        }else if(now-lastMove>=160){
+            reduced=false
+            slow=0
+        }
+        lastFrame=now
+        return reduced?scale:1
+    }
+}
 
 // The foreground shader discards everything above .393 radians. Find a
 // conservative strip of sky across the full width, including overscan.
@@ -255,7 +273,7 @@ export async function loadTerrain(name:Terrain|null,galaxyReady?:ImageBitmap|Pro
     function draw(view:Direction,fov:number,w:number,h:number,dpr:number,equidistant:boolean,light:Light){
         const {sun,brightness,atmosphere,seconds,showGround=true,frame,palette}=light
         const intensity=hasGalaxy&&frame?light.milkyWay??0:0
-        const scale=Math.min(dpr,1920/Math.max(w,h))
+        const scale=Math.min(dpr,1920/Math.max(w,h))*(light.resolution??1)
         const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale))
         const focal=Math.min(w,h)/(equidistant?fov*rad:2*Math.tan(fov*rad/2))
         const rows=showGround?groundRows(view.alt,focal,w,h,width,height,equidistant):0

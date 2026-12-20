@@ -406,6 +406,9 @@ enabled = true
 initial = true
 # 撒哈拉的流沙、草浪、营火、江面水波和樱花小镇的落樱与湖面按真实时间变化。设为 false 或开启系统减少动态效果即可静止。光照始终跟随观测时间。
 dynamic = true
+# 拖动、缩放、举机跟随或自动转向时，连续两帧超过 25 毫秒才临时缩小 WebGL 天空和地景的渲染尺寸。
+# motionScale 可设 0.5–1，1 表示关闭。停稳 160 毫秒后恢复原分辨率，星点、连线、文字不变。
+motionScale = 0.65
 terrain = "yangtze"
 # 向下滑动或举机俯看时保留完整地面，主动定位地平线下的天体时才渐隐。
 keepGroundOnPan = true

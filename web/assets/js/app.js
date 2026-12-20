@@ -24,7 +24,7 @@ import { lineReveal } from './line-reveal.js';
 import { transitions } from './fade.js';
 import { loadPlates } from './plates.js';
 import { artLayer } from './art.js';
-import { isTerrain, loadTerrain } from './terrain.js';
+import { isTerrain, loadTerrain, motionResolution } from './terrain.js';
 import { landscape } from './landscape.js';
 import { skyPalette } from './sky-palette.js';
 import { speedPicker } from './speed.js';
@@ -837,7 +837,9 @@ async function start() {
         pendingTap = undefined;
     }
     let anchor;
-    let panning = false;
+    let panning = false, panMoved = false;
+    const resolutionFor = motionResolution(setting(ground?.motionScale, .65, .5, 1));
+    let resolution = 1;
     const pinchGain = setting(config.features.zoom?.pinchGain, .5, .1, 1);
     const wheelGain = setting(config.features.zoom?.wheelGain, .0008, .0001, .003);
     function zoomSky(factor) {
@@ -1005,6 +1007,7 @@ async function start() {
                 track(false);
             const unit = fov / Math.min(sky.clientWidth, sky.clientHeight);
             view = { az: wrap(view.az - dx * unit / Math.max(1 / maxYawGain, Math.cos(view.alt * rad))), alt: clamp(view.alt + dy * unit, -90, 90) };
+            panMoved = true;
         }
         dirty = true;
     }
@@ -1254,8 +1257,16 @@ async function start() {
     function draw(now) {
         if (document.hidden)
             return;
+        const { az, alt } = view;
         if (following)
             followPose(now);
+        const moving = panMoved || !!motion || zoomTarget !== undefined || az !== view.az || alt !== view.alt;
+        panMoved = false;
+        const nextResolution = resolutionFor(now, moving);
+        if (nextResolution !== resolution) {
+            resolution = nextResolution;
+            dirty = true;
+        }
         const w = sky.clientWidth, h = sky.clientHeight, dpr = Math.min(devicePixelRatio, 2);
         if (lastTime === 0 || clock.frameDue(now - lastTime)) {
             const ms = clock.now(), frame = localFrame(site, ms);
@@ -1382,7 +1393,7 @@ async function start() {
             galaxyGain * (.72 + .28 * skyLight) * night * night * (3 - 2 * night) : 0;
         const environment = drawGround && (groundOpacity > 0 || (atmosphere || milkyWay) && skyOpacity > 0) ? drawGround(view, fov, w, h, dpr, equidistant, {
             sun, moon: directions.get('Moon'), brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: groundOpacity > 0,
-            frame: frameAt, milkyWay, palette, playing: clock.rate() !== 0
+            frame: frameAt, milkyWay, palette, playing: clock.rate() !== 0, resolution
         }) : null;
         landscapeVisible = !!environment?.groundVisible;
         const gpuSky = environment && (atmosphere || milkyWay > 0);
