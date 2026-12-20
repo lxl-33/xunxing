@@ -321,7 +321,9 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         months=0
         journey=undefined
         earth.hidden=true
-        sheet.classList.toggle('stellar',/^(HIP|Gaia|FS) /.test(id))
+        const stellar=/^(HIP|Gaia|FS) /.test(id)
+        sheet.classList.toggle('stellar',stellar)
+        head.style.setProperty('--heading',stellar&&entry.accent?entry.accent:'')
         sheet.classList.toggle('basic-star',!Object.hasOwn(entries,id))
         const label=name(id)
         const longId=label===id&&id.startsWith('Gaia ')

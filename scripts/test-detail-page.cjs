@@ -15,13 +15,24 @@ async function test(){
         const back=sheet.locator('footer button').last()
         const reading=sheet.locator('.reading')
         const settled=()=>page.waitForFunction(()=>!document.querySelector('#object-details').classList.contains('resizing'))
+        async function checkStar(id){
+            const {accent}=require('../web/assets/encyclopedia/index.json')[id]??{}
+            const [title,star,theme]=await sheet.evaluate(n=>[
+                getComputedStyle(n.querySelector('h2')).color,
+                getComputedStyle(n.querySelector('.portrait'),'::after').backgroundColor,
+                getComputedStyle(document.querySelector('#verse-title')).color
+            ])
+            assert.equal(star,title)
+            assert.notEqual(title,theme)
+            if(accent)assert.equal(title,'rgb('+accent.slice(1).match(/../g).map(n=>parseInt(n,16)).join(', ')+')')
+        }
         async function checkTheme(){
             await page.evaluate(()=>document.fonts.ready)
             const readings=await sheet.evaluate(n=>{
                 const style=selector=>getComputedStyle(n.querySelector(selector))
                 const expected=selector=>getComputedStyle(document.querySelector(selector))
                 return [
-                    [style('h2').color,expected('#verse-title').color],
+                    ...n.classList.contains('stellar')?[]:[[style('h2').color,expected('#verse-title').color]],
                     [style('h2').fontFamily,expected('#chat-title').fontFamily],
                     [style('.reading p').fontFamily,expected('#chat-log').fontFamily],
                     [style('.reading p').color,expected('#chat-editor').color],
@@ -81,6 +92,7 @@ async function test(){
                 assert.equal(await item.evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)')
             }
             await checkTheme()
+            await checkStar('HIP 27989')
             await page.screenshot({path:'build/betelgeuse-'+sample+'.png'})
             await guide.click()
             assert.equal(await guide.getAttribute('aria-pressed'),'true')
@@ -97,6 +109,7 @@ async function test(){
             await settled()
             assert.equal(await sheet.getAttribute('data-level'),'1')
             await run('sky_details',{id:'HIP 32349'})
+            await checkStar('HIP 32349')
             await back.click()
             await full()
             await sheet.locator('.chapters button').nth(2).click()
@@ -115,6 +128,7 @@ async function test(){
             await page.evaluate(()=>window.dispatchEvent(new Event('fieldSkyDetailsBack')))
             assert.equal(await sheet.getAttribute('data-level'),'1')
             await run('sky_details',{id:'HIP 13268'})
+            await checkStar('HIP 13268')
             await sheet.locator('.earth-link').click()
             await sheet.locator('.era-label').waitFor()
             await reading.evaluate(n=>n.scrollTop=n.scrollHeight)

@@ -9,7 +9,7 @@ artOpacity = 0.24
 [guide]
 deepSky = "features.deepSky 开启后，可搜星系、星云、星团、深空天体、中英文名称或编号，如七姐妹星、奥特曼的故乡、M45、NGC 2068。视场不大于 startFov（度）时显示可点选的图标，椭圆表示星系，方框表示星云，虚线圆表示星团。选中目标不受视场限制。名称随恒星名称开关，实拍随 objectDetails.showIllustration。"
 chatPersona = "interface.assistantByStyle 按界面风格指定 AI，浮光默认用 dongpo（苏东坡），小王子用 fox（列那狐），Kitty 用 cat（哆啦美）。仍可指定 fomalhaut（北落师门），无效值回退到北落师门。切换后下一条消息使用新角色，保留对话。更新电脑端服务后请重启服务。"
-readingStyle = "星语、AI 与星体百科共用 interface.reading 下的主题配置。titleFont 控制标题、诗词和引用，bodyFont 控制正文，可选 wenkai（霞鹜文楷）、sans（黑体）、serif（宋体）。page 为阅读底色，text 为正文色，均填六位十六进制颜色。百科的名称、数据、编号、重点和出处分别沿用 heading、quote、translation、highlight 和 credit。"
+readingStyle = "星语、AI 与星体百科共用 interface.reading 下的主题配置。titleFont 控制标题、诗词和引用，bodyFont 控制正文，可选 wenkai（霞鹜文楷）、sans（黑体）、serif（宋体）。page 为阅读底色，text 为正文色，均填六位十六进制颜色。恒星名称和右侧星图使用星色。其他天体名称、数据、编号、重点和出处分别沿用 heading、quote、translation、highlight 和 credit。"
 readingColors = "星语和 AI 随界面风格自动配色。在 interface.reading 下按 mist、kitty、prince 设置六位十六进制颜色。verse 为诗句，translation 为译文，credit 为出处，heading 为标题，question 为提问，highlight 为重点和发送，quote 为引用和数据。省略或无效时取当前主题色。"
 mistTerrain = "浮光默认搭配长江暮色。可在 interface.terrainByStyle 修改 mist 对应的地景，删除该行可取消搭配。"
 tourBatch = "features.tour.allowBatch 默认开启。开启游览、搜索和 skyTools 后，MCP 用 sky_tour_batch 每批保存 1–20 条，每条 2–12 站。按标题搜索或用 sky_tour_list 列出，sky_tour_read 读取讲解，sky_tour 启动。关闭 allowBatch 只禁止新增。电脑和手机分别保存。"
