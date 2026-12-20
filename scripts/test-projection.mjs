@@ -30,6 +30,33 @@ for(const fixed of [true,false])for(const lat of [-86,0,31,89]){
     }
 }
 
+// Culling must retain stars in the rectangular padding, including the corners
+// and Float32 vectors at maximum zoom. The unculled projector is the oracle.
+for(const fixed of [true,false])for(const fov of [.001,2,8,64,110]){
+    for(const [w,h,alt] of [[411,923,89],[923,411,-63],[320,1220,0]]){
+        const sky=localFrame({lat:31,lon:120},Date.UTC(2026,5,21,15))
+        const view={az:359.9,alt}
+        const fast=screenProject(view,0,fov,w,h,fixed).fromAxes([sky(0,0),sky(90,0),sky(0,90)])
+        const within=fast.inField(50)
+        let kept=0
+        for(const [,ra,dec] of catalog.stars){
+            const a=ra*Math.PI/180,d=dec*Math.PI/180
+            const v=[Math.cos(a)*Math.cos(d),Math.sin(a)*Math.cos(d),Math.sin(d)]
+            const p=fast(...v)
+            if(within(...v))kept++
+            else assert.ok(p.depth<=0||p.x< -50||p.y< -50||p.x>w+50||p.y>h+50)
+        }
+        if(fov<=8)assert.ok(kept<catalog.stars.length/10)
+        const local=screenProject(view,0,fov,w,h,fixed).fromAxes([{az:0,alt:0},{az:90,alt:0},{az:0,alt:90}])
+        const {ray}=landscape(view,fov,w,h,fixed)
+        for(const x of [-50,w/2,w+50])for(const y of [-50,h/2,h+50]){
+            const dir=ray(x,y),a=dir.az*Math.PI/180,d=dir.alt*Math.PI/180
+            const v=new Float32Array([Math.cos(a)*Math.cos(d),Math.sin(a)*Math.cos(d),Math.sin(d)])
+            assert.ok(local.inField(50)(...v))
+        }
+    }
+}
+
 // Count writes, including assigning the same value to an attribute twice.
 let writes=0
 const watch=obj=>new Proxy(obj,{set(target,key,value){

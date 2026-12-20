@@ -52,7 +52,7 @@ function testProjection(){
         const expected=stars.map(project).filter(q=>q.depth>0&&q.x>=-1&&q.x<=391&&q.y>=-1&&q.y<=845)
         let count=0
         const ctx={save(){},restore(){},beginPath(){},arc(){count++},fill(){}}
-        draw(ctx,project.fromAxes([frame(0,0),frame(90,0),frame(0,90)]),390,844,8,fixed,9.35,1,1.4,1)
+        draw(ctx,project.fromAxes([frame(0,0),frame(90,0),frame(0,90)]),390,844,8,9.35,1,1.4,1)
         assert.equal(count,expected.length)
     }
 }

@@ -105,7 +105,18 @@ export function screenProject(view, roll, fov, w, h, equidistant = true) {
     // directly to its unit vectors, avoiding a round trip through az/alt.
     project.fromAxes = ([a, b, c]) => {
         const u = rotate(a, false), v = rotate(b, false), z = rotate(c, false);
-        return (x, y, h) => pixel(x * u.x + y * v.x + h * z.x, x * u.y + y * v.y + h * z.y, x * u.depth + y * v.depth + h * z.depth);
+        const depth = (x, y, h) => x * u.depth + y * v.depth + h * z.depth;
+        const point = (x, y, h) => pixel(x * u.x + y * v.x + h * z.x, x * u.y + y * v.y + h * z.y, depth(x, y, h));
+        // A cone through the padded corners encloses the whole viewport.
+        // Reject directions outside it with a dot product before projecting.
+        point.inField = (margin, extraDegrees = 0) => {
+            const edge = Math.hypot(w / 2 + margin, h / 2 + margin) / scale;
+            const angle = (equidistant ? edge : Math.atan(edge)) + extraDegrees * rad;
+            // Packed faint-star vectors have Float32 rounding error.
+            const minimum = Math.cos(Math.min(Math.PI, angle)) - 1e-7;
+            return (x, y, h) => depth(x, y, h) >= minimum;
+        };
+        return point;
     };
     return project;
 }

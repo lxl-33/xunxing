@@ -79,24 +79,24 @@ export function faintLayer(buffer:ArrayBuffer){
         }
         return best
     }
-    const draw=(ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,fixed:boolean,
+    const draw=(ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,
             limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,countStar?:(s:Star,x:number,y:number,core:number)=>void,growth:(mag:number)=>number=()=>0)=>{
         used=0
         if(limit<=6||visibility<=0)return
-        const side=Math.min(w,h),margin=1+growth(6),diagonal=(Math.hypot(w,h)+2*margin)/side
+        const margin=1+growth(6)
         // The furthest corner of a 10° tile is at most sqrt(5²+5²)° away.
-        const radius=diagonal/2+7.08/fov
-        const minDepth=Math.cos(Math.atan(diagonal*Math.tan(fov*rad/2))+7.08*rad)
+        const tileVisible=project.inField(margin,7.08)
+        const inField=project.inField(margin)
         ctx.save()
         ctx.fillStyle='#f0f7ff'
         const alpha=Math.min(1,clamp(10**(-.6*contrast),.21,1)*(1+gain))
         for(const tile of tiles){
-            const center=project(...tile.center)
-            if(fixed?Math.hypot(center.x-w/2,center.y-h/2)>side*radius:center.depth<minDepth)continue
+            if(!tileVisible(...tile.center))continue
             const stars=tile.stars??=unpack(tile)
             for(let i=0;i<stars.length;i+=4){
                 const mag=stars[i+3]
                 if(mag>=limit)break
+                if(!inField(stars[i],stars[i+1],stars[i+2]))continue
                 const p=project(stars[i],stars[i+1],stars[i+2])
                 const extra=growth(mag)
                 const core=.8+extra-.08*(mag-6)

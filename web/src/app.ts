@@ -1259,13 +1259,15 @@ async function start() {
         points.clear()
         onScreen.length=0
         const projectStar=project.fromAxes([frameAt(0,0),frameAt(90,0),frameAt(0,90)])
+        const inField=projectStar.inField(50)
         for(const item of plotted){
+            if(item.style&&!inField(item.x,item.y,item.z))continue
             const s=item.star
             // A filtered star can anchor a line without becoming a visible or tappable point.
             const showPoint=included(s,depth)
             if(!showPoint&&!lineAnchor(s))continue
             const p=item.style?projectStar(item.x,item.y,item.z):project(directionFor(s))
-            const margin=Math.max(50,layer(s[0])?4*radius(s[0]):0)
+            const margin=item.style?50:Math.max(50,4*radius(s[0]))
             if(p.depth<=0||p.x< -margin||p.x>w+margin||p.y< -margin||p.y>h+margin)continue
             points.set(s[0],p)
             if(showPoint)onScreen.push(item)
@@ -1311,7 +1313,7 @@ async function start() {
         const countStar=inspect?(s:Star,x:number,y:number,margin=1)=>{
             if(!opaqueGround||directionFor(s).alt>=0)lens.add(s,x,y,margin)
         }:undefined
-        if(depth>6)faint?.(pen,projectStar,w,h,fov,equidistant,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth)
+        if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth)
         const complete=inspect&&(depth<=6||!!faint?.ready())
         const showNames=actions.visible('starNames')
         for(const {star:s,style:baseStyle} of onScreen){
