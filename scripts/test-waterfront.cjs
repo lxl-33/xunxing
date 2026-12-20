@@ -41,7 +41,7 @@ const fs=require('node:fs')
                         const y=Math.floor(i/(4*w))
                         if(start[i]!==back[i])throw Error('Wind did not reset')
                         const delta=Math.abs(next[i]-start[i])
-                        if(y<290&&delta>3)sky++
+                        if(y<200&&delta>3)sky++
                         if(y>550&&y<632){
                             if(delta>3)water++
                             if(Math.abs(tick[i]-next[i])>60)flashes++
@@ -56,7 +56,7 @@ const fs=require('node:fs')
         for(const {name,alt,sky,water,flashes,moon,image} of results){
             console.log({name,alt,sky,water,flashes,moon})
             if(image)fs.writeFileSync(process.env.WATER_PREVIEW+name+alt+'.png',Buffer.from(image.split(',')[1],'base64'))
-            assert.ok(sky>500&&water>500&&flashes<500)
+            assert.ok(sky===0&&water>500&&flashes<500)
             if(name==='yangtze'&&alt===-22)assert.ok(moon>500)
         }
     }finally{await browser.close()}

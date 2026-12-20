@@ -214,18 +214,18 @@ export async function loadTerrain(name, galaxy) {
         const intensity = hasGalaxy && frame ? light.milkyWay ?? 0 : 0;
         const scale = Math.min(dpr, 1920 / Math.max(w, h));
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
-        // Keep thin cloud edges at display resolution up to a mobile pixel budget.
+        // Keep sky gradients at display resolution up to a mobile pixel budget.
         const skyScale = materials.length ? Math.min(1, 1440 / Math.max(width, height)) : .5;
         const sw = Math.ceil(width * skyScale), sh = Math.ceil(height * skyScale);
         // Cache sky and ground independently. Desert slopes also track the Moon.
-        const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, seconds, palette?.id].join('/');
+        const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, palette?.id].join('/');
         const lit = atmosphere && sun.alt > -15;
         const lighting = lit ? camera + '/' + sun.az + '/' + sun.alt : camera;
         const day = lit && sun.alt >= 14;
         const moon = light.moon ?? { az: 0, alt: -90 };
         const skyLight = day ? camera + '/day' : lighting;
-        const groundKey = materials.length && atmosphere ? [camera, sun.az, sun.alt, moon.az, moon.alt].join('/') : skyLight;
-        // A broad daytime glow can reuse the cloud pass between wind ticks.
+        const groundKey = materials.length && atmosphere ? [camera, seconds, sun.az, sun.alt, moon.az, moon.alt].join('/') : skyLight + '/' + seconds;
+        // A broad daytime glow can reuse the sky pass between ground updates.
         // Keep the solar disc exact, and never quantize twilight or the camera.
         const sunMoved = day && (!previousSun || Math.abs(sun.alt - previousSun.alt) > .08 ||
             Math.abs((sun.az - previousSun.az) * Math.cos(sun.alt * rad)) > .08);

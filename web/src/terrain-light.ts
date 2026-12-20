@@ -41,53 +41,6 @@ vec3 source(vec2 angles){
     float a=radians(angles.y);
     return vec3(sin(angles.x)*cos(a),cos(angles.x)*cos(a),sin(a));
 }
-vec2 cloudUV(vec2 xy){
-    return (mat2(.0018,.0012,-.0012,.0018)*xy-seconds*vec2(.012,.003)+vec2(7.,3.))/8.;
-}
-float cloudMass(vec2 uv){
-    vec2 layer=texture2D(relief,uv).gb;
-    return layer.x+.32*(layer.y-.5);
-}
-vec3 cloudBank(vec3 sky,vec2 compass,float h,float solar){
-    // Sample a column of billows. The fine erosion stays anchored to the
-    // wind field at every step, including when the observer turns or zooms.
-    vec2 ray=compass*cos(h)/sqrt(.024+sin(h)*sin(h));
-    vec2 uv=cloudUV(ray*735.);
-    if(river)uv=uv*vec2(.83,1.06)+vec2(.32,.57);
-    if(village)uv=uv*.81+vec2(.18,-.29);
-    vec2 shear=ray*(.002+.011*smoothstep(.03,.55,h));
-    vec3 light=source(sun);
-    vec2 towardsSun=mat2(.0018,.0012,-.0012,.0018)*light.xy*13.;
-    vec3 shade=mix(vec3(.115,.155,.245),vec3(.39,.49,.65),daylight);
-    vec3 bright=mix(vec3(.45,.50,.67),vec3(1.,.996,.97),daylight);
-    bright=mix(bright,vec3(1.,.59,.32),twilight*.85)+sunset*.45;
-    if(village){
-        shade=mix(shade,vec3(.37,.18,.39),.34*(1.-daylight));
-        bright=mix(bright,vec3(1.,.68,.81),.48*(1.-daylight));
-    }
-    float forwardGlow=pow(max(0.,solar),12.)*max(daylight,twilight);
-    float trans=1.;
-    vec3 scatter=vec3(0.);
-    float erosion=texture2D(relief,uv*2.83).b-.5;
-    for(int i=0;i<7;i++){
-        float t=(float(i)+.5)/7.;
-        vec2 p=uv+shear*(t-.5);
-        float mass=cloudMass(p)+.16*erosion;
-        float density=smoothstep(.492,.593,mass-.76*(t-.37)*(t-.37));
-        float occlusion=cloudMass(p+towardsSun);
-        float lit=clamp(.58+.64*t+2.3*(mass-occlusion)-.39*density,0.,1.);
-        float edge=(1.-smoothstep(.51,.67,mass))*(1.-occlusion);
-        vec3 lightColor=mix(shade,bright,lit)+vec3(1.,.80,.56)*edge*(.25+.92*forwardGlow);
-        // Roll off the silver lining before it clips to a flat white.
-        vec3 excess=max(lightColor-.84,vec3(0.));
-        lightColor+=excess/(1.+5.*excess)-excess;
-        float opacity=density*.54;
-        scatter+=trans*opacity*lightColor;
-        trans*=1.-opacity;
-    }
-    float fade=smoothstep(.012,.18,h)*(1.-smoothstep(.67,1.24,h));
-    return mix(sky,sky*trans+scatter,fade*(.33+.64*max(daylight,twilight)));
-}
 float terrainShadow(vec2 pos,vec3 light){
     if(light.z>.76||light.z<.001||length(pos)>155.)return 1.;
     vec2 uv=.5+pos/512.;
@@ -115,9 +68,6 @@ vec3 duneColor(vec3 data,vec2 compass,vec2 st){
     float moonlight=atmosphere?phase*smoothstep(0.,.25,lunar.z):0.;
     vec3 light=daylight>.01?solar:lunar;
     float shadow=daylight>.01||moonlight>.001?terrainShadow(pos,light):1.;
-    vec2 projected=pos+light.xy*(735./sqrt(.024+light.z*light.z));
-    float cloud=daylight>.01||moonlight>.001?smoothstep(.45,.70,cloudMass(cloudUV(projected))):0.;
-    shadow*=1.-cloud*.38;
 
     // Map the photographed sand in world metres. Cross-fade two rotated
     // samples to break up repetition and keep both maps in register.
@@ -170,24 +120,6 @@ vec3 skyColor(vec2 compass,float h) {
     sky+=sunset*exp(-11.*height)*.38;
     float solar=dot(vec2(cos(h),sin(h)),vec2((2.*facing-1.)*cos(radians(sun.y)),sin(radians(sun.y))));
     sky+=vec3(1.,.87,.69)*daylight*(.10*pow(max(0.,solar),6.)+.22*pow(max(0.,solar),120.));
-    if(h>.012&&h<1.25){
-        if(desert||river||village)return cloudBank(sky,compass,h,solar);
-        // Intersect the view ray with a shallow atmospheric shell. Several
-        // scales of wind shear move thin cloud banks at different rates.
-        vec2 p=compass*cos(h)*2.1/sqrt(.018+sin(h)*sin(h));
-        p.x+=.023*seconds;
-        p.y+=.009*seconds;
-        mat2 turn=mat2(1.72,1.11,-1.11,1.72);
-        float layer=noiseAt(p);
-        p=turn*p;
-        float vapor=.51*layer+.26*noiseAt(p+vec2(0.,.013*seconds));
-        p=turn*p;
-        vapor+=.135*noiseAt(p)+.068*noiseAt(turn*p)+.027*noiseAt(turn*turn*p);
-        float fog=smoothstep(.46,.74,vapor)*smoothstep(.012,.135,h)*(1.-smoothstep(.48,1.25,h));
-        vec3 litCloud=mix(vec3(.14,.17,.234),vec3(.95,.97,.986),daylight)+sunset;
-        litCloud=mix(litCloud,sky*.74,smoothstep(.55,.83,vapor)*.72);
-        sky=mix(sky,litCloud,fog*(.16+.37*daylight+.34*twilight));
-    }
     return sky;
 }
 

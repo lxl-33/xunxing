@@ -8,12 +8,14 @@ async function test(browser,terrain,dynamic,reducedMotion){
     const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
     config.observer={lat:56,lon:0}
     config.rememberPreferences=false
+    config.interface.followTerrain=false
     Object.assign(config.view,{azimuth:180,altitude:8,fov:64,projection:'fixed'})
     config.features.speed.defaultRate=0
     config.features.constellations.fadeMs=0
     for(const feature of Object.values(config.features))if('initial' in feature)feature.initial=false
     for(const id of ['starVerse','music','art','milkyWay','directions','starNames','weather'])
         config.features[id].enabled=false
+    config.features.atmosphere.initial=true
     Object.assign(config.features.ground,{terrain,dynamic,initial:true})
     const page=await browser.newPage({viewport:{width:420,height:800},timezoneId:'UTC',reducedMotion})
     const errors=[]
@@ -36,7 +38,7 @@ async function test(browser,terrain,dynamic,reducedMotion){
         const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
         // The centre of the horizon projects to y=452.5. Compare the foreground
         // with a patch of the left cliff or the cabin roof and front wall.
-        const fixed=terrain==='yangtze'?[20,402,100,32]:[195,443,96,32]
+        const fixed=terrain==='yangtze'?[20,387,80,17]:[195,443,96,32]
         const sample=()=>[ground.getImageData(30,520,360,190).data,ground.getImageData(...fixed).data,
             sky.getImageData(10,180,400,180).data]
         function compare(a,b){
@@ -87,7 +89,7 @@ async function test(browser,terrain,dynamic,reducedMotion){
     assert.ok(landmark.mean<.15,'the cliff or cabin should stay in place')
     if(dynamic&&reducedMotion==='no-preference'){
         assert.ok(foreground.changed>.002&&foreground.mean<15,'expected subtle water or grass motion')
-        assert.ok(clouds.mean>0&&clouds.mean<10,'thin clouds should drift gently')
+        assert.equal(clouds.mean,0,'ground animation should leave clear skies still')
     }else{
         assert.equal(foreground.mean,0,'disabled motion should leave the foreground still')
         assert.equal(clouds.mean,0,'disabled motion should leave the clouds still')

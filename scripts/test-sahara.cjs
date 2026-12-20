@@ -65,7 +65,7 @@ const fs=require('node:fs')
         for(const {alt,sky,sand,relit,image,panDelta} of results){
             console.log({alt,sky,sand,relit,panDelta})
             if(image)fs.writeFileSync(process.env.SAHARA_PREVIEW+alt+'.png',Buffer.from(image.split(',')[1],'base64'))
-            assert.ok(sky>1000&&relit>1000)
+            assert.ok(sky===0&&relit>1000)
             assert.ok(sand>50&&panDelta<6)
             if(alt<0)assert.ok(sand<2000,'Only isolated crest dust should move without direct light')
         }
