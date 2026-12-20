@@ -1,19 +1,31 @@
 [Unit]
 Description=FieldSky AI gateway
 After=network-online.target
+Wants=network-online.target
 
 [Service]
-User=lxluuu
-WorkingDirectory=/home/lxluuu/fieldsky
-EnvironmentFile=/home/lxluuu/fieldsky/gateway.env
-ExecStart=/home/lxluuu/fieldsky/node scripts/sky-server.cjs
+DynamicUser=yes
+WorkingDirectory=/opt/fieldsky
+EnvironmentFile=/etc/fieldsky/gateway.env
+LoadCredential=client.token:/etc/fieldsky/client.token
+ExecStart=/bin/sh -ec 'export SKY_TOKEN="$$(cat %d/client.token)"; exec /opt/fieldsky/bin/node scripts/sky-server.cjs'
 Restart=on-failure
 RestartSec=5
-NoNewPrivileges=true
-PrivateTmp=true
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
 ProtectSystem=strict
-ProtectHome=read-only
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
 UMask=0077
+LimitCORE=0
+MemoryMax=384M
+TasksMax=64
 
 [Install]
 WantedBy=multi-user.target

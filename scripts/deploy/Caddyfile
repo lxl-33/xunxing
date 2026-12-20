@@ -1,13 +1,39 @@
-i-love-ai-api.top {
-    @sky {
-        method POST
-        path /v1/sky
-    }
-    handle @sky {
-        request_body {
-            max_size 32768
-        }
-        reverse_proxy 127.0.0.1:8787
-    }
-    respond 404
+{
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			read_body 20s
+			idle 60s
+		}
+	}
+}
+
+xunxing.space {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Strict-Transport-Security "max-age=2592000"
+	}
+	@sky {
+		method POST
+		path /v1/sky
+	}
+	handle @sky {
+		request_body {
+			max_size 32768
+		}
+		reverse_proxy 127.0.0.1:8787 {
+			transport http {
+				response_header_timeout 105s
+			}
+		}
+	}
+	respond 404
 }
