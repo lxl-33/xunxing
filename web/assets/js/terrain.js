@@ -60,7 +60,13 @@ export async function loadTerrain(name, galaxy) {
             // The upper quarter spans 22.5° of skyline. The rest reaches the nadir.
             vec2 st=vec2(fract(azimuth/tau),.25-altitude*(altitude>0.?4.:3.)/tau);
             vec4 pixel=texture2D(terrain,st);
-            if(pixel.a<.002)discard;
+            float petals=village?petalMask(st):0.;
+            vec3 pink=mix(vec3(1.,.55,.71),vec3(1.,.87,.91),daylight)*exposure;
+            if(pixel.a<.002){
+                if(petals<.002)discard;
+                gl_FragColor=vec4(pink,petals);
+                return;
+            }
 
             if(desert){
                 gl_FragColor=vec4(duneColor(pixel.rgb,compass,st),pixel.a);
@@ -81,14 +87,11 @@ export async function loadTerrain(name, galaxy) {
                 color=mix(color,mist*exposure,air);
             }
             if(village){
-                // Pink blossoms carry the cool night tint. Only amber windows and lanterns glow.
-                float lamps=smoothstep(.16,.35,base.r-base.b)*smoothstep(.46,.76,base.g);
-                vec3 night=base*vec3(.60,.49,.75)+vec3(.015,.008,.045);
-                night*=.74+.26*smoothstep(.35,.93,base.r);
-                float petals=smoothstep(.62,.98,base.r)*smoothstep(.52,.79,base.b);
-                night+=vec3(.29,.14,.12)*petals;
-                color=mix(night*exposure,color,max(daylight,twilight*.76));
-                color=mix(color,base*vec3(1.12,1.04,.91),lamps*(1.-daylight));
+                color=townLight(base,color);
+                float row=st.y*1024.;
+                if(row>315.)color=mix(color,lanternLake(st,compass,base),smoothstep(315.,319.,row));
+                color=mix(color,pink,petals);
+                pixel.a+=petals*(1.-pixel.a);
             }else if(river){
                 color=gorge(color,base,compass,altitude);
                 float water=waterAt(st);
@@ -140,7 +143,7 @@ export async function loadTerrain(name, galaxy) {
     // All panoramas share a projection. Keep rendering the current one while
     // the next is decoded, and only replace it after a successful upload.
     async function changeTerrain(next) {
-        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['dunes.webp'] : [];
+        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : (next === 'yangtze' || next === 'sakura') ? ['dunes.webp'] : [];
         const [image, ...maps] = await Promise.all(next ? [next + '.webp', ...files].map(async (file) => {
             const source = new Image();
             source.src = 'terrain/' + file;

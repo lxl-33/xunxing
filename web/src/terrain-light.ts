@@ -54,12 +54,17 @@ vec3 cloudBank(vec3 sky,vec2 compass,float h,float solar){
     vec2 ray=compass*cos(h)/sqrt(.024+sin(h)*sin(h));
     vec2 uv=cloudUV(ray*735.);
     if(river)uv=uv*vec2(.83,1.06)+vec2(.32,.57);
+    if(village)uv=uv*.81+vec2(.18,-.29);
     vec2 shear=ray*(.002+.011*smoothstep(.03,.55,h));
     vec3 light=source(sun);
     vec2 towardsSun=mat2(.0018,.0012,-.0012,.0018)*light.xy*13.;
     vec3 shade=mix(vec3(.115,.155,.245),vec3(.39,.49,.65),daylight);
     vec3 bright=mix(vec3(.45,.50,.67),vec3(1.,.996,.97),daylight);
     bright=mix(bright,vec3(1.,.59,.32),twilight*.85)+sunset*.45;
+    if(village){
+        shade=mix(shade,vec3(.37,.18,.39),.34*(1.-daylight));
+        bright=mix(bright,vec3(1.,.68,.81),.48*(1.-daylight));
+    }
     float forwardGlow=pow(max(0.,solar),12.)*max(daylight,twilight);
     float trans=1.;
     vec3 scatter=vec3(0.);
@@ -166,7 +171,7 @@ vec3 skyColor(vec2 compass,float h) {
     float solar=dot(vec2(cos(h),sin(h)),vec2((2.*facing-1.)*cos(radians(sun.y)),sin(radians(sun.y))));
     sky+=vec3(1.,.87,.69)*daylight*(.10*pow(max(0.,solar),6.)+.22*pow(max(0.,solar),120.));
     if(h>.012&&h<1.25){
-        if(desert||river)return cloudBank(sky,compass,h,solar);
+        if(desert||river||village)return cloudBank(sky,compass,h,solar);
         // Intersect the view ray with a shallow atmospheric shell. Several
         // scales of wind shear move thin cloud banks at different rates.
         vec2 p=compass*cos(h)*2.1/sqrt(.018+sin(h)*sin(h));
@@ -249,6 +254,71 @@ vec3 shipLights(vec2 st){
     float trail=smoothstep(14.,18.,p.y)*exp(-.058*max(0.,p.y-18.)-.015*offset*offset);
     return vec3(1.,.69,.34)*(lamp+.64*trail*smoothstep(.33,.83,chop))*(1.-daylight)*exposure;
 }
+// The town is painted on a 4096 x 1024 cylinder, with the quay at row 315.
+// Falling petals use integer cell counts so they pass north without popping.
+float blossoms(vec2 st,float count,float speed,float sizePx){
+    float row=st.y*1024.;
+    float travel=seconds*speed;
+    vec2 grid=vec2(st.x*count-travel*.002,(row-travel)/108.);
+    vec2 cell=floor(grid);
+    float seed=noiseAt(vec2(mod(cell.x,count),mod(cell.y,256.)));
+    float phase=seed*tau+seconds*1.12;
+    vec2 center=vec2(.27+.46*seed+.13*sin(phase),.22+.56*fract(37.*seed));
+    vec2 offset=(fract(grid)-center)*vec2(4096./count,108.);
+    float angle=.7*sin(phase)+.48*cos(phase*1.4);
+    vec2 local=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*offset/sizePx;
+    local.y/=.36+.32*abs(sin(phase*1.7));
+    float shape=length(local)+.23*smoothstep(.46,.96,local.x)*(1.-smoothstep(0.,.38,abs(local.y)));
+    return (1.-smoothstep(.62,1.13,shape))*smoothstep(.19,.48,seed);
+}
+float petalMask(vec2 st){
+    float row=st.y*1024.;
+    if(row<82.||row>347.)return 0.;
+    float petals=max(blossoms(st,39.,10.,2.35),blossoms(st,22.,17.,4.3));
+    return petals*smoothstep(82.,148.,row)*(1.-smoothstep(294.,347.,row));
+}
+float lantern(vec3 base){
+    return smoothstep(.16,.35,base.r-base.b)*smoothstep(.46,.76,base.g);
+}
+vec3 townLight(vec3 base,vec3 color){
+    vec3 night=base*vec3(.60,.49,.75)+vec3(.015,.008,.045);
+    night*=.74+.26*smoothstep(.35,.93,base.r);
+    float petals=smoothstep(.62,.98,base.r)*smoothstep(.52,.79,base.b);
+    night+=vec3(.29,.14,.12)*petals;
+    color=mix(night*exposure,color,max(daylight,twilight*.76));
+    return mix(color,base*vec3(1.12,1.04,.91),lantern(base)*(1.-daylight));
+}
+vec3 lanternLake(vec2 st,vec2 compass,vec3 base){
+    float d=st.y*1024.-315.;
+    float nearWater=smoothstep(0.,162.,d);
+    float fade=1.-smoothstep(280.,703.,d);
+    vec2 p=compass*vec2(23.,26.)+vec2(.019,.173)*d;
+    float wave=noiseAt(p+vec2(-.08,.38)*seconds)-.5;
+    float chop=noiseAt(p*2.31-vec2(.21,.62)*seconds)-.5;
+    float slope=(wave+.39*chop)*smoothstep(0.,18.,d);
+    // Sample the actual bridge, lamps and crowns above the quay.
+    vec2 mirror=vec2(st.x+slope*(.00155+.0055*nearWater),
+        (314.-d*.79+slope*(5.+15.*nearWater))/1024.);
+    // Integrate a small footprint across the ripples. Pinpoint window
+    // reflections otherwise switch on and off as the normal changes.
+    vec2 spread=vec2(.00036,.0011)*smoothstep(1.,45.,d)*(1.+2.*nearWater);
+    vec4 shore=.4*texture2D(terrain,mirror)
+        +.2*(texture2D(terrain,mirror-spread)+texture2D(terrain,mirror+spread))
+        +.1*(texture2D(terrain,mirror-2.*spread)+texture2D(terrain,mirror+2.*spread));
+    vec3 reflection=townLight(shore.rgb,shore.rgb*exposure);
+    vec3 lake=mix(vec3(.11,.068,.226),vec3(.29,.46,.64),daylight);
+    vec3 sky=mix(horizon,zenith,.34+.52*nearWater)+sunset*.34;
+    if(usePalette)sky=mix(sky,mix(tint_band,tint_zenith,.5),1.-daylight);
+    lake=mix(lake,sky,atmosphere?.31:.0)*exposure;
+    vec3 water=mix(lake,reflection,shore.a*(1.-smoothstep(19.,253.,d))*.71);
+    water+=vec3(1.,.58,.28)*lantern(shore.rgb)*(1.-daylight)*(.19+.31*slope)*(1.-smoothstep(52.,226.,d));
+    water+=vec3(.27,.17,.30)*fade*(.23*slope+.34*smoothstep(.31,.71,slope))*exposure;
+    // Preserve the pale petals floating on the original lake, not its old reflections.
+    float fleck=smoothstep(.23,.42,base.r-base.g)*smoothstep(.64,.88,base.r);
+    water=mix(water,base*vec3(.88,.68,.86)*exposure,fleck*nearWater*fade);
+    return water;
+}
+
 vec3 meadow(vec3 base,vec3 albedo,vec2 compass,float h) {
     // Grass bends in gusts, changing how much sky the blade tips reflect.
     float green=smoothstep(.008,.049,albedo.g-albedo.r);

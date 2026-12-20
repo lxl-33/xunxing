@@ -242,7 +242,7 @@ const fs=require('node:fs')
         assert.equal(await page.evaluate(()=>window.terrainUsage.live),7) // Panorama, sky, noise and four desert maps
         assert.equal((await tool('sakura')).terrain,'sakura')
         await selected('sakura')
-        assert.equal(await page.evaluate(()=>window.terrainUsage.live),3)
+        assert.equal(await page.evaluate(()=>window.terrainUsage.live),4)
         const saved=parse(await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')))
         saved.features.ground.initial=false
         saved.language='en'

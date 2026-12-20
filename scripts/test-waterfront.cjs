@@ -20,7 +20,7 @@ const fs=require('node:fs')
             const w=canvas.width=540,h=canvas.height=820
             const ctx=canvas.getContext('2d')
             const out=[]
-            for(const name of ['yangtze']){
+            for(const name of ['yangtze','sakura']){
                 await draw.changeTerrain(name)
                 for(const alt of [-22,-3,24]){
                     const render=(seconds,moonAlt=14)=>{
