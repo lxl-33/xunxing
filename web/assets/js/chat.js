@@ -32,19 +32,6 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
     const input = document.querySelector('#chat-input');
     const button = form.querySelector('button');
     const log = document.getElementById('chat-log');
-    const notice = document.createElement('small');
-    notice.id = 'chat-privacy';
-    notice.textContent = msg.chatPrivacy;
-    notice.style.lineHeight = '1.3';
-    form.before(notice);
-    function showNotice(visible) {
-        notice.hidden = !visible;
-        if (visible)
-            input.setAttribute('aria-describedby', notice.id);
-        else
-            input.removeAttribute('aria-describedby');
-    }
-    showNotice(true);
     const openings = { chat: msg.chatHint, fox: msg.foxHint, cat: msg.catHint, dongpo: msg.dongpoHint };
     let key = 'chat';
     let questions = [msg.chatBright, msg.chatBelt, msg.chatMoonrise, msg.chatStory, msg.chatTwinkle, msg.chatSaturn];
@@ -146,7 +133,6 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         log.classList.remove('show-target', 'scrollable');
         log.style.height = '';
         reset.hidden = true;
-        showNotice(true);
         input.value = '';
         index = 0;
         suggest();
@@ -158,7 +144,6 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         if (!prompt || button.disabled)
             return;
         reset.disabled = button.disabled = true;
-        showNotice(false);
         input.value = '';
         index++;
         suggest();
