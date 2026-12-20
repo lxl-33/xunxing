@@ -8,6 +8,8 @@
 
 除 M44 外，下列照片为 [ESO](https://www.eso.org/public/outreach/copyright/) 和 [ESA/Hubble](https://esahubble.org/copyright/) 发布的原版 Screensize JPEG。M44 收录 [NOIRLab](https://noirlab.edu/public/images/noao-m44bash/) 经维基共享资源分发的原版 JPEG。所有照片按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 收录。照片在详情页单独显示并署名，拍摄范围、色彩与肉眼观测不同。
 
+星图使用这些照片的缩小、去底和边缘淡化版本。拍摄范围按各 JPEG 内嵌的 AVM 坐标近似投影，运行 `node scripts/deep-sky-frames.mjs` 可更新配准表。M45 的 b11 缺少完整坐标，以昴宿六附近的 HIP 星位拟合，截取中心天区，柔化背景并突出蓝色反射星云，亮星按星表另绘。照片范围可能只覆盖天体局部，图中光点不计入星表。
+
 - [M45](https://www.eso.org/public/images/b11/) — ESO/S. Brunier
 - [M78](https://www.eso.org/public/images/eso1105a/) — ESO/Igor Chekalin
 - [M31](https://esahubble.org/images/heic1112f/) — ESA/Hubble & Digitized Sky Survey 2. Acknowledgment: Davide De Martin (ESA/Hubble)

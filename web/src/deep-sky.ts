@@ -318,10 +318,9 @@ export function deepSkyCatalog(patterns:Star[]){
     return {targets,entries}
 }
 
-// These are chart symbols, independent of the star magnitude limit and lens.
-// Keep their centres clear so the actual stars (especially M45) remain visible.
+// Use a chart symbol until the image resolves. Keep names clear of the subject.
 export function drawDeepSky(ctx:CanvasRenderingContext2D,star:Star,x:number,y:number,w:number,h:number,
-    name:string,font:string,selected:boolean,occupied:LabelBox[]){
+    name:string,font:string,selected:boolean,occupied:LabelBox[],extent=0){
     const kind=star.deepSky!.kind
     const color=selected?'#f4d69a':colors[kind]
     const boxes=[{x,y,width:18}]
@@ -331,21 +330,23 @@ export function drawDeepSky(ctx:CanvasRenderingContext2D,star:Star,x:number,y:nu
     ctx.lineWidth=1.5
     ctx.shadowColor='#021121'
     ctx.shadowBlur=3
-    ctx.beginPath()
-    if(kind==='galaxy')ctx.ellipse(x,y,9,4,-.55,0,Math.PI*2)
-    else if(kind==='cluster'){
-        ctx.setLineDash([2,3])
-        ctx.arc(x,y,8,0,Math.PI*2)
-    }else ctx.rect(x-6,y-6,12,12)
-    ctx.stroke()
-    ctx.setLineDash([])
+    if(!extent){
+        ctx.beginPath()
+        if(kind==='galaxy')ctx.ellipse(x,y,9,4,-.55,0,Math.PI*2)
+        else if(kind==='cluster'){
+            ctx.setLineDash([2,3])
+            ctx.arc(x,y,8,0,Math.PI*2)
+        }else ctx.rect(x-6,y-6,12,12)
+        ctx.stroke()
+        ctx.setLineDash([])
+    }
     if(name){
         ctx.font='500 12px '+font
         ctx.textAlign='center'
         ctx.textBaseline='middle'
         const width=ctx.measureText(name).width
-        const offset=width/2+14
-        for(const [dx,dy] of [[offset,0],[-offset,0],[0,-22],[0,22]]){
+        const offset=width/2+Math.max(14,extent+6),vertical=Math.max(22,extent+14)
+        for(const [dx,dy] of [[offset,0],[-offset,0],[0,-vertical],[0,vertical]]){
             const cx=x+dx,cy=y+dy
             if(cx<width/2+4||cx>w-width/2-4||cy<10||cy>h-10)continue
             if(occupied.some(b=>Math.abs(b.y-cy)<18&&Math.abs(b.x-cx)<(width+b.width)/2+4))continue

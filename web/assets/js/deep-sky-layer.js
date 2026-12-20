@@ -1,0 +1,165 @@
+import { clamp, rad } from './sky.js';
+import { frames } from './deep-sky-frames.js';
+const ramp = (x, lo, hi) => {
+    const t = clamp((x - lo) / (hi - lo), 0, 1);
+    return t * t * (3 - 2 * t);
+};
+// Convert the dark sky in a photograph to transparency once, before scaling.
+// Feather in image coordinates so the edge never becomes a rectangular tile.
+function texture(image, pleiades) {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 768 / Math.max(image.width, image.height));
+    const w = canvas.width = pleiades ? 200 : Math.round(image.width * scale);
+    const h = canvas.height = pleiades ? 200 : Math.round(image.height * scale);
+    const ctx = canvas.getContext('2d');
+    if (pleiades) {
+        ctx.filter = 'blur(1.7px)';
+        ctx.drawImage(image, 671.67, 322.82, 200, 200, 0, 0, w, h);
+    }
+    else
+        ctx.drawImage(image, 0, 0, w, h);
+    const pixels = ctx.getImageData(0, 0, w, h), data = pixels.data;
+    for (let y = 0, i = 0; y < h; y++)
+        for (let x = 0; x < w; x++, i += 4) {
+            const u = (2 * x + 1) / w - 1, v = (2 * y + 1) / h - 1;
+            const edge = 1 - ramp(u * u + v * v, .23, 1);
+            // b11 is a wide-field exposure. Retain the blue reflection
+            // nebulosity while letting sharper catalogue stars supply the cores.
+            if (pleiades) {
+                const blue = Math.max(0, data[i + 2] - data[i]);
+                data[i] = data[i] * .38 + blue * .16;
+                data[i + 1] = data[i + 1] * .38 + blue * .43;
+                data[i + 2] = data[i + 2] * .38 + blue * 1.06;
+            }
+            const peak = Math.max(data[i], data[i + 1], data[i + 2]);
+            data[i + 3] = edge * Math.max(0, peak - 12) * 1.05;
+            if (peak)
+                for (let k = i; k < i + 3; k++)
+                    data[k] *= 255 / peak;
+        }
+    ctx.putImageData(pixels, 0, 0);
+    return canvas;
+}
+export function deepSkyLayer(targets, entries, stars, redraw) {
+    const plates = targets.flatMap(target => {
+        const src = entries[target[0]].photo.src;
+        const frame = frames[src.slice('deep-sky/'.length, -4)];
+        if (!frame)
+            return [];
+        const span = Math.max(frame[4], frame[5]);
+        // Frame the photographed region, including off-centre objects.
+        target.deepSky.fitFov = Math.min(target.deepSky.fitFov, span * (target[0] === 'M45' ? 1 : 1.32));
+        return [{ target, src, frame, span }];
+    }).sort((a, b) => b.span - a.span);
+    const members = [...entries.M45.guide.ids, 'HIP 17847', 'HIP 17851'].map(id => stars.get(id)).filter((s) => !!s);
+    const capacity = 6;
+    const cache = new Map();
+    const pending = new Set(), failed = new Set();
+    function load(src, pleiades) {
+        const ready = cache.get(src);
+        if (ready) {
+            cache.delete(src);
+            cache.set(src, ready);
+            return ready;
+        }
+        if (pending.has(src) || failed.has(src) || pending.size >= 2)
+            return;
+        pending.add(src);
+        const image = new Image();
+        image.onload = () => {
+            try {
+                const tile = texture(image, pleiades);
+                if (cache.size >= capacity)
+                    cache.delete(cache.keys().next().value);
+                cache.set(src, tile);
+            }
+            catch {
+                failed.add(src);
+            }
+            pending.delete(src);
+            redraw();
+        };
+        image.onerror = () => { failed.add(src); pending.delete(src); redraw(); };
+        image.src = src;
+    }
+    // The map contains only this frame's visible, selectable footprints.
+    const radii = new Map();
+    function draw(ctx, frameAt, project, w, h, fov, opacity, opaqueGround) {
+        radii.clear();
+        if (!opacity)
+            return;
+        const unit = Math.min(w, h) / fov;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        // Limit simultaneous textures even on wide desktop views, otherwise
+        // a seventh visible plate could evict and reload the first every frame.
+        let slots = capacity;
+        for (const { target, src, frame, span } of plates) {
+            const group = target.deepSky, pleiades = target[0] === 'M45';
+            const mag = group.magnitude ?? 10;
+            const size = span * unit;
+            if (size < 10 && mag > 5)
+                continue;
+            const direction = frameAt(target[1], target[2]);
+            if (opaqueGround && direction.alt < 0)
+                continue;
+            const p = project(direction), margin = size + 18;
+            if (p.depth <= 0 || p.x < -margin || p.y < -margin || p.x > w + margin || p.y > h + margin)
+                continue;
+            const [ra, dec, x, y, width, height, angle] = frame;
+            const tile = size >= 10 && slots-- > 0 ? load(src, pleiades) : undefined;
+            const reveal = tile ? ramp(size, 10, 38) : 0;
+            const glow = (1 - reveal) * clamp((6 - mag) / 5, .12, 1);
+            if (glow) {
+                const r = 8 + glow * 10;
+                const light = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+                const color = group.kind === 'cluster' ? '150,196,255' : group.kind === 'nebula' ? '255,161,173' : '255,225,179';
+                light.addColorStop(0, 'rgba(' + color + ',.9)');
+                light.addColorStop(.32, 'rgba(' + color + ',.31)');
+                light.addColorStop(1, 'rgba(' + color + ',0)');
+                ctx.globalAlpha = opacity * glow;
+                ctx.fillStyle = light;
+                ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+            }
+            if (pleiades) {
+                // Keep the compact asterism visible at the wide-field magnitude
+                // limit. The regular catalogue pass owns picking and star counts.
+                for (const s of members) {
+                    const q = project(frameAt(s[1], s[2]));
+                    const strength = (6.5 - s[3]) / 3.63;
+                    const r = .4 + strength * (.76 + 2.1 * ramp(size, 18, 230));
+                    const spread = r * 6;
+                    const halo = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, spread);
+                    halo.addColorStop(0, 'rgba(176,219,255,.88)');
+                    halo.addColorStop(.25, 'rgba(109,169,255,.39)');
+                    halo.addColorStop(1, 'rgba(71,116,255,0)');
+                    ctx.globalAlpha = opacity * strength;
+                    ctx.fillStyle = halo;
+                    ctx.fillRect(q.x - spread, q.y - spread, spread * 2, spread * 2);
+                    ctx.globalAlpha = opacity * (.58 + .4 * strength);
+                    ctx.fillStyle = '#e5f6ff';
+                    ctx.beginPath();
+                    ctx.arc(q.x, q.y, r, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+            }
+            if (tile && reveal) {
+                // Project local west and south through the same camera as HIP/Gaia.
+                const origin = project(frameAt(ra, dec));
+                const west = project(frameAt(ra - .001 / Math.cos(dec * rad), dec));
+                const south = project(frameAt(ra, dec - .001));
+                ctx.save();
+                ctx.transform((west.x - origin.x) * 1000, (west.y - origin.y) * 1000, (south.x - origin.x) * 1000, (south.y - origin.y) * 1000, origin.x, origin.y);
+                ctx.rotate(angle * rad);
+                const oversample = size / Math.max(tile.width, tile.height);
+                ctx.globalAlpha = opacity * reveal * .94 * (1 - ramp(oversample, 2, 7));
+                ctx.drawImage(tile, -x * width, -y * height, width, height);
+                ctx.restore();
+            }
+            if (pleiades || reveal > .45 || glow > .18 && !failed.has(src))
+                radii.set(target, Math.max(10, size * .33));
+        }
+        ctx.restore();
+    }
+    return { draw, radii };
+}

@@ -8,6 +8,7 @@ import {traditionalNames} from './star-names.js'
 import {pointGrowth,starFade,zoomLimit,zoomStars} from './zoom-stars.js'
 import {skyController} from './sky-tools.js'
 import {skyTour} from './tour.js'
+import {deepSkyLayer} from './deep-sky-layer.js'
 import {deepSkyCatalog,drawDeepSky} from './deep-sky.js'
 import {objectDetails} from './details.js'
 import {musicPicker} from './music.js'
@@ -599,6 +600,8 @@ async function start() {
     const deepSky=enabled('deepSky')?deepSkyCatalog(patterns):undefined
     const deepField=config.features.deepSky?.startFov??40
     const targets=new Map([...patterns,...objects,...(deepSky?.targets??[]),...(faint?namedFaint:[])].map(s=>[s[0],s]))
+    const deepImages=deepSky&&config.features.deepSky.showImages!==false
+        ?deepSkyLayer(deepSky.targets,deepSky.entries,targets,()=>{dirty=true}):undefined
     const detailOptions=config.features.objectDetails
     const cards=enabled('objectDetails')&&detailOptions.basicStars!==false
         ?starCards(targets,s=>{
@@ -824,13 +827,23 @@ async function start() {
         const disc=discAt(x,y)
         if(disc){selectTarget(disc,open);return}
         // Choose the closest point, independently of catalogue draw order.
-        let nearest:Star|undefined,label:Star|undefined,best=15
+        let nearest:Star|undefined,label:Star|undefined,extended:Star|undefined,best=15
         for(const [id,boxes] of hits){
             const star=targets.get(id)!
             for(const b of boxes){
                 const dx=Math.abs(x-b.x),dy=Math.abs(y-b.y)
                 if(b===boxes[0]&&!patterns.includes(star)){
                     const distance=Math.hypot(dx,dy)
+                    const radius=deepImages?.radii.get(star)
+                    if(radius&&distance<=radius){
+                        // A compact cluster is a single touch target. Resolve
+                        // individual stars first as soon as they spread apart.
+                        if(radius<=15&&star.deepSky?.kind==='cluster'&&!planetIds.has(nearest?.[0]??'')){
+                            nearest=star
+                            best=0
+                        }
+                        extended=star
+                    }
                     if(planetIds.has(id)&&distance<=b.width/2){best=0;nearest=star}
                     if(distance<best){best=distance;nearest=star}
                 }else if(dx<=b.width/2+5&&dy<=12)label=star
@@ -840,7 +853,7 @@ async function start() {
             s=>!opaqueGround||frameAt(s[1],s[2]).alt>=0):undefined
         if(dim)nearest=targets.get(dim[0])??dim
         const magnified=cards&&details?lens.hit(x,y):undefined
-        const target=magnified??(dim||best<=5?nearest:label??nearest)
+        const target=magnified??(dim||best<=5?nearest:label??nearest??extended)
         if(target){
             if(!targets.has(target[0]))targets.set(target[0],target)
             selectTarget(target,open)
@@ -1177,8 +1190,9 @@ async function start() {
         // Reuse the current frame's direction, including moving solar system objects.
         if(selected&&!motion&&(trackingTarget||tour?.active&&aimingAtTarget))
             view={...(tourCenter??directionFor(selected))}
-        // Keep a moving disc above its card as the simulated clock advances.
-        if(selected&&!motion&&aimingAtTarget&&details?.current===selected[0]&&layer(selected[0])>=2){
+        const observing=!!(deepImages&&selected?.deepSky&&aimingAtTarget&&details?.current===selected[0])
+        // Keep the observed object above its card during a pinch or time change.
+        if(selected&&!motion&&aimingAtTarget&&details?.current===selected[0]&&(layer(selected[0])>=2||observing&&!details.guiding)){
             const target=directionFor(selected)
             view={az:target.az,alt:framedAltitude(target.alt)}
         }
@@ -1190,6 +1204,7 @@ async function start() {
         // A pan can reach the nadir without dissolving the ground. Only an
         // explicit target below the horizon needs a view through it.
         groundFade.begin(now)
+        const closeUp=groundFade.opacity('deepSky',observing&&fov<=selected!.deepSky!.fitFov*1.5)
         const t=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
         // Use a temporary night chart for the tour, even when a route crosses the horizon.
         const showGround=!tour?.active&&actions.visible('ground')
@@ -1198,7 +1213,7 @@ async function start() {
         if(groundFade.active())dirty=true
         const darken=!tour?.active&&ground?.enabled&&ground.blackBelowHorizon!==false
         const skyOpacity=darken?1-fade:1
-        const groundOpacity=showGround?1-(darken?1:maxTransparency)*fade:0
+        const groundOpacity=showGround?(1-(darken?1:maxTransparency)*fade)*(1-closeUp):0
         const atmosphere=!tour?.active&&actions.visible('atmosphere')
         const palette=!redLight&&ui.skyTint?skyPalette(ui.style):undefined
         const sunlight=atmosphere?clamp((sun.alt+12)/18,0,1):0
@@ -1251,7 +1266,7 @@ async function start() {
         if(suppressAll)hidingAll=true
         if(lines||!allAlpha)hidingAll=false
         // A centered trace has its own reveal. Never fade a previous group over it.
-        const lineAlpha=centerLines?Number(!!next):hidingAll?0:allAlpha
+        const lineAlpha=(centerLines?Number(!!next):hidingAll?0:allAlpha)*(1-closeUp)
         const showLines=lines||lineAlpha>0
         const segments=reveal(next,now)
         if(segments.active)dirty=true
@@ -1263,9 +1278,14 @@ async function start() {
         }
         weights.clear()
         for(const id of artIds){
-            const alpha=layers.opacity('art:'+id,art||centerArt&&center===id)
+            const alpha=layers.opacity('art:'+id,art||centerArt&&center===id)*(1-closeUp)
             if(alpha&&(!centerArt||center===id))weights.set(id,alpha)
         }
+        if(closeUp){
+            pen.fillStyle='rgba(2,5,12,'+closeUp*.74+')'
+            pen.fillRect(0,0,w,h)
+        }
+        deepImages?.draw(pen,frameAt,project,w,h,fov,tour?.active?0:1-.85*daylight*(1-closeUp),!!drawGround&&groundOpacity===1)
         plates.draw(weights,frameAt,project,view,w,h,fov,equidistant,art||centerArt)
         if(weights.size)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,weights)
         regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov,layers.opacity,boundaries,centerBoundaries?centers:undefined)
@@ -1326,7 +1346,7 @@ async function start() {
         const visibility=starVisibility(daylight,skyLight,colorful)
         faintSelectable=!!(cards&&details&&depth>6)
         opaqueGround=!!drawGround&&groundOpacity===1
-        const inspect=!tour?.active&&lensEnabled&&fov<lensFov&&!motion&&!following&&!(aimingAtTarget&&selected&&planets.includes(selected))
+        const inspect=!tour?.active&&lensEnabled&&fov<lensFov&&!motion&&!following&&!observing&&!(aimingAtTarget&&selected&&planets.includes(selected))
         lens.begin(w,h,model?.maxDiameter??.42,model?.growthGain)
         const countStar=inspect?(s:Star,x:number,y:number,margin=1)=>{
             if(!opaqueGround||directionFor(s).alt>=0)lens.add(s,x,y,margin)
@@ -1411,12 +1431,14 @@ async function start() {
         pen.globalAlpha=1
         if(deepSky&&!tour?.active&&!details?.guiding)for(const s of deepSky.targets){
             const chosen=s===selected
-            if(!chosen&&fov>deepField)continue
+            const extent=deepImages?.radii.get(s)
+            if(!chosen&&!extent&&fov>deepField)continue
             const direction=directionFor(s)
             if(opaqueGround&&direction.alt<0)continue
             const {x,y,depth}=project(direction)
             if(depth<=0||x<0||y<0||x>=w||y>=h)continue
-            const boxes=drawDeepSky(pen,s,x,y,w,h,showNames?title(s):'',labelFamily,chosen,occupied)
+            const boxes=drawDeepSky(pen,s,x,y,w,h,showNames&&(chosen||fov<=deepField)&&
+                !(extent&&details?.current===s[0])?title(s):'',labelFamily,chosen,occupied,extent)
             hits.set(s[0],boxes)
         }
         details?.drawGuide(pen,points)

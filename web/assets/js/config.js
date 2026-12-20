@@ -21,7 +21,10 @@ export async function loadConfig() {
     assistants.mist ?? (assistants.mist = 'dongpo');
     if (!c.guide?.deepSky && !c.features.deepSky) {
         c.features.deepSky = { enabled: true, startFov: 40 };
-        (c.guide ?? (c.guide = {})).deepSky = 'features.deepSky 开启后，可搜星系、星云、星团、深空天体、中英文名称或编号，如七姐妹星、奥特曼的故乡、M45、NGC 2068。视场不大于 startFov（度）时显示可点选的图标，椭圆表示星系，方框表示星云，虚线圆表示星团。选中目标不受视场限制。名称随恒星名称开关，实拍随 objectDetails.showIllustration。';
+    }
+    if (c.features.deepSky && c.features.deepSky.showImages === undefined) {
+        c.features.deepSky.showImages = true;
+        (c.guide ?? (c.guide = {})).deepSky = 'features.deepSky 开启后，可搜星系、星云、星团、中英文名称或编号，如七姐妹星、M45、NGC 2068。showImages 默认开启，远看亮目标有微光，放大渐显离线实拍，点选自动取景。照片经过裁切和边缘淡化，色彩与肉眼所见不同，照片中的星点仅星表收录且可见的能单独点选。关闭后恢复图标。视场不大于 startFov（度）或选中时显示未分辨目标的图标，名称随恒星名称开关。详情页实拍由 objectDetails.showIllustration 控制。';
     }
     if (!c.guide?.tour && !c.features.tour) {
         c.features.tour = { enabled: true };

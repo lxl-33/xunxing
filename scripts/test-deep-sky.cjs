@@ -70,6 +70,42 @@ async function test(){
         const guide=(await run('sky_read',{id:'M45'})).guide
         assert.deepEqual(guide.ids.map(id=>stars.find(s=>s[0]===id)[5]),sisters)
         assert.deepEqual(await state(),before)
+        // At the default limit only Alcyone would normally be visible.
+        // The group must be discoverable before selection or any zoom.
+        const {azimuth,altitude}=await run('sky_position',{id:'M45'})
+        await run('sky_view',{azimuth,altitude,fov:64})
+        const paint=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+        await paint()
+        await capture('wide-cluster')
+        await page.mouse.click(195,422)
+        await sheet.waitFor()
+        assert.equal((await state()).selected,'M45')
+        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov<3)
+        await settleImage()
+        await capture('cluster')
+        await run('sky_zoom',{fov:1.8})
+        await paint()
+        // Use the same sky projection to tap Electra after another zoom.
+        const star=await run('sky_position',{id:'HIP 17499'})
+        const point=await page.evaluate(async ({view,star})=>{
+            const {screenProject}=await import('./js/sky.js')
+            const sky=document.querySelector('#sky')
+            return screenProject({az:view.azimuth,alt:view.altitude},0,view.fov,sky.clientWidth,sky.clientHeight)(
+                {az:star.azimuth,alt:star.altitude})
+        },{view:await state(),star})
+        assert.ok(point.y>0&&point.y<(await sheet.boundingBox()).y)
+        await page.mouse.click(point.x,point.y)
+        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.selected==='HIP 17499')
+        await sheet.locator('.dismiss').click()
+        async function settleImage(){
+            await page.waitForFunction(()=>{
+                const ctx=document.querySelector('#overlay').getContext('2d')
+                const data=ctx.getImageData(110,100,170,220).data
+                let blue=0
+                for(let i=0;i<data.length;i+=4)if(data[i+2]-data[i]>65&&data[i+2]>100)blue++
+                return blue>1500
+            })
+        }
         for(const [query,id] of [['七姐妹星','M45'],['奥特曼的故乡','M78']]){
             await ask(query+'在哪里？',run,{request:()=>assert.fail('Exact alias should resolve locally')})
             assert.equal((await state()).selected,id)
@@ -132,6 +168,13 @@ async function test(){
         await more.click()
         await settled()
         await capture('english')
+        config=base.replace('showImages = true','showImages = false')
+        await page.reload()
+        await connect(page)
+        await run('sky_city',{city:'成都'})
+        await run('sky_details',{id:'M13'})
+        await paint()
+        assert.ok(Math.abs((await state()).fov-4)<.001)
         config=base.replace('[features.deepSky]\nenabled = true','[features.deepSky]\nenabled = false')
         await page.reload()
         await connect(page)
