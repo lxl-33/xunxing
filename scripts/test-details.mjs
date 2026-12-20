@@ -15,10 +15,16 @@ globalThis.fetch=async file=>({json:async()=>JSON.parse(read(file)),text:async()
 const {labels}=await constellationMap('zh-Hans')
 const patterns=labels.filter(l=>entries[l.id]).map(l=>[l.id,...l.point,0,l.cn,l.en])
 const objects=[...patterns,...stars,...solarNames.map(([id,cn])=>[id,0,0,0,cn,id])]
-for(const id of ['Sun','Moon']){
-    assert.ok(entries[id],id)
-    assert.equal(search(objects,id)[0][0],id)
-    for(const lang of ['zh','en'])assert.ok(entries[id][lang].stories.length>=3)
+for(const [id,cn] of solarNames){
+    const entry=entries[id]
+    assert.ok(entry,id)
+    for(const q of [id,cn])assert.equal(search(objects,q)[0][0],id,q)
+    assert.ok(entry.references?.length,id)
+    for(const lang of ['zh','en']){
+        assert.ok(entry[lang].sections.length>=2,id)
+        assert.ok(entry[lang].stories.length>=(['Sun','Moon'].includes(id)?4:3),id)
+        assert.ok(entry[lang].poem.quote,id)
+    }
 }
 for(const [q,id] of [['猎户座','Ori'],['Orion','Ori'],['Sirius','HIP 32349'],['天狼星','HIP 32349']]){
     assert.equal(search([...patterns,...stars],q)[0][0],id)

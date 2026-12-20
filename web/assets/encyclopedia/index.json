@@ -1,14 +1,20 @@
 {
   "Sun": {
     "accent": "#ffbf69",
-    "related": "Moon",
+    "related": [
+      "Moon",
+      "Mercury",
+      "Venus"
+    ],
     "source": "https://science.nasa.gov/sun/facts/",
     "references": [
       "https://zh.wikisource.org/wiki/山海經/海外北經",
       "https://zh.wikisource.org/wiki/山海經/大荒南經",
       "https://zh.wikisource.org/wiki/淮南子/覽冥訓",
       "https://zh.wikisource.org/wiki/登鸛雀樓_(王之渙)",
-      "https://science.nasa.gov/eclipses/types/"
+      "https://science.nasa.gov/eclipses/types/",
+      "https://teara.govt.nz/en/1966/maui-legends-of/page-3",
+      "https://spdf.gsfc.nasa.gov/pub/documents/archived_websites/pwg.gsfc.nasa.gov/stargaze/Sundial.htm"
     ],
     "zh": {
       "subtitle": "Sun   ·   恒星",
@@ -39,6 +45,10 @@
         [
           "日食时的银白光芒",
           "日全食时，月球恰好遮住明亮的光球，平时淹没在强光里的日冕才显出来。星图里的日面纹理是模拟效果，黑子位置不对应当天实况。"
+        ],
+        [
+          "给影子做个记号",
+          "晴天在平地上竖一根短棍，用粉笔标出影尖，隔一小时再标一次。地球自转，阳光照来的方向也跟着变。接近当地太阳正午，影子通常最短。全程低头看影子，切勿用望远镜寻找太阳。"
         ]
       ],
       "stories": [
@@ -56,6 +66,11 @@
           "title": "中国 · 鲁阳公把落日唤了回来",
           "credit": "《淮南子·览冥训》",
           "body": "鲁阳公与韩交战，双方打得正激烈，天色却已近黄昏。\n\n他举起长戈，朝太阳一挥。传说中，已经西沉的太阳竟往回走了三舍。\n\n夸父得一路追赶太阳。到了这则故事里，站在原地的鲁阳公，挥戈便让白昼多留了一会儿。"
+        },
+        {
+          "title": "新西兰 · 毛伊给太阳打了个结",
+          "credit": "毛利传说 · 新西兰百科全书《套住太阳》",
+          "body": "一天的活儿还没干完，太阳已经跑到了天边。在这则毛利传说里，毛伊决定去太阳出发的地方等它。\n\n他和兄弟们搓好粗绳，结成绳套，往东走了很远。太阳刚探出头，绳圈就收紧了。\n\n毛伊挥起神奇的颚骨。等兄弟们终于松开绳索，太阳只能慢慢走了。人们这才有了足够长的白天。"
         }
       ],
       "poem": {
@@ -94,6 +109,10 @@
         [
           "The hidden corona",
           "During a total solar eclipse the Moon covers the photosphere, revealing the faint outer atmosphere. The spots in this model are illustrative."
+        ],
+        [
+          "Mark the tip of a shadow",
+          "Stand a short stick upright on level ground. Mark the tip of its shadow in chalk and try again an hour later. As Earth turns, sunlight comes from a different direction. The shadow is usually shortest near local solar noon. Keep your eyes on the ground. Never search for the Sun with a telescope."
         ]
       ],
       "stories": [
@@ -111,6 +130,11 @@
           "title": "China · A warrior calls back daylight",
           "credit": "Huainanzi · Lanming Xun",
           "body": "Lord Luyang is deep in battle with Han when evening falls.\n\nHe raises his halberd and waves it at the Sun. In the tale, the Sun turns back three stages of its journey.\n\nKua Fu had to run after the Sun. Luyang wins a little more daylight with a single gesture."
+        },
+        {
+          "title": "New Zealand · A snare for the Sun",
+          "credit": "Māori tradition · Te Ara, Snaring the Sun",
+          "body": "The Sun was already out of sight with work still to do. In this Māori telling, Māui decided to meet it at the start of its journey. \n\nHe and his brothers twisted stout ropes into a noose and travelled far to the east. As the Sun emerged, they pulled the ropes tight.\n\nMāui struck with his enchanted jawbone. By the time the brothers let go, the Sun could only creep along. At last there was time to finish the work."
         }
       ],
       "poem": {
@@ -123,14 +147,21 @@
   },
   "Moon": {
     "accent": "#b9d9ff",
-    "related": "Sun",
+    "related": [
+      "Sun",
+      "Venus",
+      "Jupiter"
+    ],
     "source": "https://science.nasa.gov/moon/facts/",
     "references": [
       "https://zh.wikisource.org/wiki/淮南子/覽冥訓",
       "https://zh.wikisource.org/wiki/山海經/大荒西經",
       "https://zh.wikisource.org/wiki/把酒問月",
       "https://science.nasa.gov/moon/observe-the-moon-night/moon-map/",
-      "https://www.nasa.gov/mission/apollo-11/"
+      "https://www.nasa.gov/mission/apollo-11/",
+      "https://science.nasa.gov/moon/moon-phases/",
+      "https://science.nasa.gov/earth/earth-observatory/earthshine-83782/",
+      "https://science.nasa.gov/earth/earth-observatory/earthrise-revisited-82693/"
     ],
     "zh": {
       "subtitle": "Moon   ·   地球的天然卫星",
@@ -162,6 +193,10 @@
         [
           "找环形山，挑半月",
           "上弦或下弦前后，明暗交界线穿过月面中部。沿线的山峰可能已经亮起来，脚下的坑底却还在黑暗中。满月时阳光接近正面照来，阴影反而短。"
+        ],
+        [
+          "月牙怀里的一整轮月亮",
+          "新月过后几天，日落后找西边的细月牙。等眼睛适应暮色，试着把暗处的圆弧也描出来。阳光先被地球反射到月面，再从月面反射回来，这层微光叫地照。此时从月球看去，地球几乎是满的。"
         ]
       ],
       "stories": [
@@ -179,6 +214,11 @@
           "title": "美国 · 从静海迈出的第一步",
           "credit": "美国国家航空航天局 · 阿波罗 11 号任务记录",
           "body": "在月面朝向地球的这一侧，有一片暗色平原，名叫静海。\n\n1969 年 7 月，阿姆斯特朗和奥尔德林驾驶“鹰”号登月舱降落在这里。柯林斯留在绕月飞行的“哥伦比亚”号指令舱里。\n\n阿姆斯特朗走下舷梯，把第一枚人类脚印留在月面。脚下这片干燥的土地，从地球望去，曾让人想到一片海。"
+        },
+        {
+          "title": "绕月途中 · 窗外升起了地球",
+          "credit": "NASA · 阿波罗 8 号《重访地出》",
+          "body": "1968 年 12 月 24 日，阿波罗 8 号第四圈绕月。飞船转身时，灰色的月面上方忽然露出一小块蓝白色。\n\n比尔·安德斯手边的相机装着黑白胶卷。他先按下快门，又赶紧向同伴要彩色胶卷。飞船还在转，地球已经移出了舷窗。\n\n换一扇窗，地球又出现了。那张著名的彩色《地出》里，家乡也有一道弯弯的明暗交界线。"
         }
       ],
       "poem": {
@@ -217,6 +257,10 @@
         [
           "Try a quarter Moon",
           "The day-night boundary crosses the middle of the disk near first and last quarter. Peaks can be sunlit while crater floors are still dark. Shadows shorten near full Moon."
+        ],
+        [
+          "The whole Moon inside a crescent",
+          "A few days after new Moon, find the slim crescent in the west after sunset. As your eyes adjust, trace the rest of the circle. Sunlight bounces off Earth, lights the lunar night and comes back to us as earthshine. From the Moon, Earth would look nearly full."
         ]
       ],
       "stories": [
@@ -234,6 +278,11 @@
           "title": "United States · Footprints in a sea",
           "credit": "NASA · Apollo 11 mission record",
           "body": "A dark plain on the near side of the Moon bears the name Sea of Tranquility.\n\nIn July 1969 Neil Armstrong and Buzz Aldrin landed Eagle there. Michael Collins remained in lunar orbit aboard Columbia.\n\nArmstrong climbed down the ladder and left the first human footprint on the Moon. The dry ground beneath him had once suggested an ocean to observers on Earth."
+        },
+        {
+          "title": "Lunar orbit · Earth in the next window",
+          "credit": "NASA · Earthrise Revisited, Apollo 8",
+          "body": "On 24 December 1968, Apollo 8 was on its fourth lap of the Moon. As the spacecraft rolled, a patch of blue and white appeared above the grey horizon.\n\nBill Anders had black-and-white film in his camera. He took a picture and called for colour film. The roll carried Earth out of the window.\n\nThere it was again in another window. In the famous colour photograph Earthrise, a curved line divides day from night on our own world."
         }
       ],
       "poem": {
@@ -241,6 +290,871 @@
         "credit": "Li Bai · Asking the Moon with Wine in Hand, Tang dynasty · translated excerpt",
         "body": "Li Bai pauses with a cup in his hand. How long has the Moon been there?\n\nChase it and it stays out of reach. Turn away and it seems to follow.\n\nThen a crowd enters the poem. People born centuries apart raise their eyes to the same point in the sky.",
         "quote": "We cannot see the Moon of old, yet this Moon shone on those before us."
+      }
+    }
+  },
+  "Mercury": {
+    "accent": "#e1bf9c",
+    "related": [
+      "Venus",
+      "Sun"
+    ],
+    "source": "https://science.nasa.gov/mercury/facts/",
+    "references": [
+      "https://www.theoi.com/Text/HomericHymns2.html",
+      "https://science.nasa.gov/universe/exoplanets/a-teachable-moment-you-can-see-the-transit-of-mercury/",
+      "https://science.nasa.gov/mission/messenger/"
+    ],
+    "zh": {
+      "subtitle": "Mercury   ·   类地行星",
+      "intro": "太阳完全落山后，望向晚霞最亮的低空。赶上水星东大距前后，西边那颗还没来得及等到天黑就要落下的亮点，可能就是它。",
+      "highlights": [
+        "东大距",
+        "西边"
+      ],
+      "facts": [
+        [
+          "平均直径",
+          "4880 千米"
+        ],
+        [
+          "公转周期",
+          "88 地球日"
+        ],
+        [
+          "太阳日",
+          "176 地球日"
+        ]
+      ],
+      "sections": [
+        [
+          "东大距，为什么往西看？",
+          "“东”指水星在太阳以东，跟着太阳落山。先用星图查日落时水星还有多高，再找西边没有楼房遮挡的地方。只用肉眼，等太阳完全落下再找。"
+        ],
+        [
+          "过了两年，才到明天",
+          "水星绕太阳两圈时，自身恰好转了三圈。站在水星上，从一次正午等到下一次正午，日历已经翻过了两个水星年。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "偷牛的孩子送出一把琴",
+          "credit": "《荷马颂歌》第四首《致赫尔墨斯》",
+          "body": "清晨出生，中午弹琴，傍晚已偷走阿波罗的牛。希腊神话里的赫尔墨斯，第一天就忙成这样。\n\n他用龟甲做了琴。等失主追来，听见琴声，阿波罗也想试一试。\n\n琴交到了阿波罗手里，赫尔墨斯接过牧鞭。罗马人把这位机敏的信使与墨丘利相对应。水星的英文名 Mercury 就来自后者。"
+        },
+        {
+          "title": "巴黎 · 太阳脸上的小黑点",
+          "credit": "NASA ·《水星凌日》",
+          "body": "开普勒算出，1631 年水星会从太阳前面经过。巴黎的伽桑狄准备好接住太阳投影的白纸。\n\n纸上有个小黑点，比他料想的水星小得多。究竟是太阳黑子，还是等候已久的行星？\n\n黑点很快就换了位置。那一天，水星从耀眼的背景里显出轮廓，反倒成了纸上最暗的东西。"
+        },
+        {
+          "title": "水星北极 · 躲过正午的冰",
+          "credit": "NASA · 信使号任务",
+          "body": "地面的雷达向水星两极发去信号，一些环形山里传回了格外明亮的回波。冰也会这样反射雷达波。\n\n可水星离太阳这么近，冰能藏在哪里？信使号从轨道上测量地形，又在北极探测到丰富的氢。\n\n把线索叠在一起，冰就在阳光始终照不到的深坑里。水星的自转轴几乎直立，那里的坑壁连正午的阳光也能挡住。"
+        }
+      ],
+      "poem": {
+        "title": "屋脊",
+        "credit": "寻星 · 原创观测短诗",
+        "body": "刚看见水星时，瓦片还分得出颜色。\n\n等到背景暗了，亮点容易找了，屋脊也快追上它了。\n\n下次早一点到，往西边多走几步，找一段更低的屋顶。",
+        "quote": "天还没黑，屋顶先收走了一颗星。"
+      }
+    },
+    "en": {
+      "subtitle": "Rocky planet",
+      "intro": "After sunset near greatest eastern elongation, look low in the west. Mercury can slip away before the last colour leaves the sky.",
+      "highlights": [
+        "eastern elongation",
+        "west"
+      ],
+      "facts": [
+        [
+          "Mean diameter",
+          "4,880 km"
+        ],
+        [
+          "Orbit",
+          "88 Earth days"
+        ],
+        [
+          "Solar day",
+          "176 Earth days"
+        ]
+      ],
+      "sections": [
+        [
+          "Why look west for an eastern elongation?",
+          "Mercury lies east of the Sun on the sky, so it sets later. Check its altitude at sunset on the chart. Find a clear western horizon and wait until the Sun has fully set. Use your eyes alone."
+        ],
+        [
+          "Two years until tomorrow",
+          "Mercury turns three times in two orbits. Between one noon and the next at the same spot, two whole Mercurian years go by."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "A cattle thief offers a lyre",
+          "credit": "Homeric Hymn 4 · To Hermes",
+          "body": "Born at dawn, playing music at noon and stealing Apollo’s cattle by evening. So ends the first day of the Greek god Hermes.\n\nHis lyre had a tortoise shell for a sounding box. When the owner of the cattle caught up, he heard the music and wanted a turn.\n\nApollo took the lyre and handed over his herding whip. The Romans identified the quick-witted messenger with Mercury, who gave the planet its English name."
+        },
+        {
+          "title": "Paris · A speck on the Sun",
+          "credit": "NASA · The Transit of Mercury",
+          "body": "Kepler predicted that Mercury would cross the Sun in 1631. In Paris, Pierre Gassendi prepared a white sheet to catch the projected image.\n\nA dot appeared, much smaller than he expected. Was it a sunspot or the planet he had been waiting for?\n\nThe dot soon shifted too far for a sunspot. Against that brilliant backdrop the elusive planet was the darkest thing on the page."
+        },
+        {
+          "title": "Mercury · Ice that survives noon",
+          "credit": "NASA · MESSENGER mission",
+          "body": "Radar signals sent from Earth came back unusually bright from craters near Mercury’s poles. Ice could give such an echo.\n\nWhere could ice survive so close to the Sun? From orbit, MESSENGER mapped the terrain and found abundant hydrogen near the north pole.\n\nThe clues converged on permanently shaded hollows. Mercury stands so nearly upright that even at noon the crater walls keep sunlight off parts of the floor."
+        }
+      ],
+      "poem": {
+        "title": "Roofline",
+        "credit": "FieldSky · Original observing poem",
+        "body": "At first sight of Mercury you can still tell the colours of the tiles apart.\n\nBy the time the sky is dark enough for the planet to stand out, the roof is catching up.\n\nNext time, come early and walk a little farther west to find a lower roof.",
+        "quote": "Before night falls, the roof takes in a star."
+      }
+    }
+  },
+  "Venus": {
+    "accent": "#ffe3ac",
+    "related": [
+      "Mercury",
+      "Moon",
+      "Mars"
+    ],
+    "source": "https://science.nasa.gov/venus/facts/",
+    "references": [
+      "https://www.theoi.com/Text/HomericHymns3.html",
+      "https://zh.wikisource.org/wiki/詩經/大東",
+      "https://galileo.library.rice.edu/lib/student_work/astronomy95/venus.html",
+      "https://science.nasa.gov/earth/earth-observatory/cooks-view-of-the-transit-of-venus-78158/"
+    ],
+    "zh": {
+      "subtitle": "Venus   ·   类地行星",
+      "intro": "日落后的西天，或日出前的东方，常有一颗亮得像灯的星。古人说的长庚和启明，都是金星在不同日子里的模样。",
+      "highlights": [
+        "长庚",
+        "启明"
+      ],
+      "facts": [
+        [
+          "直径",
+          "约 1.21 万千米"
+        ],
+        [
+          "公转周期",
+          "约 225 天"
+        ],
+        [
+          "自转周期",
+          "约 243 天"
+        ]
+      ],
+      "sections": [
+        [
+          "给金星画一页月相表",
+          "选金星在傍晚可见的几个月，每隔两周等太阳完全落下，用同一台望远镜、同一倍率画下亮面的形状和大小。金星从太阳远侧绕向地球时，亮面越变越窄，圆盘却越来越大。"
+        ],
+        [
+          "为什么这么亮？",
+          "金星离地球较近，厚厚的云层又能把大量阳光反射回来。云下的二氧化碳大气留住热量，地表比离太阳更近的水星还热。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "西风送来一位客人",
+          "credit": "《荷马颂歌》第六首《致阿佛洛狄忒》",
+          "body": "西风吹过海面，把一位女神送往塞浦路斯。一路托住她的是白色的浪花。\n\n岸边等候的时序女神给她穿上衣裳，戴上金冠，把花形耳饰挂在她耳边，这才领她去见众神。\n\n这位从海上来的客人叫阿佛洛狄忒。她在罗马神话中对应的维纳斯，给了金星英文名 Venus。"
+        },
+        {
+          "title": "意大利 · 一弯越来越大的金星",
+          "credit": "莱斯大学 · 伽利略项目《金星》",
+          "body": "1610 年，伽利略把望远镜对准金星。起初，它像一枚小小的圆片。\n\n往后看，圆片渐渐缺了一边。等到只剩一弯亮边，两个尖角之间的距离却大了许多。\n\n要看见近乎全亮的一面，金星得能转到太阳远侧。这个细节排除了托勒密体系中金星始终位于地球和太阳之间的安排。"
+        },
+        {
+          "title": "塔希提 · 给黑点掐时间",
+          "credit": "NASA 地球观测站 · 库克笔下的金星凌日",
+          "body": "1769 年 6 月 3 日，库克和天文学家格林在塔希提岛等一个小黑点走进太阳。世界各地也有人在等。\n\n相隔很远的人看过去，金星在日面上走的路线会略有不同。比较通过所用的时间，就有机会推算地球到太阳的距离。\n\n偏偏在最该记下时刻的地方，黑点和太阳边缘像被一滴墨连住。库克画下了这难分难舍的一瞬。"
+        }
+      ],
+      "poem": {
+        "title": "一颗星，两次点名",
+        "credit": "《诗经·小雅·大东》",
+        "body": "诗里的人抬头清点天上的家什。织女忙了一天，织不出布。牵牛也拉不动车。\n\n点到启明和长庚时，视线一下从东边转到了西边。诗里给了它们两个名字。\n\n把两次观测隔开几个月，再读这一行。清早催人起身的那一点光，也能在傍晚陪人回家。",
+        "quote": "东有启明，西有长庚。"
+      }
+    },
+    "en": {
+      "subtitle": "Rocky planet",
+      "intro": "Look west after sunset or east before dawn for a light as bright as a lamp. The Evening Star and the Morning Star are Venus at different times of year.",
+      "highlights": [
+        "Evening Star",
+        "Morning Star"
+      ],
+      "facts": [
+        [
+          "Diameter",
+          "12,100 km"
+        ],
+        [
+          "Orbit",
+          "225 Earth days"
+        ],
+        [
+          "Rotation",
+          "243 Earth days"
+        ]
+      ],
+      "sections": [
+        [
+          "Keep a phase diary",
+          "During an evening apparition, wait until the Sun is fully down. Sketch Venus every fortnight at the same magnification. As it comes towards us from the far side of the Sun, the lit fraction shrinks while the disc grows."
+        ],
+        [
+          "Why so bright?",
+          "Venus comes close to Earth and its clouds reflect much of the sunlight that hits them. Below, a thick carbon dioxide atmosphere traps enough heat to make the surface hotter than Mercury’s."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "A guest on the west wind",
+          "credit": "Homeric Hymn 6 · To Aphrodite",
+          "body": "The west wind swept over the sea and carried a goddess towards Cyprus. White foam bore her all the way.\n\nOn shore the goddesses of the seasons dressed her, crowned her in gold and hung flowers of metal from her ears before leading her to the gods.\n\nThe visitor was Aphrodite. Her Roman counterpart Venus gave the planet its English name."
+        },
+        {
+          "title": "Italy · A crescent that grew",
+          "credit": "Rice University · The Galileo Project, Venus",
+          "body": "In 1610 Galileo trained his telescope on Venus. At first he saw a little round disc.\n\nA bite went missing from one side. By the time only a crescent remained, the distance between its tips had grown considerably.\n\nTo show an almost full face, Venus must sometimes travel beyond the Sun. That ruled out the arrangement in Ptolemy’s model that kept Venus between Earth and the Sun."
+        },
+        {
+          "title": "Tahiti · Timing a black dot",
+          "credit": "NASA Earth Observatory · Cook’s View of the Transit of Venus",
+          "body": "On 3 June 1769 James Cook and astronomer Charles Green waited in Tahiti for a black dot to enter the Sun. Observers far away were waiting too.\n\nFrom distant stations Venus would trace slightly different tracks. Comparing transit times offered a way to measure the distance to the Sun.\n\nJust when the timing mattered most, a bead of darkness seemed to join the dot to the rim. Cook sketched that stubborn connection."
+        }
+      ],
+      "poem": {
+        "title": "Two names on the roll",
+        "credit": "Book of Songs · Great East, translated excerpt",
+        "body": "The poet takes stock of the tools in the sky. The Weaver works all day without producing cloth. The Ox cannot pull a cart.\n\nAt the names of the morning and evening stars the gaze swings from east to west in a single line.\n\nLeave months between the two sightings. The light that wakes a household can also see it home.",
+        "quote": "In the east, Dawn’s Herald. In the west, Long Brightness."
+      }
+    }
+  },
+  "Mars": {
+    "accent": "#ff9979",
+    "related": [
+      "Venus",
+      "Jupiter"
+    ],
+    "source": "https://science.nasa.gov/mars/facts/",
+    "references": [
+      "https://www.theoi.com/Text/HomerIliad5.html",
+      "https://science.nasa.gov/earth/earth-observatory/planetary-motion/",
+      "https://www.jpl.nasa.gov/missions/ingenuity/",
+      "https://www.nasa.gov/history/120-years-ago-the-first-powered-flight-at-kitty-hawk/"
+    ],
+    "zh": {
+      "subtitle": "Mars   ·   类地行星",
+      "intro": "找一颗橙红色的亮点，记下它和附近两颗恒星的位置。火星冲日前后，连着几周画下来，你可能会发现它在往回走。",
+      "highlights": [
+        "橙红色",
+        "冲日"
+      ],
+      "facts": [
+        [
+          "平均直径",
+          "6780 千米"
+        ],
+        [
+          "公转周期",
+          "687 地球日"
+        ],
+        [
+          "太阳日",
+          "约 24 时 39 分"
+        ]
+      ],
+      "sections": [
+        [
+          "谁在倒车？",
+          "火星冲日时，它和太阳在地球天空中方向相反，日落前后从东方升起。地球从内圈赶过火星，视线扫过远处恒星，火星便暂时显得向西退。这叫逆行。"
+        ],
+        [
+          "红从哪里来？",
+          "火星岩石里的铁发生氧化，产生了铁锈般的颜色。风把细尘扬起，又铺到远处。隔着几千万千米，我们也能看出这一层暖色。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "铜瓮里的战神",
+          "credit": "荷马《伊利亚特》第五卷",
+          "body": "女神狄俄涅安慰受伤的女儿时，举了一个出人意料的例子。连战神阿瑞斯也曾等人来救。\n\n奥托斯和厄菲阿尔忒斯兄弟把他捆住，关进铜瓮。整整十三个月，战神都没能挣脱。\n\n兄弟俩的继母把消息告诉赫尔墨斯，他才把奄奄一息的战神偷救出来。阿瑞斯对应罗马的玛尔斯，火星英文名 Mars 就来自这位战神。"
+        },
+        {
+          "title": "布拉格 · 火星走不圆的路",
+          "credit": "NASA ·《行星运动》",
+          "body": "第谷多年记录火星在恒星间的位置。轮到开普勒接手，纸上已经有了一连串可以用来检验轨道的点。\n\n用圆去套，算得准这一段，另一段又露出偏差。开普勒相信第谷的眼力，决定重新审视那个圆。\n\n最后让这些观测各归其位的是椭圆。太阳落在其中一个焦点上，离正中心还差一小段。"
+        },
+        {
+          "title": "火星 · 机翼上的一小块布",
+          "credit": "NASA 与 JPL · 机智号、莱特兄弟首飞史",
+          "body": "1903 年，莱特兄弟的飞行器在地球上离开地面。一个多世纪后，它机翼上的一小块布又要起飞了。\n\n这一次，布片固定在火星直升机“机智号”的太阳能板下方。火星空气稀薄，旋翼得转得飞快。\n\n2021 年 4 月 19 日，机智号升起约三米，悬停，落回原地。那块布第一次在另一个世界飞了起来。"
+        }
+      ],
+      "poem": {
+        "title": "折返",
+        "credit": "寻星 · 原创观测短诗",
+        "body": "在纸上先画两颗恒星，再给火星留一点红色。\n\n一周补一点。红点越挤越近，终于有一颗落在了来路上。\n\n把纸转过来，想象自己也坐在一颗疾驰的行星上。",
+        "quote": "红线在纸上回头。握笔的人，正赶过它。"
+      }
+    },
+    "en": {
+      "subtitle": "Rocky planet",
+      "intro": "Pick an orange-red point and plot it against two nearby stars. Keep going for weeks around opposition and you may catch Mars backing up.",
+      "highlights": [
+        "orange-red",
+        "opposition"
+      ],
+      "facts": [
+        [
+          "Mean diameter",
+          "6,780 km"
+        ],
+        [
+          "Orbit",
+          "687 Earth days"
+        ],
+        [
+          "Solar day",
+          "24 h 39 min"
+        ]
+      ],
+      "sections": [
+        [
+          "Who is backing up?",
+          "At opposition Mars is opposite the Sun in our sky and rises in the east around sunset. As Earth overtakes it on the inside track, our changing sightline makes Mars drift west against the stars for a while. This is retrograde motion."
+        ],
+        [
+          "Why red?",
+          "Iron in Martian rocks oxidises to rusty hues. Winds pick up fine dust and lay it down far away. We can see its tint across tens of millions of kilometres."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "The war god in a bronze jar",
+          "credit": "Homer · Iliad, book 5",
+          "body": "Comforting her wounded daughter, Dione offers an unexpected example. Even Ares, god of war, once needed rescuing.\n\nThe brothers Otus and Ephialtes bound him and shut him in a bronze jar. For thirteen months he could not break free.\n\nTheir stepmother tipped off Hermes, who stole the exhausted captive away. The Roman counterpart of Ares gave the planet its English name, Mars."
+        },
+        {
+          "title": "Prague · A path that would not close in a circle",
+          "credit": "NASA · Planetary Motion",
+          "body": "Tycho Brahe spent years recording Mars among the stars. Johannes Kepler inherited a long series of positions against which to test an orbit.\n\nA circle that worked on one stretch missed the mark on another. Kepler trusted Tycho’s observations enough to question the circle.\n\nAn ellipse finally brought the positions into line. The Sun sits at one focus, a little way off centre."
+        },
+        {
+          "title": "Mars · A scrap of wing fabric",
+          "credit": "NASA and JPL · Ingenuity and the Wright flights",
+          "body": "In 1903 the Wright Flyer left the ground on Earth. More than a century later a scrap of its wing fabric was about to fly again.\n\nThis time it was tucked beneath the solar panel of Ingenuity. In the thin Martian air the little helicopter had to spin its blades very fast.\n\nOn 19 April 2021 it climbed about three metres, hovered and settled back down. The cloth had flown on another world."
+        }
+      ],
+      "poem": {
+        "title": "The turn",
+        "credit": "FieldSky · Original observing poem",
+        "body": "Draw two stars in pencil. Save a little red for Mars.\n\nAdd a dot each week. The dots crowd closer until one falls back along the path.\n\nTurn the page and picture yourself riding a fast planet too.",
+        "quote": "A red line turns back on the page. The hand holding the pen is overtaking it."
+      }
+    }
+  },
+  "Jupiter": {
+    "accent": "#edc69a",
+    "related": [
+      "Mars",
+      "Saturn",
+      "Moon"
+    ],
+    "source": "https://science.nasa.gov/jupiter/facts/",
+    "references": [
+      "https://www.theoi.com/Text/Apollodorus1.html",
+      "https://zh.wikisource.org/wiki/漢書補注/卷二十六",
+      "https://www.nasa.gov/general/415-years-ago-astronomer-galileo-discovers-jupiters-moons/"
+    ],
+    "zh": {
+      "subtitle": "Jupiter   ·   气态巨行星",
+      "intro": "把双筒望远镜架稳，对准明亮的木星。两旁排成一线的小光点里，可能就有四颗伽利略卫星。明晚再看，它们会换队形。",
+      "highlights": [
+        "双筒望远镜",
+        "伽利略卫星"
+      ],
+      "facts": [
+        [
+          "平均直径",
+          "约 14 万千米"
+        ],
+        [
+          "公转周期",
+          "约 11.86 年"
+        ],
+        [
+          "自转周期",
+          "约 9.9 小时"
+        ]
+      ],
+      "sections": [
+        [
+          "少了一颗，去了哪里？",
+          "在纸上画一个圆，沿一条直线点出木卫一到木卫四的位置。小卫星可能彼此靠得太近，也可能从木星前方经过、转到背后，或进入木星的影子。隔几小时再数一次。"
+        ],
+        [
+          "云带上的椭圆",
+          "用天文望远镜先找平行的深浅云带。大红斑是南半球的一场巨大风暴，颜色有时很淡。木星自转很快，几个小时就能把它带到看不见的一面。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "山洞外为什么敲盾牌？",
+          "credit": "伪阿波罗多洛斯《书库》卷一",
+          "body": "克洛诺斯害怕孩子夺走王位，孩子一出生就把他们吞下。轮到小宙斯，母亲瑞亚把一块石头裹进襁褓，交给了他。\n\n真正的婴儿躲在克里特岛的山洞里。守卫用长矛敲击盾牌，让金属的撞击声盖过孩子的哭声。\n\n宙斯长大后，克洛诺斯吐出了石头和孩子们。这个靠一阵喧响活下来的婴儿成了雷霆之神。他在罗马的对应神朱庇特，正是木星英文名 Jupiter 的由来。"
+        },
+        {
+          "title": "中国 · 把一年记在星空里",
+          "credit": "王先谦《汉书补注》卷二十六引《物理论》《宋志》",
+          "body": "如果今年冬天木星在一对熟悉的亮星旁，明年冬天再找，它多半已经走到别处了。\n\n古人把沿途天区分成十二份，叫作十二次。木星平均一年走过一份，于是得了一个能用来纪年的名字，岁星。\n\n十二年后，它会回到附近，位置却难以严丝合缝。木星绕太阳一圈只需约 11.86 年，年头一长，这点差别就攒了起来。"
+        },
+        {
+          "title": "意大利 · 三颗小星变成四颗",
+          "credit": "NASA · 伽利略发现木星的卫星",
+          "body": "1610 年 1 月 7 日，伽利略在木星旁画下三颗小星。第二晚再看，三颗竟都挪到了同一边。\n\n往后几夜，有时只能看见两颗。到了 1 月 13 日，他第一次同时记下了四颗。\n\n让他认出卫星的线索藏在一页页图之间。小星们来回换位，却一直跟着木星走。"
+        }
+      ],
+      "poem": {
+        "title": "一夜的算术",
+        "credit": "寻星 · 原创观测短诗",
+        "body": "先用手遮住昨晚那张图。\n\n画好今晚的木星和小点，再把两页纸并排放下。\n\n同一个小点，也许已经从圆的左边跑到了右边。",
+        "quote": "昨夜三加一，今夜二加二。中间那盏灯，一直亮着。"
+      }
+    },
+    "en": {
+      "subtitle": "Gas giant",
+      "intro": "Steady your binoculars on bright Jupiter. The tiny points lined up beside it may include all four Galilean moons. Look again tomorrow to see them rearranged.",
+      "highlights": [
+        "binoculars",
+        "Galilean moons"
+      ],
+      "facts": [
+        [
+          "Mean diameter",
+          "140,000 km"
+        ],
+        [
+          "Orbit",
+          "11.86 years"
+        ],
+        [
+          "Rotation",
+          "9.9 hours"
+        ]
+      ],
+      "sections": [
+        [
+          "One missing?",
+          "Draw a circle and dot in the positions of Io, Europa, Ganymede and Callisto along a line. Two can blend together. A moon can cross the bright disc, pass behind Jupiter or slip into its shadow. Count again in a few hours."
+        ],
+        [
+          "An oval in the belts",
+          "Look for alternating light and dark bands through a telescope. The Great Red Spot is a huge southern storm, sometimes quite pale. A few hours of rotation can carry it out of view."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "Why clash shields outside a cave?",
+          "credit": "Pseudo-Apollodorus · Library, book 1",
+          "body": "Fearing he would lose his throne to a child, Cronus swallowed each newborn. When Zeus was born, Rhea handed his father a stone in swaddling clothes.\n\nThe baby was in a cave on Crete. Outside, guards beat spears against shields to drown out his cries.\n\nWhen Zeus grew up, Cronus disgorged the stone and the children. The infant saved by the din became the god of thunder. His Roman counterpart Jupiter gave the planet its name."
+        },
+        {
+          "title": "China · A year written in the sky",
+          "credit": "Wang Xianqian · Supplementary Notes to the Book of Han, ch. 26",
+          "body": "Suppose Jupiter sits beside a familiar pair of stars this winter. Look next winter and it will probably have moved on.\n\nChinese sky watchers divided its path into twelve stations. On average Jupiter moved one station a year, earning the name Year Star and a role in dating events.\n\nTwelve years later it returns to the neighbourhood. An orbit takes only about 11.86 years, though. Over many circuits the difference adds up."
+        },
+        {
+          "title": "Italy · Three stars become four",
+          "credit": "NASA · Galileo Discovers Jupiter’s Moons",
+          "body": "On 7 January 1610 Galileo drew three little stars beside Jupiter. The next night all three were on the same side.\n\nSome nights he could see only two. On 13 January he recorded four together for the first time.\n\nThe clue lay between the pages. Whatever their order, the little stars travelled with Jupiter."
+        }
+      ],
+      "poem": {
+        "title": "Night arithmetic",
+        "credit": "FieldSky · Original observing poem",
+        "body": "Cover yesterday’s drawing with your hand.\n\nSketch the planet and dots afresh. Now lay the pages side by side.\n\nA dot to the left of the circle may have crossed to the right.",
+        "quote": "Three plus one last night, two plus two tonight. The lamp between them burns on."
+      }
+    }
+  },
+  "Saturn": {
+    "accent": "#ebce93",
+    "related": [
+      "Jupiter",
+      "Uranus"
+    ],
+    "source": "https://science.nasa.gov/saturn/facts/",
+    "references": [
+      "https://www.poetryintranslation.com/PITBR/Latin/Metamorph.php",
+      "https://science.nasa.gov/missions/hubble/hubble-views-saturn-ring-plane-crossing/",
+      "https://science.nasa.gov/mission/cassini/about-the-mission/"
+    ],
+    "zh": {
+      "subtitle": "Saturn   ·   气态巨行星",
+      "intro": "肉眼看土星是一点淡黄的光。等它升高，用天文望远镜仔细调焦，看看光环的两端伸出圆盘多远，中间能不能看见黑色的空隙。",
+      "highlights": [
+        "淡黄",
+        "光环"
+      ],
+      "facts": [
+        [
+          "赤道直径",
+          "约 12.05 万千米"
+        ],
+        [
+          "公转周期",
+          "约 29.4 年"
+        ],
+        [
+          "自转周期",
+          "约 10.7 小时"
+        ]
+      ],
+      "sections": [
+        [
+          "一圈冰，千万条轨道",
+          "光环主要由大小不一的水冰颗粒组成，各自绕土星运行。靠内的颗粒转得快，靠外的转得慢，整圈环没法像车轮那样一起转。"
+        ],
+        [
+          "把今年的画收好",
+          "环很宽，却极薄。随着土星绕日，我们看见的椭圆有时张开，有时收成一线。每年用相同倍率画一张，标好年份，几年后再翻看。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "还没有冬天的时候",
+          "credit": "奥维德《变形记》卷一，89–124 行",
+          "body": "罗马诗人奥维德写萨图尔努斯治下的黄金时代，先写人们出门就能捡到的食物。树下有橡实，山间有草莓，土地不用犁也有收成。\n\n那时只有春天。等萨图尔努斯失去王权，朱庇特把漫长的春天裁短，分出了四季。\n\n第一次尝到严寒和酷热，人们开始找地方盖屋。如今英文里，父子俩的名字还挨在一起，木星 Jupiter 的外面就是土星 Saturn。"
+        },
+        {
+          "title": "欧洲 · 消失的两只耳朵",
+          "credit": "NASA · 哈勃观测土星环面穿越",
+          "body": "1610 年，伽利略看见土星两边各挤着一个小圆球，像是长了耳朵。两年后再看，两边竟然空了。\n\n后来它们又回来了，还变了形状。几十年后，惠更斯提出，围着土星的是一圈倾斜的薄环，和星球并不相连。\n\n拿一张纸片，慢慢转到只剩一条边。1612 年，地球恰好走到了近乎这样看环的位置。"
+        },
+        {
+          "title": "土星 · 卡西尼号最后一次报平安",
+          "credit": "NASA · 卡西尼号任务回顾",
+          "body": "燃料快用完了，卡西尼号还能绕土星飞很久。麻烦在于，一旦失去控制，谁也无法保证它永远避开土卫二这样的卫星。\n\n为了保护可能适合生命的环境，任务团队把终点选在土星大气里。2017 年，飞船从光环与云顶之间一次次穿过。\n\n9 月 15 日，卡西尼号一边下落，一边努力把天线对准地球。最后传回来的数据，采自它正在坠入的大气。"
+        }
+      ],
+      "poem": {
+        "title": "薄处",
+        "credit": "寻星 · 原创观测短诗",
+        "body": "从抽屉里找一张旧明信片。\n\n把它的一条边朝向眼睛，远处的景物几乎全回来了。\n\n把写着地址的那一面慢慢转回来。土星要用许多年，才能做完这个动作。",
+        "quote": "一侧身，整片雪原只剩一根银线。"
+      }
+    },
+    "en": {
+      "subtitle": "Gas giant",
+      "intro": "Saturn is a pale yellow point to the eye. When it is high, focus a telescope on the rings. Can you see dark sky between their ends and the globe?",
+      "highlights": [
+        "pale yellow",
+        "rings"
+      ],
+      "facts": [
+        [
+          "Equator width",
+          "120,500 km"
+        ],
+        [
+          "Orbit",
+          "29.4 years"
+        ],
+        [
+          "Rotation",
+          "10.7 hours"
+        ]
+      ],
+      "sections": [
+        [
+          "A ring of separate orbits",
+          "Most ring particles are pieces of water ice of many sizes. Each orbits Saturn. Inner particles go faster than outer ones, so the rings cannot spin as a single wheel."
+        ],
+        [
+          "Save this year’s sketch",
+          "The rings are broad and very thin. As Saturn orbits the Sun their apparent oval opens wide or narrows to a line. Make a dated sketch at the same power each year and compare them later."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "Before the first winter",
+          "credit": "Ovid · Metamorphoses 1.89–124",
+          "body": "In Ovid’s Golden Age under Saturn, people could walk out and gather a meal. Acorns lay under trees, strawberries grew in the hills and the soil yielded crops without a plough.\n\nThere was only spring. When Saturn lost his throne, Jupiter shortened that long spring and made four seasons.\n\nFeeling heat and cold for the first time, people sought shelter. Father and son are still neighbours in the sky’s family album. Saturn is the next planet out from Jupiter."
+        },
+        {
+          "title": "Europe · The missing ears",
+          "credit": "NASA · Hubble Views Saturn Ring-Plane Crossing",
+          "body": "In 1610 Galileo saw a little globe tucked against either side of Saturn like a pair of ears. Two years later both were gone.\n\nThey came back in a different shape. Decades later Christiaan Huygens proposed a thin, tilted ring that never touched the planet.\n\nTurn a sheet of paper until only the edge shows. In 1612 Earth had been almost exactly in that position to see the rings."
+        },
+        {
+          "title": "Saturn · Cassini’s last call",
+          "credit": "NASA · Cassini, About the Mission",
+          "body": "With little fuel left, Cassini could have kept circling Saturn. Once control was lost, though, nobody could guarantee it would always miss moons such as Enceladus.\n\nTo protect possible habitats the team chose to end the flight in Saturn’s atmosphere. In 2017 the spacecraft repeatedly threaded the gap between the rings and the clouds.\n\nOn 15 September Cassini fought to keep its antenna aimed at Earth as it fell. Its last measurements came from the air that was bringing it down."
+        }
+      ],
+      "poem": {
+        "title": "Edge on",
+        "credit": "FieldSky · Original observing poem",
+        "body": "Find an old postcard in a drawer.\n\nAim one edge at your eye. Almost the whole view beyond it comes back.\n\nSlowly turn the address towards you again. Saturn takes years to make that gesture.",
+        "quote": "A turn to the side, and a snowfield dwindles to a silver thread."
+      }
+    }
+  },
+  "Uranus": {
+    "accent": "#99e5e3",
+    "related": [
+      "Saturn",
+      "Neptune"
+    ],
+    "source": "https://science.nasa.gov/uranus/facts/",
+    "references": [
+      "https://www.theoi.com/Text/HesiodTheogony.html",
+      "https://www.theoi.com/Text/Apollodorus1.html",
+      "https://history.arc.nasa.gov/Astrogram/astrogram_1977_2.pdf",
+      "https://ntrs.nasa.gov/citations/19810037609"
+    ],
+    "zh": {
+      "subtitle": "Uranus   ·   冰巨行星",
+      "intro": "挑没有月光的晴夜，用双筒望远镜对照星图，先找天王星旁边较亮的星。把周围的暗点也画进去，隔几晚找出挪动的那一个。",
+      "highlights": [
+        "双筒望远镜",
+        "暗点"
+      ],
+      "facts": [
+        [
+          "赤道直径",
+          "约 5.11 万千米"
+        ],
+        [
+          "公转周期",
+          "约 84 年"
+        ],
+        [
+          "轴倾角",
+          "约 98°"
+        ]
+      ],
+      "sections": [
+        [
+          "别只认颜色",
+          "天王星大气中的甲烷吸收部分红光，让它呈现蓝绿色。双筒镜里的小点很暗，颜色未必明显。用附近三颗星组成的图形定位，比追着颜色找可靠。"
+        ],
+        [
+          "躺着过四季",
+          "天王星几乎横躺着自转。至日附近，一极朝向太阳，另一极背向太阳。在极点，日出到日落要等上约 42 个地球年。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "大地给自己造了一片星空",
+          "credit": "赫西俄德《神谱》126–182 行及《书库》卷一",
+          "body": "在赫西俄德的诗里，大地盖亚先有了一个和自己一样大的孩子，恰好能从四面八方把她盖住。那就是星空乌拉诺斯。\n\n后来，乌拉诺斯把孩子们藏在大地深处。盖亚不堪重负，造出一把镰刀，问谁愿意来帮忙。\n\n最小的儿子克洛诺斯接过了镰刀，推翻父亲。沿着行星往外读，土星的罗马神名 Saturn 对应克洛诺斯，再往外一颗 Uranus，就读到了他的父亲。"
+        },
+        {
+          "title": "英国 · 一颗放大后会长大的星",
+          "credit": "NASA · 天王星的发现",
+          "body": "1781 年，威廉·赫歇尔用望远镜巡天，碰到一颗看起来有点模糊的星。换上更高倍率的目镜，小圆面跟着变大了。\n\n几天后，那一点相对旁边的恒星挪了位置。赫歇尔最初把它当作一颗彗星报告。\n\n更多观测让轨道渐渐清楚。它沿着土星以外的轨道绕太阳走，成了第一颗用望远镜发现的行星。"
+        },
+        {
+          "title": "印度洋上空 · 恒星提前眨了五次眼",
+          "credit": "NASA 艾姆斯研究中心 · 1977 年天王星掩星记录",
+          "body": "1977 年 3 月 10 日，天文学家乘飞机追踪一颗即将被天王星挡住的恒星。他们想从星光怎样变暗，读出行星大气的情况。\n\n天王星还没到，记录笔已经接连落下五次。等行星让开，另一侧又出现了次序相反的一组暗下去的信号。\n\n一圈环会先以一侧遮住星光，再以另一侧遮住它。那天，他们靠一颗远星的光，数出了天王星的五道环。"
+        }
+      ],
+      "poem": {
+        "title": "极昼",
+        "credit": "寻星 · 原创观测短诗",
+        "body": "设想在天王星北极上空放一架相机。\n\n第一次按快门时，太阳刚贴着地平线升起。此后它兜着圈子，年复一年地升高，又慢慢降下来。\n\n给第二张照片留出四十二年的时间。",
+        "quote": "日出时我还小。日落时，孩子已高过我。"
+      }
+    },
+    "en": {
+      "subtitle": "Ice giant",
+      "intro": "On a clear moonless night use binoculars and a chart to find brighter stars near Uranus. Sketch the faint points too. Which one shifts after several nights?",
+      "highlights": [
+        "binoculars",
+        "faint points"
+      ],
+      "facts": [
+        [
+          "Equator width",
+          "51,100 km"
+        ],
+        [
+          "Orbit",
+          "84 years"
+        ],
+        [
+          "Axial tilt",
+          "98°"
+        ]
+      ],
+      "sections": [
+        [
+          "Go by the pattern",
+          "Methane absorbs some red light, giving Uranus a blue-green cast. A dim binocular point may show little colour. Use a triangle of field stars to pin down the position."
+        ],
+        [
+          "Seasons on its side",
+          "Uranus spins almost on its side. Near a solstice one pole faces the Sun while the other looks away. At a pole about 42 Earth years pass from sunrise to sunset."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "Earth makes herself a starry sky",
+          "credit": "Hesiod · Theogony 126–182 and Library, book 1",
+          "body": "In Hesiod’s poem Earth, Gaia, bore a child exactly her own size, wide enough to cover her on every side. He was Ouranos, the starry sky.\n\nWhen Ouranos hid their children deep inside Earth, Gaia groaned under the burden. She made a sickle and asked for help.\n\nHer youngest, Cronus, took it and overthrew his father. Read outwards from Saturn, the Roman counterpart of Cronus. The next planet bears his father’s name, Uranus."
+        },
+        {
+          "title": "England · A star that grew under magnification",
+          "credit": "NASA · Uranus Facts",
+          "body": "In 1781 William Herschel came upon a fuzzy star in a telescope survey. With a stronger eyepiece its little disc grew larger.\n\nA few nights later it had shifted against the stars. Herschel initially reported a comet.\n\nMore observations brought the orbit into focus. This object circled the Sun beyond Saturn. It was the first planet discovered with a telescope."
+        },
+        {
+          "title": "Over the Indian Ocean · Five early blinks",
+          "credit": "NASA Ames · Uranus occultation, 10 March 1977",
+          "body": "On 10 March 1977 astronomers aboard an aircraft followed a star that Uranus was about to hide. They hoped its fading light would tell them about the atmosphere.\n\nBefore the planet arrived the recording pen dipped five times. After the star emerged, the dips came again in reverse order.\n\nA ring would block the light once on the way in and again on the way out. By the light of a distant star they had counted five rings."
+        }
+      ],
+      "poem": {
+        "title": "Polar day",
+        "credit": "FieldSky · Original observing poem",
+        "body": "Imagine a camera suspended above the north pole of Uranus.\n\nAt the first click the Sun is just clearing the horizon. It circles higher year by year and slowly descends again.\n\nAllow forty-two years for the second exposure.",
+        "quote": "At sunrise I was small. At sunset my child stands taller than I do."
+      }
+    }
+  },
+  "Neptune": {
+    "accent": "#88baff",
+    "related": [
+      "Uranus",
+      "Jupiter"
+    ],
+    "source": "https://science.nasa.gov/neptune/facts/",
+    "references": [
+      "https://www.theoi.com/Text/HomerOdyssey5.html",
+      "https://www.jpl.nasa.gov/news/voyager-2-discovers-eruption-on-triton/"
+    ],
+    "zh": {
+      "subtitle": "Neptune   ·   冰巨行星",
+      "intro": "海王星暗得肉眼看不见。避开月光，在星图上放大它所在的天区，再用望远镜逐一核对附近的星点。别指望一眼看出蓝色。",
+      "highlights": [
+        "肉眼看不见",
+        "望远镜"
+      ],
+      "facts": [
+        [
+          "赤道直径",
+          "约 4.95 万千米"
+        ],
+        [
+          "公转周期",
+          "约 165 年"
+        ],
+        [
+          "平均日距",
+          "约 45 亿千米"
+        ]
+      ],
+      "sections": [
+        [
+          "在同一张纸上记两次",
+          "找海王星升得较高的时候，在纸上标出附近几颗恒星和疑似目标。隔一两周再画一次，保持图的朝向一致。遇到海王星看似停住、准备换方向的留点附近，要再多等几晚。"
+        ],
+        [
+          "太阳还剩多亮？",
+          "海王星离太阳的平均距离约为地球的 30 倍。同样一束阳光铺开的面积变为约 900 倍，单位面积收到的阳光就只剩地球附近的约九百分之一。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "海神掀翻了木筏",
+          "credit": "荷马《奥德赛》第五卷",
+          "body": "奥德修斯在海上漂了许多天，山脊终于露出海面。偏在这时，海神波塞冬看见了他，举起三叉戟，四面来风。\n\n海中女神伊诺递给他一条面纱，要他裹住胸口，弃筏游泳。他不敢轻信，还想再守着木筏。\n\n下一阵巨浪拆散了木头。他这才系好面纱，奋力游向陆地。掀起风浪的波塞冬，在罗马神话中对应尼普顿，海王星英文名 Neptune 便来自这里。"
+        },
+        {
+          "title": "巴黎到柏林 · 信里装着一颗行星",
+          "credit": "NASA · 海王星的发现",
+          "body": "天王星没有完全照着计算好的路线走。法国数学家勒威耶试着把偏差反过来读。假如外面还有一颗行星在拉它，那颗行星该在哪里？\n\n他把算出的位置寄给柏林天文台的伽勒。1846 年 9 月，伽勒在开始寻找的第一晚就找到了海王星。\n\n直到 2011 年，海王星才走完自那次发现以来的第一圈。地球上从写信到用上互联网的这段日子，在那里只过了一年。"
+        },
+        {
+          "title": "海卫一 · 冰原上方一道弯烟",
+          "credit": "NASA 喷气推进实验室 · 旅行者 2 号发现海卫一喷发",
+          "body": "1989 年，旅行者 2 号飞过海王星最大的卫星海卫一。照片上，浅色冰面拖着一道道深色长痕。\n\n研究人员在不同角度拍下的影像中辨出，有一股暗色物质竟然高悬在地表上方。\n\n喷流先向上冲，升到约八千米高，才被风吹向一旁。冰原上那些长痕，有些可能就是喷出物落下时留下的。"
+        }
+      ],
+      "poem": {
+        "title": "等一圈",
+        "credit": "寻星 · 原创观测短诗",
+        "body": "把发现海王星的年份写在左边。\n\n在右边写下它绕完一圈的年份，中间留出一行。\n\n试着把家里几代人的出生年份，依次放进这一行。",
+        "quote": "一八四六与二〇一一之间，谁替谁看完了这一年？"
+      }
+    },
+    "en": {
+      "subtitle": "Ice giant",
+      "intro": "Neptune is too faint for the naked eye. On a moonless night enlarge its field on the chart and compare the points in a telescope. The colour can be hard to see.",
+      "highlights": [
+        "naked eye",
+        "telescope"
+      ],
+      "facts": [
+        [
+          "Equator width",
+          "49,500 km"
+        ],
+        [
+          "Orbit",
+          "165 years"
+        ],
+        [
+          "Mean solar distance",
+          "4.5 billion km"
+        ]
+      ],
+      "sections": [
+        [
+          "Two dates on one page",
+          "When Neptune is high, mark your candidate and several stars on paper. Repeat a week or two later with the same orientation. Near a stationary point, where its apparent drift reverses, allow extra nights."
+        ],
+        [
+          "How much sunlight reaches it?",
+          "Neptune averages about 30 times Earth’s distance from the Sun. Light spreads over about 900 times the area, so each square metre receives roughly one nine-hundredth of the sunlight we get near Earth."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "The sea god breaks a raft",
+          "credit": "Homer · Odyssey, book 5",
+          "body": "After days at sea Odysseus could finally see hills. Just then Poseidon spotted him, raised his trident and summoned winds from every side.\n\nThe sea goddess Ino offered a veil to wrap around his chest and urged him to swim. Wary of a trick, he clung to the raft.\n\nA great wave tore the timbers apart. He tied on the veil and struck out for land. The god who raised the storm had a Roman counterpart, Neptune, for whom the planet is named."
+        },
+        {
+          "title": "Paris to Berlin · A planet in a letter",
+          "credit": "NASA · Neptune Facts",
+          "body": "Uranus kept straying from its predicted path. French mathematician Urbain Le Verrier read the errors backwards. If another planet was tugging at Uranus, where must it be?\n\nHe sent a position to Johann Galle at Berlin Observatory. In September 1846 Galle found Neptune on his first night of looking.\n\nOnly in 2011 did Neptune finish its first orbit since discovery. In the time it took Earth to go from letters to the internet, one year had passed there."
+        },
+        {
+          "title": "Triton · A plume bends in the wind",
+          "credit": "NASA JPL · Voyager 2 Discovers Eruption on Triton",
+          "body": "In 1989 Voyager 2 passed Triton, Neptune’s largest moon. Dark streaks trailed across pale ice in the pictures.\n\nComparing views from different angles, researchers could make out dark material suspended high above the surface.\n\nA plume rose about eight kilometres before winds bent it sideways. Some of the long streaks on the ice may mark where material fell back down."
+        }
+      ],
+      "poem": {
+        "title": "One orbit",
+        "credit": "FieldSky · Original observing poem",
+        "body": "Put the year of discovery on the left.\n\nWrite the year Neptune completed its circuit on the right. Leave a line between them.\n\nTry fitting the birth years of successive generations of your family into that space.",
+        "quote": "Between 1846 and 2011, who stayed to finish watching whose year?"
       }
     }
   },
