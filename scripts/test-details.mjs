@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import {parse,stringify} from '../web/assets/js/vendor/smol-toml/index.js'
 import {loadConfig} from '../web/assets/js/config.js'
 import {constellationMap} from '../web/assets/js/boundaries.js'
+import {solarNames} from '../web/assets/js/engine.js'
 import {search} from '../web/assets/js/sky.js'
 
 const read=file=>readFileSync(new URL('../web/assets/'+file,import.meta.url),'utf8')
@@ -13,6 +14,12 @@ globalThis.window={FieldSky:{}}
 globalThis.fetch=async file=>({json:async()=>JSON.parse(read(file)),text:async()=>stringify(config)})
 const {labels}=await constellationMap('zh-Hans')
 const patterns=labels.filter(l=>entries[l.id]).map(l=>[l.id,...l.point,0,l.cn,l.en])
+const objects=[...patterns,...stars,...solarNames.map(([id,cn])=>[id,0,0,0,cn,id])]
+for(const id of ['Sun','Moon']){
+    assert.ok(entries[id],id)
+    assert.equal(search(objects,id)[0][0],id)
+    for(const lang of ['zh','en'])assert.ok(entries[id][lang].stories.length>=3)
+}
 for(const [q,id] of [['猎户座','Ori'],['Orion','Ori'],['Sirius','HIP 32349'],['天狼星','HIP 32349']]){
     assert.equal(search([...patterns,...stars],q)[0][0],id)
     const entry=entries[id]

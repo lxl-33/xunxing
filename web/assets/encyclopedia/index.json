@@ -1,4 +1,249 @@
 {
+  "Sun": {
+    "accent": "#ffbf69",
+    "related": "Moon",
+    "source": "https://science.nasa.gov/sun/facts/",
+    "references": [
+      "https://zh.wikisource.org/wiki/山海經/海外北經",
+      "https://zh.wikisource.org/wiki/山海經/大荒南經",
+      "https://zh.wikisource.org/wiki/淮南子/覽冥訓",
+      "https://zh.wikisource.org/wiki/登鸛雀樓_(王之渙)",
+      "https://science.nasa.gov/eclipses/types/"
+    ],
+    "zh": {
+      "subtitle": "Sun   ·   恒星",
+      "intro": "在星图里放大太阳，看看光球中央和边缘的亮度差别，再找找暗色的太阳黑子。实际观测请勿直视太阳。",
+      "highlights": [
+        "光球",
+        "太阳黑子"
+      ],
+      "facts": [
+        [
+          "直径",
+          "约 140 万千米"
+        ],
+        [
+          "光球温度",
+          "约 5500°C"
+        ],
+        [
+          "日地平均距离",
+          "约 1.5 亿千米"
+        ]
+      ],
+      "sections": [
+        [
+          "为什么边缘暗一些？",
+          "朝日面中央看，视线能深入光球较热的地方。沿边缘斜望，看到的多是较高、较冷的气体。这种亮度变化叫临边昏暗。"
+        ],
+        [
+          "日食时的银白光芒",
+          "日全食时，月球恰好遮住明亮的光球，平时淹没在强光里的日冕才显出来。星图里的日面纹理是模拟效果，黑子位置不对应当天实况。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "夸父逐日，手杖留在了路上",
+          "credit": "《山海经·海外北经》",
+          "body": "夸父和太阳赛跑。追到太阳那里，他渴了，俯下身去喝黄河与渭河的水。\n\n两条河的水还不够。他转身向北，那边有一片大泽。可还没走到水边，夸父就渴死在路上。\n\n故事到这里，目光从天上落回了地面。夸父丢下的那根手杖，化成了一片名叫邓林的树林。"
+        },
+        {
+          "title": "中国 · 甘渊里洗太阳的人",
+          "credit": "《山海经·大荒南经》",
+          "body": "东南海之外，甘水流过的地方，有一个羲和之国。\n\n书里写到一位女子，正给太阳洗澡。水潭有名字，叫甘渊。\n\n女子就是羲和。读到最后才知道，她是十个太阳的母亲。"
+        },
+        {
+          "title": "中国 · 鲁阳公把落日唤了回来",
+          "credit": "《淮南子·览冥训》",
+          "body": "鲁阳公与韩交战，双方打得正激烈，天色却已近黄昏。\n\n他举起长戈，朝太阳一挥。传说中，已经西沉的太阳竟往回走了三舍。\n\n夸父得一路追赶太阳。到了这则故事里，站在原地的鲁阳公，挥戈便让白昼多留了一会儿。"
+        }
+      ],
+      "poem": {
+        "title": "太阳下山，人再登一层",
+        "credit": "唐 · 王之涣《登鹳雀楼》",
+        "body": "落日一点点挨近山脊，直到被山遮住。楼上人的视线在这里停了一下。\n\n下一句，目光顺着黄河一路远去，越过眼前的河段，一直想到海。\n\n还想再往远处看怎么办？诗的最后，读者仿佛听见了楼梯上的脚步声。",
+        "quote": "白日依山尽，黄河入海流。"
+      }
+    },
+    "en": {
+      "subtitle": "Sun   ·   Star",
+      "intro": "Zoom in to compare the bright center of the photosphere with its darker rim. Look for sunspots in the model. Never look directly at the Sun.",
+      "highlights": [
+        "photosphere",
+        "sunspots"
+      ],
+      "facts": [
+        [
+          "Diameter",
+          "1.4 million km"
+        ],
+        [
+          "Photosphere",
+          "~5,500°C"
+        ],
+        [
+          "Mean distance",
+          "150 million km"
+        ]
+      ],
+      "sections": [
+        [
+          "A darker rim",
+          "Looking straight at the center, we see deeper into hotter gas. At the limb our view grazes cooler layers higher up. This is called limb darkening."
+        ],
+        [
+          "The hidden corona",
+          "During a total solar eclipse the Moon covers the photosphere, revealing the faint outer atmosphere. The spots in this model are illustrative."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "Kua Fu races the Sun",
+          "credit": "Classic of Mountains and Seas · Northern Lands Beyond the Seas",
+          "body": "Kua Fu races the Sun. By the time he reaches it, he is so thirsty that he drinks from both the Yellow and the Wei rivers.\n\nEven that is too little. He turns north toward a great lake but dies of thirst on the road.\n\nThe story leaves us looking down at the walking stick he dropped. Where it fell, a forest called Denglin grew."
+        },
+        {
+          "title": "China · A bath for the Sun",
+          "credit": "Classic of Mountains and Seas · Great Wilderness of the South",
+          "body": "Beyond the southeastern sea lies the country of Xihe.\n\nA woman is bathing the Sun in a pool called Ganyuan.\n\nOnly then does the account name her. She is Xihe, mother of ten suns."
+        },
+        {
+          "title": "China · A warrior calls back daylight",
+          "credit": "Huainanzi · Lanming Xun",
+          "body": "Lord Luyang is deep in battle with Han when evening falls.\n\nHe raises his halberd and waves it at the Sun. In the tale, the Sun turns back three stages of its journey.\n\nKua Fu had to run after the Sun. Luyang wins a little more daylight with a single gesture."
+        }
+      ],
+      "poem": {
+        "title": "One flight higher",
+        "credit": "Wang Zhihuan · On Stork Tower, Tang dynasty · translated excerpt",
+        "body": "The mountain cuts off the last glimpse of daylight.\n\nThe river carries the eye beyond the bend, all the way to an unseen sea.\n\nThe poet still wants to see farther. The poem ends with a step up the stairs.",
+        "quote": "The white sun slips behind the hills, the Yellow River flows to sea."
+      }
+    }
+  },
+  "Moon": {
+    "accent": "#b9d9ff",
+    "related": "Sun",
+    "source": "https://science.nasa.gov/moon/facts/",
+    "references": [
+      "https://zh.wikisource.org/wiki/淮南子/覽冥訓",
+      "https://zh.wikisource.org/wiki/山海經/大荒西經",
+      "https://zh.wikisource.org/wiki/把酒問月",
+      "https://science.nasa.gov/moon/observe-the-moon-night/moon-map/",
+      "https://www.nasa.gov/mission/apollo-11/"
+    ],
+    "zh": {
+      "subtitle": "Moon   ·   地球的天然卫星",
+      "intro": "先找月面上大片灰暗的月海，再沿明暗交界线寻找陨石坑。这里的阳光斜斜照来，坑壁会在坑底投下长影。",
+      "highlights": [
+        "月海",
+        "明暗交界线",
+        "陨石坑"
+      ],
+      "facts": [
+        [
+          "直径",
+          "约 3475 千米"
+        ],
+        [
+          "平均地月距离",
+          "38.44 万千米"
+        ],
+        [
+          "月相周期",
+          "约 29.5 天"
+        ]
+      ],
+      "sections": [
+        [
+          "月海里有什么？",
+          "早期观测者把一片片暗斑叫作海。今天我们知道，古老的熔岩曾在低处铺展开来，冷却成颜色较深的玄武岩平原。"
+        ],
+        [
+          "找环形山，挑半月",
+          "上弦或下弦前后，明暗交界线穿过月面中部。沿线的山峰可能已经亮起来，脚下的坑底却还在黑暗中。满月时阳光接近正面照来，阴影反而短。"
+        ]
+      ],
+      "stories": [
+        {
+          "title": "嫦娥奔月，地上少了一味药",
+          "credit": "《淮南子·览冥训》",
+          "body": "羿到西王母那里求来不死药。《淮南子》里，拿走药的人叫姮娥，也就是我们熟悉的嫦娥。\n\n她悄悄取了药，奔向月亮。书中没有交代她为何要走，也没有接着描写月上的宫殿。\n\n故事把人留在地上。药没了，又不知道它从哪里来，怎样才能再得一份呢？接下来，书里把求药比作向人借火，转而讲起了自己取火的办法。"
+        },
+        {
+          "title": "中国 · 常羲和十二个月亮",
+          "credit": "《山海经·大荒西经》",
+          "body": "大荒之西，一位女子正在给月亮洗澡。\n\n她名叫常羲，是十二个月亮的母亲。另一个篇章里，羲和也在水边，洗的是太阳。\n\n把这两页书合起来读，天上的日月就有了一个相似的童年。"
+        },
+        {
+          "title": "美国 · 从静海迈出的第一步",
+          "credit": "美国国家航空航天局 · 阿波罗 11 号任务记录",
+          "body": "在月面朝向地球的这一侧，有一片暗色平原，名叫静海。\n\n1969 年 7 月，阿姆斯特朗和奥尔德林驾驶“鹰”号登月舱降落在这里。柯林斯留在绕月飞行的“哥伦比亚”号指令舱里。\n\n阿姆斯特朗走下舷梯，把第一枚人类脚印留在月面。脚下这片干燥的土地，从地球望去，曾让人想到一片海。"
+        }
+      ],
+      "poem": {
+        "title": "同一轮月，照过谁？",
+        "credit": "唐 · 李白《把酒问月》",
+        "body": "李白把酒杯停在手里，向青天发问。月亮究竟从什么时候就在那里了？\n\n人追着月亮走，却怎么也攀不到它。掉过头来，月亮倒好像一路跟着人。\n\n写到古人时，诗里忽然有了许多仰头的人。他们彼此无缘相见，目光却落在同一个地方。",
+        "quote": "今人不见古时月，今月曾经照古人。"
+      }
+    },
+    "en": {
+      "subtitle": "Moon   ·   Natural satellite of Earth",
+      "intro": "Find the dark lunar seas, then follow the boundary between day and night. Low sunlight casts long shadows from crater walls onto their floors.",
+      "highlights": [
+        "lunar seas",
+        "crater walls"
+      ],
+      "facts": [
+        [
+          "Diameter",
+          "~3,475 km"
+        ],
+        [
+          "Mean distance",
+          "384,400 km"
+        ],
+        [
+          "Phase cycle",
+          "~29.5 days"
+        ]
+      ],
+      "sections": [
+        [
+          "Seas of rock",
+          "Ancient lava flooded low ground and cooled into dark basalt plains. The name maria, or seas, survives from early observations."
+        ],
+        [
+          "Try a quarter Moon",
+          "The day-night boundary crosses the middle of the disk near first and last quarter. Peaks can be sunlit while crater floors are still dark. Shadows shorten near full Moon."
+        ]
+      ],
+      "stories": [
+        {
+          "title": "Chang’e takes flight",
+          "credit": "Huainanzi · Lanming Xun",
+          "body": "Yi obtains a drug of immortality from the Queen Mother of the West. In this early telling, Chang’e goes by the name Heng’e.\n\nShe takes the drug in secret and flies to the Moon. The text leaves her motives and her new home undescribed.\n\nBack on Earth, how can anyone replace the lost drug without knowing its source? The writer turns to a homely comparison. Instead of borrowing a flame, learn to make fire."
+        },
+        {
+          "title": "China · Twelve moons at bath time",
+          "credit": "Classic of Mountains and Seas · Great Wilderness of the West",
+          "body": "In the western wilderness a woman is bathing the Moon.\n\nShe is Changxi, mother of twelve moons. In another chapter Xihe stands by the water bathing the Sun.\n\nRead together, the two passages give the Sun and Moon a shared childhood ritual."
+        },
+        {
+          "title": "United States · Footprints in a sea",
+          "credit": "NASA · Apollo 11 mission record",
+          "body": "A dark plain on the near side of the Moon bears the name Sea of Tranquility.\n\nIn July 1969 Neil Armstrong and Buzz Aldrin landed Eagle there. Michael Collins remained in lunar orbit aboard Columbia.\n\nArmstrong climbed down the ladder and left the first human footprint on the Moon. The dry ground beneath him had once suggested an ocean to observers on Earth."
+        }
+      ],
+      "poem": {
+        "title": "Who else saw this Moon?",
+        "credit": "Li Bai · Asking the Moon with Wine in Hand, Tang dynasty · translated excerpt",
+        "body": "Li Bai pauses with a cup in his hand. How long has the Moon been there?\n\nChase it and it stays out of reach. Turn away and it seems to follow.\n\nThen a crowd enters the poem. People born centuries apart raise their eyes to the same point in the sky.",
+        "quote": "We cannot see the Moon of old, yet this Moon shone on those before us."
+      }
+    }
+  },
   "Ori": {
     "accent": "#ffcc80",
     "guide": {"ids":["HIP 25930","HIP 26311","HIP 26727"],"zh":"腰带三星","en":"Orion’s Belt"},

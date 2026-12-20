@@ -340,7 +340,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         guide.hidden=!entry.guide||options.showGuide===false
         highlight()
         art.replaceChildren()
-        art.hidden=options.showIllustration===false||!!entry.photo
+        art.hidden=options.showIllustration===false||!!entry.photo||id==='Sun'||id==='Moon'
         if(entry.image&&!art.hidden){
             const img=add(art,'img')
             img.alt=''

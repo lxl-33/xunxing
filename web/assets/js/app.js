@@ -202,6 +202,9 @@ async function start() {
     }
     const background = skyField.getContext('2d', { alpha: false });
     const planets = engine?.planets ?? solarNames.map(([id, cn]) => [id, 0, 0, 0, cn, id]);
+    const moon = planets.find(s => s[0] === 'Moon');
+    if (moon)
+        moon[7] = [...moon[7] ?? [], '月亮'];
     const objects = [...planets, ...catalog.stars];
     const contrast = clamp(config.magnitude.contrast ?? 1.4, .5, 2);
     config.magnitude.contrast = contrast;
@@ -711,6 +714,14 @@ async function start() {
         }
         engine?.select(s[0]);
         details?.show(open === true ? s[0] : '');
+        if (open === true && motion && layer(s[0]) >= 2 && enabled('zoom') && config.features.discModels?.enabled !== false) {
+            const available = Math.min(sky.clientWidth, sky.clientHeight - (details?.inset ?? 0));
+            if (available > 0) {
+                const base = discRadius(s[0], 64, config.view.discScale);
+                motion.fromFov = fov;
+                motion.toFov = clamp(64 * (base / (available * .31)) ** 2, config.view.minFov, fov);
+            }
+        }
         dirty = true;
     }
     if (enabled('tour') && enabled('search')) {
@@ -877,7 +888,7 @@ async function start() {
         // Double taps use viewport coordinates. Projected hits use the
         // local canvas origin, which moves when the introduction opens.
         const bounds = sky.getBoundingClientRect();
-        const direct = model?.tapToMax !== false ? lens.tap(x - bounds.left, y - bounds.top) : undefined;
+        const direct = !discAt(x - bounds.left, y - bounds.top) && model?.tapToMax !== false ? lens.tap(x - bounds.left, y - bounds.top) : undefined;
         if (direct) {
             const star = targets.get(direct[0]) ?? direct;
             targets.set(star[0], star);
@@ -894,12 +905,24 @@ async function start() {
                     selectAt(x, y);
             }, 300) };
     };
+    function discAt(x, y) {
+        for (const id of ['Moon', 'Sun']) {
+            const b = hits.get(id)?.[0];
+            if (b && Math.hypot(x - b.x, y - b.y) <= b.width / 2)
+                return targets.get(id);
+        }
+    }
     function selectAt(x, y, open = true) {
         if (tour?.active || actions.restoreHome())
             return;
         const bounds = sky.getBoundingClientRect();
         x -= bounds.left;
         y -= bounds.top;
+        const disc = discAt(x, y);
+        if (disc) {
+            selectTarget(disc, open);
+            return;
+        }
         // Choose the closest point, independently of catalogue draw order.
         let nearest, label, best = 15;
         for (const [id, boxes] of hits) {
@@ -1258,6 +1281,11 @@ async function start() {
             dirty = true;
         }
         const tourCenter = tour?.overview ? frameAt(...tour.overview) : undefined;
+        function framedAltitude(alt) {
+            const shift = (details?.inset ?? 0) / Math.min(w, h);
+            const offset = equidistant ? shift * fov / 2 : Math.atan(shift * Math.tan(fov * rad / 2)) / rad;
+            return Math.max(-90, alt - offset);
+        }
         if (motion) {
             const target = tourCenter ?? directions.get(motion.target);
             if (target) {
@@ -1268,10 +1296,8 @@ async function start() {
                     fov = motion.fromFov + (motion.toFov - motion.fromFov) * progress;
                 const from = motion.from;
                 // Put the target in the middle of the sky left above the reading panel.
-                const shift = (details?.inset ?? 0) / Math.min(w, h);
-                const offset = equidistant ? shift * fov / 2 : Math.atan(shift * Math.tan(fov * rad / 2)) / rad;
                 view = { az: wrap(from.az + (wrap(target.az - from.az + 180) - 180) * progress),
-                    alt: from.alt + (Math.max(-90, target.alt - offset) - from.alt) * progress };
+                    alt: from.alt + (framedAltitude(target.alt) - from.alt) * progress };
                 dirty = true;
                 if (t === 1)
                     motion = undefined;
@@ -1313,6 +1339,11 @@ async function start() {
         // Reuse the current frame's direction, including moving solar system objects.
         if (selected && !motion && (trackingTarget || tour?.active && aimingAtTarget))
             view = { ...(tourCenter ?? directionFor(selected)) };
+        // Keep a moving disc above its card as the simulated clock advances.
+        if (selected && !motion && aimingAtTarget && details?.current === selected[0] && layer(selected[0]) >= 2) {
+            const target = directionFor(selected);
+            view = { az: target.az, alt: framedAltitude(target.alt) };
+        }
         dirty = false;
         engine?.view(view, 0, fov);
         pen.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1427,6 +1458,7 @@ async function start() {
         const occupied = [];
         const modelRadius = (id) => config.features.planetModels?.enabled === false ? 0 : planetRadius(id, fov, Math.min(w, h));
         const radius = (id) => discRadius(id, fov, config.view.discScale) || modelRadius(id) * (id === 'Saturn' ? 2.36 : 1);
+        const discPreview = (id) => details?.current === id && layer(id) >= 2 && radius(id) > 48;
         points.clear();
         onScreen.length = 0;
         const projectStar = project.fromAxes([frameAt(0, 0), frameAt(90, 0), frameAt(0, 90)]);
@@ -1545,7 +1577,7 @@ async function start() {
             if (baseStyle && style && countStar && pen.globalAlpha > 0)
                 countStar(s, p.x, p.y, pointRadius);
             const comparison = tour?.active && s[0] === 'HIP 36850' && tour.highlights.has(s[0]);
-            if (comparison || showNames && (s[4] || s[5]) && s[3] < 1.5 && !tour?.highlights.has(s[0])) {
+            if (comparison || showNames && !discPreview(s[0]) && (s[4] || s[5]) && s[3] < 1.5 && !tour?.highlights.has(s[0])) {
                 const tinted = palette && night > 0 && skyOpacity > 0;
                 pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : tinted ? '#c2d7e7' : '#82969b';
                 pen.font = '12px ' + labelFamily;
@@ -1663,7 +1695,7 @@ async function start() {
             pen.strokeStyle = '#c59e61';
             pen.lineWidth = 2;
             if (p.depth > 0 && p.x > 20 && p.x < w - 20 && p.y > 20 && p.y < h - 20) {
-                if (!selected.deepSky && lens.radius(selected[0]) < 8) {
+                if (!selected.deepSky && !discPreview(selected[0]) && lens.radius(selected[0]) < 8) {
                     pen.beginPath();
                     pen.arc(p.x, p.y, Math.max(12, radius(selected[0]) + 5), 0, Math.PI * 2);
                     pen.stroke();
