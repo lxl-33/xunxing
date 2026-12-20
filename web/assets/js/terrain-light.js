@@ -41,39 +41,46 @@ vec3 source(vec2 angles){
     float a=radians(angles.y);
     return vec3(sin(angles.x)*cos(a),cos(angles.x)*cos(a),sin(a));
 }
-float cloudMass(vec2 p){
-    mat2 turn=mat2(1.72,1.11,-1.11,1.72);
-    vec2 q=turn*p;
-    vec2 r=turn*q;
-    return .51*noiseAt(p)+.26*noiseAt(q+17.)+.14*noiseAt(r)+.09*noiseAt(turn*r);
-}
 vec2 cloudUV(vec2 xy){
-    return mat2(.0018,.0012,-.0012,.0018)*xy-seconds*vec2(.032,.009)+vec2(7.,3.);
+    return (mat2(.0018,.0012,-.0012,.0018)*xy-seconds*vec2(.012,.003)+vec2(7.,3.))/8.;
+}
+float cloudMass(vec2 uv){
+    vec2 layer=texture2D(relief,uv).gb;
+    return layer.x+.32*(layer.y-.5);
 }
 vec3 cloudBank(vec3 sky,vec2 compass,float h,float solar){
-    // Six samples through a curved layer, compressed near the horizon.
+    // Sample a column of billows. The fine erosion stays anchored to the
+    // wind field at every step, including when the observer turns or zooms.
     vec2 ray=compass*cos(h)/sqrt(.024+sin(h)*sin(h));
+    vec2 uv=cloudUV(ray*735.);
+    vec2 shear=ray*(.002+.011*smoothstep(.03,.55,h));
     vec3 light=source(sun);
+    vec2 towardsSun=mat2(.0018,.0012,-.0012,.0018)*light.xy*13.;
+    vec3 shade=mix(vec3(.115,.155,.245),vec3(.39,.49,.65),daylight);
+    vec3 bright=mix(vec3(.45,.50,.67),vec3(1.,.996,.97),daylight);
+    bright=mix(bright,vec3(1.,.59,.32),twilight*.85)+sunset*.45;
+    float forwardGlow=pow(max(0.,solar),12.)*max(daylight,twilight);
     float trans=1.;
     vec3 scatter=vec3(0.);
-    vec3 shade=mix(vec3(.116,.148,.265),vec3(.50,.58,.71),daylight);
-    vec3 bright=mix(vec3(.43,.48,.67),vec3(1.,.99,.94),daylight);
-    bright=mix(bright,vec3(1.,.58,.34),twilight*.86)+sunset*.55;
-    bright+=vec3(.58,.42,.23)*pow(max(0.,solar),18.)*max(daylight,twilight);
-    for(int i=0;i<6;i++){
-        float t=(float(i)+.5)/6.;
-        float thickness=104.*smoothstep(.01,.42,h)+24.;
-        vec2 p=cloudUV(ray*(735.+thickness*(t-.5)));
-        float mass=cloudMass(p)+.066*(noiseAt(p*18.+t)-.5);
-        float density=smoothstep(.465,.67,mass-.44*(t-.42)*(t-.42));
-        float shadow=noiseAt(p+light.xy*.22);
-        float sunlit=clamp(.97+.62*t-.72*shadow-.56*density,0.,1.);
-        float opacity=density*.46;
-        scatter+=trans*opacity*mix(shade,bright,sunlit);
+    float erosion=texture2D(relief,uv*2.83).b-.5;
+    for(int i=0;i<7;i++){
+        float t=(float(i)+.5)/7.;
+        vec2 p=uv+shear*(t-.5);
+        float mass=cloudMass(p)+.16*erosion;
+        float density=smoothstep(.492,.593,mass-.76*(t-.37)*(t-.37));
+        float occlusion=cloudMass(p+towardsSun);
+        float lit=clamp(.58+.64*t+2.3*(mass-occlusion)-.39*density,0.,1.);
+        float edge=(1.-smoothstep(.51,.67,mass))*(1.-occlusion);
+        vec3 lightColor=mix(shade,bright,lit)+vec3(1.,.80,.56)*edge*(.25+.92*forwardGlow);
+        // Roll off the silver lining before it clips to a flat white.
+        vec3 excess=max(lightColor-.84,vec3(0.));
+        lightColor+=excess/(1.+5.*excess)-excess;
+        float opacity=density*.54;
+        scatter+=trans*opacity*lightColor;
         trans*=1.-opacity;
     }
-    float fade=smoothstep(.01,.15,h)*(1.-smoothstep(.67,1.24,h));
-    return mix(sky,sky*trans+scatter,fade*(.40+.53*max(daylight,twilight)));
+    float fade=smoothstep(.012,.18,h)*(1.-smoothstep(.67,1.24,h));
+    return mix(sky,sky*trans+scatter,fade*(.33+.64*max(daylight,twilight)));
 }
 float terrainShadow(vec2 pos,vec3 light){
     if(light.z>.76||light.z<.001||length(pos)>155.)return 1.;
@@ -99,13 +106,18 @@ vec3 duneColor(vec3 data,vec2 compass,float h){
     float shadow=daylight>.01||moonlight>.001?terrainShadow(pos,light):1.;
     vec2 projected=pos+light.xy*(735./sqrt(.024+light.z*light.z));
     float cloud=daylight>.01||moonlight>.001?smoothstep(.45,.70,cloudMass(cloudUV(projected))):0.;
-    shadow*=1.-cloud*.54;
+    shadow*=1.-cloud*.38;
 
-    // Fine corrugations soften into a continuous slope in the distance.
-    float closeUp=1.-smoothstep(6.,33.,distanceM);
-    float bend=noiseAt(pos*.48);
-    float ripples=sin(dot(pos,vec2(9.,4.))+5.*bend+noiseAt(pos*2.));
-    vec3 normal=normalize(vec3(slope+vec2(.07,.032)*closeUp*ripples,1.));
+    // Use a continuous angular surface for the fine material. Quantised
+    // range is only used for broad atmospheric and lighting gradients.
+    float closeUp=1.-smoothstep(5.,42.,distanceM);
+    vec2 surface=compass*cos(h)/(1.-min(h,0.)*.35);
+    vec2 uv=mat2(.89,.46,-.46,.89)*surface;
+    float patches=texture2D(relief,uv*.91).g-.5;
+    vec2 grit=texture2D(relief,uv*3.2).gb-.5;
+    float grains=noiseAt(uv*315.)-.5;
+    float mineral=texture2D(relief,uv*1.56+grit*.019).g-.5;
+    vec3 normal=normalize(vec3(slope+closeUp*(grit*.092+patches*.041),1.));
     float direct=max(0.,dot(normal,solar));
     float bounce=clamp(.55+.72*dot(slope,vec2(-.78,-.62)),0.,1.);
     vec3 night=vec3(.051,.067,.123)+vec3(.23,.145,.082)*bounce;
@@ -115,15 +127,15 @@ vec3 duneColor(vec3 data,vec2 compass,float h){
     vec3 day=ambient+beam*sqrt(direct)*shadow*smoothstep(-.07,.08,solar.z);
     vec3 color=mix(night,day,daylight);
     color+=vec3(.56,.225,.087)*twilight*max(0.,dot(normal,vec3(solar.xy,.27)));
-    // Project fine grains continuously on the foreground to avoid depth
-    // quantization bands when looking steeply down at nearby sand.
-    vec2 grain=compass*cos(h)/max(.14,-sin(h));
-    color*=1.+closeUp*(.034*ripples+.096*(noiseAt(grain*74.)-.5));
-
-    vec2 wind=pos-vec2(1.7,.46)*seconds;
-    float gust=smoothstep(.37,.84,noiseAt(wind*.19));
-    float sand=noiseAt(vec2(wind.x*.29,wind.y*1.24+1.3*bend));
-    color+=vec3(.20,.125,.053)*gust*smoothstep(.38,.93,sand)*(.45+.55*bounce)*(1.-smoothstep(12.,48.,distanceM));
+    // Small variations in mineral colour, with sparse quartz highlights.
+    float glint=smoothstep(.33,.49,grains)*max(0.,grit.y)*direct*shadow*daylight;
+    color*=1.+closeUp*(.112*grains+.11*grit.y+.102*patches);
+    color*=1.+(.052+.15*closeUp)*mineral;
+    color+=closeUp*(vec3(.065,.018,-.046)*patches+vec3(.32,.28,.21)*glint);
+    // A little drifting dust only at exposed crests. Keep the foreground still.
+    float crest=smoothstep(.38,.74,length(slope))*smoothstep(10.,30.,distanceM);
+    float dust=noiseAt(uv*27.-vec2(.13,.04)*seconds);
+    color+=vec3(.072,.045,.021)*crest*smoothstep(.44,.85,dust);
     float haze=1.-exp(-distanceM*.0055);
     if(atmosphere)color=mix(color,horizon+sunset*.21,haze*.86);
     return color*exposure;

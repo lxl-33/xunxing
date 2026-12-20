@@ -153,8 +153,11 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
             if(next)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
             else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
             if(next==='sahara'){
-                nextRelief=texture(3,gl.CLAMP_TO_EDGE)
+                nextRelief=texture(3,gl.REPEAT)
                 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,heights)
+                // Filter distant cloud detail as it crosses the horizon.
+                gl.generateMipmap(gl.TEXTURE_2D)
+                gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
             }
             if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Terrain upload failed')
         }catch(error){
@@ -200,7 +203,9 @@ export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
         const intensity=hasGalaxy&&frame?light.milkyWay??0:0
         const scale=Math.min(dpr,1920/Math.max(w,h))
         const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale))
-        const sw=Math.ceil(width/2),sh=Math.ceil(height/2)
+        // Keep thin cloud edges at display resolution up to a mobile pixel budget.
+        const skyScale=relief?Math.min(1,1440/Math.max(width,height)):.5
+        const sw=Math.ceil(width*skyScale),sh=Math.ceil(height*skyScale)
         // Cache sky and ground independently. Desert slopes also track the Moon.
         const camera=[view.az,view.alt,fov,w,h,scale,equidistant,brightness,atmosphere,seconds,palette?.id].join('/')
         const lit=atmosphere&&sun.alt> -15

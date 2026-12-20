@@ -61,8 +61,37 @@ if(bottom>256||top<1)throw Error('Silhouette outside panorama')
 encode('sahara','rgba',width+'x'+height,pixels)
 
 // One texel per half metre. Shadow rays sample the same relief as the camera.
-const heights=Buffer.alloc(1024*1024)
-for(let i=0;i<heights.length;i++)
-    heights[i]=byte(128+6*(elevation(((i%1024)-511.5)/2,((i>>10)-511.5)/2)-eye))
-encode('dunes','gray','1024x1024',heights)
+// Pack two periodic cloud fields into the unused G/B channels. The larger
+// shapes use gradient noise, while cellular lobes erode the sunlit edges.
+// Baking the octaves here keeps the cost per ray step independent of detail.
+let seed=6137
+const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+const gradients=Array.from({length:256*256},()=>{
+    const angle=tau*rand()
+    return [cos(angle),sin(angle),rand(),rand()]
+})
+const fade=t=>t*t*t*(t*(6*t-15)+10)
+function field(u,v,n,cells=false){
+    const x=u*n,y=v*n,ix=Math.floor(x),iy=Math.floor(y)
+    const fx=fade(x-ix),fy=fade(y-iy)
+    let value=0,nearest=2
+    for(let j=cells?-1:0;j<=1;j++)for(let i=cells?-1:0;i<=1;i++){
+        const g=gradients[((ix+i)&(n-1))+256*((iy+j)&(n-1))]
+        const dx=x-ix-i,dy=y-iy-j
+        if(cells)nearest=Math.min(nearest,(dx-g[2])**2+(dy-g[3])**2)
+        else value+=(g[0]*dx+g[1]*dy)*(i?fx:1-fx)*(j?fy:1-fy)
+    }
+    return cells ? .44-sqrt(nearest) : value
+}
+const atlas=Buffer.alloc(1024*1024*3)
+for(let i=0;i<1024*1024;i++){
+    const u=((i%1024)+.5)/1024,v=((i>>10)+.5)/1024
+    atlas[i*3]=byte(128+6*(elevation((u-.5)*512,(v-.5)*512)-eye))
+    const x=u+.024*field(u,v,8),y=v+.024*field(v,u,8)
+    const shape=.59*field(x,y,8)+.31*field(x,y,16)+.17*field(x,y,32)+.10*field(x,y,64)
+    const detail=.50*field(x,y,32,true)+.29*field(x,y,64,true)+.16*field(x,y,128,true)+.09*field(x,y,256,true)
+    atlas[i*3+1]=byte(128+246*shape)
+    atlas[i*3+2]=byte(128+291*detail)
+}
+encode('dunes','rgb','1024x1024',atlas)
 rmdirSync(dir)
