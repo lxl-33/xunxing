@@ -11,12 +11,12 @@ def validate(data):
     if not isinstance(data, dict) or set(data) != {'zh', 'en'}:
         raise ValueError
     for group in data.values():
-        if not isinstance(group, dict) or set(group) != {'chat', 'fox', 'cat', 'questions'}:
+        if not isinstance(group, dict) or set(group) != {'chat', 'fox', 'cat', 'dongpo', 'questions', 'dongpoQuestions'}:
             raise ValueError
-        rows = group['questions']
-        if not isinstance(rows, list) or not 1 <= len(rows) <= 200:
-            raise ValueError
-        for text in [group['chat'], group['fox'], group['cat'], *rows]:
+        for rows in (group['questions'], group['dongpoQuestions']):
+            if not isinstance(rows, list) or not 1 <= len(rows) <= 200:
+                raise ValueError
+        for text in [group['chat'], group['fox'], group['cat'], group['dongpo'], *group['questions'], *group['dongpoQuestions']]:
             if not isinstance(text, str) or not text.strip() or len(text) > 200 or len(text.splitlines()) != 1:
                 raise ValueError
 

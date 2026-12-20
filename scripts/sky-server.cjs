@@ -36,7 +36,7 @@ function createServer(token,config){
         if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'invalid_body'})
         let steps
         if(Object.keys(body).every(key=>key==='prompt'||key==='history'||key==='persona')&&
-            (body.persona===undefined||['fox','cat','fomalhaut'].includes(body.persona))&&
+            (body.persona===undefined||['fox','cat','dongpo','fomalhaut'].includes(body.persona))&&
             (body.history===undefined||validHistory(body.history))&&typeof body.prompt==='string'&&body.prompt.trim()&&body.prompt.length<=4000){
             if(active+pending.size>=32)return send(429,{error:'busy'})
             steps=conversation(body.prompt,config,body.history,body.persona)

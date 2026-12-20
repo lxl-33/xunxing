@@ -146,13 +146,17 @@ async function test(){
                     assert.equal(prompt,instructions)
                 }
                 assert.equal((await post({prompt:'a',persona:'override'})).status,400)
-                for(const [persona,name] of [['fox','列那狐'],['cat','哆啦美']]){
+                for(const [persona,name] of [['fox','列那狐'],['cat','哆啦美'],['dongpo','苏东坡']]){
                     const step=await (await post({prompt:'你好',persona})).json()
                     assert.equal((await post({cursor:step.cursor,result})).status,200)
                     const body=requests.at(-1).body
                     const system=body.instructions??body.messages[0].content
                     assert.ok(system.startsWith('你是'+name))
-                    assert.match(system,persona==='fox'?/狡猾.*骗人.*揭底/:/黄色猫型机器人.*细心.*菠萝面包/)
+                    if(persona==='dongpo'){
+                        assert.match(system,/大江东去，浪淘尽.*念奴娇·赤壁怀古/)
+                        assert.match(system,/明月几时有.*水调歌头.*子由/)
+                        assert.match(system,/不移动星图.*sky_plan/)
+                    }else assert.match(system,persona==='fox'?/狡猾.*骗人.*揭底/:/黄色猫型机器人.*细心.*菠萝面包/)
                     assert.doesNotMatch(system,/北落师门/)
                     assert.match(system,/sky_search.*sky_center/)
                 }

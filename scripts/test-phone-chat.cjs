@@ -4,20 +4,22 @@ const fs=require('node:fs')
 const {conversation}=require('./sky-model.cjs')
 
 async function test(){
-    const opening=JSON.parse(fs.readFileSync('web/assets/chat-prompts.json','utf8')).zh.chat
+    const prompts=JSON.parse(fs.readFileSync('web/assets/chat-prompts.json','utf8'))
+    const opening=prompts.zh.dongpo
+    assert.equal(opening,'明月几时有？')
     const browser=await chromium.launch({channel:'chrome'})
     try{
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
             .replace(/^style = "prince"$/m, 'style = "mist"')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-        for(const mode of ['legacy','english','disabled','release']){
+        for(const mode of ['legacy','english','custom','disabled','release']){
             const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english'})
             page.setDefaultTimeout(10000)
             const errors=[]
             page.on('pageerror',error=>errors.push(error.message))
             let navigation
             await page.exposeFunction('navigateStep',async body=>{
-                if(body.prompt)navigation=conversation(body.prompt,{request:assert.fail},body.history)
+                if(body.prompt)navigation=conversation(body.prompt,{request:assert.fail},body.history,body.persona)
                 const step=await navigation.next(body.result)
                 return step.done?{text:step.value}:{...step.value,cursor:'navigate'}
             })
@@ -48,7 +50,10 @@ async function test(){
                 const url=new URL(route.request().url())
                 if(url.origin!=='http://localhost')return route.abort()
                 if(url.pathname==='/fieldsky.config.toml'){
-                    const body=mode==='legacy'?config.replace(/^aiChat = .*$/m,'').replace(/\[features.aiChat\][^[]+/,'').replace(/\[layout.icons.aiChat\][^[]+/,''):
+                    const body=mode==='legacy'?config.replace(/^chatPersona = .*$/m,'chatPersona = "浮光用北落师门。"')
+                        .replace('mist = "dongpo"','mist = "fomalhaut"')
+                        .replace(/^aiChat = .*$/m,'').replace(/\[features.aiChat\][^[]+/,'').replace(/\[layout.icons.aiChat\][^[]+/,''):
+                        mode==='custom'?config.replace('mist = "dongpo"','mist = "fomalhaut"'):
                         mode==='disabled'?config.replace('[features.aiChat]\nenabled = true','[features.aiChat]\nenabled = false'):config
                     return route.fulfill({body})
                 }
@@ -57,9 +62,12 @@ async function test(){
             await page.goto('http://localhost/index.html')
             await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
 
-            if(mode==='english'){
+            if(mode==='custom'){
+                assert.equal(await page.textContent('#ai-chat'),'北落师门')
+                assert.equal(await page.getAttribute('#chat-input','placeholder'),prompts.zh.chat)
+            }else if(mode==='english'){
                 const ai=page.locator('#slot-top > #ai-chat')
-                assert.equal(await ai.textContent(),'Fomalhaut')
+                assert.equal(await ai.textContent(),'Su Dongpo')
                 assert.equal(await ai.isVisible(),false)
                 assert.equal(await page.locator('#ai-chat.shortcut').count(),0)
                 const state=()=>page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state)
@@ -88,8 +96,8 @@ async function test(){
                 await page.setViewportSize({width:320,height:740})
                 await page.evaluate(()=>window.dispatchEvent(new CustomEvent('keyboardTop',{detail:0})))
                 assert.equal((await editor.boundingBox()).y,dialog.y)
-                assert.equal(await page.locator('#chat-title').innerText(),'Fomalhaut')
-                assert.match(await page.locator('#chat-intro').innerText(),/southern sky/)
+                assert.equal(await page.locator('#chat-title').innerText(),'Su Dongpo')
+                assert.match(await page.locator('#chat-intro').innerText(),/East flows the river/)
                 const text=await page.locator('#chat-title').boundingBox()
                 const x=text.x+30,y=text.y+text.height/2
                 const beforeDrag=await state()
@@ -112,10 +120,10 @@ async function test(){
                 assert.equal(await page.evaluate(()=>window.calls.length),0)
             }else if(mode==='legacy'){
                 const ai=page.locator('#slot-top > #ai-chat')
-                assert.equal(await ai.textContent(),'北落师门')
+                assert.equal(await ai.textContent(),'苏东坡')
                 const fonts=await page.evaluate(async()=>{
-                    const regular=await document.fonts.load('400 15px "Noto Sans SC"','北落师门 12:34')
-                    const title=await document.fonts.load('500 23px "Noto Serif SC"','孤悬南天')
+                    const regular=await document.fonts.load('400 15px "Noto Sans SC"','苏东坡 12:34')
+                    const title=await document.fonts.load('500 23px "Noto Serif SC"','大江东去')
                     return [...regular,...title].map(face=>[face.family,face.status])
                 })
                 assert.deepEqual(fonts,[['Noto Sans SC','loaded'],['Noto Serif SC','loaded']])
@@ -126,14 +134,14 @@ async function test(){
                     assert.equal(await page.locator('#tools-menu').evaluate(menu=>menu.open),false)
                 }
                 await openAI()
-                assert.equal(await page.locator('#chat-title').innerText(),'北落师门')
-                assert.equal(await page.locator('#chat-intro p').innerText(),'孤悬南天，独自明亮。')
+                assert.equal(await page.locator('#chat-title').innerText(),'苏东坡')
+                assert.equal(await page.locator('#chat-intro p').innerText(),'大江东去，浪淘尽，\n千古风流人物。')
                 assert.equal(await page.locator('#chat-intro small').count(),0)
                 assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),opening)
                 assert.equal(await page.evaluate(()=>window.calls.length),0)
-                if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/fomalhaut-intro.png'})
+                if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/dongpo-intro.png'})
                 await page.click('#chat-close')
-                if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/fomalhaut-dock.png'})
+                if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/dongpo-dock.png'})
                 await openAI()
                 assert.equal(await page.locator('#chat-intro').isVisible(),true)
                 for(const [query,result] of [['offline','USB'],['setup','模型和密钥'],['天狼星','<b>HIP 32349</b>']]){
@@ -222,6 +230,7 @@ async function test(){
                 assert.deepEqual(await state(),centered)
                 assert.equal(await page.locator('#chat-log.show-target').count(),0)
                 await page.evaluate(()=>window.echoPrompt=true)
+                await page.click('#chat-reset')
                 for(const value of ['', '   ']){
                     const hint=await page.getAttribute('#chat-input','placeholder')
                     await page.fill('#chat-input',value)
@@ -231,16 +240,19 @@ async function test(){
                     assert.equal(await page.evaluate(i=>window.calls[i]?.prompt,start),hint)
                     assert.notEqual(await page.getAttribute('#chat-input','placeholder'),hint)
                 }
+                assert.deepEqual(await page.evaluate(()=>window.calls.slice(-2).map(({prompt,persona})=>[prompt,persona])),
+                    [[opening,'dongpo'],[prompts.zh.dongpoQuestions[0],'dongpo']])
                 await page.evaluate(()=>window.echoPrompt=false)
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
             if(mode==='legacy'||mode==='english'){
                 const english=mode==='english'
-                for(const [style,persona,name] of [['prince','fox',english?'Reynard':'列那狐'],['kitty','cat',english?'Dorami':'哆啦美'],['mist',undefined,english?'Fomalhaut':'北落师门']]){
+                for(const [style,persona,name] of [['prince','fox',english?'Reynard':'列那狐'],['kitty','cat',english?'Dorami':'哆啦美'],['mist','dongpo',english?'Su Dongpo':'苏东坡']]){
                     await page.locator('#interface-style input[value="'+style+'"]').evaluate(node=>node.click())
                     assert.equal(await page.textContent('#ai-chat'),name)
                     assert.equal(await page.textContent('#chat-title'),name)
                     assert.ok((await page.getAttribute('#chat-input','aria-label')).includes(name))
-                    if(persona){
+                    if(style!=='kitty')assert.equal(await page.getAttribute('#chat-input','placeholder'),prompts[english?'en':'zh'][persona])
+                    {
                         const image=await page.locator('#chat-title').evaluate(node=>getComputedStyle(node,'::before').backgroundImage)
                         assert.ok(image.includes(persona+'.svg'))
                     }
@@ -256,7 +268,7 @@ async function test(){
             assert.deepEqual(errors,[])
             await page.close()
         }
-        console.log('Fomalhaut intro, localization, Android chat migration, tool loop, errors and disabled states passed')
+        console.log('Su Dongpo intro, localization, custom Fomalhaut and Android chat migration, tool loop, errors and disabled states passed')
     }finally{await browser.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

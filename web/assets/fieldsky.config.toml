@@ -8,12 +8,12 @@ artOpacity = 0.24
 
 [guide]
 deepSky = "features.deepSky 开启后，可搜星系、星云、星团、深空天体、中英文名称或编号，如七姐妹星、奥特曼的故乡、M45、NGC 2068。视场不大于 startFov（度）时显示可点选的图标，椭圆表示星系，方框表示星云，虚线圆表示星团。选中目标不受视场限制。名称随恒星名称开关，实拍随 objectDetails.showIllustration。"
-chatPersona = "interface.assistantByStyle 按界面风格指定 AI，支持 fox（列那狐）、cat（哆啦美）、fomalhaut（北落师门）。未配置时小王子用列那狐，Kitty 用哆啦美，浮光用北落师门。无效值回退到北落师门。切换后下一条消息使用新角色，保留对话。更新电脑端服务后请重启服务。"
+chatPersona = "interface.assistantByStyle 按界面风格指定 AI，浮光默认用 dongpo（苏东坡），小王子用 fox（列那狐），Kitty 用 cat（哆啦美）。仍可指定 fomalhaut（北落师门），无效值回退到北落师门。切换后下一条消息使用新角色，保留对话。更新电脑端服务后请重启服务。"
 readingStyle = "星语、AI 与星体百科共用 interface.reading 下的主题配置。titleFont 控制标题、诗词和引用，bodyFont 控制正文，可选 wenkai（霞鹜文楷）、sans（黑体）、serif（宋体）。page 为阅读底色，text 为正文色，均填六位十六进制颜色。百科的名称、数据、编号、重点和出处分别沿用 heading、quote、translation、highlight 和 credit。"
 readingColors = "星语和 AI 随界面风格自动配色。在 interface.reading 下按 mist、kitty、prince 设置六位十六进制颜色。verse 为诗句，translation 为译文，credit 为出处，heading 为标题，question 为提问，highlight 为重点和发送，quote 为引用和数据。省略或无效时取当前主题色。"
 mistTerrain = "浮光默认搭配长江暮色。可在 interface.terrainByStyle 修改 mist 对应的地景，删除该行可取消搭配。"
 tourBatch = "features.tour.allowBatch 默认开启。开启游览、搜索和 skyTools 后，MCP 用 sky_tour_batch 每批保存 1–20 条，每条 2–12 站。按标题搜索或用 sky_tour_list 列出，sky_tour_read 读取讲解，sky_tour 启动。关闭 allowBatch 只禁止新增。电脑和手机分别保存。"
-tour = "开启 features.tour 和 features.search 后，搜索「星际游览」「冬季大钻石」或「五大行星」即可离线逐站观看。调试版也可以对北落师门说「我要找冬季大钻石」，或连接 AI 后请它按指定顺序讲解 2–12 颗恒星或日月行星。sky_tour 启动内置路线，sky_tour_custom 自定，sky_tour_step 换站或退出，AI 工具另需 skyTools。朗读取决于设备离线语音。"
+tour = "开启 features.tour 和 features.search 后，搜索「星际游览」「冬季大钻石」或「五大行星」即可离线逐站观看。调试版也可以对星图 AI 说「我要找冬季大钻石」，或连接 AI 后请它按指定顺序讲解 2–12 颗恒星或日月行星。sky_tour 启动内置路线，sky_tour_custom 自定，sky_tour_step 换站或退出，AI 工具另需 skyTools。朗读取决于设备离线语音。"
 sakuraTown = "Kitty 默认搭配樱花小镇。可在 interface.terrainByStyle 修改 kitty 对应的地景，删除该行可取消搭配。"
 themeTerrain = "interface.followTerrain 默认开启。可在 interface.terrainByStyle 为不同界面风格指定地景，例如 prince = 'sahara'。切换到未配置地景的主题会恢复上次手选地景。在有对应地景的主题下手选会暂停跟随，可到图层中重新打开「地景随主题」。不改变地景显隐或观测地点。"
 displayColor = "图层 → 显示配色。原色保留自然天空，随主题让 Kitty 和小王子的夜空与银河配色随界面改变，红光夜视会将全屏调红并在 Android 上限制亮度。浮光随主题时使用自然天空，切换界面风格后自动应用新主题的配色。interface.skyTint 设置平时是否随主题，默认开启。features.night.initial 为 true 时优先使用红光夜视，关闭后恢复平时配色。"
@@ -29,7 +29,7 @@ zoomStars = "开启 features.zoomStars 后，星等滑杆设置广角基准。�
 skyNavigation = "启用 features.skyTools 后，sky_track 跟踪已选天体（需 features.target，与点击星名开关互相独立），sky_zoom 单独调视场角，sky_shift 按分钟改变星图时间（需 features.time）。sky_read 只读百科，sky_guides 按名称查辨星图形，sky_guide 点亮图形，遵循 features.objectDetails 的显示设置。"
 skyObservations = "开启 features.skyTools 和 features.search 并设置观测地后，sky_position 查方位，sky_visible 列亮星，sky_separation 测角距，sky_plan 从星图时刻起算未来 24 小时的升落和夜间窗口。features.skyTools.sunBelow 指夜间要求太阳在地平线下的度数（0–18），省略时沿用天气设置，默认 12。均为离线几何估算，不保证肉眼可见。"
 ground = "图形设置中点地景名称选场景，右侧开关可单独隐藏或显示地景，关闭后向下滑动可看地平线下的星空。开关仅在本次使用中有效，features.ground.initial 决定启动时是否显示，默认开启。选择场景后自动显示，rememberPreferences 开启时会记住选中的场景。"
-searchMenu = "手动搜索天体放在工具菜单的第一项（layout.top 中的 search），也可以直接让北落师门查找天体。features.search 同时控制手动和 AI 搜索。全部 88 个星座均可用中文名、英文名或缩写定位，无需开启百科。问「小犬座在哪里」会直接转动星图并居中。只想查方位时请说「只告诉我方位，不要转动星图」。"
+searchMenu = "手动搜索天体放在工具菜单的第一项（layout.top 中的 search），也可以直接让星图 AI 查找天体。features.search 同时控制手动和 AI 搜索。全部 88 个星座均可用中文名、英文名或缩写定位，无需开启百科。问「小犬座在哪里」会直接转动星图并居中。只想查方位时请说「只告诉我方位，不要转动星图」。"
 timeline = "时间尺向左拖快进，向右拖后退。time.hoursEachSide 控制半条时间尺对应的小时数，默认 1。拖动时暂停走时，手指拖动后停住 80 毫秒再松手，暂停在预览时刻，忽略 2 像素以内的轻颤。普通拖动直接松手按 time.stepMinutes 对齐并恢复原倍速。time.glideMs 设置松手后的减速时间（默认 850 毫秒，0–1600，0 关闭），再按即停，系统开启减少动态效果时不滑行。"
 speedSwipe = "在时间尺上向左快划持续快进，向右快划持续后退，从预览时刻开始，松手前划得越快倍速越高。features.speed.swipePxPerMs 控制触发速度（默认 1.1 CSS 像素/毫秒，0 关闭），至少横划 40 像素。点按、拖动、缩放星图或操作其他普通控件后暂停在当前时刻。观测时间控件仍可手动调速，回到现在恢复实时。"
 dock = "工具菜单的自动重排对应 layout.iconLayout，支持 bottom（底部横排，默认）、top（顶部横排）、left（左侧竖排居中）、right（右侧竖排居中）和 free（自由排版）。从自由排版切换时，横排按当前位置从左到右排序，竖排从上到下排序。对齐后可沿排列方向拖动换位并写入 iconOrder。切回自由排版会恢复各按钮之前的自由位置。AI 或 MCP 可用 sky_layout 的 mode 修改排版。旧配置 iconRow 为 false 时迁移到 free。"
@@ -67,7 +67,7 @@ accent = "#e4c592"
 keyboardGapPx = 12
 
 [interface.assistantByStyle]
-mist = "fomalhaut"
+mist = "dongpo"
 prince = "fox"
 kitty = "cat"
 
@@ -181,7 +181,7 @@ volume = 0.25
 
 [features.menuDrag]
 enabled = true
-description = "工具、图形设置、举机跟随、时间和北落师门可独立拖动，轻点执行对应操作。rememberPreferences 开启时会恢复上次的位置。"
+description = "工具、图形设置、举机跟随、时间和星图 AI 可独立拖动，轻点执行对应操作。rememberPreferences 开启时会恢复上次的位置。"
 
 [features.starVerse]
 library = "verses.json"
@@ -228,9 +228,9 @@ enabled = true
 remoteHost = "i-love-ai-api.top"
 historyTurns = 10
 sendSuggestion = true
-# 运行 python3 scripts/chat-picker.py 编辑默认问句库。保存后刷新网页或重新打包。留空使用内置问句。
+# 运行 python3 scripts/chat-picker.py 编辑默认问句库。dongpo 和 dongpoQuestions 分别设置苏东坡的开场和轮换问句。保存后刷新网页或重新打包。留空使用内置问句。
 prompts = "chat-prompts.json"
-description = "与北落师门对话，通过已配对的 AI 服务操作星图。输入「带我找你」可让她定位同名恒星。"
+description = "星图 AI 随界面风格切换。浮光下可与苏东坡谈诗赏月，也可通过已配对的 AI 服务操作星图。"
 
 [features.skyTools]
 enabled = true

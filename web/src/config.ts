@@ -26,13 +26,21 @@ export async function loadConfig():Promise<Config>{
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    // Upgrade the shipped Mist persona once. A later choice of Fomalhaut must stick.
+    const ui=c.interface??={}
+    const assistants=ui.assistantByStyle??={}
+    if(c.guide?.chatPersona?.includes('浮光用北落师门')){
+        if(assistants.mist==='fomalhaut')assistants.mist='dongpo'
+        c.guide.chatPersona='interface.assistantByStyle 可指定 dongpo（苏东坡）、fox（列那狐）、cat（哆啦美）或 fomalhaut（北落师门）。浮光默认用苏东坡。'
+    }
+    assistants.mist??='dongpo'
     if(!c.guide?.deepSky&&!c.features.deepSky){
         c.features.deepSky={enabled:true,startFov:40}
         ;(c.guide??={}).deepSky='features.deepSky 开启后，可搜星系、星云、星团、深空天体、中英文名称或编号，如七姐妹星、奥特曼的故乡、M45、NGC 2068。视场不大于 startFov（度）时显示可点选的图标，椭圆表示星系，方框表示星云，虚线圆表示星团。选中目标不受视场限制。名称随恒星名称开关，实拍随 objectDetails.showIllustration。'
     }
     if(!c.guide?.tour&&!c.features.tour){
         c.features.tour={enabled:true}
-        ;(c.guide??={}).tour='features.tour 和 features.search 开启时，搜索「星际游览」或对北落师门说「我要找冬季大钻石」，点下一站逐个看星。'
+        ;(c.guide??={}).tour='features.tour 和 features.search 开启时，搜索「星际游览」或对星图 AI 说「我要找冬季大钻石」，点下一站逐个看星。'
     }
     // Only replace zoom stops shipped by earlier builds.
     if(!c.guide?.singleStar){
@@ -138,7 +146,7 @@ export async function loadConfig():Promise<Config>{
             top.splice(top.indexOf('search')+1,0,'aiChat')
         delete icons.aiChat
         const guide=c.guide??={}
-        guide.aiChat='工具菜单中的 aiChat 打开北落师门，也可双击星图打开。需要 features.aiChat、features.skyTools 和调试版。features.aiChat.historyTurns 设置保留的对话轮数。'
+        guide.aiChat='工具菜单中的 aiChat 打开星图 AI，也可双击星图打开。需要 features.aiChat、features.skyTools 和调试版。features.aiChat.historyTurns 设置保留的对话轮数。'
         if(typeof guide.icons==='string')
             guide.icons=guide.icons.replace('、speed、aiChat','、speed').replace('、时间和北落师门','和时间')
     }

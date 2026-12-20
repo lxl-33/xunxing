@@ -3,6 +3,14 @@
     "chat": "Which southern light is yours?",
     "fox": "Who bought the Moon, Reynard?",
     "cat": "Dorami, which star should we look for first tonight?",
+    "dongpo": "When did the Moon first shine?",
+    "dongpoQuestions": [
+      "What did you see at Red Cliff?",
+      "When will the Moon rise tonight?",
+      "Who were you missing that night?",
+      "Why does moonlight ripple on water?",
+      "Show me the Moon"
+    ],
     "questions": [
       "Give me a star riddle tonight",
       "Where does Orion’s Belt point?",
@@ -34,6 +42,14 @@
     ],
     "chat": "你住在南天的哪一盏灯里？",
     "fox": "列那狐，你又把月亮卖给谁了？",
-    "cat": "哆啦美，今晚从哪颗星开始找？"
+    "cat": "哆啦美，今晚从哪颗星开始找？",
+    "dongpo": "明月几时有？",
+    "dongpoQuestions": [
+      "赤壁那晚，你看见了什么？",
+      "今晚月亮几点升起？",
+      "中秋那晚，你在想谁？",
+      "为什么江里有千百个月亮？",
+      "带我看看月亮吧"
+    ]
   }
 }

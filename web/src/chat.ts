@@ -33,21 +33,27 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
     const input=document.querySelector<HTMLInputElement>('#chat-input')!
     const button=form.querySelector('button')!
     const log=document.getElementById('chat-log')!
-    let persona:string|undefined
-    let hint=msg.chatHint
-    let openings={chat:msg.chatHint,fox:msg.foxHint,cat:msg.catHint}
-    let suggestions=[msg.chatBright,msg.chatBelt,msg.chatMoonrise,msg.chatStory,msg.chatTwinkle,msg.chatSaturn]
+    const openings={chat:msg.chatHint,fox:msg.foxHint,cat:msg.catHint,dongpo:msg.dongpoHint}
+    let key:keyof typeof openings='chat'
+    let questions=[msg.chatBright,msg.chatBelt,msg.chatMoonrise,msg.chatStory,msg.chatTwinkle,msg.chatSaturn]
+    let dongpoQuestions=[msg.dongpoRiver,msg.dongpoMoon,msg.dongpoLetter]
     let index=0
+    function suggest(){
+        const suggestions=key==='dongpo'?dongpoQuestions:questions
+        index%=suggestions.length+1
+        input.placeholder=index===0?openings[key]:suggestions[index-1]
+    }
+    const valid=(s:unknown):s is string=>typeof s==='string'&&!!s.trim()
+    const validList=(rows:unknown):rows is string[]=>Array.isArray(rows)&&rows.length>0&&rows.every(valid)
     input.required=!sendSuggestion
     if(prompts)void fetch(prompts).then(r=>r.json()).then(data=>{
         const list=data[document.documentElement.lang.startsWith('zh')?'zh':'en']
-        if(!Array.isArray(list?.questions)||!list.questions.length||
-            ![list.chat,list.fox,list.cat,...list.questions].every(s=>typeof s==='string'&&s.trim()))return
-        openings=list
-        suggestions=list.questions
-        hint=openings[persona==='fox'||persona==='cat'?persona:'chat']
-        index%=suggestions.length+1
-        input.placeholder=index===0?hint:suggestions[index-1]
+        for(const id of Object.keys(openings) as (keyof typeof openings)[]){
+            if(valid(list?.[id]))openings[id]=list[id]
+        }
+        if(validList(list?.questions))questions=list.questions
+        if(validList(list?.dongpoQuestions))dongpoQuestions=list.dongpoQuestions
+        suggest()
     }).catch(()=>{}) // Keep built-in prompts when the optional file is unavailable.
     async function ask(prompt:string){
         const turn=history.begin(prompt)
@@ -60,7 +66,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             turn.finish(reply)
             return reply
         }
-        let body:unknown=persona?{...turn.body,persona}:turn.body
+        let body:unknown=key==='chat'?turn.body:{...turn.body,persona:key}
         for(let i=0;i<=10;i++){
             const {status,step}=await request(body)
             if(status===0||status===401)return msg.chatOffline
@@ -97,7 +103,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         reset.hidden=true
         input.value=''
         index=0
-        input.placeholder=hint
+        suggest()
         input.focus()
     }
     form.onsubmit=async event=>{
@@ -106,8 +112,8 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         if(!prompt||button.disabled)return
         reset.disabled=button.disabled=true
         input.value=''
-        index=(index+1)%(suggestions.length+1)
-        input.placeholder=index===0?hint:suggestions[index-1]
+        index++
+        suggest()
         input.blur()
         log.classList.remove('show-target')
         const question=document.createElement('p'),answer=document.createElement('div')
@@ -131,15 +137,15 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         }
     }
     return (choice:string)=>{
-        persona=choice==='fox'||choice==='cat'?choice:undefined
-        const key=choice==='fox'||choice==='cat'?choice:'chat'
+        const next=choice==='fox'||choice==='cat'||choice==='dongpo'?choice:'chat'
+        if(key!==next&&(key==='dongpo'||next==='dongpo'))index=0
+        key=next
         const name=msg[`${key}Name`]
         const label=key==='chat'?msg.aiChat:msg[`${key}Label`]
-        hint=openings[key]
-        for(const node of document.querySelectorAll<HTMLElement>('[data-text="chatName"]'))node.textContent=name
+        document.querySelectorAll<HTMLElement>('[data-text="chatName"]').forEach(node=>node.textContent=name)
         document.querySelector<HTMLElement>('#chat-intro p')!.textContent=msg[`${key}Motto`]
         document.getElementById('chat-editor')!.dataset.persona=key
         input.setAttribute('aria-label',label)
-        if(index===0)input.placeholder=hint
+        suggest()
     }
 }

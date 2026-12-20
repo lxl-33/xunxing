@@ -29,39 +29,45 @@ footer{margin-top:20px}output{flex:1}#count{color:var(--mint)}
 <article><h2>角色开场</h2>
 <label>北落师门<input id="chat" maxlength="200" disabled></label>
 <label>列那狐<input id="fox" maxlength="200" disabled></label>
-<label>哆啦美<input id="cat" maxlength="200" disabled></label></article>
+<label>哆啦美<input id="cat" maxlength="200" disabled></label>
+<label>苏东坡<input id="dongpo" maxlength="200" disabled></label></article>
 <article><nav><h2>轮换推荐</h2><small id="count"></small></nav>
-<label>每行一句，按行轮换。可直接粘贴多行。
+<label>北落师门、列那狐、哆啦美共用，每行一句。
 <textarea id="questions" rows="7" disabled></textarea></label></article>
 </section>
-<article><nav><h2>试读</h2><select id="role" aria-label="预览角色"><option value="chat">北落师门</option><option value="fox">列那狐</option><option value="cat">哆啦美</option></select><button id="next">下一句 →</button></nav>
+<article><label>苏东坡专用轮换推荐，每行一句。
+<textarea id="dongpoQuestions" rows="5" disabled></textarea></label></article>
+<article><nav><h2>试读</h2><select id="role" aria-label="预览角色"><option value="chat">北落师门</option><option value="fox">列那狐</option><option value="cat">哆啦美</option><option value="dongpo">苏东坡</option></select><button id="next">下一句 →</button></nav>
 <div id="preview" aria-live="polite"></div></article>
 <footer><output id="status">正在读取…</output><button id="save" disabled>保存到寻星</button></footer>
 <p>保存后刷新星图网页即可使用。安卓端需重新打包安装。</p>
 </main>
 <script>
-const el=id=>document.getElementById(id), keys=['chat','fox','cat'], fields=[...keys,'questions']
+const el=id=>document.getElementById(id), keys=['chat','fox','cat','dongpo'], lists=['questions','dongpoQuestions'], fields=[...keys,...lists]
 let data,lang='zh',index=0,dirty=false
-const rows=()=>el('questions').value.split('\n').map(s=>s.trim()).filter(Boolean)
+const rows=id=>el(id).value.split('\n').map(s=>s.trim()).filter(Boolean)
 function draw(){
- const list=[el(el('role').value).value.trim(),...rows()]
+ const role=el('role').value
+ const list=[el(role).value.trim(),...rows(role==='dongpo'?'dongpoQuestions':'questions')]
  index%=list.length
  el('count').textContent=(list.length-1)+' / 200 句'
  el('preview').textContent=list[index]||'请写一句开场白'
 }
 function load(){
- for(const k of keys)el(k).value=data[lang][k]
- el('questions').value=data[lang].questions.join('\n')
+ for(const k of keys)el(k).value=data[lang][k]??''
+ for(const k of lists)el(k).value=(data[lang][k]??[]).join('\n')
  index=0;draw()
 }
 function collect(){
- data[lang]={questions:rows()}
+ for(const k of lists)data[lang][k]=rows(k)
  for(const k of keys)data[lang][k]=el(k).value.trim()
 }
 for(const id of fields)el(id).oninput=()=>{
  dirty=true;el('status').textContent='尚未保存';el('save').disabled=false
- if(id!=='questions')el('role').value=id
- index=id==='questions'?rows().length:0;draw()
+ if(keys.includes(id))el('role').value=id
+ else if(id==='dongpoQuestions')el('role').value='dongpo'
+ else if(el('role').value==='dongpo')el('role').value='chat'
+ index=lists.includes(id)?rows(id).length:0;draw()
 }
 el('lang').onchange=e=>{collect();lang=e.target.value;load()}
 el('role').onchange=()=>{index=0;draw()}
@@ -70,9 +76,9 @@ window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
 el('save').onclick=async()=>{
  collect()
  for(const [code,d] of Object.entries(data)){
-  if(!d.questions.length||d.questions.length>200||[...keys.map(k=>d[k]),...d.questions].some(s=>!s||s.length>200)){
+  if(lists.some(k=>!d[k]?.length||d[k].length>200)||[...keys.map(k=>d[k]),...d.questions,...d.dongpoQuestions].some(s=>!s||s.length>200)){
    lang=el('lang').value=code;load()
-   el('status').textContent='请填好三句开场和 1–200 句推荐，每句最多 200 字。';return
+   el('status').textContent='请填好四句开场和两组推荐，每组 1–200 句，每句最多 200 字。';return
   }
  }
  const body=JSON.stringify(data)
