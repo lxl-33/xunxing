@@ -8,8 +8,8 @@ type Route={title:string,stops:Stop[],overview?:string}
 type Point={x:number,y:number,depth:number}
 type Options={
     objects:Star[],name:(s:Star)=>string,zh:boolean
-    allowBatch:boolean,changed:()=>void
-    focus:(s:Star,fov:number)=>void,leave:()=>void
+    allowBatch:boolean,winterFov?:number,changed:()=>void
+    focus:(s:Star,fov?:number)=>void,leave:()=>void
 }
 const node=(id:string)=>document.getElementById('tour'+id)!
 const button=(id:string)=>node(id) as HTMLButtonElement
@@ -25,7 +25,8 @@ function center(stops:Stop[]):[number,number]{
     return [Math.atan2(y,x)/rad,Math.atan2(z,Math.hypot(x,y))/rad]
 }
 
-export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:Options){
+export async function skyTour({objects,name,zh,allowBatch,winterFov,changed,focus,leave}:Options){
+    const overviewFov=Number.isFinite(winterFov)?clamp(winterFov!,80,110):92
     const library=await tourLibrary(objects,zh,changed)
     const panel=node(''),heading=node('-name'),intro=node('-intro'),position=node('-position')
     const next=button('-next'),previous=button('-previous'),recenter=button('-recenter'),close=button('-close')
@@ -47,18 +48,17 @@ export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:O
         bridge?.setReading?.(false)
         leave()
     }
-    function show(i:number,wide=false){
+    function show(i:number,review=false){
         const {title,stops,overview:summary}=active!
         index=i
+        // Introduce the first corner in context. Only the closing overview is an extra step.
+        const wide=review||!!summary&&i===0
         overview=wide?center(stops):undefined
         const {star,intro:copy}=stops[index]
         const upcoming=stops[index+1]
         highlights.clear()
-        if(summary){
-            for(const stop of stops)highlights.add(stop.star[0])
-            // The first stop compares the twins even at a restrictive magnitude limit.
-            if(i===0)highlights.add('HIP 36850')
-        }else highlights.add(star[0])
+        if(summary)for(const stop of stops)highlights.add(stop.star[0])
+        else highlights.add(star[0])
         panel.hidden=false
         node('-title').textContent=title
         node('-count').textContent=wide?(zh?'全景':'Overview'):(index+1)+' / '+stops.length
@@ -66,14 +66,14 @@ export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:O
         heading.textContent=wide?(zh?'六星连成一圈':'The full hexagon'):name(star)
         node('-alias').textContent=zh&&!wide&&star[5]!==name(star)?star[5]:''
         position.textContent=''
-        intro.textContent=wide?summary!:copy
+        intro.textContent=review?summary!:copy
         intro.scrollTop=0
         voice.set(heading.textContent+(zh?'。':'. ')+intro.textContent)
         previous.disabled=index===0
         node('-advance').textContent=upcoming?(zh?'下一站':'Next'):
             summary&&!wide?(zh?'看全景':'Overview'):(zh?'结束游览':'Finish')
         node('-upcoming').textContent=upcoming?name(upcoming.star):''
-        focus(star,wide?92:summary?49:34)
+        focus(star,wide?overviewFov:summary?undefined:34)
         bridge?.setReading?.(true)
     }
     function step(action:string){
@@ -82,7 +82,7 @@ export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:O
         else if(action==='previous'){
             if(!index)return {error:'first_stop'}
             show(overview?index:index-1)
-        }else if(action==='recenter')show(index,!!overview)
+        }else if(action==='recenter')show(index,!!overview&&index>0)
         else if(index+1<active.stops.length)show(index+1)
         else if(active.overview&&!overview)show(index,true)
         else exit()
@@ -129,7 +129,7 @@ export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:O
         if(!active)return
         const dialog=document.querySelector<HTMLDialogElement>('dialog[open]')
         if(dialog)dialog.close()
-        else if(overview)show(index)
+        else if(overview&&index>0)show(index)
         else exit()
     }
     window.addEventListener('fieldSkyDetailsBack',back)
@@ -152,14 +152,13 @@ export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:O
         ctx.strokeStyle='#f4cf88'
         ctx.shadowColor='#dc992a88'
         ctx.shadowBlur=5
-        // The dashed outline leads ahead. Solid gold marks the path already seen.
+        // Keep the outline continuous while brightening the edges already travelled.
         for(let k=0;k<points.length;k++){
             const p=points[k],q=points[(k+1)%points.length]
             const length=Math.hypot(q.x-p.x,q.y-p.y)
             if(p.depth<=0||q.depth<=0||length<24||length>Math.min(w,h)*1.6)continue
             const visited=overview||k<index
-            ctx.globalAlpha=visited?.9:.38
-            ctx.setLineDash(visited?[]:[3,6])
+            ctx.globalAlpha=visited?.9:.55
             const dx=(q.x-p.x)/length,dy=(q.y-p.y)/length
             const a=!overview&&k===index?16:8,b=!overview&&(k+1)%points.length===index?16:8
             ctx.beginPath()
@@ -167,7 +166,6 @@ export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:O
             ctx.lineTo(q.x-dx*b,q.y-dy*b)
             ctx.stroke()
         }
-        ctx.setLineDash([])
         ctx.globalAlpha=1
         ctx.font='500 13px "Noto Sans SC", sans-serif'
         ctx.textAlign='center'
@@ -200,5 +198,6 @@ export async function skyTour({objects,name,zh,allowBatch,changed,focus,leave}:O
         }
         ctx.restore()
     }
-    return {run,launch,find:library.find,byTitle:library.byTitle,status,exit,draw,update,highlights,get active(){return !!active},get overview(){return overview}}
+    return {run,launch,find:library.find,byTitle:library.byTitle,status,exit,draw,update,highlights,
+        get active(){return !!active},get outline(){return !!active?.overview},get overview(){return overview}}
 }

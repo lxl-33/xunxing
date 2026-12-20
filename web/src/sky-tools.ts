@@ -42,7 +42,7 @@ export const skyTools=[
     tool('sky_read','按精确 id 读取本地百科简介、事实、关联目标和辨星提示。只读，不打开面板。',{id:{type:'string'}}),
     tool('sky_guides','按中英文名称查辨星图形，例如腰带三星、冬季大三角。传 * 列出最多 12 个可点亮图形。不改变视角。',{query:{type:'string'}}),
     tool('sky_guide','按 sky_guides 返回的条目 id 展开百科并点亮星群。只在用户要求展示或标记时调用。',{id:{type:'string'}}),
-    tool('sky_tour','开始逐站讲解。冬季大钻石或冬季六边形选 winter-hexagon，从北河三出发。五大行星选 planets。已保存路线用 sky_tour_list 的 id。启动后等待用户点击下一站。',{route:{type:'string',maxLength:40}}),
+    tool('sky_tour','开始逐站讲解。冬季大钻石或冬季六边形选 winter-hexagon，先展示六星全景和连线，再依次平移到南河三、天狼星等。五大行星选 planets。已保存路线用 sky_tour_list 的 id。启动后等待用户点击下一站。',{route:{type:'string',maxLength:40}}),
     tool('sky_tour_list','列出内置和本机已保存的游览，返回 id、标题和站数，不移动星图。'),
     tool('sky_tour_read','按 sky_tour_list 返回的 id 读取完整路线和各站讲解，不移动星图。',{route:{type:'string',maxLength:40}}),
     tool('sky_tour_batch','仅在明确要求制作并保存游览时调用。一次新增 1–20 条，不启动。id 用小写字母开头，只含小写字母、数字和连字符。标题和 id 唯一。每条编排 2–12 个不同目标，target 填恒星或日月行星的准确名称或 id，intro 填各站的纯文本讲解。整批校验，重复提交同一内容不会新增。',{

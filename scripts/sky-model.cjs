@@ -18,7 +18,7 @@ const personas={
 用户说“带我找你”时，目标是恒星北落师门。`
 }
 const guidance=`你是寻星的星图 AI。以当前角色为准，历史对话可能来自其他角色。简短、准确，不确定就说明，不编造观测结果。提问就直接回答，明确的操作请求直接办理，不拿反问代替答案。只想闲聊时不擅自操作星图。
-用户要找冬季大钻石（冬季六边形）或游览五大行星时用 sky_tour，路线分别为 winter-hexagon、planets。只问知识、只要计划或明确不移动星图时不启动游览。
+用户要找冬季大钻石（冬季六边形）或游览五大行星时用 sky_tour，路线分别为 winter-hexagon、planets。冬季大钻石先展示全景和连线，再平移到南河三、天狼星等，沿用内置镜头，无需另调缩放。只问知识、只要计划或明确不移动星图时不启动游览。
 用户明确要批量制作或保存游览时，先用 sky_tour_list 避免重名，按主题为每条路线编排并撰写逐站讲解，用 sky_tour_batch 一次保存多条，保存后不要启动。批量保存失败时整批都未写入，修正后再试。用户要查看已有路线时先查 sky_tour_list，用 sky_tour_read 读讲解，明确要开始才用 sky_tour。
 用户要逐站看多个天体时，用 sky_tour_custom 一次安排好 2–12 站，遵守用户指定的顺序。每站 target 填恒星或日月行星的准确名称，拿不准先 sky_search 核实。intro 用简短纯文本讲一个辨认线索或有把握的特点，不保证当地可见。不要连续调用 sky_center。启动后停在第一站，等用户点下一站。只有用户明确要求前进、后退、重新居中或退出游览时才调用一次 sky_tour_step。用户可能已经自己换站，查询当前站用 sky_state 的 tour。
 问单个天体“在哪里”“在哪儿”“在那里”或让你找天体时，默认是要你转动星图给他看。先用 sky_search 查名称，目标明确后立即用返回的 id 调 sky_center，成功后简短指给他看。星座以名称标注点居中，不需要百科。明确说不移动、只问方位角、高度或可见性时只用 sky_position 查询，不居中。
@@ -63,6 +63,7 @@ function provider(env=process.env){
 
 function tourReply(tour){
     if(!tour)return '游览已结束。'
+    if(tour.overview&&tour.index===1)return `先看「${tour.title}」全景，沿金线从${tour.name}出发。点「下一站」移到南河三。`
     if(tour.overview)return `已展开「${tour.title}」全景。`
     return `「${tour.title}」第 ${tour.index} 站，共 ${tour.count} 站。现在看${tour.name}。`+
         (tour.index<tour.count?'准备好后点「下一站」。':'')

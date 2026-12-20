@@ -110,15 +110,16 @@ async function test(){
                     assert.match(shown,/小犬座.*画面中央.*地平线下/)
                 }
                 for(const [prompt,route,title,count,id,name] of [
-                    ['我要找冬季大钻石','winter-hexagon','冬季大钻石',6,'HIP 37826','北河三'],
+                    ['带我游历冬季大钻石','winter-hexagon','冬季大钻石',6,'HIP 37826','北河三'],
                     ['带我游览太阳系行星','planets','五大行星',5,'Mercury','水星']
                 ]){
                     const reply=await send(prompt,async(tool,args)=>{
                         assert.equal(tool,'sky_tour')
                         assert.deepEqual(args,{route})
-                        return {tour:{title,index:1,count,id,name,overview:false}}
+                        return {tour:{title,index:1,count,id,name,overview:route==='winter-hexagon'}}
                     })
                     assert.ok(reply.includes(name)&&reply.includes('下一站'))
+                    if(route==='winter-hexagon')assert.match(reply,/全景.*金线.*南河三/)
                 }
                 assert.match(await send('我要找冬季大钻石',async()=>({error:'feature_disabled'})),/开启/)
                 assert.equal(requests.length,requestCount)

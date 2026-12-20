@@ -33,12 +33,22 @@ async function test(){
         }))
         await page.click('#tools-menu summary')
         await page.click('#ai-chat')
-        await page.fill('#chat-input','我要找冬季大钻石')
+        await page.fill('#chat-input','带我游历冬季大钻石')
         await page.press('#chat-input','Enter')
         await page.waitForSelector('#tour')
         assert.equal(await page.isVisible('#chat-editor'),false)
         assert.equal(await page.evaluate(()=>window.calls),0)
-        await page.waitForFunction(()=>document.querySelector('#tour-position').textContent.includes('地平线下'))
+        const ids=[37826,37279,32349,24436,21421,24608]
+        const checkOverview=async()=>{
+            assert.ok((await state()).tour.overview)
+            await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov===92)
+            for(const hip of ids)assert.ok((await run('sky_position',{id:'HIP '+hip})).inView)
+        }
+        await checkOverview()
+        const opening=await page.innerText('#tour-intro')
+        assert.match(opening,/金线.*北河三.*南河三/)
+        assert.equal(await page.innerText('#tour-upcoming'),'南河三')
+        assert.equal((await step('previous')).error,'first_stop')
         assert.equal(await page.evaluate(()=>window.speech.length),0)
         await page.click('#tour-voice')
         const reading=await page.evaluate(()=>window.speech[0])
@@ -46,6 +56,7 @@ async function test(){
         await checkLayout()
         await page.click('#tour-next')
         assert.equal((await state()).tour.name,'南河三')
+        await page.waitForFunction(()=>document.querySelector('#tour-position').textContent.includes('地平线下'))
         assert.equal(await page.evaluate(()=>window.speech.at(-1)),'stop')
         await page.click('#tour-voice')
         await page.evaluate(id=>window.dispatchEvent(new CustomEvent('tourVoiceEnd',{detail:{id,ok:true}})),reading.id)
@@ -56,9 +67,12 @@ async function test(){
         await page.mouse.move(165,165,{steps:4})
         await page.mouse.up()
         await page.click('#tour-recenter')
-        const ids=[37826,37279,32349,24436,21421,24608]
-        const intros=new Set()
+        await checkOverview()
+        assert.equal(await page.innerText('#tour-intro'),opening)
+        const intros=new Set([opening])
         for(const [i,hip] of ids.entries()){
+            if(!i)continue
+            await page.click('#tour-next')
             const id='HIP '+hip
             const {tour,selected}=await state()
             assert.deepEqual([tour.title,tour.index,tour.count,tour.id,tour.overview,selected],['冬季大钻石',i+1,6,id,false,id])
@@ -71,11 +85,11 @@ async function test(){
                 const s=window.fieldSkyTool('sky_state',{}).state
                 return Math.abs(s.altitude-p.altitude)<.01&&Math.abs(s.azimuth-p.azimuth)<.01
             },pos)
-            await page.click('#tour-next')
+            assert.equal((await state()).fov,92)
         }
-        assert.ok((await state()).tour.overview)
-        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov===92)
-        for(const hip of ids)assert.ok((await run('sky_position',{id:'HIP '+hip})).inView)
+        await page.click('#tour-next')
+        await checkOverview()
+        assert.notEqual(await page.innerText('#tour-intro'),opening)
         await page.setViewportSize({width:690,height:320})
         await checkLayout()
         await page.click('#tour-previous')
@@ -104,7 +118,7 @@ async function test(){
         assert.equal((await step('recenter')).tour.index,1)
         assert.equal((await step('exit')).tour,null)
 
-        fixture=base.replace('language = "auto"','language = "en"')
+        fixture=base.replace('language = "auto"','language = "en"').replace('winterFov = 92','winterFov = 86')
         await page.reload()
         await connect(page)
         await run('sky_panel',{panel:'search'})
@@ -112,7 +126,14 @@ async function test(){
         await page.fill('#query','冬季六边形')
         await page.click('#results button')
         assert.equal((await state()).tour.name,'Pollux')
+        assert.ok((await state()).tour.overview)
+        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov===86)
         assert.match(await page.innerText('#tour-intro'),/Gemini/)
+        assert.equal((await step('next')).tour.name,'Procyon')
+        await run('sky_zoom',{fov:72})
+        assert.equal((await step('next')).tour.name,'Sirius')
+        await page.waitForFunction(()=>document.querySelector('#tour-position').textContent!=='')
+        assert.equal((await state()).fov,72)
         await checkLayout()
         await page.click('#tour-close')
         assert.equal((await state()).tour,null)

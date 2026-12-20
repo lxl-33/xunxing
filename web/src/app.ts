@@ -655,13 +655,16 @@ async function start() {
     if(enabled('tour')&&enabled('search')){
         tour=await skyTour({objects,name:title,zh:locale.tag.startsWith('zh'),
             allowBatch:config.features.tour.allowBatch!==false,
+            winterFov:config.features.tour.winterFov,
             changed:()=>{if(searchEditor.open)void updateSearchResults()},
             focus:(star,field)=>{
                 cancelTap()
+                // Carry an unfinished overview transition through a rapid Next tap.
+                const toFov=field??motion?.toFov
                 selectTarget(star,'tour')
-                if(motion&&enabled('zoom')){
+                if(motion&&toFov!==undefined&&enabled('zoom')){
                     motion.fromFov=fov
-                    motion.toFov=clamp(field,config.view.minFov,config.view.maxFov)
+                    motion.toFov=clamp(toFov,config.view.minFov,config.view.maxFov)
                 }
                 updateVisibility()
             },leave:()=>{
@@ -1379,11 +1382,10 @@ async function start() {
                 pen.globalAlpha=opacity
             }
             if(baseStyle&&style&&countStar&&pen.globalAlpha>0)countStar(s,p.x,p.y,pointRadius)
-            const comparison=tour?.active&&s[0]==='HIP 36850'&&tour.highlights.has(s[0])
             // A saved selection survives panning. Only label it while actively aiming.
             const focused=aimingAtTarget&&selected===s
             const brightLabel=s[3]<1.5&&(autoNames||layer(s[0])>=2||highlighted(s))
-            if(comparison||showNames&&(focused||brightLabel)&&(s[4]||s[5])&&!discPreview(s[0])&&!tour?.highlights.has(s[0])){
+            if(showNames&&(focused||brightLabel)&&(s[4]||s[5])&&!discPreview(s[0])&&!tour?.highlights.has(s[0])){
                 const tinted=palette&&night>0&&skyOpacity>0
                 pen.fillStyle=colorful&&daylight>.25?'#e2efff':tinted?'#c2d7e7':'#82969b'
                 pen.font='12px '+labelFamily
@@ -1420,7 +1422,7 @@ async function start() {
         details?.drawGuide(pen,points)
         // Give star labels priority while the reader follows a named guide.
         if(tour?.active)occupied.push({x:w/2,y:h/2,width:80})
-        if(details?.guiding||tour?.overview)regions.boxes.clear()
+        if(details?.guiding||tour?.outline)regions.boxes.clear()
         else regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,centerNames?centers:undefined)
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directionFor(targets.get(id)!).alt>=0))hits.set(id,[box])

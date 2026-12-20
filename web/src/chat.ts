@@ -79,9 +79,9 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         const turn=history.begin(prompt)
         const route=tourCommand(prompt,savedTour)
         if(route&&window.fieldSkyTool){
-            const result=await window.fieldSkyTool('sky_tour',{route}) as {tour?:{title:string,name:string}}
+            const result=await window.fieldSkyTool('sky_tour',{route}) as {tour?:{title:string,name:string,overview:boolean}}
             if(!result.tour)return msg.tourFailed
-            const reply=msg.tourStarted.replace('{title}',result.tour.title).replace('{name}',result.tour.name)
+            const reply=(result.tour.overview?msg.tourOverview:msg.tourStarted).replace('{title}',result.tour.title).replace('{name}',result.tour.name)
             turn.record('sky_tour',{route},result)
             turn.finish(reply)
             return reply

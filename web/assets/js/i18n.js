@@ -1,6 +1,7 @@
 const english = {
     interfaceStyle: 'Interface style', mist: 'Mist', prince: 'Prince', displayColor: 'Colors', natural: 'Natural', skyTint: 'Theme', followTerrain: 'Match landscape to theme',
     dockToggle: 'Auto arrange', dockFree: 'Free layout', dockBottom: 'Bottom row', dockTop: 'Top row', dockLeft: 'Left column', dockRight: 'Right column', aiChat: 'Chat with Fomalhaut (AI)', chatName: 'Fomalhaut', chatMotto: 'Alone in the southern sky, I shine.',
+    tourOverview: '{title} · Follow the gold outline from {name}. Tap Next to center on Procyon.',
     tourName: 'Sky tour', tourStarted: '{title} · First stop: {name}. Tap Next to continue.', tourFailed: 'Could not start the tour. Check that tours and search are enabled.',
     foxName: 'Reynard', foxMotto: 'I never lie. Even the crow believed me.', foxHint: 'Who bought the Moon, Reynard?', foxLabel: 'Chat with Reynard (AI)',
     catName: 'Dorami', catMotto: 'I packed melon bread. Let’s go stargazing!', catHint: 'Dorami, which star should we look for first tonight?', catLabel: 'Chat with Dorami (AI)',
@@ -38,6 +39,7 @@ const english = {
 const chinese = {
     interfaceStyle: '界面风格', mist: '浮光', prince: '小王子', displayColor: '显示配色', natural: '原色', skyTint: '随主题', followTerrain: '地景随主题',
     dockToggle: '自动重排', dockFree: '自由排版', dockBottom: '底部横排', dockTop: '顶部横排', dockLeft: '左侧竖排', dockRight: '右侧竖排', aiChat: '与北落师门对话（AI）', chatName: '北落师门', chatMotto: '孤悬南天，独自明亮。',
+    tourOverview: '先看「{title}」全景，沿金线从{name}出发。点「下一站」移到南河三。',
     tourName: '星际游览', tourStarted: '{title} · 第一站是{name}。点「下一站」继续。', tourFailed: '暂时无法开始游览，请检查星际游览和搜索是否开启。',
     foxName: '列那狐', foxMotto: '我从不骗人。上回那只乌鸦也信了。', foxHint: '列那狐，你又把月亮卖给谁了？', foxLabel: '与列那狐对话（AI）',
     catName: '哆啦美', catMotto: '菠萝面包带好啦，咱们去看星星吧！', catHint: '哆啦美，今晚从哪颗星开始找？', catLabel: '与哆啦美对话（AI）',
