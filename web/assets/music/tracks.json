@@ -18,5 +18,10 @@
   {
     "file": "music/aurora.mp3", "zh": "极光的背面", "en": "The Far Side of the Aurora",
     "styleZh": "氛围电子", "styleEn": "Ambient electronic", "duration": "1:36"
+  },
+  {
+    "file": "music/liu-shui.mp3", "zh": "流水", "en": "Flowing Streams",
+    "styleZh": "古琴 · 管平湖", "styleEn": "Guqin · Guan Pinghu", "duration": "7:20",
+    "source": "https://goldenrecord.org/mp3/028.mp3"
   }
 ]
