@@ -5,9 +5,20 @@ export function zoomLimit(base, fov, start, rate = 1.55) {
     return Math.min(9.35, base + rate * Math.max(0, Math.log2(start / fov)));
 }
 // Count doublings since each star first appeared, even past the catalogue limit.
-export function pointGrowth(base, fov, start, rate, step) {
+export function pointGrowth(base, fov, start, rate, step, max = 1) {
     const zoom = Math.max(0, Math.log2(start / fov));
-    return (mag) => clamp((zoom - Math.max(0, mag - base) / rate) * step, 0, 1);
+    return (mag) => clamp((zoom - Math.max(0, mag - base) / rate) * step, 0, max);
+}
+// Taper the extra core radius to zero without changing the halo or brightness.
+export function centerGrowth(base, fov, start, rate, step, w, h) {
+    if (!step || fov >= start)
+        return;
+    const growth = pointGrowth(base, fov, start, rate, step, 3);
+    const radius2 = (Math.min(w, h) / 4) ** 2;
+    return (mag, x, y) => {
+        const d2 = (x - w / 2) ** 2 + (y - h / 2) ** 2;
+        return d2 < radius2 ? growth(mag) * (1 - d2 / radius2) ** 2 : 0;
+    };
 }
 export function starFade(mag, base, limit) {
     if (mag <= base)
@@ -84,7 +95,7 @@ export function faintLayer(buffer) {
         }
         return best;
     }
-    const draw = (ctx, project, w, h, fov, limit, visibility, contrast, gain, colourGain = 0, selectable = false, countStar, growth = () => 0) => {
+    const draw = (ctx, project, w, h, fov, limit, visibility, contrast, gain, colourGain = 0, selectable = false, countStar, growth = () => 0, center) => {
         used = 0;
         if (limit <= 6 || visibility <= 0)
             return;
@@ -107,7 +118,7 @@ export function faintLayer(buffer) {
                     continue;
                 const p = project(stars[i], stars[i + 1], stars[i + 2]);
                 const extra = growth(mag);
-                const core = .8 + extra - .08 * (mag - 6);
+                const core = .8 + extra - .08 * (mag - 6) + (center?.(mag, p.x, p.y) ?? 0);
                 const edge = Math.max(1, core);
                 if (p.depth <= 0 || p.x < -edge || p.y < -edge || p.x > w + edge || p.y > h + edge)
                     continue;

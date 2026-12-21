@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -93,10 +93,17 @@ export async function loadConfig() {
         const lines = c.features.constellations;
         if (lines?.starEmphasis === .9)
             lines.starEmphasis = 0;
-        guide.pointSizes = '行星按估算星等筛选，主动定位时例外。features.planetModels 在视直径达到 3 CSS 像素后显示球面。居中和星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗。';
+        guide.pointSizes = '行星按估算星等筛选，主动定位时例外。features.planetModels 在视直径达到 3 CSS 像素后显示球面。星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗。';
         if (c.features.planetModels)
             c.features.planetModels.description = '按视直径投影行星球面。关闭或贴图不可用时显示星点。';
         guide.zoomStars = '开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。';
+    }
+    if (c.features.zoomStars) {
+        (_h = c.features.zoomStars).centerGrowth ?? (_h.centerGrowth = .65);
+        const guide = c.guide ?? (c.guide = {});
+        guide.centerGrowth ?? (guide.centerGrowth = 'features.zoomStars.centerGrowth 控制视场小于 startFov 后中心星点的额外半径。星点出现后每放大一倍，中心处默认增加 0.65 CSS 像素，最多增加 3 像素。效果向外渐弱，距中心达到屏幕短边的四分之一时消失。可设为 0–1.5，0 关闭。');
+        if (guide.pointSizes.includes('居中和星座强调'))
+            guide.pointSizes = guide.pointSizes.replace('居中和星座强调', '星座强调').replace('，星点放大增量', '，全屏星点放大增量');
     }
     if (!c.guide?.aiChat && !c.features.aiChat) {
         c.features.aiChat = { enabled: true };
@@ -127,12 +134,12 @@ export async function loadConfig() {
         c.features.milkyWay.description = '离线 Gaia DR2 银河底图。intensity 设置亮度（0–1），白天随晨昏光自然淡出。';
     }
     if (c.features.target)
-        (_h = c.features.target).trackOnTap ?? (_h.trackOnTap = false);
+        (_j = c.features.target).trackOnTap ?? (_j.trackOnTap = false);
     if (c.features.ground) {
-        (_j = c.features.ground).keepGroundOnPan ?? (_j.keepGroundOnPan = true);
-        (_k = c.features.ground).initial ?? (_k.initial = true);
-        (_l = c.features.ground).dynamic ?? (_l.dynamic = true);
-        (_m = c.features.ground).motionScale ?? (_m.motionScale = .65);
+        (_k = c.features.ground).keepGroundOnPan ?? (_k.keepGroundOnPan = true);
+        (_l = c.features.ground).initial ?? (_l.initial = true);
+        (_m = c.features.ground).dynamic ?? (_m.dynamic = true);
+        (_o = c.features.ground).motionScale ?? (_o.motionScale = .65);
     }
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
@@ -152,7 +159,7 @@ export async function loadConfig() {
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
     // Retire the old home shortcut without losing custom menu placements.
-    const icons = (_o = c.layout).icons ?? (_o.icons = {});
+    const icons = (_p = c.layout).icons ?? (_p.icons = {});
     if (icons.search) {
         if (icons.search.visible !== false && !c.layout.top.includes('search') && !c.layout.bottom.includes('search'))
             c.layout.top.unshift('search');
@@ -201,9 +208,9 @@ export async function loadConfig() {
         guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
         guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_p = c.time).glideMs ?? (_p.glideMs = 850);
+    (_q = c.time).glideMs ?? (_q.glideMs = 850);
     if (c.features.speed) {
-        const threshold = (_q = c.features.speed).swipePxPerMs ?? (_q.swipePxPerMs = 1.1);
+        const threshold = (_r = c.features.speed).swipePxPerMs ?? (_r.swipePxPerMs = 1.1);
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
@@ -213,7 +220,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_r = c.features).centerLines ?? (_r.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_s = c.features).centerLines ?? (_s.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);

@@ -6,9 +6,19 @@ export function zoomLimit(base:number,fov:number,start:number,rate=1.55){
     return Math.min(9.35,base+rate*Math.max(0,Math.log2(start/fov)))
 }
 // Count doublings since each star first appeared, even past the catalogue limit.
-export function pointGrowth(base:number,fov:number,start:number,rate:number,step:number){
+export function pointGrowth(base:number,fov:number,start:number,rate:number,step:number,max=1){
     const zoom=Math.max(0,Math.log2(start/fov))
-    return (mag:number)=>clamp((zoom-Math.max(0,mag-base)/rate)*step,0,1)
+    return (mag:number)=>clamp((zoom-Math.max(0,mag-base)/rate)*step,0,max)
+}
+// Taper the extra core radius to zero without changing the halo or brightness.
+export function centerGrowth(base:number,fov:number,start:number,rate:number,step:number,w:number,h:number){
+    if(!step||fov>=start)return
+    const growth=pointGrowth(base,fov,start,rate,step,3)
+    const radius2=(Math.min(w,h)/4)**2
+    return (mag:number,x:number,y:number)=>{
+        const d2=(x-w/2)**2+(y-h/2)**2
+        return d2<radius2?growth(mag)*(1-d2/radius2)**2:0
+    }
 }
 export function starFade(mag:number,base:number,limit:number){
     if(mag<=base)return 1
@@ -80,7 +90,8 @@ export function faintLayer(buffer:ArrayBuffer){
         return best
     }
     const draw=(ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,
-            limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,countStar?:(s:Star,x:number,y:number,core:number)=>void,growth:(mag:number)=>number=()=>0)=>{
+            limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,countStar?:(s:Star,x:number,y:number,core:number)=>void,growth:(mag:number)=>number=()=>0,
+            center?:ReturnType<typeof centerGrowth>)=>{
         used=0
         if(limit<=6||visibility<=0)return
         const margin=1+growth(6)
@@ -99,7 +110,7 @@ export function faintLayer(buffer:ArrayBuffer){
                 if(!inField(stars[i],stars[i+1],stars[i+2]))continue
                 const p=project(stars[i],stars[i+1],stars[i+2])
                 const extra=growth(mag)
-                const core=.8+extra-.08*(mag-6)
+                const core=.8+extra-.08*(mag-6)+(center?.(mag,p.x,p.y)??0)
                 const edge=Math.max(1,core)
                 if(p.depth<=0||p.x< -edge||p.y< -edge||p.x>w+edge||p.y>h+edge)continue
                 if(colourGain&&stride>5){

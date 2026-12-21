@@ -1,5 +1,19 @@
 import assert from 'node:assert/strict'
+import {centerGrowth} from '../web/assets/js/zoom-stars.js'
 import {starStyle,starVisibility,starColor} from '../web/assets/js/star-style.js'
+
+// Keep the wide view and the periphery unchanged, including in landscape.
+for(const [w,h] of [[400,800],[800,400]]){
+    const growth=(fov,step=.65)=>centerGrowth(3,fov,56,1.55,step,w,h)
+    assert.equal(growth(56),undefined)
+    assert.equal(growth(14,0),undefined)
+    const x=w/2,y=h/2,near=growth(14)
+    assert.equal(near(2,x,y),1.3)
+    assert.ok(near(6.1,x,y)<1e-12)
+    assert.ok(near(2,x+50,y)>0&&near(2,x+50,y)<near(2,x,y))
+    assert.equal(near(2,x,y+100),0)
+    assert.equal(growth(.001)(9,x,y),3)
+}
 
 for(const contrast of [.5,1.4,2]){
     let previous=starStyle(-2,contrast,.9)
@@ -50,6 +64,10 @@ assert.equal(starColor(1.85,1,16,0),'240,247,255')
 const {loadConfig}=await import('../web/assets/js/config.js')
 const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
 const config=parse(readFileSync('web/assets/fieldsky.config.toml','utf8'))
+const defaultCenter=config.features.zoomStars.centerGrowth
+assert.equal(defaultCenter,.65)
+delete config.features.zoomStars.centerGrowth
+delete config.guide.centerGrowth
 globalThis.window={FieldSky:{}}
 globalThis.fetch=async()=>({text:async()=>stringify(config)})
 for(const [emphasis,growth,expectedEmphasis,expectedGrowth] of [[.9,.65,0,0],[.35,.4,.35,.4],[0,0,0,0]]){
@@ -60,10 +78,14 @@ for(const [emphasis,growth,expectedEmphasis,expectedGrowth] of [[.9,.65,0,0],[.3
     assert.equal(settings.features.constellations.starEmphasis,expectedEmphasis)
     assert.equal(settings.features.zoomStars.pointGrowth,expectedGrowth)
     assert.ok(settings.guide.pointSizes)
+    assert.equal(settings.features.zoomStars.centerGrowth,defaultCenter)
+    assert.ok(settings.guide.centerGrowth)
 }
 config.guide.pointSizes='migrated'
 config.features.constellations.starEmphasis=.9
 config.features.zoomStars.pointGrowth=.65
+config.features.zoomStars.centerGrowth=0
 const current=await loadConfig()
+assert.equal(current.features.zoomStars.centerGrowth,0)
 assert.equal(current.features.constellations.starEmphasis,.9)
 assert.equal(current.features.zoomStars.pointGrowth,.65)

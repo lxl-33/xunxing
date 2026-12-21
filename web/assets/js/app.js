@@ -5,7 +5,7 @@ import { starLens } from './star-model.js';
 import { warmStarSurface } from './star-surface.js';
 import { starCards } from './star-cards.js';
 import { traditionalNames } from './star-names.js';
-import { pointGrowth, starFade, zoomLimit, zoomStars } from './zoom-stars.js';
+import { centerGrowth, pointGrowth, starFade, zoomLimit, zoomStars } from './zoom-stars.js';
 import { skyController } from './sky-tools.js';
 import { skyTour } from './tour.js';
 import { deepSkyLayer } from './deep-sky-layer.js';
@@ -260,6 +260,7 @@ async function start() {
     let limit = rangeInput(magnitude, config.magnitude, null);
     const zoomOptions = config.features.zoomStars;
     const growthStep = clamp(zoomOptions?.pointGrowth ?? 0, 0, 1.5);
+    const centerStep = clamp(zoomOptions?.centerGrowth ?? 0, 0, 1.5);
     const magnitudeRate = clamp(zoomOptions?.magnitudesPerDoubling ?? 1.55, 1, 3);
     const startFov = enabled('zoomStars') ? clamp(zoomOptions.startFov ?? 56, 1, 180) : 0;
     const faint = startFov && zoomOptions.file ? zoomStars(zoomOptions.file, () => { dirty = true; }) : null;
@@ -1470,6 +1471,7 @@ async function start() {
         const gpuSky = environment && (atmosphere || milkyWay > 0);
         const depth = currentLimit();
         const growth = pointGrowth(limit, fov, startFov, magnitudeRate, growthStep);
+        const growCenter = centerGrowth(limit, fov, startFov, magnitudeRate, centerStep, w, h);
         const gain = startFov ? clamp(Math.log2(startFov / fov) / 3, 0, 1) * (softStars ? .2 : 1) : 0;
         if (bucket(depth) !== plotLimit)
             updateVisibility();
@@ -1622,7 +1624,7 @@ async function start() {
                 lens.add(s, x, y, margin);
         } : undefined;
         if (depth > 6)
-            faint?.(pen, projectStar, w, h, fov, depth, visibility, contrast, gain, colourGain, faintSelectable, countStar, growth);
+            faint?.(pen, projectStar, w, h, fov, depth, visibility, contrast, gain, colourGain, faintSelectable, countStar, growth, growCenter);
         const complete = inspect && (depth <= 6 || !!faint?.ready());
         const showNames = actions.visible('starNames');
         const autoNames = actions.autoStarNames();
@@ -1650,7 +1652,8 @@ async function start() {
             const r = radius(s[0]);
             const style = boost && baseStyle ? starStyle(s[3], contrast, boost, softStars) : baseStyle;
             const extra = baseStyle ? growth(s[3]) : 0;
-            const pointRadius = style ? style.radius + extra : clamp(1.05 - .10 * s[3], .62, 1.5);
+            const baseRadius = style ? style.radius + extra : clamp(1.05 - .10 * s[3], .62, 1.5);
+            const pointRadius = style && growCenter ? baseRadius + growCenter(s[3], p.x, p.y) : baseRadius;
             const planet = r > 0 && layer(s[0]) === 1;
             if (planet)
                 pen.globalAlpha = 1;
@@ -1664,7 +1667,7 @@ async function start() {
                 // Reuse a GPU-backed halo sprite per spectral tint.
                 const opacity = pen.globalAlpha;
                 if (style?.glow) {
-                    const outer = softStars && baseStyle ? Math.min(48, pointRadius * (5 + 6 * style.glow)) : pointRadius * (colorful ? 6 : 4);
+                    const outer = softStars && baseStyle ? Math.min(48, baseRadius * (5 + 6 * style.glow)) : baseRadius * (colorful ? 6 : 4);
                     pen.globalAlpha = opacity * style.glow * (softStars ? .52 : 1);
                     pen.drawImage(haloFor(rgb), p.x - outer, p.y - outer, outer * 2, outer * 2);
                 }

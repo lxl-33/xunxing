@@ -18,7 +18,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,winterFov?:number,dustContrast?:number,zodiacalLight?:number,showImages?:boolean,wideTint?:boolean,startFov?:number,magnitudesPerDoubling?:number,pointGrowth?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,allowCustom?:boolean,sendSuggestion?:boolean,prompts?:string,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,spikes?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,motionScale?:number,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{allowBatch?:boolean,winterFov?:number,dustContrast?:number,zodiacalLight?:number,showImages?:boolean,wideTint?:boolean,startFov?:number,magnitudesPerDoubling?:number,pointGrowth?:number,centerGrowth?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,allowCustom?:boolean,sendSuggestion?:boolean,prompts?:string,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,spikes?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,motionScale?:number,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -99,9 +99,16 @@ export async function loadConfig():Promise<Config>{
         // Android keeps the original TOML, including the former centred constellation boost.
         const lines=c.features.constellations
         if(lines?.starEmphasis===.9)lines.starEmphasis=0
-        guide.pointSizes='行星按估算星等筛选，主动定位时例外。features.planetModels 在视直径达到 3 CSS 像素后显示球面。居中和星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗。'
+        guide.pointSizes='行星按估算星等筛选，主动定位时例外。features.planetModels 在视直径达到 3 CSS 像素后显示球面。星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗。'
         if(c.features.planetModels)c.features.planetModels.description='按视直径投影行星球面。关闭或贴图不可用时显示星点。'
         guide.zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
+    }
+    if(c.features.zoomStars){
+        c.features.zoomStars.centerGrowth??=.65
+        const guide=c.guide??={}
+        guide.centerGrowth??='features.zoomStars.centerGrowth 控制视场小于 startFov 后中心星点的额外半径。星点出现后每放大一倍，中心处默认增加 0.65 CSS 像素，最多增加 3 像素。效果向外渐弱，距中心达到屏幕短边的四分之一时消失。可设为 0–1.5，0 关闭。'
+        if(guide.pointSizes.includes('居中和星座强调'))
+            guide.pointSizes=guide.pointSizes.replace('居中和星座强调','星座强调').replace('，星点放大增量','，全屏星点放大增量')
     }
     if(!c.guide?.aiChat&&!c.features.aiChat){
         c.features.aiChat={enabled:true}
