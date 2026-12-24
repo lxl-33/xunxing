@@ -38,9 +38,13 @@ export async function customRequest(body:unknown){
     return reply
 }
 
-export function customSettings(msg:ReturnType<typeof language>['messages'],allow:boolean,clear:()=>void,busy:()=>boolean){
+export function customSettings(msg:ReturnType<typeof language>['messages'],allow=false,clear?:()=>void,busy:()=>boolean=()=>false){
     const bridge=window.FieldSky
-    if(!bridge?.customAiStatus)return
+    const withAi=!!clear&&!!bridge?.customAiStatus
+    const display=document.getElementById('sky-settings')!
+    const menu=document.getElementById('developer-menu')!
+    const showDisplay=document.getElementById('developer-display')!,showAi=document.getElementById('developer-ai')!
+    allow=allow&&withAi
     const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('custom-ai-'+id) as T
     const page=el('editor'),form=el<HTMLFormElement>('form')
     const sky=document.querySelector('main')!,chat=document.querySelector<HTMLDialogElement>('#chat-editor')!
@@ -55,7 +59,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         }catch{/* A failed status check cannot authorize the default service. */}
         return {enabled:true,url:'',model:'',error:'storage'}
     }
-    let saved=read()
+    let saved:Status=withAi?read():{enabled:false,url:'',model:''}
     model.placeholder=msg.customModelHint
     close.setAttribute('aria-label',msg.back)
     function badge(){
@@ -74,29 +78,41 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         key.placeholder=saved.enabled&&url.value.trim()===saved.url&&!saved.error?msg.customReuse:msg.customKey
         error.textContent=''
     }
-    function open(){
-        if(busy()){notify(msg.customWait);return}
-        if(saving||!page.hidden||!allow&&!saved.enabled)return
+    function navigate(target:HTMLElement){
+        menu.hidden=target!==menu
+        display.hidden=target!==display
+        form.hidden=target!==form
+        key.value=''
         url.value=saved.url
         model.value=saved.model
-        key.value=''
-        for(const input of [url,model,key])input.disabled=!allow
-        save.hidden=!allow
-        reset.hidden=!saved.enabled
-        edit()
-        if(saved.error)error.textContent=msg.customStorage
-        else if(!allow)error.textContent=msg.customDisabled
+        if(target===form){
+            for(const input of [url,model,key])input.disabled=!allow
+            save.hidden=!allow
+            reset.hidden=!saved.enabled
+            edit()
+            if(saved.error)error.textContent=msg.customStorage
+            else if(!allow)error.textContent=msg.customDisabled
+        }
+        menu.parentElement!.scrollTop=0
+        close.focus({preventScroll:true})
+    }
+    showDisplay.onclick=()=>navigate(display)
+    showAi.onclick=()=>navigate(form)
+    function open(){
+        if(busy()){notify(msg.customWait);return}
+        showAi.hidden=!allow&&!saved.enabled
+        if(saving||!page.hidden||showAi.hidden&&showDisplay.hidden)return
         fromChat=chat.open
         if(fromChat)chat.close()
         sky.inert=true
         page.hidden=false
-        form.parentElement!.scrollTop=0
-        close.focus({preventScroll:true})
+        navigate(fromChat?form:menu)
         bridge?.setReading?.(true)
     }
     function leave(){
         key.value=''
         page.hidden=true
+        display.hidden=form.hidden=true
         sky.inert=false
         // Tours and full-page star details also own Android's Back button.
         bridge?.setReading?.(!!sky.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'))
@@ -109,7 +125,9 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         if(page.hidden)return
         event.stopImmediatePropagation()
         event.preventDefault()
-        if(!saving)leave()
+        if(saving)return
+        if(!fromChat&&menu.hidden)navigate(menu)
+        else leave()
     }
     function report(code:string){
         const [input,message]=code==='url'?[url,msg.customInvalidUrl]:code==='model'?[model,msg.customInvalidModel]:
@@ -119,7 +137,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         error.scrollIntoView({block:'nearest'})
     }
     async function persist(remove:boolean){
-        if(page.hidden||saving||busy()||!allow&&!remove)return
+        if(page.hidden||form.hidden||saving||busy()||!allow&&!remove)return
         const address=url.value.trim(),name=model.value.trim(),token=key.value.trim()
         if(!remove){
             let parsed:URL
@@ -137,13 +155,13 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
             if(info.error||info.enabled===remove||typeof info.enabled!=='boolean')return report(info.error||'storage')
             saved=info
             badge()
-            clear()
+            clear?.()
             leave()
             notify(remove?msg.customRestored:msg.customSaved)
         }catch{
             saved=read()
             badge()
-            clear()
+            clear?.()
             report('storage')
         }finally{saving=save.disabled=reset.disabled=close.disabled=false}
     }
@@ -167,7 +185,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
     badge()
     return {
         get enabled(){return saved.enabled},
-        get available(){return allow||saved.enabled},
+        get available(){return allow||saved.enabled||!showDisplay.hidden},
         open
     }
 }

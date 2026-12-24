@@ -1,5 +1,5 @@
 import {setupChat} from './chat.js'
-import type {PhoneAiBridge} from './phone-ai.js'
+import {customSettings,type PhoneAiBridge} from './phone-ai.js'
 import {sitePicker} from './site-picker.js'
 import {skyActions} from './sky-actions.js'
 import {starLens} from './star-model.js'
@@ -90,6 +90,7 @@ async function start() {
     config.version=2
     const state=config.state??={}
     delete state.offsetMinutes
+    delete state['limit-panel']
     const root=document.documentElement.style
     const ui=config.interface??={}
     const styles=Array.from(document.querySelectorAll<HTMLInputElement>('#interface-style input'))
@@ -271,20 +272,19 @@ async function start() {
     const bucket=(depth:number)=>depth===limit?limit:Math.min(6,Math.ceil(depth*4)/4)
     let plotLimit=limit
     for(const input of [dimmer,magnitude]){
-        const fill=()=>input.style.setProperty('--fill',(input.valueAsNumber-Number(input.min))*100/(Number(input.max)-Number(input.min))+'%')
+        const fill=()=>{
+            input.style.setProperty('--fill',(input.valueAsNumber-Number(input.min))*100/(Number(input.max)-Number(input.min))+'%')
+            if(input===dimmer)el('brightness-value').textContent=input.value+'%'
+        }
         input.addEventListener('input',fill)
         fill()
     }
-    el('min-mag').textContent=magnitude.min
-    el('max-mag').textContent=magnitude.max
-    const limitValue=el('limit-value')
-    limitValue.textContent=limit.toFixed(1)
-    const limitPanel=el('limit-panel')
-    const toggle=el('limit-toggle')
-    toggle.onclick=()=>{
-        limitPanel.hidden=!limitPanel.hidden
-        toggle.setAttribute('aria-expanded',String(!limitPanel.hidden))
-    }
+    const skySettings=el('sky-settings'),starCount=el('visible-star-count')
+    el('dimmer').hidden=!enabled('brightness')
+    el('star-filter').hidden=!enabled('magnitude')
+    el('developer-display').hidden=!enabled('brightness')&&!enabled('magnitude')
+    el('developer-display').addEventListener('click',()=>{dirty=true})
+    for(const input of [dimmer,magnitude])input.onchange=flushState
     const title=locale.name
     let targetName=el('target-name')
     let trackingTarget=false
@@ -373,7 +373,6 @@ async function start() {
     updateVisibility()
     magnitude.oninput=()=>{
         limit=Number(magnitude.value)
-        limitValue.textContent=limit.toFixed(1)
         updateVisibility()
     }
     const directions=new Map<string,Direction>()
@@ -425,6 +424,7 @@ async function start() {
         chat=setupChat(msg,options.historyTurns,title=>tour?.byTitle(title),options.sendSuggestion,options.prompts,options.allowCustom!==false)
         chat.setPersona(chatPersona())
     }
+    const settings=chat?.custom??customSettings(msg)
     let hasSite=false
     const coordinateText=(axis:keyof Site)=>hasSite?site[axis].toFixed(4):''
     const location=sitePicker(locale.tag.startsWith('zh'),msg)
@@ -824,16 +824,17 @@ async function start() {
         if(previous&&Math.hypot(x-previous.x,y-previous.y)<=32){
             // Give a double tap time to become a seven-tap sequence. Never
             // replay taps 3–6 as either a selection or a chat command.
-            if(!chat?.custom?.available){el('ai-chat').click();return}
+            if(!settings.available){if(chatAvailable)el('ai-chat').click();return}
             const count=previous.count+1
             if(count===7){
                 fitEditor()
-                chat.custom.open()
+                settings.open()
+                dirty=true
                 return
             }
             pendingTap={...previous,count,handled:true,timer:window.setTimeout(()=>{
                 pendingTap=undefined
-                if(count===2)el('ai-chat').click()
+                if(count===2&&chatAvailable)el('ai-chat').click()
             },count===2?300:420)}
             return
         }
@@ -849,13 +850,11 @@ async function start() {
             targets.set(star[0],star)
             selectTarget(star,true,true)
         }
-        if(!chatAvailable){
-            if(!direct)selectAt(x,y)
-            return
-        }
-        pendingTap={x,y,count:1,handled:!!direct,timer:window.setTimeout(()=>{
+        const handled=!!direct||!chatAvailable
+        if(!chatAvailable&&!direct)selectAt(x,y)
+        pendingTap={x,y,count:1,handled,timer:window.setTimeout(()=>{
             pendingTap=undefined
-            if(!direct)selectAt(x,y)
+            if(!handled)selectAt(x,y)
         },300)}
     }
     function discAt(x:number,y:number){
@@ -1007,7 +1006,7 @@ async function start() {
         updateSearchResults()
     }
     delete state.panel
-    const panels=[['magnitude','limit-panel','limit-toggle']]
+    const panels:string[][]=[]
     if(!el('time-toggle').hidden)panels.push(['time','time-panel','time-toggle'])
     for(const [feature,id,button] of panels){
         if(enabled(feature)&&typeof state[id]==='boolean'){
@@ -1322,8 +1321,6 @@ async function start() {
         const growCenter=centerGrowth(limit,fov,startFov,magnitudeRate,centerStep,w,h)
         const gain=startFov?clamp(Math.log2(startFov/fov)/3,0,1)*(softStars?.2:1):0
         if(bucket(depth)!==plotLimit)updateVisibility()
-        const readLimit=depth>limit?limit.toFixed(1)+' → '+Math.min(9,depth).toFixed(1):limit.toFixed(1)
-        if(limitValue.textContent!==readLimit)limitValue.textContent=readLimit
         const canvasSky=depth>limit||gpuSky||shade||colorful||!!galaxy||equidistant||!engine||skyLight<1
         if(engine)sky.style.opacity=canvasSky?'0':'1'
         if(canvasSky){
@@ -1454,8 +1451,12 @@ async function start() {
         opaqueGround=!!drawGround&&groundOpacity===1
         const inspect=!tour?.active&&lensEnabled&&fov<lensFov&&!motion&&!following&&!observing&&!(aimingAtTarget&&selected&&planets.includes(selected))
         lens.begin(w,h,model?.maxDiameter??.42,model?.growthGain)
-        const countStar=inspect?(s:Star,x:number,y:number,margin=1)=>{
-            if(!opaqueGround||directionFor(s).alt>=0)lens.add(s,x,y,margin)
+        const counting=!skySettings.hidden&&enabled('magnitude')
+        let starsInView=0
+        const countStar=inspect||counting?(s:Star,x:number,y:number,margin=1)=>{
+            if(opaqueGround&&directionFor(s).alt<0)return
+            if(inspect)lens.add(s,x,y,margin)
+            if(counting&&x>=0&&x<w&&y>=0&&y<h)starsInView++
         }:undefined
         if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth,growCenter,reserveStar)
         const complete=inspect&&(depth<=6||!!faint?.ready())
@@ -1564,6 +1565,13 @@ async function start() {
         else regions.drawNames(pen,frameAt,project,w,h,starBoxes.concat(occupied),constellationNames,layers.opacity,centerNames?centers:undefined,artwork)
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directionFor(targets.get(id)!).alt>=0))hits.set(id,[box])
+        if(counting){
+            const text=depth>6&&!faint?.ready()?'—':String(starsInView)
+            if(starCount.textContent!==text){
+                starCount.textContent=text
+                magnitude.setAttribute('aria-valuetext',text)
+            }
+        }
         lens.finish(now,complete,reducedMotion.matches)
         // Keep the same point when the lens acquires a star. Only a gesture enlarges it.
         const guide=lens.guide

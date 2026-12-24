@@ -38,3 +38,15 @@ for(const [suffix,previous] of [['',.24],['，默认 0.18',.18]]){
     config.artOpacity=previous
     assert.equal((await loadConfig()).artOpacity,previous)
 }
+
+// Old Android files stored the last layer-slider positions. Migrate once,
+// then keep the developer's chosen brightness and wide-field density.
+delete config.guide.skyDisplay
+config.brightness.value=0
+config.magnitude.value=6
+const display=await loadConfig()
+assert.deepEqual([display.brightness.value,display.magnitude.value],[48,3])
+assert.ok(display.guide.skyDisplay)
+config.guide.skyDisplay=display.guide.skyDisplay
+const custom=await loadConfig()
+assert.deepEqual([custom.brightness.value,custom.magnitude.value],[0,6])

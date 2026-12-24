@@ -90,7 +90,7 @@ async function test(){
         const counts=[]
         for(const fov of [64,32,16,8,64]){
             await run('sky_zoom',{fov})
-            await page.waitForFunction(f=>document.querySelector('#limit-value').textContent.endsWith(f),Math.min(9,zoomLimit(3,fov,56)).toFixed(1),{timeout:5000})
+            assert.equal((await run('sky_state',{})).state.fov,fov)
             if(fov===8)await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('faint.bin')),null,{timeout:5000})
             await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
             const loads=await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('faint.bin')).length)

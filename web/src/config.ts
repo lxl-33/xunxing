@@ -114,7 +114,7 @@ export async function loadConfig():Promise<Config>{
         if(lines?.starEmphasis===.9)lines.starEmphasis=0
         guide.pointSizes='行星按估算星等筛选，主动定位时例外。features.planetModels 在视直径达到 3 CSS 像素后显示球面。星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗。'
         if(c.features.planetModels)c.features.planetModels.description='按视直径投影行星球面。关闭或贴图不可用时显示星点。'
-        guide.zoomStars='开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
+        guide.zoomStars='开启 features.zoomStars 后，可见星数滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。'
     }
     if(c.features.zoomStars){
         c.features.zoomStars.centerGrowth??=.65
@@ -210,6 +210,17 @@ export async function loadConfig():Promise<Config>{
     if(!c.guide?.speed&&!c.features.speed&&!c.presets.speed){
         c.features.speed={enabled:true}
     }
+    if(!c.guide?.skyDisplay){
+        // The former layer sliders saved their last values, even in old Android installs.
+        if(c.rememberPreferences&&(stored||window.FieldSky)){
+            c.brightness.value=clamp(48,c.brightness.min,c.brightness.max)
+            c.magnitude.value=clamp(3,c.magnitude.min,c.magnitude.max)
+        }
+        const guide=c.guide??={}
+        guide.skyDisplay='在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认 48%，可见星数随缩放变化。'
+        if(guide.zoomStars)guide.zoomStars=guide.zoomStars.replace('星等滑杆','可见星数滑杆')
+        if(guide.pointSizes)guide.pointSizes=guide.pointSizes.replace('星等滑杆','可见星数滑杆')
+    }
     if(!c.guide?.reopen){
         // Older saved configurations used view.fov for the last gesture.
         if(stored||window.FieldSky)c.view.fov=clamp(64,c.view.minFov,c.view.maxFov)
@@ -280,7 +291,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
     const ids:Record<string,string>={aiChat:'ai-chat',speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',music:'music-control',
-        constellations:'constellations',ecliptic:'ecliptic',terrain:'terrain-row',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
+        constellations:'constellations',ecliptic:'ecliptic',terrain:'terrain-row',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
         c.features.centerArt??={enabled:true,initial:false}
@@ -298,6 +309,9 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
         c.features.constellationNames={enabled:true,initial:true}
     if(c.features.constellationNames?.enabled)c.features.centerNames??={enabled:true,initial:false}
     if(c.features.boundaries?.enabled)c.features.centerBoundaries??={enabled:true,initial:false}
+    const inMenu=(id:string)=>id!=='brightness'&&id!=='magnitude'
+    for(const slot of ['top','bottom','readout'] as const)c.layout[slot]=c.layout[slot].filter(inMenu)
+    if(c.layout.floating)c.layout.floating=c.layout.floating.filter(item=>inMenu(item.id))
     const controls=new Map<string,HTMLElement>()
     for(const [key,id] of Object.entries(ids)){
         const node=document.getElementById(id)!

@@ -19,10 +19,7 @@
 </div>
 <button id="verse-control" aria-haspopup="dialog" hidden><span data-text="starVerse">星语</span><span id="verse-summary"></span></button></div></details>
 <div id="slot-floating"></div>
-<div class="controls"><div id="readout"><div id="slot-readout"><div id="star-filter">
-<button type="button" id="limit-toggle" aria-expanded="false" aria-controls="limit-panel"><span id="limit-label" data-text="limit">最暗可见星等</span> <span id="limit-value">3.0</span></button>
-<div id="limit-panel" hidden><input id="magnitude" type="range" min="1" max="6" step="0.1" value="3.0" aria-labelledby="limit-label"><div class="scale"><span><b id="min-mag">1.0</b> · <span data-text="fewer">仅最亮恒星</span></span><span><b id="max-mag">6.0</b> · <span data-text="more">全部恒星</span></span></div></div>
-</div><label id="dimmer"><span data-text="brightness">天空亮度</span><input type="range" id="brightness" min="0" max="100" step="1" value="48"></label><div id="target"><span id="target-name"></span><button id="view-mode" type="button" aria-pressed="false" data-text="freeView">自由观测</button></div><div id="coordinates"></div></div><small id="status" role="status"></small></div>
+<div class="controls"><div id="readout"><div id="slot-readout"><div id="target"><span id="target-name"></span><button id="view-mode" type="button" aria-pressed="false" data-text="freeView">自由观测</button></div><div id="coordinates"></div></div><small id="status" role="status"></small></div>
 
 <section id="time-panel" hidden>
 <div class="time-hero">
@@ -170,7 +167,30 @@
 <h1 id="developer-title" data-text="developerMode">开发者模式</h1>
 </header>
 <div class="developer-content">
-<form id="custom-ai-form" autocomplete="off" novalidate>
+<nav id="developer-menu" aria-labelledby="developer-title">
+<button type="button" id="developer-display" aria-controls="sky-settings">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+<span data-text="skyDisplay">星图显示</span>
+</button>
+<button type="button" id="developer-ai" aria-controls="custom-ai-form">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1L20 4L23 5L20 6L19 9L18 6L15 5L18 4Z"/></svg>
+<span data-text="customAi">自定义 AI</span>
+</button>
+</nav>
+<section id="sky-settings" aria-labelledby="sky-settings-title" hidden>
+<h2 id="sky-settings-title" data-text="skyDisplay">星图显示</h2>
+<div id="dimmer">
+<label for="brightness"><span data-text="brightness">天空亮度</span><output id="brightness-value" for="brightness"></output></label>
+<input type="range" id="brightness" min="0" max="100" step="1" value="48">
+</div>
+<div id="star-filter">
+<label for="magnitude"><span data-text="limit">可见星数</span><output id="visible-star-count" for="magnitude"></output></label>
+<input id="magnitude" type="range" min="1" max="6" step="0.1" value="3" aria-describedby="count-hint">
+<div class="scale"><span data-text="fewer">更少</span><span data-text="more">更多</span></div>
+<p id="count-hint" data-text="starCountHint"></p>
+</div>
+</section>
+<form id="custom-ai-form" autocomplete="off" novalidate hidden>
 <h2 id="custom-ai-title">
 <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 5C14.4 14 16 16 25 17C16 18.4 14.4 20 13 29C11.6 20 10 18.4 1 17C10 15.6 11.6 14 13 5Z"/><path d="M25 1L26.5 5.5L31 7L26.5 8.5L25 13L23.5 8.5L19 7L23.5 5.5Z" fill="currentColor" stroke="none"/></svg>
 <span data-text="customAi">自定义 AI</span>

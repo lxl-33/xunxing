@@ -7,9 +7,10 @@ glassBlurPx = 12
 artOpacity = 0.12
 
 [guide]
+skyDisplay = "在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认为 48%，可见星数显示当前视野里的恒星数量，滑杆调节广角下的星星疏密。两项自动应用，rememberPreferences 开启时保存。features.brightness 和 features.magnitude 可分别隐藏滑杆。"
 reopen = "启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。"
 ecliptic = "图层中的黄道线用金色虚线标出太阳相对恒星一年的视路径。features.ecliptic.initial 默认开启，enabled = false 停用。开关随偏好保存，独立于黄道光。"
-customAi = "Android 在星图同一处快速连点七下，进入独立的开发者模式页面。点左上角或系统返回键可放弃编辑，回到星图或原对话。填写兼容 Chat Completions 的 HTTPS 根地址或完整地址、模型名称和 API Key。保存后优先直连，失败不回退，切换时清空聊天。密钥由 Android Keystore 保护，不能写入本文件。features.aiChat.allowCustom 默认开启，设为 false 禁止新配置；已启用的服务仍可使用和清除。需开启 aiChat 与 skyTools。"
+customAi = "Android 在星图同一处快速连点七下，进入开发者模式，选择「自定义 AI」。点左上角或系统返回键可放弃编辑，回到开发者菜单或原对话。填写兼容 Chat Completions 的 HTTPS 根地址或完整地址、模型名称和 API Key。保存后优先直连，失败不回退，切换时清空聊天。密钥由 Android Keystore 保护，不能写入本文件。features.aiChat.allowCustom 默认开启，设为 false 禁止新配置；已启用的服务仍可使用和清除。需开启 aiChat 与 skyTools。"
 skyGlow = "features.milkyWay.dustContrast 增强银河底图暗带的局部对比，默认 0.8。features.atmosphere.zodiacalLight 控制黄道光，默认 0.7。两项均为 0–1，设为 0 关闭对应效果。黄道光随地点和时间沿黄道投影，日落后向西、日出前向东寻找，月光下减弱。亮度与范围为示意。"
 wideTint = "开启 features.deepSky 和 showImages 后，wideTint 让夜间广角里的亮目标留一点微光，昴星团的亮星成簇显示，轻点可放大。暗星云和小星系随视场缩小渐显，近看按实拍范围和星表位置绘制。白天浏览时隐去照片，搜索并打开目标仍可观察。设为 false 可关闭广角染色与昴星团放大排列。"
 deepSky = "features.deepSky 开启后，可搜星系、星云、星团、中英文名称或编号，如七姐妹星、M45、NGC 2068。showImages 默认开启，远看亮目标有微光，放大渐显离线实拍，点选自动取景。照片经过裁切和边缘淡化，色彩与肉眼所见不同，照片中的星点仅星表收录且可见的能单独点选。关闭后恢复图标。视场不大于 startFov（度）或选中时显示未分辨目标的图标，名称随恒星名称开关。详情页实拍由 objectDetails.showIllustration 控制。"
@@ -32,9 +33,9 @@ starLabels = "浏览星空时默认隐藏恒星和行星的名称，点选或搜
 traditionalNames = "features.starNames.catalog 指向中文星名和别名，留空字符串可停用扩展。标签开关不影响搜索，放大星表开启后也可搜索有中文名的暗星。加载失败仍保留内置名称。"
 starColors = "features.colorStars.intensity 控制恒星色彩浓度（0–1）。按 B−V 色指数近似显示，暗星较淡，放大时增强色差。缺少可靠色指数时使用中性白色。"
 starLight = "features.starLight 为恒星加柔和光晕，只在亮于 1.5 等时渐显短而淡的十字星芒，横向稍长。spikes 调节星芒强度（0–1），设为 0 只保留柔光。enabled = false 恢复原来的圆点和亮星光晕。星色仍由 features.colorStars 控制。"
-pointSizes = "星等滑杆也筛选行星，主动定位的行星不受限制。亮度按距离与相位估算，未计入土星环倾角等细节。features.planetModels 控制能分辨圆面后的行星模型。星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗，全屏星点放大增量由 features.zoomStars.pointGrowth 控制。"
+pointSizes = "开发者模式的可见星数滑杆也筛选行星，主动定位的行星不受限制。亮度按距离与相位估算，未计入土星环倾角等细节。features.planetModels 控制能分辨圆面后的行星模型。星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗，全屏星点放大增量由 features.zoomStars.pointGrowth 控制。"
 centerGrowth = "features.zoomStars.centerGrowth 控制视场小于 startFov 后中心星点的额外半径。星点出现后每放大一倍，中心处默认增加 0.65 CSS 像素，最多增加 3 像素。效果向外渐弱，距中心达到屏幕短边的四分之一时消失。可设为 0–1.5，0 关闭。"
-zoomStars = "开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。"
+zoomStars = "开启 features.zoomStars 后，可见星数滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。"
 skyNavigation = "启用 features.skyTools 后，sky_track 跟踪已选天体（需 features.target，与点击星名开关互相独立），sky_zoom 单独调视场角，sky_shift 按分钟改变星图时间（需 features.time）。sky_read 只读百科，sky_guides 按名称查辨星图形，sky_guide 点亮图形，遵循 features.objectDetails 的显示设置。"
 skyObservations = "开启 features.skyTools 和 features.search 并设置观测地后，sky_position 查方位，sky_visible 列亮星，sky_separation 测角距，sky_plan 从星图时刻起算未来 24 小时的升落和夜间窗口。features.skyTools.sunBelow 指夜间要求太阳在地平线下的度数（0–18），省略时沿用天气设置，默认 12。均为离线几何估算，不保证肉眼可见。"
 ground = "图形设置中点地景名称选场景，右侧开关可单独隐藏或显示地景，默认俯看时地景退到星点后方，越往下轮廓越暗。关闭地景可隐藏轮廓。开关仅在本次使用中有效，features.ground.initial 决定启动时是否显示，默认开启。选择场景后自动显示，rememberPreferences 开启时会记住选中的场景。"
@@ -382,7 +383,7 @@ description = "天空亮度百分比。0 使天幕变暗并显示符合星等阈
 
 [features.magnitude]
 enabled = true
-description = "value 控制最暗可见星等。magnitude.contrast 控制星等间的明暗差（0.5–2），越大亮星越突出，默认 1.4。"
+description = "magnitude.value 设置广角星等基准，默认 3。magnitude.contrast 控制星等间的明暗差（0.5–2），越大亮星越突出，默认 1.4。"
 
 [features.coordinates]
 enabled = true
@@ -463,7 +464,7 @@ iconOrder = ["follow", "speed", "graphics", "tools"]
 edgeInsetPx = 28
 top = [ "search", "aiChat", "weather", "time", "location", "starVerse", "music" ]
 readout = [ "target" ]
-bottom = [ "magnitude", "brightness", "constellations", "ecliptic", "terrain" ]
+bottom = [ "constellations", "ecliptic", "terrain" ]
 floating = []
 
 [layout.icons.speed]
@@ -491,6 +492,5 @@ openMenu = ""
 query = ""
 selected = ""
 time-panel = false
-limit-panel = false
 
 [presets]

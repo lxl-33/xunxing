@@ -32,10 +32,13 @@ export async function customRequest(body) {
         throw Error(error || String(status));
     return reply;
 }
-export function customSettings(msg, allow, clear, busy) {
+export function customSettings(msg, allow = false, clear, busy = () => false) {
     const bridge = window.FieldSky;
-    if (!bridge?.customAiStatus)
-        return;
+    const withAi = !!clear && !!bridge?.customAiStatus;
+    const display = document.getElementById('sky-settings');
+    const menu = document.getElementById('developer-menu');
+    const showDisplay = document.getElementById('developer-display'), showAi = document.getElementById('developer-ai');
+    allow = allow && withAi;
     const el = (id) => document.getElementById('custom-ai-' + id);
     const page = el('editor'), form = el('form');
     const sky = document.querySelector('main'), chat = document.querySelector('#chat-editor');
@@ -52,7 +55,7 @@ export function customSettings(msg, allow, clear, busy) {
         catch { /* A failed status check cannot authorize the default service. */ }
         return { enabled: true, url: '', model: '', error: 'storage' };
     }
-    let saved = read();
+    let saved = withAi ? read() : { enabled: false, url: '', model: '' };
     model.placeholder = msg.customModelHint;
     close.setAttribute('aria-label', msg.back);
     function badge() {
@@ -71,37 +74,49 @@ export function customSettings(msg, allow, clear, busy) {
         key.placeholder = saved.enabled && url.value.trim() === saved.url && !saved.error ? msg.customReuse : msg.customKey;
         error.textContent = '';
     }
+    function navigate(target) {
+        menu.hidden = target !== menu;
+        display.hidden = target !== display;
+        form.hidden = target !== form;
+        key.value = '';
+        url.value = saved.url;
+        model.value = saved.model;
+        if (target === form) {
+            for (const input of [url, model, key])
+                input.disabled = !allow;
+            save.hidden = !allow;
+            reset.hidden = !saved.enabled;
+            edit();
+            if (saved.error)
+                error.textContent = msg.customStorage;
+            else if (!allow)
+                error.textContent = msg.customDisabled;
+        }
+        menu.parentElement.scrollTop = 0;
+        close.focus({ preventScroll: true });
+    }
+    showDisplay.onclick = () => navigate(display);
+    showAi.onclick = () => navigate(form);
     function open() {
         if (busy()) {
             notify(msg.customWait);
             return;
         }
-        if (saving || !page.hidden || !allow && !saved.enabled)
+        showAi.hidden = !allow && !saved.enabled;
+        if (saving || !page.hidden || showAi.hidden && showDisplay.hidden)
             return;
-        url.value = saved.url;
-        model.value = saved.model;
-        key.value = '';
-        for (const input of [url, model, key])
-            input.disabled = !allow;
-        save.hidden = !allow;
-        reset.hidden = !saved.enabled;
-        edit();
-        if (saved.error)
-            error.textContent = msg.customStorage;
-        else if (!allow)
-            error.textContent = msg.customDisabled;
         fromChat = chat.open;
         if (fromChat)
             chat.close();
         sky.inert = true;
         page.hidden = false;
-        form.parentElement.scrollTop = 0;
-        close.focus({ preventScroll: true });
+        navigate(fromChat ? form : menu);
         bridge?.setReading?.(true);
     }
     function leave() {
         key.value = '';
         page.hidden = true;
+        display.hidden = form.hidden = true;
         sky.inert = false;
         // Tours and full-page star details also own Android's Back button.
         bridge?.setReading?.(!!sky.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'));
@@ -116,7 +131,11 @@ export function customSettings(msg, allow, clear, busy) {
             return;
         event.stopImmediatePropagation();
         event.preventDefault();
-        if (!saving)
+        if (saving)
+            return;
+        if (!fromChat && menu.hidden)
+            navigate(menu);
+        else
             leave();
     }
     function report(code) {
@@ -127,7 +146,7 @@ export function customSettings(msg, allow, clear, busy) {
         error.scrollIntoView({ block: 'nearest' });
     }
     async function persist(remove) {
-        if (page.hidden || saving || busy() || !allow && !remove)
+        if (page.hidden || form.hidden || saving || busy() || !allow && !remove)
             return;
         const address = url.value.trim(), name = model.value.trim(), token = key.value.trim();
         if (!remove) {
@@ -155,14 +174,14 @@ export function customSettings(msg, allow, clear, busy) {
                 return report(info.error || 'storage');
             saved = info;
             badge();
-            clear();
+            clear?.();
             leave();
             notify(remove ? msg.customRestored : msg.customSaved);
         }
         catch {
             saved = read();
             badge();
-            clear();
+            clear?.();
             report('storage');
         }
         finally {
@@ -195,7 +214,7 @@ export function customSettings(msg, allow, clear, busy) {
     badge();
     return {
         get enabled() { return saved.enabled; },
-        get available() { return allow || saved.enabled; },
+        get available() { return allow || saved.enabled || !showDisplay.hidden; },
         open
     };
 }

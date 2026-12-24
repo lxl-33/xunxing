@@ -26,7 +26,7 @@
 
 [data-ui=kitty]{--panel-corner:3px}
 [data-ui] :is(#discovery,#discovery-photo,#discovery img){border-radius:0}
-:root[data-ui=mist] .menu-frame :is(button,#dimmer)::before{background:var(--glyph)}
+:root[data-ui=mist] .menu-frame button::before{background:var(--glyph)}
 :root[data-ui=mist] .menu-frame button:active::before{background:var(--accent)}
 :root[data-ui=mist] #dock-options button{background:none;border-bottom:1px solid var(--divider)}
 :root[data-ui=mist] #dock-options [aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
