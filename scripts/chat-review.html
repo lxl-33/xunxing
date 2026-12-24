@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>问句审阅 · 寻星</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#212940;--muted:#687187;--line:#e2e5ee;--accent:#5453c4;--wash:#edeeff;--paper:#f7f8fc;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+body,h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:.9rem;font-weight:500;white-space:nowrap}
+button:hover{color:var(--accent);background:var(--wash)}button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8f92e780;outline-offset:2px}
+[hidden]{display:none!important}svg.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none;vertical-align:middle}
+.bar,.row,.pair,.brand,.status,.pages,.choices{display:flex;align-items:center;gap:12px}
+.bar,.row{justify-content:space-between}
+.bar{height:74px;padding:0 clamp(20px,3.1vw,56px);border-bottom:1px solid var(--line)}
+.brand{gap:10px}.brand svg{width:38px;height:38px}.brand b{font-size:1.25rem;letter-spacing:.08em}.brand i{height:21px;width:1px;background:#d7dbe5;margin:0 6px}
+h1{font-size:1.17rem;font-weight:600;letter-spacing:.04em}.status{font-size:.84rem;color:var(--muted);gap:6px;margin-right:10px}.status svg{color:#528670}
+.btn,select{border:1px solid #d9ddea;border-radius:9px;padding:8px 15px;min-height:39px;background:#fff}
+.primary{border-color:transparent;background:var(--accent);color:#fff}
+.primary:hover{background:#4343ac;color:#fff}
+.shell{display:grid;grid-template-columns:clamp(335px,29vw,426px) minmax(0,1fr);height:calc(100dvh - 74px)}
+aside{background:var(--paper);border-right:1px solid var(--line);min-height:0;display:flex;flex-direction:column}
+.tools{padding:24px 24px 15px;border-bottom:1px solid var(--line)}
+h2{font-size:1.11rem;letter-spacing:.02em}small,.meta{font-size:.85rem;color:var(--muted)}
+.progress{height:4px;background:#e4e6f0;border-radius:3px;margin:13px 0 19px}.progress div{height:100%;background:#6c6adf;border-radius:inherit}
+.search{display:flex;align-items:center;background:white;gap:9px;padding:0 12px;border:1px solid #dce0eb;border-radius:9px;color:#8890a3}
+.search:focus-within{border-color:var(--accent)}.search input{border:0;background:none;padding:9px 0;width:100%;font-size:.91rem;color:var(--ink);outline:none}
+::placeholder{color:#858ea2}.filters{display:grid;grid-template-columns:1.08fr 1fr;gap:10px;margin-top:11px}
+select{width:100%;appearance:none;padding:7px 29px 7px 12px;font-size:.9rem;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='m3 5 4 4 4-4' fill='none' stroke='%23616a83' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center}
+#list{padding:3px 12px 24px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ccd1e1 transparent}
+#list h3{margin:20px 12px 9px;display:flex;align-items:center;gap:8px;color:#646c83;font-size:.89rem;font-weight:600}
+#list h3 small{font-size:.78rem;color:#777f95;font-weight:400}
+.item{justify-content:flex-start;gap:10px;padding:12px 13px;text-align:left;white-space:normal;width:100%;line-height:1.52;border-radius:9px;font-size:.96rem;font-weight:400;overflow-wrap:anywhere}
+.item span{flex:1}.item[aria-current=true]{color:#4543b4;background:#e7e8ff;font-weight:600}
+.item svg:first-child{color:#a5aec1;width:16px}.item[aria-current=true] svg:first-child,.item .note{color:var(--accent)}
+.item[data-state=pass] svg:first-child{color:#188164}.item[data-state=change] svg:first-child{color:#b56914}.item[data-state=remove] svg:first-child{color:#bc4654}
+main{overflow:auto;min-width:0;scrollbar-width:thin}
+.sheet{margin:auto;max-width:1020px;padding:clamp(22px,2.5vw,39px) clamp(28px,4.6vw,76px) 42px}
+.language{display:flex;background:#f0f1f7;padding:3px;border-radius:9px;gap:2px}.language button{min-height:32px;padding:4px 14px;color:#5d667d;border-radius:7px}
+.language button[aria-pressed=true]{background:white;color:#4745b1;box-shadow:0 1px 4px #1e22401c;font-weight:600}
+.pages{gap:8px;font-variant-numeric:tabular-nums}.pages button{border:1px solid var(--line);border-radius:8px;width:34px;height:34px}
+.pages span{margin-right:5px;font-size:.91rem;color:var(--muted)}
+.sky{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:clamp(194px,16vw,250px);margin:22px 0 0;padding:27px clamp(24px,3vw,44px);border-radius:18px;background:#222a62;color:#fff}
+.sky>svg:not(.ico){position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+.sky:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#11173866,transparent 78%)}
+#context{font-size:.91rem;font-weight:500;letter-spacing:.065em;display:flex;align-items:center;gap:9px;color:#e3e6ff}
+#question{font:600 clamp(1.52rem,2.1vw,2.15rem)/1.55 "Songti SC","Noto Serif CJK SC","STSong",serif;max-width:76%;margin:14px 0 20px;letter-spacing:.025em;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 2px 8px #121b4e44}
+#question .phrase{display:inline-block;max-width:100%}#question:lang(en){letter-spacing:0;font-weight:500}
+#edit{color:white;background:#f8f9ff1f;border:1px solid #f8f9ff52;padding:6px 13px;border-radius:8px}
+#edit:hover{background:#f8f9ff42}#edit svg{width:16px}
+.original{display:flex;align-items:baseline;gap:16px;padding:16px 2px;color:#6a738a;font-size:.94rem;overflow-wrap:anywhere}
+.original b{flex:none;font-size:.85rem;font-weight:500}.original span{flex:1}
+.link{font-size:.89rem;color:var(--accent);border-radius:6px;padding:4px}
+.sample{padding:17px 20px;background:#f6f7fc;border-radius:12px}
+.sample h3{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-weight:600;font-size:.91rem;color:#5655ae}
+.sample p{color:#3d4961;line-height:1.85;white-space:pre-line}.sample h3 small{font-size:.82rem;font-weight:400;margin-left:3px}
+.review{margin-top:25px;padding-top:21px;border-top:1px solid var(--line)}.choices{gap:10px;flex-wrap:wrap}.choices button{padding:8px 17px}
+.choices [data-state=pass]{--tone:#177759;--tint:#e7f7f0}.choices [data-state=change]{--tone:#a25606;--tint:#fff5e5}.choices [data-state=remove]{--tone:#b33b51;--tint:#fff0f3}
+.choices button svg{color:var(--tone)}.choices button[aria-pressed=true]{border-color:var(--tone);color:var(--tone);background:var(--tint)}
+.caption{display:flex;align-items:center;gap:8px;margin:21px 0 10px;font-size:1rem;font-weight:600}
+textarea{border:1px solid #d8dce8;border-radius:11px;width:100%;display:block;padding:13px 15px;resize:vertical;min-height:106px;line-height:1.65}
+textarea:focus{border-color:var(--accent)}.bottom{margin-top:16px}.bottom .primary{min-height:42px;padding-inline:19px}.bottom small{font-variant-numeric:tabular-nums}
+.empty{padding:44px 15px;text-align:center;color:var(--muted)}
+dialog{border:1px solid var(--line);color:var(--ink);border-radius:16px;width:min(490px,92vw);padding:24px;box-shadow:0 18px 74px #1119362b}
+dialog::backdrop{background:#0d153750}dialog textarea{margin:18px 0 10px}dialog .row+.row{margin-top:18px}
+dialog .option{width:100%;text-align:left;justify-content:flex-start;gap:14px;white-space:normal;padding:14px;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+.option small{display:block;font-weight:400;margin-top:3px}.option b{font-size:1rem;font-weight:600}
+.close{width:34px;height:34px;border-radius:8px}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:9px;max-width:90vw;width:max-content;color:white;background:#202840;box-shadow:0 6px 18px #0002;z-index:5}
+.mobile{display:none}
+@media(max-width:1030px){.sheet{padding:24px}.review>.row:first-child{align-items:flex-start;flex-direction:column}.choices button{padding:8px 13px}.sky{padding:22px}.status{margin-right:0}}
+@media(max-width:830px){
+ .mobile{display:inline-flex}.bar{height:62px;padding:0 16px}.brand{gap:7px}.brand i,.brand b,.status,.wide{display:none}.brand svg{width:31px;height:31px}h1{font-size:1.03rem}
+ .bar .pair{gap:7px}.bar button{padding:7px 10px;font-size:.86rem}.shell{display:block;height:auto}
+ aside{display:none;position:fixed;inset:0;z-index:4;border:none}body.listing{overflow:hidden}body.listing aside{display:flex}
+ main{overflow:visible}.sheet{padding:18px 18px 28px}.sky{margin-top:16px;padding:22px;min-height:184px}
+ .sky:after{background:linear-gradient(90deg,#0e153f9c,#14215344 68%,transparent)}#question{max-width:79%;font-size:1.42rem}
+ .language button{padding:4px 9px;font-size:.84rem}.pages{gap:5px}.pages button{width:31px;height:32px}.pages span{font-size:.81rem;margin-right:2px}
+ .original{gap:10px;font-size:.91rem;padding:14px 0}.original .link{font-size:.83rem}.sample{padding:14px 16px}.sample p{line-height:1.7}
+ .review{margin-top:18px;padding-top:16px}.choices{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choices button{padding:8px 4px;gap:5px}
+ .caption{margin:18px 0 8px}.bottom{gap:8px}.bottom .primary{padding-inline:14px}#openList{font-size:.88rem;gap:4px}
+}
+@media(max-width:370px){.sheet{padding:14px 12px 25px}.bar{padding:0 11px}.bar button svg,.pages span{display:none}.original{flex-wrap:wrap}.review .btn{font-size:.82rem}.bar button{padding-inline:8px}.sky{padding:17px}#question{font-size:1.32rem}.bottom small{font-size:.75rem}}
+</style>
+</head>
+<body>
+<header class="bar">
+<div class="brand">
+<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#5351bd"/><ellipse cx="20" cy="21" rx="21" ry="7" transform="rotate(-34 20 21)" fill="none" stroke="#b7bafa" stroke-width="1.8"/><path d="M21 5Q22 17 33 18Q22 19 21 31Q20 19 9 18Q20 17 21 5" fill="#fff"/><circle cx="11" cy="11" r="1.5" fill="#f9dc95"/></svg>
+<b>寻星</b><i></i><h1>问句审阅</h1>
+</div>
+<div class="pair"><span class="status" id="saveState"></span><button class="btn" id="import" data-icon="upload">导入</button><input type="file" accept=".json,application/json" id="file" hidden><button class="btn primary" id="export" data-icon="download">导出审阅稿</button></div>
+</header>
+<div class="shell">
+<aside aria-label="问句库">
+<div class="tools">
+<div class="row"><h2>问句库</h2><small id="count"></small><button class="close mobile" id="closeList" data-icon="x" aria-label="收起问句库"></button></div>
+<div class="progress"><div id="meter"></div></div>
+<label class="search" data-icon="search"><input id="search" type="search" placeholder="搜索问句或批注" aria-label="搜索问句或批注"></label>
+<div class="filters">
+<select aria-label="按角色筛选" id="role"><option value="">全部角色</option><option value="chat">北落师门</option><option value="dongpo">苏东坡</option><option value="fox">列那狐</option><option value="cat">哆啦美</option><option value="shared">两人共用</option></select>
+<select aria-label="按状态筛选" id="filter"><option value="">全部状态</option><option value="pending">待审阅</option><option value="pass">已通过</option><option value="change">需修改</option><option value="remove">建议删除</option><option value="notes">有批注</option><option value="edited">已改写</option></select>
+</div></div>
+<nav id="list" aria-label="选择问句"></nav>
+</aside>
+<main>
+<div class="sheet">
+<div class="row">
+<button id="openList" class="mobile" data-icon="list">问句库</button>
+<div class="language" aria-label="问句语言"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<div class="pages"><span id="offset"></span><button data-icon="prev" id="prev" aria-label="上一句"></button><button id="next" data-icon="next" aria-label="下一句"></button></div>
+</div>
+<div id="blank" hidden class="empty"><p>没有符合条件的问句</p><button id="showAll" class="link">查看全部问句</button></div>
+<div id="entry">
+<section class="sky">
+<!--sky-->
+<div id="context" data-icon="star"><span></span></div>
+<p id="question"></p>
+<button id="edit" data-icon="pen">修改问句</button>
+</section>
+<div class="original" id="original"><b>旧版同序号</b><span></span><button class="link" id="revert">采用原句</button></div>
+<section class="sample" id="example"><h3 data-icon="message">回答示例 <small>按 2026 年观测</small></h3><p></p></section>
+<section class="review">
+<div class="row"><h2>审阅意见</h2><div class="choices">
+<button class="btn" data-state="pass" data-icon="check">通过</button>
+<button class="btn" data-state="change" data-icon="pen">需修改</button>
+<button class="btn" data-state="remove" data-icon="trash">建议删除</button>
+</div></div>
+<div class="row"><label class="caption" for="note" data-icon="note">批注</label><small id="length"></small></div>
+<textarea id="note" placeholder="写下你的想法，或给出一个更喜欢的说法…" maxlength="3000" rows="3"></textarea>
+<div class="row bottom"><small id="hint" aria-live="polite"></small><button class="btn primary" id="advance">下一条待审</button></div>
+</section>
+</div></div>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editTitle"><form id="editForm">
+<div class="row"><h2 id="editTitle">修改问句</h2><button type="button" class="close" aria-label="取消修改" data-icon="x"></button></div>
+<textarea id="draft" aria-label="修改问句" rows="3" required maxlength="200"></textarea>
+<div class="row"><button class="link" id="reset" type="button">恢复本次新稿</button><small id="draftLength"></small></div>
+<div class="row"><small>修改仅保存在审阅稿中</small><button class="btn primary" id="save">保存修改</button></div>
+</form></dialog>
+<dialog id="exports" aria-labelledby="exportTitle">
+<div class="row"><h2 id="exportTitle">导出与分享</h2><button class="close" data-icon="x" aria-label="关闭"></button></div>
+<button class="option" id="reviewFile" data-icon="download"><span><b>下载审阅稿</b><small>含中英文问句、修改、审阅意见和批注，可重新导入。</small></span></button>
+<button class="option" id="copy" data-icon="copy"><span><b>复制审阅意见</b><small>仅复制有改动、意见或批注的条目，方便粘贴到对话中。</small></span></button>
+<button class="option" id="libraryFile" data-icon="book"><span><b>下载问句库</b><small>只含中英文问句。开场必填，剔除建议删除的轮换问句。</small></span></button>
+</dialog>
+<dialog id="confirmImport"><h2>导入审阅稿</h2><p style="margin:14px 0 20px">导入会替换当前浏览器中这版问句的修改和批注。</p><div class="row"><button class="btn closeImport">取消</button><button id="replace" class="btn primary">确认导入</button></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script id="source" type="application/json"><!--library--></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const icons={
+  star:'M11 2Q12 11 21 12Q12 13 11 22Q10 13 1 12Q10 11 11 2ZM19 2v5m-2.5-2.5h5',
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',
+  upload:'M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
+  download:'M12 3v13m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
+  list:'M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13',
+  pen:'M14 5l5 5M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-6 2z',
+  prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',x:'M6 6l12 12M6 18 18 6',
+  check:'M4 12l5 5L20 6',pending:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
+  pass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
+  trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',
+  message:'M5 4h14q2 0 2 2v10q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2ZM8 9h8m-8 4h5',
+  note:'M5 3h14q2 0 2 2v10l-6 6H5q-2 0-2-2V5q0-2 2-2Zm10 18v-6h6M8 8h8m-8 4h4',
+  copy:'M8 8h13v13H8zM4 16H3V3h13v1',book:'M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15'
+}
+function icon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 24 24')
+  svg.setAttribute('class','ico')
+  svg.setAttribute('aria-hidden','true')
+  const path=document.createElementNS(svg.namespaceURI,'path')
+  path.setAttribute('d',icons[name])
+  svg.append(path)
+  return svg
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)))
+const sky=document.querySelector('.sky>svg')
+sky.setAttribute('preserveAspectRatio','xMaxYMid slice')
+sky.setAttribute('aria-hidden','true')
+const {revision,prompts,previous,example}=JSON.parse($('source').textContent)
+const key='xunxing.question-review.'+revision
+const groups={chat:'北落师门',dongpo:'苏东坡',fox:'列那狐',cat:'哆啦美',shared:'列那狐与哆啦美共用'}
+const fields={chat:['chat','chatQuestions'],dongpo:['dongpo','dongpoQuestions'],fox:['fox'],cat:['cat'],shared:['questions']}
+const labels={pending:'待审阅',pass:'通过',change:'需修改',remove:'建议删除'}
+const signs={pending:'pending',pass:'pass',change:'pen',remove:'trash'}
+const rows=[]
+for(const lang of ['zh','en']){
+  for(const [role,keys] of Object.entries(fields)){
+    for(const field of keys){
+      const items=prompts[lang][field],old=previous?.[lang]?.[field]
+      const opening=typeof items==='string'
+      const values=opening?[items]:items
+      values.forEach((base,i)=>rows.push({
+        id:[lang,field,i].join('.'),lang,role,field,opening,
+        before:(opening?old:old?.[i])??null,base,text:base,state:'pending',note:''
+      }))
+    }
+  }
+}
+let active=rows[0],lang='zh',visible=[],lastSaved=null,blocked=false,timer
+function notify(message){
+  clearTimeout(timer)
+  $('toast').textContent=message
+  $('toast').hidden=false
+  timer=setTimeout(()=>$('toast').hidden=true,3500)
+}
+function snapshot(){return {format:'xunxing-review-1',revision,selected:active.id,rows}}
+function validate(data){
+  if(data?.format!=='xunxing-review-1'||data.revision!==revision||!Array.isArray(data.rows)||data.rows.length!==rows.length)throw Error()
+  return data.rows.map((item,i)=>{
+    const {id,base,text,state,note}=item
+    if(id!==rows[i].id||base!==rows[i].base||typeof state!=='string'||!Object.hasOwn(labels,state)||
+      typeof text!=='string'||!text.trim()||text.length>200||/[\r\n]/.test(text)||
+      typeof note!=='string'||note.length>3000)throw Error()
+    return {text,state,note}
+  })
+}
+function restore(data){
+  const checked=validate(data)
+  checked.forEach((item,i)=>Object.assign(rows[i],item))
+  active=rows.find(r=>r.id===data.selected)||rows[0]
+  lang=active.lang
+}
+function storageStatus(problem=''){
+  $('saveState').replaceChildren(icon(problem?'note':'pass'),problem||'已保存到本机')
+  $('hint').textContent=problem||'批注仅保存在此浏览器'
+}
+function save(replace=false){
+  try{
+    if(!replace&&(blocked||lastSaved!==localStorage.getItem(key))){
+      storageStatus('保存已暂停，请先导出本页修改')
+      return
+    }
+    const data=JSON.stringify(snapshot())
+    localStorage.setItem(key,data)
+    lastSaved=data
+    blocked=false
+    storageStatus()
+  }catch{storageStatus('暂存失败，请导出审阅稿')}
+}
+window.addEventListener('storage',e=>{
+  if(e.key===key&&e.newValue!==lastSaved)storageStatus('另一页已更新，请先导出本页修改')
+})
+function matches(item){
+  const filter=$('filter').value,role=$('role').value,term=$('search').value.trim().toLowerCase()
+  const inRole=!role||item.role===role||item.role==='shared'&&['fox','cat'].includes(role)
+  const inFilter=!filter||item.state===filter||filter==='notes'&&item.note.trim()||filter==='edited'&&item.text!==item.base
+  return inRole&&inFilter&&[item.text,item.base,item.before,item.note,groups[item.role]].join(' ').toLowerCase().includes(term)
+}
+function neighbor(direction){
+  const start=rows.indexOf(active)
+  for(let i=start+direction;i>=0&&i<rows.length;i+=direction){
+    if(visible.includes(rows[i]))return rows[i]
+  }
+}
+function renderList(){
+  const all=rows.filter(r=>r.lang===lang)
+  const reviewed=all.filter(r=>r.state!=='pending').length
+  $('meter').style.width=(100*reviewed/all.length)+'%'
+  $('count').textContent='已审 '+reviewed+' / '+all.length
+  visible=all.filter(matches)
+  const nodes=document.createDocumentFragment()
+  for(const [role,name] of Object.entries(groups)){
+    const items=visible.filter(r=>r.role===role)
+    if(!items.length)continue
+    const title=document.createElement('h3'),total=document.createElement('small')
+    total.textContent=items.length
+    title.append(name,total)
+    nodes.append(title)
+    for(const item of items){
+      const button=document.createElement('button'),label=document.createElement('span')
+      button.className='item'
+      button.dataset.state=item.state
+      button.setAttribute('aria-current',String(item===active))
+      button.title=labels[item.state]+(item.note.trim()?' · 有批注':'')
+      label.lang=lang
+      label.textContent=item.text
+      button.append(icon(signs[item.state]),label)
+      if(item.note.trim())button.append(icon('message'))
+      button.onclick=()=>{select(item);toggleList(false)}
+      nodes.append(button)
+    }
+  }
+  if(!visible.length){
+    const empty=document.createElement('p')
+    empty.className='empty'
+    empty.textContent='没有匹配的问句'
+    nodes.append(empty)
+  }
+  $('list').replaceChildren(nodes)
+  const index=visible.indexOf(active)
+  $('offset').textContent=index<0?'共 '+visible.length+' 句':(index+1)+' / '+visible.length
+  $('prev').disabled=!neighbor(-1)
+  $('next').disabled=!neighbor(1)
+  $('advance').disabled=!visible.some(r=>r!==active&&r.state==='pending')
+  $('advance').textContent=all.every(r=>r.state!=='pending')?'本组已审完':'下一条待审'
+  for(const button of document.querySelectorAll('.choices button'))button.setAttribute('aria-pressed',button.dataset.state===active.state)
+  $('length').textContent=active.note.length+' / 3000'
+}
+function reveal(){
+  const item=$('list').querySelector('[aria-current=true]')
+  if(item)item.scrollIntoView({block:'nearest'})
+}
+function select(item){
+  if(item)active=item
+  renderList()
+  $('entry').hidden=!item
+  $('blank').hidden=!!item
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang))
+  if(!item)return
+  $('context').querySelector('span').textContent=groups[item.role]+'  ·  '+(item.opening?'开场白':'轮换推荐')
+  $('question').lang=lang
+  $('question').textContent=item.text
+  if(lang==='zh'&&item.text.includes('，')){
+    const parts=item.text.split(/(?<=，)/)
+    if(parts.every(part=>part.length<=9)){
+      $('question').replaceChildren(...parts.map(part=>{
+        const span=document.createElement('span')
+        span.className='phrase'
+        span.textContent=part
+        return span
+      }))
+    }
+  }
+  $('original').hidden=!item.before
+  $('original').querySelector('span').textContent=item.before
+  $('revert').disabled=item.text===item.before
+  $('example').hidden=item.field!=='chat'||item.text!==item.base
+  $('example').querySelector('p').textContent=example[lang]
+  $('note').value=item.note
+  reveal()
+}
+function toggleList(open){
+  document.body.classList.toggle('listing',open)
+  document.querySelector('main').inert=open
+  if(open){reveal();$('closeList').focus()}
+}
+function applyFilters(){
+  const matchesNow=rows.filter(r=>r.lang===lang&&matches(r))
+  select(matchesNow.includes(active)?active:matchesNow[0])
+}
+function clearFilters(){
+  $('role').value=$('filter').value=$('search').value=''
+  applyFilters()
+}
+$('showAll').onclick=clearFilters
+$('search').oninput=applyFilters
+$('role').onchange=$('filter').onchange=applyFilters
+$('openList').onclick=()=>toggleList(true)
+$('closeList').onclick=()=>toggleList(false)
+matchMedia('(max-width:830px)').onchange=()=>toggleList(false)
+document.querySelectorAll('[data-lang]').forEach(button=>button.onclick=()=>{
+  lang=button.dataset.lang
+  const other=rows.find(r=>r.id===lang+active.id.slice(2))
+  if(other)active=other
+  applyFilters()
+})
+$('prev').onclick=()=>select(neighbor(-1))
+$('next').onclick=()=>select(neighbor(1))
+$('advance').onclick=()=>{
+  const next=visible.find(r=>r!==active&&r.state==='pending'&&rows.indexOf(r)>rows.indexOf(active))||
+    visible.find(r=>r!==active&&r.state==='pending')
+  if(next){select(next);document.querySelector('main').scrollTop=0;window.scrollTo(0,0)}
+}
+document.querySelectorAll('.choices button').forEach(button=>button.onclick=()=>{
+  active.state=active.state===button.dataset.state?'pending':button.dataset.state
+  renderList()
+  save()
+})
+$('note').oninput=()=>{
+  active.note=$('note').value
+  renderList()
+  save()
+}
+function revise(text){
+  if(text!==active.text){active.text=text;active.state='pending'}
+  select(active)
+  save()
+}
+$('revert').onclick=()=>revise(active.before)
+$('draft').oninput=()=>{
+  $('save').disabled=!$('draft').value.trim()
+  $('draftLength').textContent=$('draft').value.length+' / 200'
+}
+$('edit').onclick=()=>{
+  $('draft').value=active.text
+  $('draft').oninput()
+  $('editor').showModal()
+  $('draft').focus()
+}
+$('reset').onclick=()=>{$('draft').value=active.base;$('draft').oninput()}
+$('editForm').onsubmit=e=>{
+  e.preventDefault()
+  const text=$('draft').value.replace(/[\r\n]+/g,' ').trim()
+  if(!text)return
+  $('editor').close()
+  revise(text)
+}
+document.querySelectorAll('dialog .close,.closeImport').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$('export').onclick=()=>$('exports').showModal()
+function download(filename,data){
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}))
+  link.download=filename
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  $('exports').close()
+}
+$('reviewFile').onclick=()=>download('寻星问句审阅稿.json',snapshot())
+$('libraryFile').onclick=()=>{
+  const result={zh:{},en:{}}
+  for(const item of rows){
+    const group=result[item.lang]
+    if(item.opening){
+      if(item.state==='remove'){
+        $('exports').close()
+        notify('角色开场必填，请改写或取消删除后再导出问句库')
+        return
+      }
+      group[item.field]=item.text
+    }else{
+      group[item.field]??=[]
+      if(item.state!=='remove')group[item.field].push(item.text)
+    }
+  }
+  if(Object.values(result).some(g=>Object.values(g).some(v=>!v.length))){
+    $('exports').close()
+    notify('每组轮换问句至少保留一句')
+    return
+  }
+  download('chat-prompts.json',result)
+}
+$('copy').onclick=async()=>{
+  $('exports').close()
+  const lines=rows.filter(r=>r.note.trim()||r.state!=='pending'||r.text!==r.base).map(r=>
+    [groups[r.role]+' · '+labels[r.state]+'｜'+r.base,r.base!==r.text?'改为「'+r.text+'」':'',r.note.trim()].filter(Boolean).join('\n'))
+  if(!lines.length)return notify('还没有改动或批注')
+  try{await navigator.clipboard.writeText(lines.join('\n\n'));notify('已复制 '+lines.length+' 条审阅意见')}
+  catch{notify('浏览器无法复制，请下载审阅稿')}
+}
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  $('file').value=''
+  if(!file)return
+  try{
+    if(file.size>5000000)throw Error()
+    const data=JSON.parse(await file.text())
+    validate(data)
+    $('replace').onclick=()=>{
+      restore(data)
+      clearFilters()
+      save(true)
+      $('confirmImport').close()
+      notify('已导入审阅稿')
+    }
+    $('confirmImport').showModal()
+  }catch{notify('请选择同一版问句库导出的审阅稿，原有批注已保留')}
+}
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return
+  if(e.key==='Escape')toggleList(false)
+  if(e.target.matches('input,textarea,select')||document.body.classList.contains('listing'))return
+  if(e.key==='ArrowLeft')$('prev').click()
+  if(e.key==='ArrowRight')$('next').click()
+})
+try{
+  lastSaved=localStorage.getItem(key)
+  if(lastSaved)restore(JSON.parse(lastSaved))
+  storageStatus()
+}catch{
+  blocked=true
+  storageStatus('本地草稿无法读取，请先导出修改')
+}
+select(active)
+</script>
+</body>
+</html>
