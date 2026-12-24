@@ -51,6 +51,7 @@ config.guide.skyDisplay=display.guide.skyDisplay
 const custom=await loadConfig()
 assert.deepEqual([custom.brightness.value,custom.magnitude.value],[0,6])
 
+assert.equal(config.interface.style,'mist')
 const roles=config.interface.assistantByStyle
 assert.equal(roles[config.interface.style],'fomalhaut')
 assert.deepEqual({...roles},{mist:'fomalhaut',prince:'fomalhaut',kitty:'cat'})

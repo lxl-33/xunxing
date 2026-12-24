@@ -44,7 +44,7 @@ async function test(browser){
         await page.waitForSelector('#home-dock')
     }
     await open()
-    assert.equal(await current(),'prince')
+    assert.equal(await current(),'mist')
     await layers()
     assert.equal(await page.locator('#slot-top #interface-style,#slot-bottom #dock-settings').count(),0)
     assert.ok(await page.isVisible('#slot-bottom #interface-style'))
@@ -62,7 +62,7 @@ async function test(browser){
         assert.ok(boxes.every(box=>box.width>=72&&box.height>=44))
     }
     await checkRow()
-    for(const key of ['mist','prince','kitty']){
+    for(const key of ['prince','mist','kitty']){
         await choose(key)
         assert.equal(await current(),key)
         assert.ok(await page.isVisible('#interface-style'))
@@ -146,14 +146,14 @@ async function test(browser){
     assert.equal(await page.$eval('#speed svg',svg=>getComputedStyle(svg).backgroundImage),'none')
     const defaults=config
     for(const former of ['scope','atlas','frost']){
-        config=defaults.replace('style = "prince"','style = "'+former+'"')
+        config=defaults.replace(/^style = "[^"]+"$/m,'style = "'+former+'"')
         await open()
         assert.equal(await current(),'mist')
         assert.ok(await page.isChecked('#interface-style [value=mist]'))
         await tools()
         assert.ok((await saved()).includes('style = "mist"'))
     }
-    config=defaults.replace('style = "prince"','style = "missing"').replace('language = "auto"','language = "en"')
+    config=defaults.replace(/^style = "[^"]+"$/m,'style = "missing"').replace('language = "auto"','language = "en"')
         .replace('rememberPreferences = true','rememberPreferences = false')
     await page.setViewportSize({width:320,height:568})
     await open()

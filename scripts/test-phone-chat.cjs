@@ -11,7 +11,7 @@ async function test(){
     try{
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-        const custom=config.replace(/^style = "prince"$/m,'style = "mist"')
+        const custom=config
             .replace('mist = "fomalhaut"','mist = "dongpo"').replace('prince = "fomalhaut"','prince = "fox"')
         for(const mode of ['default','default-en','legacy','english','disabled','unsupported']){
             const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english'})
@@ -87,7 +87,7 @@ async function test(){
                 await page.click('#chat-reset')
                 assert.equal(await hint(),list.chat)
                 await send()
-                for(const [style,opening,first] of [['kitty',list.cat,list.questions[0]],['mist',list.chat,list.chatQuestions[0]]]){
+                for(const [style,opening,first] of [['kitty',list.cat,list.questions[0]],['prince',list.chat,list.chatQuestions[0]]]){
                     await page.locator('#interface-style input[value="'+style+'"]').evaluate(node=>node.click())
                     assert.equal(await hint(),opening)
                     assert.equal(await send(),opening)
