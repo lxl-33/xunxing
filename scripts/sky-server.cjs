@@ -8,7 +8,7 @@ function validHistory(history){
         turn.question.length<=4000&&typeof turn.answer==='string'&&turn.answer.trim()&&turn.answer.length<=6000)
 }
 
-function createServer(token,config,access){
+function createServer(token,config,access,log){
     if(!token||token.length<32||!/^[!-~]+$/.test(token))throw Error('SKY_TOKEN 至少需要 32 个非空白 ASCII 字符')
     const secret=Buffer.from('Bearer '+token)
     const pending=new Map()
@@ -51,7 +51,8 @@ function createServer(token,config,access){
                     return send(429,{error:'busy'})
                 }
                 access?.accept(who,true)
-                session={who,steps:conversation(body.prompt,model,body.history,body.persona)}
+                const {prompt,history,persona='fomalhaut'}=body
+                session={who,prompt,persona,steps:conversation(prompt,model,history,persona)}
             }else if(Object.keys(body).length===2&&typeof body.cursor==='string'&&body.result&&
                 typeof body.result==='object'&&!Array.isArray(body.result)){
                 session=pending.get(body.cursor)
@@ -63,7 +64,13 @@ function createServer(token,config,access){
             running.add(session)
             try{
                 const step=await session.steps.next(body.result)
-                if(step.done)return send(200,{text:step.value})
+                if(step.done){
+                    if(log&&typeof step.value==='string'&&step.value.trim()){
+                        try{log.record(session.persona,session.prompt,step.value)}
+                        catch{console.error('FieldSky chat log write failed')}
+                    }
+                    return send(200,{text:step.value})
+                }
                 const cursor=randomBytes(32).toString('hex')
                 session.timer=setTimeout(()=>pending.delete(cursor),120000).unref()
                 pending.set(cursor,session)
@@ -84,6 +91,7 @@ function createServer(token,config,access){
         for(const entry of pending.values())clearTimeout(entry.timer)
         pending.clear()
         access?.close()
+        log?.close()
     })
     return server
 }
@@ -91,7 +99,8 @@ module.exports={createServer}
 if(require.main===module){
     const port=Number(process.env.SKY_PORT||8787)
     const access=process.env.SKY_USAGE_DB?require('./sky-access.cjs').accessControl():null
-    createServer(process.env.SKY_TOKEN,provider(),access).listen(port,'127.0.0.1',()=>{
+    const log=require('./sky-chat-log.cjs').chatLog()
+    createServer(process.env.SKY_TOKEN,provider(),access,log).listen(port,'127.0.0.1',()=>{
         console.log('FieldSky AI listening on 127.0.0.1:'+port)
     })
 }

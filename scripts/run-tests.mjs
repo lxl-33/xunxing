@@ -32,7 +32,7 @@ for(const dir of ['scripts','scripts/art']){
         const command=ext==='sh'?'bash':ext==='py'?'python3':process.execPath
         tests.set(name,()=>run(command,join(dir,file)))
         if(name==='packed-themes')groups.apk.push(name)
-        else if(['sky-access','sky-server','phone-ai'].includes(name))groups.service.push(name)
+        else if(['sky-access','sky-chat-log','sky-server','phone-ai'].includes(name))groups.service.push(name)
         else if(dir==='scripts/art'||['milky-way','terrain'].includes(name))groups.assets.push(name)
         else if(ext==='cjs'||name==='sky-reference')groups.browser.push(name)
         else groups.unit.push(name)

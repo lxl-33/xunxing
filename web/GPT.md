@@ -114,7 +114,9 @@ enabled = true
 
 北落师门的模板包含共用规则、人格设定和对话示例。定稿时将[审阅页](../scripts/persona-review.html)中北落师门的完整提示词同步到 `fomalhautPrompt`，不包含审阅意见或网页试聊专用限制。按[测试标准](../TESTING.md)重新生成 JS，运行 `./dev test js custom-ai sky-server persona-review`。手机直连需重新打包安装，网关需一并部署 `scripts/sky-model.cjs` 和 `web/assets/js/fomalhaut-prompt.js` 后重启服务。
 
-页面重载或应用进程结束后不保留历史。界面最多显示 20 组消息，默认向模型提供最近 10 轮成功问答和操作摘要，可通过 `features.aiChat.historyTurns` 设置 0–20，0 关闭记忆。长回复截取前 3000 个字符，接近请求体限制时优先舍弃较早的轮次。更换模型前请先清空对话，以免将历史发给新的服务商。聊天内容、视角和工具结果会经所选服务发给已配置的模型，可能产生费用。通过网关连接时手机不保存模型密钥。
+页面重载或应用进程结束后，手机不保留本页历史。界面最多显示 20 组消息，默认向模型提供最近 10 轮成功问答和操作摘要，可通过 `features.aiChat.historyTurns` 设置 0–20，0 关闭记忆。长回复截取前 3000 个字符，接近请求体限制时优先舍弃较早的轮次。更换模型前请先清空对话，以免将历史发给新的服务商。聊天内容、视角和工具结果会经所选服务发给已配置的模型，可能产生费用。通过网关连接时手机不保存模型密钥。
+
+寻星内置网关将每轮完成的提问、回答、角色和时间保留 30 天。点「新对话」或关闭本地记忆不会删除这些记录。自托管网关通过 `SKY_CHAT_DB` 单独开启，详见[对话记录](../scripts/deploy/README.md#对话记录)。手机自定义 AI 直连不经过该网关。
 
 入口受 features.aiChat 和 features.skyTools 控制。菜单位置由 layout.top 中的 aiChat 配置。升级时，旧的可见首页入口会移到工具菜单。仅调试版支持 USB 配对。普通网页不显示手机聊天入口。浏览器模拟测试运行 `node scripts/test-phone-chat.cjs`。
 

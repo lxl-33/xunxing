@@ -34,6 +34,7 @@
 
 - `chat` 会在根地址后追加 `/chat/completions`。若用 DeepSeek 或 OpenAI Responses，将 `SKY_PROVIDER` 换成 `deepseek` 或 `openai`，在根地址提示处直接回车，使用对应的默认地址。非本机接口须用 HTTPS。
 - **保留 `SKY_USAGE_DB`。** 网关需要可写的 SQLite 文件来启用手机签名验证、配额和防重放。省略此项时只接受共享令牌，手机签名请求会收到 401。
+- 如需记录已完成的问答，在启动命令前添加 `export SKY_CHAT_DB="$HOME/.local/share/fieldsky/chat.sqlite"`。未设置时关闭，启用后默认保留 30 天。配置、查询与清理见[对话记录](../scripts/deploy/README.md#对话记录)。
 - `SKY_TOKEN` 是网关要求的独立访问令牌，示例每次启动都会生成新值。手机自己签名，无需得到它。长期运行时由服务管理器保管固定令牌和模型密钥，可参考 [systemd 单元](../scripts/deploy/fieldsky.service)和[环境变量模板](../scripts/deploy/gateway.env.example)，按实际路径部署。
 
 ## 2. 配置自己的 HTTPS 入口

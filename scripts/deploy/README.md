@@ -54,11 +54,32 @@ sudo systemctl restart fieldsky
 - 各前缀分别加 `_MINUTE` 和 `_DAY`。同一网络每小时最多接入 20 个新安装密钥（SKY_IP_NEW_KEYS_HOUR）。已配对的旧客户端共用一份设备额度，也受网络和全站限制。
 - 全站最多同时保留 32 个会话，单设备最多 2 个，同一网络最多 10 个。未认证流量也受入口限制。模型调用前独立记账，单轮请求最多 96 KiB，输出默认上限 2048 tokens（SKY_OUTPUT_TOKENS）。这是调用量保护，实际费用取决于模型和输入输出长度。
 - 仅信任由直连 Caddy 覆盖的 X-Sky-IP。若前置 CDN 或其他代理，需先配置可信来源并复核真实 IP，否则不同用户会共享代理的限额。禁止公开 8787。
-- systemd 设置 SKY_USAGE_DB 指向 `/var/lib/fieldsky/usage.sqlite`，持久化加盐后的标识、限额事件和防重放记录，不保存提问或回答。事件保留约 24 小时，随机数约 10 分钟，在后续请求中清理。单进程运行，重启保留计数。未配置该路径的开发服务只接受旧的令牌方式。
+- systemd 设置 SKY_USAGE_DB 指向 `/var/lib/fieldsky/usage.sqlite`。此库只保存加盐后的标识、限额事件和防重放记录。事件保留约 24 小时，随机数约 10 分钟，在后续请求中清理。单进程运行，重启保留计数。未配置该路径的开发服务只接受旧的令牌方式。
+
+## 对话记录
+
+寻星内置网关已启用问答记录。自托管时默认关闭。要开启，在 `/etc/fieldsky/gateway.env` 中加入以下两行，执行 `sudo systemctl restart fieldsky`。请向使用者说明记录范围和保留时间。
+
+```ini
+SKY_CHAT_DB=/var/lib/fieldsky/chat.sqlite
+SKY_CHAT_RETENTION_DAYS=30
+```
+
+网关处理完一轮对话后，向 `chat_turns` 写入一条记录，包含编号、完成时间（Unix 秒）、角色、原始问题和最终非空回答。经过网关的签名请求和令牌请求都适用。工具往返只记一次，鉴权或模型失败、中途放弃的请求不记。不会另存客户端附带的历史、工具参数和结果、推理过程、密钥、IP 或设备标识。问答原文可能含有用户输入或回答中引用的敏感信息。
+
+服务器管理员可用以下命令只读查看最近 20 条，按写入顺序倒排，每行一个 JSON 对象，显示北京时间。末尾条数可选，范围为 1–1000。没有对外查询接口。
+
+```sh
+sudo /opt/fieldsky/bin/node /opt/fieldsky/scripts/sky-chat-log.cjs /var/lib/fieldsky/chat.sqlite 20
+```
+
+- 使用与配额库分开的 SQLite 文件。问答以明文存储，目录权限 0700，文件权限 0600。已有文件对组或其他用户开放、路径不可写或保留天数无效时，网关启动会报错。运行中单次写入失败会输出不含正文的告警，仍正常返回回答。
+- 保留天数为正整数，默认 30 天。启用期间在启动时和每小时清理一次过期记录。移除 `SKY_CHAT_DB` 并重启可停止记录，同时停止自动清理，已有数据库仍保留。客户端的「新对话」和 `historyTurns` 只影响本地上下文。
+- 本机配置页、手机自定义 AI 直连、电脑直接请求模型及完全离线的操作不会把问答发到此网关。
 
 ## 服务文件和验证
 
-- 使用 Node.js 24，程序路径为 `/opt/fieldsky/bin/node`。手动安装的运行时需要定期核对安全更新。将仓库的 `scripts/sky-server.cjs`、`scripts/sky-model.cjs`、`scripts/sky-access.cjs` 和 `web/assets/js` 中依赖的模块按原目录结构部署到 `/opt/fieldsky`，由 root 持有，服务用户只读。先运行 `node scripts/test-sky-server.cjs` 和 `node scripts/test-sky-access.cjs`。
+- 使用 Node.js 24，程序路径为 `/opt/fieldsky/bin/node`。手动安装的运行时需要定期核对安全更新。将仓库的 `scripts/sky-server.cjs`、`scripts/sky-model.cjs`、`scripts/sky-access.cjs`、`scripts/sky-chat-log.cjs` 和 `web/assets/js` 中依赖的模块按原目录结构部署到 `/opt/fieldsky`，由 root 持有，服务用户只读。先运行 `./dev test service`。
 - 将 [fieldsky.service](fieldsky.service) 安装为 `/etc/systemd/system/fieldsky.service`，配置文件目录权限为 root:lxluuu 0750。systemd 启动时读取环境文件，通过 LoadCredential 交付客户端令牌。修改单元后运行 `sudo systemctl daemon-reload` 和 `sudo systemctl restart fieldsky`。
 - 使用 Caddy 2，将 [Caddyfile](Caddyfile) 安装到 `/etc/caddy/Caddyfile`。运行 `sudo caddy validate --config /etc/caddy/Caddyfile` 后再 `sudo systemctl reload caddy`。首次部署执行 `sudo systemctl enable --now fieldsky caddy`。
-- 不记录请求正文或认证头。不要将模型密钥或调试令牌打入 APK。模型调用可能产生费用。
+- 代理和服务日志中禁止输出原始请求正文和认证头。不要将模型密钥或调试令牌打入 APK。模型调用可能产生费用。
