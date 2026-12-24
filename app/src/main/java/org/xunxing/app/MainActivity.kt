@@ -171,6 +171,17 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             }
         }
 
+        @JavascriptInterface fun requestMainPss() {
+            // Reading /proc may take several milliseconds. Keep it off the render path.
+            java.util.concurrent.ForkJoinPool.commonPool().execute {
+                val kib = runCatching { Debug.getPss() }.getOrDefault(0L)
+                runOnUiThread {
+                    if (!isDestroyed && !isFinishing && foreground)
+                        emit("fieldSkyMainPss", JSONObject().put("kib", kib))
+                }
+            }
+        }
+
         @JavascriptInterface fun configure(settings: String) { nativeSettings = JSONObject(settings) }
         @JavascriptInterface fun readState(): String = try { stateFile.readFully().toString(Charsets.UTF_8) }
             catch (_: java.io.FileNotFoundException) { "" }

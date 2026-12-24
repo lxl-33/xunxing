@@ -1,3 +1,4 @@
+import { diagnostics } from './diagnostics.js';
 import { percent, tuningSlider } from './developer.js';
 import { setupChat } from './chat.js';
 import { customSettings } from './phone-ai.js';
@@ -284,6 +285,8 @@ async function start() {
     let magnitudeRate = setting(zoomOptions?.magnitudesPerDoubling, 1.55, 1, 3);
     const startFov = enabled('zoomStars') ? clamp(zoomOptions.startFov ?? 56, 1, 180) : 0;
     const faint = startFov && zoomOptions.file ? zoomStars(zoomOptions.file, () => { dirty = true; }) : null;
+    el('developer-diagnostics').hidden = !enabled('diagnostics');
+    const recordFrame = enabled('diagnostics') ? diagnostics(msg, catalog.stars.length, faint) : null;
     const findGaia = enabled('search') && zoomOptions?.searchById !== false ? faint?.find : undefined;
     const currentLimit = () => startFov ? zoomLimit(limit, fov, startFov, magnitudeRate) : limit;
     const bucket = (depth) => depth === limit ? limit : Math.min(6, Math.ceil(depth * 4) / 4);
@@ -2011,6 +2014,7 @@ async function start() {
             pen.globalAlpha = 1;
             pen.lineWidth = 1;
         }
+        recordFrame?.();
     }
     const actions = skyActions({ config, enabled, site: () => hasSite ? site : null, setSite, terrain: () => activeTerrain, setTerrain, track, save: flushState,
         theme: async (id) => {

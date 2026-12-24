@@ -24,6 +24,7 @@ async function test(){
             // Only the same non-secret metadata Android exposes survives a reload.
             const status=()=>JSON.parse(sessionStorage.getItem('mock-status'))??{enabled:false,url:'',model:''}
             window.FieldSky={
+                requestMainPss(){mock.samples=(mock.samples??0)+1;emit('fieldSkyMainPss',{kib:123392})},
                 configure(){},readState(){return ''},follow(){},setObserver(){},languages(){return 'zh-CN'},
                 writeConfig(toml){mock.writes++;mock.leaked||=toml.includes(key)},
                 supportsChat(){return true},setReading(active){mock.back=active},
@@ -139,7 +140,15 @@ async function test(){
         if(process.env.DISPLAY_PREVIEW)await page.screenshot({path:'build/bench/reopen/display.png'})
         await page.click('#custom-ai-close')
         assert.ok(await page.isVisible('#developer-menu'))
+        await page.click('#developer-diagnostics')
+        await page.waitForFunction(()=>document.querySelector('#memory-usage').textContent==='120.5 MiB')
+        assert.match(await page.innerText('#memory-scope'),/PSS/)
+        assert.equal(await page.isVisible('#sky-settings'),false)
+        assert.equal(await page.isVisible('#gestures-settings'),false)
+        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('fieldSkyDetailsBack')))
+        assert.ok(await page.isVisible('#developer-menu'))
         await page.click('#developer-ai')
+        assert.equal(await page.isVisible('#diagnostics-settings'),false)
         assert.ok(await page.isVisible('#custom-ai-form'))
         assert.equal(await page.isVisible('#sky-settings'),false)
         assert.equal(await page.isVisible('#default-zoom'),false)
@@ -265,7 +274,7 @@ async function test(){
         assert.ok(await zoom.isVisible())
         assert.equal(await page.isVisible('#brightness'),false)
         assert.equal(await page.isVisible('#magnitude'),false)
-        config=config.replace(/(\[features\.(pan|zoom|milkyWay|zoomStars)\]\s*)enabled = true/g,'$1enabled = false')
+        config=config.replace(/(\[features\.(diagnostics|pan|zoom|milkyWay|zoomStars)\]\s*)enabled = true/g,'$1enabled = false')
         await page.reload()
         await ready()
         await taps(7)

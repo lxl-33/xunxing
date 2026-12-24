@@ -116,6 +116,27 @@ main[inert]{visibility:hidden;position:absolute;inset:0}
 .developer-panel p,#custom-ai-form p,#custom-ai-error{
     color:var(--muted);font:400 14px/1.65 var(--sans);margin:12px 0 0;overflow-wrap:anywhere
 }
+#diagnostics-settings h3{font:500 17px/1.5 var(--sans);margin:28px 0 0}
+.diagnostic-readings{margin:10px 0 0}
+.diagnostic-readings>div,#show-fps{
+    display:flex;gap:10px;align-items:center;justify-content:space-between;
+    min-height:54px;border-bottom:1px solid var(--divider)
+}
+.diagnostic-readings dt{color:var(--muted)}
+.diagnostic-readings dd{margin:0;text-align:end;color:var(--action);font-variant-numeric:tabular-nums}
+#show-fps{width:100%;text-align:start;padding:0;margin-top:22px}
+#show-fps::after{
+    content:"";flex:none;width:42px;height:24px;border-radius:12px;
+    background:radial-gradient(circle at 12px center,currentColor 8px,transparent 9px) #f0f3ff30
+}
+#show-fps[aria-checked=true]::after{
+    background:radial-gradient(circle at 30px center,#101828 8px,transparent 9px) var(--action)
+}
+#sky-fps{
+    position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 10px);
+    background:#020918c9;border-radius:6px;padding:4px 8px;pointer-events:none;
+    color:var(--accent);font:500 13px/1.5 var(--sans);font-variant-numeric:tabular-nums
+}
 #custom-ai-form label{margin-top:22px;color:inherit;font-weight:500;font-size:15px}
 #custom-ai-form input{
     display:block;margin-top:8px;min-height:48px;padding:10px 14px;

@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.12
 
 [guide]
+diagnostics = "开发者模式 → 性能诊断。features.diagnostics.enabled 控制入口。实时帧率统计每秒完成的星图绘制，静止时会降低。内存显示 Android 主进程 PSS，浏览器只显示可用的 JS 堆。星表状态不触发额外下载。可在本次使用期间把帧率叠加到星图上。"
 gestureTuning = "开发者模式 → 手势控制。双指缩放灵敏度 100% 对应 features.zoom.pinchGain 的默认值 0.5（0.1–1），拖动灵敏度 100% 对应 features.pan.dragGain 的默认值 1（0.25–2）。两项随各自功能启用，调节后立即生效，rememberPreferences 开启时保存。"
 starTuning = "开发者模式 → 星图显示。magnitude.pointScale 调节亮星及暗星的星点半径（0.5–2，默认 1，随 features.magnitude 启用）。features.zoomStars.magnitudesPerDoubling 调节暗星出现速度（1–3，默认 1.55）。features.milkyWay.dustContrast 调节银河暗带对比度（0–1，默认 0.8），松手后更新贴图。"
 skyDisplay = "在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认为 48%，可见星数显示当前视野里的恒星数量，滑杆调节广角下的星星疏密。默认缩放写入 view.fov，1× 对应 64°。可用滑杆调整，或先在星图上双指缩放，再点「使用当前缩放」。features.zoom.enabled 为 false 时隐藏默认缩放。三项自动应用，rememberPreferences 开启时保存。features.brightness 和 features.magnitude 可分别隐藏滑杆。"
@@ -287,6 +288,10 @@ description = "地点面板内的卫星定位"
 [features.follow]
 enabled = true
 description = "举机跟随，由用户点击开启"
+
+[features.diagnostics]
+enabled = true
+description = "开发者模式中的帧率、内存和星表状态"
 
 [features.pan]
 enabled = true

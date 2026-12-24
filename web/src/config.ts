@@ -210,6 +210,10 @@ export async function loadConfig():Promise<Config>{
     if(!c.guide?.speed&&!c.features.speed&&!c.presets.speed){
         c.features.speed={enabled:true}
     }
+    if(!c.guide?.diagnostics){
+        c.features.diagnostics??={enabled:true}
+        ;(c.guide??={}).diagnostics='features.diagnostics.enabled 控制开发者模式中的性能诊断入口。'
+    }
     if(!c.guide?.skyDisplay){
         // The former layer sliders saved their last values, even in old Android installs.
         if(c.rememberPreferences&&(stored||window.FieldSky)){

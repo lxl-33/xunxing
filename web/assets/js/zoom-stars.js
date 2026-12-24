@@ -150,10 +150,11 @@ export function faintLayer(buffer) {
         }
         ctx.restore();
     };
-    return Object.assign(draw, { pick, find });
+    return Object.assign(draw, { pick, find, total });
 }
 export function zoomStars(file, redraw) {
     let layer, request;
+    let failed = false;
     function load() {
         return request ?? (request = fetch(file).then(response => {
             if (!response.ok)
@@ -164,6 +165,7 @@ export function zoomStars(file, redraw) {
             redraw();
             return layer;
         }).catch(error => {
+            failed = true;
             console.warn('Faint stars unavailable', error);
             return undefined;
         }));
@@ -176,5 +178,6 @@ export function zoomStars(file, redraw) {
     };
     const pick = (...args) => layer?.pick(...args);
     const find = async (key) => (await load())?.find(key);
-    return Object.assign(draw, { pick, find, ready: () => !!layer });
+    const status = () => layer ? layer.total : failed ? 'catalogFailed' : request ? 'catalogLoading' : 'catalogIdle';
+    return Object.assign(draw, { pick, find, ready: () => !!layer, status });
 }
