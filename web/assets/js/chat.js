@@ -13,10 +13,14 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
     const openings = { chat: msg.chatHint, fox: msg.foxHint, cat: msg.catHint, dongpo: msg.dongpoHint };
     let key = 'chat';
     let questions = [msg.chatBright, msg.chatBelt, msg.chatMoonrise, msg.chatStory, msg.chatTwinkle, msg.chatSaturn];
+    let chatQuestions = [msg.chatFind, msg.chatCompanions, msg.chatColor, msg.chatBook];
     let dongpoQuestions = [msg.dongpoRiver, msg.dongpoMoon, msg.dongpoLetter];
     let index = 0;
+    function questionsFor(role) {
+        return role === 'chat' ? chatQuestions : role === 'dongpo' ? dongpoQuestions : questions;
+    }
     function suggest() {
-        const suggestions = key === 'dongpo' ? dongpoQuestions : questions;
+        const suggestions = questionsFor(key);
         index %= suggestions.length + 1;
         input.placeholder = index === 0 ? openings[key] : suggestions[index - 1];
     }
@@ -32,6 +36,10 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
             }
             if (validList(list?.questions))
                 questions = list.questions;
+            if (validList(list?.chatQuestions))
+                chatQuestions = list.chatQuestions;
+            else if (validList(list?.questions))
+                chatQuestions = questions; // Older custom lists shared these questions.
             if (validList(list?.dongpoQuestions))
                 dongpoQuestions = list.dongpoQuestions;
             suggest();
@@ -186,7 +194,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
     };
     function setPersona(choice) {
         const next = choice === 'fox' || choice === 'cat' || choice === 'dongpo' ? choice : 'chat';
-        if (key !== next && (key === 'dongpo' || next === 'dongpo'))
+        if (questionsFor(key) !== questionsFor(next))
             index = 0;
         key = next;
         const name = msg[`${key}Name`];

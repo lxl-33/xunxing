@@ -32,23 +32,26 @@ footer{margin-top:20px}output{flex:1}#count{color:var(--mint)}
 <label>哆啦美<input id="cat" maxlength="200" disabled></label>
 <label>苏东坡<input id="dongpo" maxlength="200" disabled></label></article>
 <article><nav><h2>轮换推荐</h2><small id="count"></small></nav>
-<label>北落师门、列那狐、哆啦美共用，每行一句。
+<label>北落师门专用，每行一句。
+<textarea id="chatQuestions" rows="9" disabled></textarea></label></article>
+<article><label>列那狐、哆啦美共用，每行一句。
 <textarea id="questions" rows="7" disabled></textarea></label></article>
-</section>
 <article><label>苏东坡专用轮换推荐，每行一句。
 <textarea id="dongpoQuestions" rows="5" disabled></textarea></label></article>
+</section>
 <article><nav><h2>试读</h2><select id="role" aria-label="预览角色"><option value="chat">北落师门</option><option value="fox">列那狐</option><option value="cat">哆啦美</option><option value="dongpo">苏东坡</option></select><button id="next">下一句 →</button></nav>
 <div id="preview" aria-live="polite"></div></article>
 <footer><output id="status">正在读取…</output><button id="save" disabled>保存到寻星</button></footer>
 <p>保存后刷新星图网页即可使用。安卓端需重新打包安装。</p>
 </main>
 <script>
-const el=id=>document.getElementById(id), keys=['chat','fox','cat','dongpo'], lists=['questions','dongpoQuestions'], fields=[...keys,...lists]
+const el=id=>document.getElementById(id), keys=['chat','fox','cat','dongpo'], lists=['questions','chatQuestions','dongpoQuestions'], fields=[...keys,...lists]
+const listByRole={chat:'chatQuestions',fox:'questions',cat:'questions',dongpo:'dongpoQuestions'}
 let data,lang='zh',index=0,dirty=false
 const rows=id=>el(id).value.split('\n').map(s=>s.trim()).filter(Boolean)
 function draw(){
  const role=el('role').value
- const list=[el(role).value.trim(),...rows(role==='dongpo'?'dongpoQuestions':'questions')]
+ const list=[el(role).value.trim(),...rows(listByRole[role])]
  index%=list.length
  el('count').textContent=(list.length-1)+' / 200 句'
  el('preview').textContent=list[index]||'请写一句开场白'
@@ -65,8 +68,7 @@ function collect(){
 for(const id of fields)el(id).oninput=()=>{
  dirty=true;el('status').textContent='尚未保存';el('save').disabled=false
  if(keys.includes(id))el('role').value=id
- else if(id==='dongpoQuestions')el('role').value='dongpo'
- else if(el('role').value==='dongpo')el('role').value='chat'
+ else if(listByRole[el('role').value]!==id)el('role').value=keys.find(k=>listByRole[k]===id)
  index=lists.includes(id)?rows(id).length:0;draw()
 }
 el('lang').onchange=e=>{collect();lang=e.target.value;load()}
@@ -76,9 +78,9 @@ window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
 el('save').onclick=async()=>{
  collect()
  for(const [code,d] of Object.entries(data)){
-  if(lists.some(k=>!d[k]?.length||d[k].length>200)||[...keys.map(k=>d[k]),...d.questions,...d.dongpoQuestions].some(s=>!s||s.length>200)){
+  if(lists.some(k=>!d[k]?.length||d[k].length>200)||fields.flatMap(k=>d[k]).some(s=>!s||s.length>200)){
    lang=el('lang').value=code;load()
-   el('status').textContent='请填好四句开场和两组推荐，每组 1–200 句，每句最多 200 字。';return
+   el('status').textContent='请填好四句开场和三组推荐，每组 1–200 句，每句最多 200 字。';return
   }
  }
  const body=JSON.stringify(data)
@@ -93,6 +95,7 @@ el('save').onclick=async()=>{
  }catch{el('status').textContent='保存失败，请检查本地服务。';el('save').disabled=false}
 }
 fetch('/prompts').then(r=>r.json()).then(d=>{
+ for(const group of Object.values(d))group.chatQuestions??=[...group.questions]
  data=d;load();for(const k of [...fields,'lang'])el(k).disabled=false
  el('status').textContent='已读取当前推荐语'
 }).catch(()=>el('status').textContent='无法读取推荐语，请检查本地服务。')

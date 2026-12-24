@@ -239,7 +239,7 @@ allowCustom = true
 remoteHost = "xunxing.space"
 historyTurns = 10
 sendSuggestion = true
-# 运行 python3 scripts/chat-picker.py 编辑默认问句库。dongpo 和 dongpoQuestions 分别设置苏东坡的开场和轮换问句。保存后刷新网页或重新打包。留空使用内置问句。
+# 运行 python3 scripts/chat-picker.py 编辑问句库。北落师门用 chat 和 chatQuestions，苏东坡用 dongpo 和 dongpoQuestions，列那狐和哆啦美共用 questions。保存后刷新网页或重新打包。prompts 留空使用内置问句。
 prompts = "chat-prompts.json"
 description = "星图 AI 随界面风格切换。浮光下可与苏东坡谈诗赏月，也可直接通过云端 AI 服务操作星图。"
 

@@ -12,7 +12,7 @@ async function test(){
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
             .replace(/^style = "prince"$/m, 'style = "mist"')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-        for(const mode of ['legacy','english','custom','disabled','unsupported']){
+        for(const mode of ['custom','custom-en','legacy','english','disabled','unsupported']){
             const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english'})
             page.setDefaultTimeout(10000)
             const errors=[]
@@ -26,7 +26,7 @@ async function test(){
             await page.addInitScript(mode=>{
                 window.calls=[]
                 window.FieldSky={
-                    configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return mode==='english'?'en-US':'zh-CN'},
+                    configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return mode==='english'||mode==='custom-en'?'en-US':'zh-CN'},
                     supportsChat(){return mode!=='unsupported'},
                     async chatStep(id,json){
                         const body=JSON.parse(json)
@@ -57,7 +57,7 @@ async function test(){
                     const body=mode==='legacy'?config.replace(/^chatPersona = .*$/m,'chatPersona = "浮光用北落师门。"')
                         .replace('mist = "dongpo"','mist = "fomalhaut"')
                         .replace(/^aiChat = .*$/m,'').replace(/\[features.aiChat\][^[]+/,'').replace(/\[layout.icons.aiChat\][^[]+/,''):
-                        mode==='custom'?config.replace('mist = "dongpo"','mist = "fomalhaut"'):
+                        mode.startsWith('custom')?config.replace('mist = "dongpo"','mist = "fomalhaut"'):
                         mode==='disabled'?config.replace('[features.aiChat]\nenabled = true','[features.aiChat]\nenabled = false'):config
                     return route.fulfill({body})
                 }
@@ -66,9 +66,32 @@ async function test(){
             await page.goto('http://localhost/index.html')
             await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
 
-            if(mode==='custom'){
-                assert.equal(await page.textContent('#ai-chat'),'北落师门')
-                assert.equal(await page.getAttribute('#chat-input','placeholder'),prompts.zh.chat)
+            if(mode.startsWith('custom')){
+                const en=mode==='custom-en'
+                const list=prompts[en?'en':'zh']
+                assert.equal(await page.textContent('#ai-chat'),en?'Fomalhaut':'北落师门')
+                await page.evaluate(()=>{window.echoPrompt=true;document.querySelector('#ai-chat').click()})
+                const hint=()=>page.getAttribute('#chat-input','placeholder')
+                const send=async()=>{
+                    await page.evaluate(()=>document.querySelector('#chat-form').requestSubmit())
+                    await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
+                    return page.evaluate(()=>window.calls.at(-1).prompt)
+                }
+                for(const question of [list.chat,...list.chatQuestions]){
+                    assert.equal(await hint(),question)
+                    assert.equal(await send(),question)
+                }
+                assert.equal(await hint(),list.chat)
+                await send()
+                await page.click('#chat-reset')
+                assert.equal(await hint(),list.chat)
+                await send()
+                for(const [style,opening,first] of [['prince',list.fox,list.questions[0]],['mist',list.chat,list.chatQuestions[0]]]){
+                    await page.locator('#interface-style input[value="'+style+'"]').evaluate(node=>node.click())
+                    assert.equal(await hint(),opening)
+                    assert.equal(await send(),opening)
+                    assert.equal(await hint(),first)
+                }
             }else if(mode==='english'){
                 const ai=page.locator('#slot-top > #ai-chat')
                 assert.equal(await ai.textContent(),'Su Dongpo')

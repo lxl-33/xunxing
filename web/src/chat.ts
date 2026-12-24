@@ -18,10 +18,14 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
     const openings={chat:msg.chatHint,fox:msg.foxHint,cat:msg.catHint,dongpo:msg.dongpoHint}
     let key:keyof typeof openings='chat'
     let questions=[msg.chatBright,msg.chatBelt,msg.chatMoonrise,msg.chatStory,msg.chatTwinkle,msg.chatSaturn]
+    let chatQuestions=[msg.chatFind,msg.chatCompanions,msg.chatColor,msg.chatBook]
     let dongpoQuestions=[msg.dongpoRiver,msg.dongpoMoon,msg.dongpoLetter]
     let index=0
+    function questionsFor(role:keyof typeof openings){
+        return role==='chat'?chatQuestions:role==='dongpo'?dongpoQuestions:questions
+    }
     function suggest(){
-        const suggestions=key==='dongpo'?dongpoQuestions:questions
+        const suggestions=questionsFor(key)
         index%=suggestions.length+1
         input.placeholder=index===0?openings[key]:suggestions[index-1]
     }
@@ -34,6 +38,8 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             if(valid(list?.[id]))openings[id]=list[id]
         }
         if(validList(list?.questions))questions=list.questions
+        if(validList(list?.chatQuestions))chatQuestions=list.chatQuestions
+        else if(validList(list?.questions))chatQuestions=questions // Older custom lists shared these questions.
         if(validList(list?.dongpoQuestions))dongpoQuestions=list.dongpoQuestions
         suggest()
     }).catch(()=>{}) // Keep built-in prompts when the optional file is unavailable.
@@ -163,7 +169,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
     }
     function setPersona(choice:string){
         const next=choice==='fox'||choice==='cat'||choice==='dongpo'?choice:'chat'
-        if(key!==next&&(key==='dongpo'||next==='dongpo'))index=0
+        if(questionsFor(key)!==questionsFor(next))index=0
         key=next
         const name=msg[`${key}Name`]
         const label=key==='chat'?msg.aiChat:msg[`${key}Label`]

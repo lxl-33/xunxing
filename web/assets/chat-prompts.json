@@ -1,6 +1,6 @@
 {
   "en": {
-    "chat": "Which southern light is yours?",
+    "chat": "How old is your light?",
     "fox": "Who bought the Moon, Reynard?",
     "cat": "Dorami, which star should we look for first tonight?",
     "dongpo": "When did the Moon first shine?",
@@ -18,6 +18,19 @@
       "Why do Shen and Shang miss each other?",
       "Show me light older than Grandpa",
       "Would Saturn float in an ocean?"
+    ],
+    "chatQuestions": [
+      "Show me your star",
+      "Any companions?",
+      "Do you have rings?",
+      "What’s B−V?",
+      "Why the twinkle?",
+      "Who defined a second?",
+      "Any good books?",
+      "Do you skip ahead?",
+      "Do you like cats?",
+      "What’s your wish?",
+      "Stargaze with me?"
     ]
   },
   "zh": {
@@ -40,7 +53,7 @@
       "有什么酷炫的天文学知识供我炫耀？",
       "这个应用不够好，我能怎么简单的几步就它更好？"
     ],
-    "chat": "你住在南天的哪一盏灯里？",
+    "chat": "我看到的是几年前的你？",
     "fox": "列那狐，你又把月亮卖给谁了？",
     "cat": "哆啦美，今晚从哪颗星开始找？",
     "dongpo": "明月几时有？",
@@ -50,6 +63,19 @@
       "中秋那晚，你在想谁？",
       "为什么江里有千百个月亮？",
       "带我看看月亮吧"
+    ],
+    "chatQuestions": [
+      "带我找你吧",
+      "你有伴星吗？",
+      "你也有环吗？",
+      "B−V 怎么看？",
+      "星星为何会闪？",
+      "一秒怎么定的？",
+      "最近在读什么？",
+      "会偷看结局吗？",
+      "你喜欢哪种猫？",
+      "你会许什么愿？",
+      "陪我看会儿星星"
     ]
   }
 }
