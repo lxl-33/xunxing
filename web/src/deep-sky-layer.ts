@@ -1,3 +1,4 @@
+import {decodeTexture,releaseTexture,type TextureImage} from './texture-image.js'
 import {clamp,rad,type Star,type localFrame,type screenProject} from './sky.js'
 import {frames} from './deep-sky-frames.js'
 import type {Entry} from './details.js'
@@ -9,7 +10,7 @@ const ramp=(x:number,lo:number,hi:number)=>{
 
 // Convert the dark sky in a photograph to transparency once, before scaling.
 // Feather in image coordinates so the edge never becomes a rectangular tile.
-function texture(image:HTMLImageElement,pleiades:boolean,limit=pleiades?1280:1024){
+function texture(image:TextureImage,pleiades:boolean,limit=pleiades?1280:1024){
     const canvas=document.createElement('canvas')
     const scale=Math.min(1,limit/Math.max(image.width,image.height))
     const w=canvas.width=Math.round(image.width*scale)
@@ -73,21 +74,23 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
         if(!full&&previews.has(src))return
         if(pending.has(src)||failed.has(src)||pending.size>=2)return
         pending.add(src)
-        const image=new Image()
-        image.onload=()=>{
+        decodeTexture(src).then(image=>{
             try{
                 if(wideTint&&!previews.has(src))previews.set(src,texture(image,pleiades,64))
                 if(full){
                     const tile=texture(image,pleiades)
-                    if(cache.size>=capacity)cache.delete(cache.keys().next().value!)
+                    if(cache.size>=capacity){
+                        const oldest=cache.keys().next().value!
+                        cache.get(oldest)!.width=0
+                        cache.delete(oldest)
+                    }
                     cache.set(src,tile)
                 }
-            }catch{failed.add(src)}
+            }finally{releaseTexture(image)}
+        }).catch(()=>failed.add(src)).finally(()=>{
             pending.delete(src)
             redraw()
-        }
-        image.onerror=()=>{failed.add(src);pending.delete(src);redraw()}
-        image.src=src
+        })
     }
 
     // The map contains only this frame's visible, selectable footprints.

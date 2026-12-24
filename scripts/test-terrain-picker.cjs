@@ -36,24 +36,45 @@ const fs=require('node:fs')
         delete config.interface.terrainByStyle.kitty
         await page.addInitScript(({defaults,saved})=>{
             const usage=window.terrainUsage={contexts:0,uploads:0,closed:0,live:0}
+            const decoded=window.terrainBitmaps=new Set()
+            const decode=window.createImageBitmap
+            window.createImageBitmap=async function(...args){
+                const image=await decode.apply(this,args)
+                // The Milky Way uses the cropped, five-argument overload.
+                if(args[0] instanceof Blob&&args.length===2||args[0] instanceof ImageBitmap&&args.length===6)decoded.add(image)
+                return image
+            }
             const context=HTMLCanvasElement.prototype.getContext
             HTMLCanvasElement.prototype.getContext=function(type,...rest){
                 const result=context.call(this,type,...rest)
-                if(type==='webgl'&&result)usage.contexts++
+                if(type==='webgl'&&result){usage.contexts++;window.terrainGL=result}
                 return result
             }
             // Dust enhancement also closes a 4K source bitmap before upload.
             const uploaded=new WeakSet()
             const gl=WebGLRenderingContext.prototype
-            const upload=gl.texImage2D,create=gl.createTexture,drop=gl.deleteTexture
+            const upload=gl.texImage2D,part=gl.texSubImage2D,create=gl.createTexture,drop=gl.deleteTexture
+            window.terrainBands=[]
+            gl.texSubImage2D=function(...args){
+                const source=args.at(-1)
+                if(source?.width===8192){
+                    if(!window.retriedMeadow){
+                        window.retriedMeadow=true
+                        throw Error('Simulated texture allocation failure')
+                    }
+                    window.terrainBands.push([args[3],source.height])
+                }
+                return part.apply(this,args)
+            }
             gl.texImage2D=function(...args){
                 // Simulate an 8K-capable GPU failing its first meadow upload.
                 const source=args.at(-1)
-                if(source instanceof HTMLImageElement&&source.src.endsWith('/cabin-8k.webp')&&!window.retriedMeadow){
+                if(source?.width===8192&&!window.retriedMeadow){
                     window.retriedMeadow=true
                     throw Error('Simulated texture allocation failure')
                 }
-                if(source instanceof ImageBitmap&&source.width===4096){
+                if(decoded.has(source))window.uploadedTerrain=true
+                if(source instanceof ImageBitmap&&source.width===4096&&!decoded.has(source)){
                     uploaded.add(source)
                     usage.uploads++
                 }
@@ -63,6 +84,7 @@ const fs=require('node:fs')
             gl.deleteTexture=function(texture){if(texture)usage.live--;return drop.call(this,texture)}
             const close=ImageBitmap.prototype.close
             ImageBitmap.prototype.close=function(){
+                decoded.delete(this)
                 if(uploaded.delete(this))usage.closed++
                 return close.call(this)
             }
@@ -134,6 +156,9 @@ const fs=require('node:fs')
         assert.equal(await picker.isVisible(),false)
         await selected('cabin')
         assert.ok(textures.has('/terrain/cabin.webp'),'expected the standard meadow after failed HD upload')
+        const released=async()=>assert.deepEqual(await page.evaluate(()=>[!!window.uploadedTerrain,window.terrainBitmaps.size]),
+            [true,0],'release decoded images after upload, retry or partial failure')
+        await released()
         await page.keyboard.press('Escape')
         // Pan to Sirius without targeting it. Only the independent switch can
         // reveal the star, since keepGroundOnPan is still on.
@@ -175,6 +200,7 @@ const fs=require('node:fs')
         }
         assert.equal((await tool('prairie')).error,'invalid_arguments')
         assert.equal((await tool('yangtze')).error,'terrain_unavailable')
+        await released()
         await selected('cabin')
         const river=picker.locator('[data-terrain=yangtze]')
         await river.click()
@@ -208,6 +234,7 @@ const fs=require('node:fs')
             assert.equal((await tool(name)).terrain,name)
         }
         assert.deepEqual(await page.evaluate(()=>window.terrainUsage),{contexts:1,uploads:1,closed:1,live:4})
+        await released()
         const style=id=>page.evaluate(id=>document.querySelector('#interface-style [value='+id+']').click(),id)
         const follow=page.locator('#follow-terrain')
         const ready=async()=>{
@@ -267,6 +294,17 @@ const fs=require('node:fs')
         assert.equal((await tool('sahara')).terrain,'sahara')
         await selected('sahara')
         assert.equal(await page.evaluate(()=>window.terrainUsage.live),7) // Panorama, sky, noise and four desert maps
+        const bands=await page.evaluate(()=>window.terrainBands)
+        const start=bands.findLastIndex(([row])=>row===0)
+        assert.ok(start>=0,'expected an 8K panorama upload in bands')
+        let height=0
+        for(const [row,rows] of bands.slice(start)){
+            assert.equal(row,height)
+            assert.ok(rows>0&&rows<=256)
+            height+=rows
+        }
+        assert.equal(height,2048)
+        await released()
         assert.equal((await tool('sakura')).terrain,'sakura')
         await selected('sakura')
         assert.equal(await page.evaluate(()=>window.terrainUsage.live),3)
@@ -290,6 +328,29 @@ const fs=require('node:fs')
         await page.reload()
         await menu()
         await visible(false)
+        // Older WebViews can decode an individual texture via <img> even
+        // if createImageBitmap rejects it. Release both the URL and source.
+        const fallback=await page.evaluate(async()=>{
+            const {decodeTexture,releaseTexture}=await import('/js/texture-image.js')
+            const bitmap=window.createImageBitmap
+            window.createImageBitmap=async()=>{throw Error('Unsupported bitmap format')}
+            try{
+                const image=await decodeTexture('terrain/preview-cabin.webp',true)
+                const decoded=image instanceof HTMLImageElement&&image.naturalWidth>0
+                const revoked=await fetch(image.src).then(()=>false,()=>true)
+                releaseTexture(image)
+                return {decoded,revoked,cleared:!image.hasAttribute('src')}
+            }finally{window.createImageBitmap=bitmap}
+        })
+        assert.deepEqual(fallback,{decoded:true,revoked:true,cleared:true})
+        const lost=await page.evaluate(()=>{
+            const hide=persisted=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted}))
+            hide(true)
+            const cached=window.terrainGL.isContextLost()
+            hide(false)
+            return [cached,window.terrainGL.isContextLost()]
+        })
+        assert.deepEqual(lost,[false,true])
         assert.deepEqual(errors,[])
         console.log('Landscape migration, previews, retry, session toggle, below-horizon view and sky tools passed')
     }finally{await browser.close()}

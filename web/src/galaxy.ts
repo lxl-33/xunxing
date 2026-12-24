@@ -18,7 +18,7 @@ export async function loadGalaxy(dustContrast=0){
     }
 }
 
-function enhanceDust(map:ImageBitmap,dustContrast:number){
+async function enhanceDust(map:ImageBitmap,dustContrast:number){
     // Compare each patch with its surroundings, so the dark lanes follow the
     // star map itself. Compute once, before upload to either rendering path.
     const small=document.createElement('canvas')
@@ -47,7 +47,9 @@ function enhanceDust(map:ImageBitmap,dustContrast:number){
     paint.drawImage(map,0,0)
     paint.globalCompositeOperation='overlay'
     paint.drawImage(small,0,0,result.width,result.height)
-    return createImageBitmap(result)
+    // Drop the scratch backing stores even if the final snapshot fails.
+    try{return await createImageBitmap(result)}
+    finally{small.width=padded.width=result.width=0}
 }
 
 export const galacticLight=`

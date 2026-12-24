@@ -1,3 +1,4 @@
+import { decodeTexture, releaseTexture } from './texture-image.js';
 import { rad } from './sky.js';
 import { galacticAxes, galacticLight } from './galaxy.js';
 import { terrainLight } from './terrain-light.js';
@@ -167,19 +168,6 @@ export async function loadTerrain(name, galaxyReady) {
             gl_FragColor=groundColor(color,pixel.a,elevation);
         }`);
     gl.linkProgram(program);
-    // A status query may block until the GPU finishes compiling. Give it
-    // the whole panorama decode before waiting for the result.
-    const initial = await decodeTerrain(name, hdSupported);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        const logs = gl.getAttachedShaders(program)?.map(shader => gl.getShaderInfoLog(shader)).join('\n');
-        throw Error([gl.getProgramInfoLog(program), logs].join('\n'));
-    }
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const point = gl.getAttribLocation(program, 'point');
-    gl.enableVertexAttribArray(point);
-    gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
     const locations = new Map();
     function uniform(key) {
         if (!locations.has(key))
@@ -201,32 +189,82 @@ export async function loadTerrain(name, galaxyReady) {
     let panorama = null;
     let materials = [];
     const samplers = ['relief', 'sandColor', 'sandNormal', 'sandRange'];
-    function decodeTerrain(next, hd) {
-        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['current.webp'] : next === 'cabin' ? ['meadow.webp'] : [];
-        return Promise.all(next ? [next + '.webp', ...files].map(async (file) => {
-            const source = new Image();
-            if (hd && file === next + '.webp') {
-                source.src = 'terrain/' + next + '-8k.webp';
-                try {
-                    await source.decode();
-                    return source;
-                }
-                catch { /* Fall back to the standard panorama. */ }
-            }
-            source.src = 'terrain/' + file;
-            await source.decode();
-            return source;
-        }) : []);
-    }
+    const decode = (file) => decodeTexture('terrain/' + file, true);
+    let initialized = false;
     // Keep the previous panorama until all replacement textures are ready.
     async function changeTerrain(next, hd = hdSupported) {
-        return upload(next, await decodeTerrain(next, hd));
+        const files = next === 'sahara' ? ['dunes.webp', 'sand-color.jpg', 'sand-normal.jpg', 'sand-range.webp'] : next === 'yangtze' ? ['current.webp'] : next === 'cabin' ? ['meadow.webp'] : [];
+        const images = [];
+        try {
+            // Wait for siblings even on failure so none can outlive cleanup.
+            const results = await Promise.allSettled(next ? [next + '.webp', ...files].map(async (file, i) => {
+                images[i] = hd && i === 0 ? await decode(next + '-8k.webp').catch(() => decode(file)) : await decode(file);
+            }) : []);
+            for (const result of results)
+                if (result.status === 'rejected')
+                    throw result.reason;
+            if (!initialized) {
+                // Let shader compilation run in parallel with the initial decode.
+                setupProgram();
+                initialized = true;
+            }
+            try {
+                return await upload(next, images);
+            }
+            catch (error) {
+                if (images[0]?.width !== 8192 || gl.isContextLost())
+                    throw error;
+            }
+        }
+        finally {
+            images.forEach(releaseTexture);
+        }
+        // Free the rejected HD decode before allocating its replacement.
+        return changeTerrain(next, false);
     }
-    function upload(next, [image, ...maps]) {
+    function setupProgram() {
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            const logs = gl.getAttachedShaders(program)?.map(shader => gl.getShaderInfoLog(shader)).join('\n');
+            throw Error([gl.getProgramInfoLog(program), logs].join('\n'));
+        }
+        gl.useProgram(program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const point = gl.getAttribLocation(program, 'point');
+        gl.enableVertexAttribArray(point);
+        gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
+    }
+    async function uploadBands(target, image) {
+        // A full 8192 x 2048 RGBA transfer can need another 64 MiB of staging
+        // space. Limit each upload to 4 MiB without resampling the panorama.
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, image.width, image.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        for (let y = 0; y < image.height; y += 128) {
+            // The old scene may draw while a crop is being decoded.
+            gl.bindTexture(gl.TEXTURE_2D, panorama);
+            const rows = Math.min(128, image.height - y);
+            const band = await createImageBitmap(image, 0, y, image.width, rows, { premultiplyAlpha: 'none' }).catch(() => null);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, target);
+            if (!band) {
+                // Some WebViews only implement the Blob overload.
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+                return;
+            }
+            try {
+                gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, band);
+            }
+            finally {
+                band.close();
+            }
+        }
+    }
+    async function upload(next, [image, ...maps]) {
         const uploaded = [];
         const replacement = texture(0, gl.CLAMP_TO_EDGE);
         try {
-            if (image)
+            if (image?.width === 8192 && image instanceof ImageBitmap)
+                await uploadBands(replacement, image);
+            else if (image)
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
             else
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -252,9 +290,6 @@ export async function loadTerrain(name, galaxyReady) {
             gl.activeTexture(gl.TEXTURE0);
             gl.deleteTexture(replacement);
             gl.bindTexture(gl.TEXTURE_2D, panorama);
-            // A device can support 8K textures but lack the memory for this upload.
-            if (image?.naturalWidth === 8192 && !gl.isContextLost())
-                return changeTerrain(next, false);
             throw error;
         }
         gl.deleteTexture(panorama);
@@ -268,7 +303,7 @@ export async function loadTerrain(name, galaxyReady) {
         gl.uniform1i(uniform('village'), Number(next === 'sakura'));
         lastGround = lastSky = '';
     }
-    await upload(name, initial);
+    await changeTerrain(name);
     // A repeatable noise field makes the same wind patterns visible on return.
     let seed = 431;
     const noise = Uint8Array.from({ length: 256 * 256 }, () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 24));
@@ -395,5 +430,11 @@ export async function loadTerrain(name, galaxyReady) {
             }
         };
     }
+    // A reload can start decoding another panorama before the discarded
+    // document gets collected. A back/forward cache entry must remain usable.
+    window.addEventListener('pagehide', event => {
+        if (!event.persisted)
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+    });
     return Object.assign(draw, { changeTerrain, changeGalaxy });
 }

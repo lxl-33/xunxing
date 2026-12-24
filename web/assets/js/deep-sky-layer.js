@@ -1,3 +1,4 @@
+import { decodeTexture, releaseTexture } from './texture-image.js';
 import { clamp, rad } from './sky.js';
 import { frames } from './deep-sky-frames.js';
 const ramp = (x, lo, hi) => {
@@ -78,26 +79,27 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
         if (pending.has(src) || failed.has(src) || pending.size >= 2)
             return;
         pending.add(src);
-        const image = new Image();
-        image.onload = () => {
+        decodeTexture(src).then(image => {
             try {
                 if (wideTint && !previews.has(src))
                     previews.set(src, texture(image, pleiades, 64));
                 if (full) {
                     const tile = texture(image, pleiades);
-                    if (cache.size >= capacity)
-                        cache.delete(cache.keys().next().value);
+                    if (cache.size >= capacity) {
+                        const oldest = cache.keys().next().value;
+                        cache.get(oldest).width = 0;
+                        cache.delete(oldest);
+                    }
                     cache.set(src, tile);
                 }
             }
-            catch {
-                failed.add(src);
+            finally {
+                releaseTexture(image);
             }
+        }).catch(() => failed.add(src)).finally(() => {
             pending.delete(src);
             redraw();
-        };
-        image.onerror = () => { failed.add(src); pending.delete(src); redraw(); };
-        image.src = src;
+        });
     }
     // The map contains only this frame's visible, selectable footprints.
     const radii = new Map();
