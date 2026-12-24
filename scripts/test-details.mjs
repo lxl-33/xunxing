@@ -57,7 +57,12 @@ const travel=date=>lightJourney(date.getTime(),sirius.lightMonths,sirius.events)
 const may=travel(new Date(2026,11,17))
 assert.equal(may.departure.getFullYear(),2018)
 assert.equal(may.departure.getMonth(),4)
-assert.deepEqual(may.nearby.map(e=>e.date),['2018-05-11','2018-05-14','2018-05-15','2018-05-19','2018-06-14'])
+assert.deepEqual(may.nearby.map(e=>e.date),['2018-05-05','2018-06-07','2018-05-29','2018-06-18'])
+assert.deepEqual(may.nearby.map(e=>!!e.background),[false,false,true,true])
+assert.match(may.nearby[0].zh[0],/洞察号/)
+assert.match(may.nearby[1].zh[0],/有机分子/)
+assert.match(may.nearby[2].zh[1],/七月生效/)
+assert.match(may.nearby[3].zh[0],/筹建太空军/)
 for(const event of may.nearby){
     for(const lang of ['zh','en']){
         assert.equal(event[lang].length,2)

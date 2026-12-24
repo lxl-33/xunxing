@@ -16,7 +16,7 @@ async function test(){
         mkdirSync(join(root,dir),{recursive:true})
         mkdirSync(join(root,'scripts'))
         for(const file of [dir+'index.json',dir+'years.json','scripts/history-edits.json',
-            'scripts/earth-history.mjs','scripts/china-history.mjs','scripts/dynasty-history.tsv'])
+            'scripts/earth-history.mjs','scripts/world-history.mjs','scripts/china-history.mjs','scripts/dynasty-history.tsv'])
             copyFileSync(file,join(root,file))
         await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
         const url='http://127.0.0.1:'+server.address().port
@@ -27,7 +27,7 @@ async function test(){
         const req={version:data.version,group,i:0,edit}
         assert.equal((await post(req,'https://other.example')).status,403)
         const initial=read(dir+'index.json')
-        for(const bad of [{source:'javascript:alert()'},{date:'2018-04-31'},{date:'2018-05-20'},{en:['','']}]){
+        for(const bad of [{source:'javascript:alert()'},{date:'2018-04-31'},{date:'2018-05-30'},{en:['','']}]){
             assert.equal((await post({...req,edit:{...edit,...bad}})).status,400)
             assert.equal(read(dir+'index.json'),initial)
         }
@@ -43,7 +43,7 @@ async function test(){
         await at('month').fill('2026-12')
         await at('month').dispatchEvent('change')
         assert.match(await at('when').innerText(),/2018年5月/)
-        assert.equal(await page.locator('#list button').count(),5)
+        assert.equal(await page.locator('#list button').count(),4)
         mkdirSync('build',{recursive:true})
         await page.screenshot({path:'build/history-review.png'})
         const ideas=async()=>await (await fetch(url+'/suggestions')).json()
@@ -122,7 +122,7 @@ async function test(){
         assert.equal(await at('zt').inputValue(),'审校测试')
         await at('done').click()
         await page.getByText(/已写入项目/).waitFor()
-        assert.equal(await at('date').inputValue(),'2018-05-14')
+        assert.equal(await at('date').inputValue(),'2018-06-07')
         assert.equal((await post(req)).status,409)
         const expected=JSON.parse(initial)
         expected[group].events[0].zh[0]='审校测试'
@@ -130,9 +130,9 @@ async function test(){
         await at('flag').click()
         await page.reload()
         await at('zt').waitFor()
-        assert.equal(await at('date').inputValue(),'2018-05-15')
+        assert.equal(await at('date').inputValue(),'2018-05-29')
         await at('filter').selectOption('待核')
-        assert.equal(await at('date').inputValue(),'2018-05-14')
+        assert.equal(await at('date').inputValue(),'2018-06-07')
         await at('filter').selectOption('')
         await at('star').fill('参宿四')
         await at('star').press('Enter')
@@ -151,6 +151,11 @@ async function test(){
         await page.getByText(/已写入项目/).waitFor()
         data=await (await fetch(url+'/data')).json()
         assert.equal(data.history.events[1579].at(-1).zh[2],'测试共享年表。')
+        // A replacement at the same position must not inherit the old approval.
+        const replacement={target:idea.target,event:'新条目单独审'}
+        assert.equal((await requestIdea(replacement)).status,200)
+        assert.equal((await ideas()).at(-1).target.original.zh[0],'审校测试')
+        assert.equal((await requestIdea(replacement)).status,400)
         const period=data.history.periods[0]
         period.zh[1]='测试背景'
         const response=await post({version:data.version,group:'periods',i:0,edit:period})

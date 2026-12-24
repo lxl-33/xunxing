@@ -9,7 +9,12 @@ export function annualEvents(data, year, zh) {
 // Prefer a specific undertaking over a dynasty-wide account. Never borrow a dated
 // event from a neighbouring year or present the background as a same-year record.
 export function eraStories(data, year, zh) {
-    return (data.periods ?? []).filter(e => e.from <= year && year <= e.to)
-        .sort((a, b) => (a.to - a.from) - (b.to - b.from))
-        .slice(0, 2).map(e => e[zh ? 'zh' : 'en']);
+    const matches = (data.periods ?? []).filter(e => e.from <= year && year <= e.to)
+        .sort((a, b) => (a.to - a.from) - (b.to - b.from));
+    // If both are available, give a local and a global view of the same era.
+    const first = matches[0];
+    if (!first)
+        return [];
+    const second = matches.find(e => !!e.world !== !!first.world) ?? matches[1];
+    return (second ? [first, second] : [first]).map(e => e[zh ? 'zh' : 'en']);
 }

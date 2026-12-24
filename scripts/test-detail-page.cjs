@@ -118,7 +118,9 @@ async function test(){
             await sheet.locator('header h2').click()
             await full()
             await sheet.locator('.chapters button').last().click()
-            assert.equal(await sheet.locator('.earth-event').count(),5)
+            assert.deepEqual(await sheet.locator('.earth-event time').evaluateAll(nodes=>nodes.map(n=>n.dateTime)),
+                ['2018-05-05','2018-06-07','2018-05-29','2018-06-18'])
+            assert.equal(await sheet.locator('.era-label').innerText(),lang==='zh'?'时代背景':'Historical context')
             await page.screenshot({path:'build/details-'+sample+'.png'})
             await back.click()
             assert.equal(await sheet.getAttribute('data-level'),'1')

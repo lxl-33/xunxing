@@ -42,9 +42,11 @@ assert.equal(entries[procyon].guide.closed,true)
 const {lightMonths,events}=entries[procyon]
 assert.equal(lightMonths,Math.round(3.26156/.2846*12))
 const journey=(year,month)=>lightJourney(+new Date(year,month-1,31),lightMonths,events)
-assert.deepEqual(journey(2026,12).nearby.map(e=>e.date),['2015-05-23','2015-06-06','2015-06-13','2015-07-14'])
+assert.deepEqual(journey(2026,12).nearby.map(e=>e.date),['2015-06-13','2015-07-14','2015-07-31','2015-06-09','2015-07-14'])
+assert.ok(!journey(2026,12).nearby.some(e=>e.zh[0].includes('屠呦呦')))
+assert.ok(journey(2027,4).nearby.some(e=>e.date==='2015-10-05'&&e.zh[0].includes('屠呦呦')))
 assert.equal(journey(2027,1).departure.getMonth(),6)
-assert.equal(journey(2027,1).nearby.length,3)
+assert.equal(journey(2027,1).nearby.length,5)
 assert.equal(journey(2020,1).nearby.length,0)
 for(const event of events){
     assert.ok(event.credit&&new URL(event.source).protocol==='https:')

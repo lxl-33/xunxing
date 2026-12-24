@@ -77,8 +77,9 @@ export function suggest(root,request,state,stars){
         }
         item.messages.push({kind:'idea',date,event:event.trim(),background:background.trim(),feedback:feedback.trim()})
         if(!id){
-            const keys=['group','i','star','month']
-            requireValue(!list.some(s=>keys.every(key=>s.target[key]===item.target[key])),'已有相同位置的建议，请刷新建议后追加。')
+            const keys=['group','star','month']
+            const identity=t=>JSON.stringify([t.original?.date,t.original?.zh.at(-2)])
+            requireValue(!list.some(s=>keys.every(key=>s.target[key]===item.target[key])&&identity(s.target)===identity(item.target)),'已有相同位置的建议，请刷新建议后追加。')
             list.push(item)
         }
         return item

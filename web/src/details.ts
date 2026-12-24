@@ -5,7 +5,7 @@ type Story={title:string,body:string,credit:string,quote?:string}
 type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
 type Guide={ids:string[],closed?:boolean,zh:string,en:string}
 type EventText=[title:string,lead:string]
-type EarthEvent={date:string,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
+type EarthEvent={date:string,background?:boolean,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
 export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,photo?:{src:string,credit:string},related:string,source:string,zh:Copy,en:Copy}
 export type DetailsOptions={history?:string,parameters?:string,basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
@@ -16,7 +16,7 @@ export function lightJourney(ms:number,months:number,events:EarthEvent[]){
     const nearby=events.filter(event=>{
         const [y,m]=event.date.split('-').map(Number)
         return Math.abs(y*12+m-1-month)<=1
-    })
+    }).sort((a,b)=>Number(!!a.background)-Number(!!b.background))
     // The Date constructor interprets years 0–99 as 1900–1999.
     const departure=new Date(ms)
     departure.setFullYear(Math.floor(month/12),((month%12)+12)%12,1)
@@ -196,13 +196,9 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
             add(row,'h3',title)
             add(row,'p',text)
         }
-        const worldStart=history.events[year]?.findIndex(e=>e.world)
-        rows.forEach((row,i)=>{
-            if(i===worldStart)add(storyPanel,'small',zh?'同年 · 世界':'Elsewhere that year','era-label')
-            render(row)
-        })
+        rows.forEach(render)
         if(context.length){
-            add(storyPanel,'small',zh?'时代背景 · 中国':'Historical context · China','era-label')
+            add(storyPanel,'small',zh?'时代背景':'Historical context','era-label')
             context.forEach(render)
         }
     }
@@ -219,7 +215,9 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
                 const when=monthFormat.format(journey.departure)
                 add(storyPanel,'h3',zh?'约 '+when+' · 星光出发前后':'Around '+when+' · On Earth')
             }
+            const background=journey.nearby.find(e=>e.background)
             for(const event of journey.nearby){
+                if(event===background)add(storyPanel,'small',zh?'时代背景':'Historical context','era-label')
                 const row=add(storyPanel,'section','','earth-event')
                 const [title,text]=event[lang]
                 const date=new Date(event.date)

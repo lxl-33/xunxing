@@ -11,7 +11,7 @@ import {physicsIndex} from '../web/assets/js/star-physics.js'
 
 const assets='web/assets/',catalog=assets+'encyclopedia/index.json',years=assets+'encyclopedia/years.json'
 const editsFile='scripts/history-edits.json'
-const sources=['scripts/china-history.mjs','scripts/dynasty-history.tsv','scripts/earth-history.mjs']
+const sources=['scripts/world-history.mjs','scripts/china-history.mjs','scripts/dynasty-history.tsv','scripts/earth-history.mjs']
 const read=path=>readFileSync(path,'utf8')
 const baseline=sources.map(read)
 const json=JSON.stringify

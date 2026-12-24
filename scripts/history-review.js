@@ -33,7 +33,7 @@ async function load(request){
     function include(group,items,category){
         items.forEach((item,i)=>{
             const id=group+'/'+i
-            const type=item.world?'世界史':category
+            const type=item.world&&group!=='periods'?'世界史':category
             const label=item.date?name(stars.get(group))+' · '+item.date:
                 item.from!=null?year(item.from)+'–'+year(item.to):year(group)+' · '+type
             const search=[label,type,group,item.date&&starLabel(stars.get(group)),...item.zh,...item.en,item.credit,item.source].join(' ').toLowerCase()
@@ -68,7 +68,7 @@ function currentScene(){
         const month=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')
         return {...journey(star,month),scope:'示例观测于 '+month+'  ·  前后各一个月'}
     }
-    if(group==='periods')return {items:[item],context:'时代背景 · 中国',when:year(item.from)+'–'+year(item.to),scope:'跨年背景，单独展示'}
+    if(group==='periods')return {items:[item],context:'时代背景',when:year(item.from)+'–'+year(item.to),scope:'跨年背景，单独展示'}
     const items=data.history.events[group].slice(0,5)
     if(items.length<3)for(const text of eraStories(data.history,group,true))items.push(data.history.periods.find(e=>e.zh===text))
     return {items,context:'共享年表  ·  星光出发时',when:year(group),scope:'同一年出发的星光共用这些记录'}
@@ -180,8 +180,7 @@ function render(){
     let last=''
     for(const item of scene.items){
         const selected=current?.item===item
-        const group=item.world?(lang==='zh'?'同年 · 世界':'Elsewhere that year'):
-            item.from!=null?(lang==='zh'?'时代背景 · 中国':'Historical context · China'):''
+        const group=item.from!=null||item.background?(lang==='zh'?'时代背景':'Historical context'):''
         if(group&&group!==last)add(preview,'div',group,'group')
         last=group
         const e=selected?edit:item
@@ -294,11 +293,11 @@ const stage=s=>({idea:'待扩写',draft:'待看稿',accepted:'已认可'})[lates
 function ideaTarget(){
     const target={}
     if(settings.byStar)Object.assign(target,{star:settings.star,month:settings.month})
-    if(current&&(!settings.byStar||!$('whole').checked))Object.assign(target,{group:current.group,i:current.i})
+    if(current&&(!settings.byStar||!$('whole').checked))Object.assign(target,{group:current.group,i:current.i,original:current.item})
     return target
 }
 function targetKey(t){
-    return JSON.stringify([t.group,t.i,t.star,t.month])
+    return JSON.stringify([t.group,t.star,t.month,t.original?.date,t.original?.zh.at(-2)])
 }
 function topic(t){
     const record=t.original
@@ -417,7 +416,11 @@ async function refreshIdeas(inbox=false){
                 const {star,month,group,i}=s.target
                 Object.assign(settings,{byStar:!!star,star:star||settings.star,month:month||settings.month,query:'',category:'',filter:''})
                 $('whole').checked=group===undefined
-                refresh(group===undefined?undefined:group+'/'+i)
+                const sameGroup=rows.filter(r=>r.group===group)
+                const original=s.target.original
+                const match=sameGroup.find(r=>r.item.date===original?.date&&r.item.zh.at(-2)===original?.zh.at(-2))
+                const sameMonth=original?.date&&sameGroup.find(r=>r.item.date?.slice(0,7)===original.date.slice(0,7))
+                refresh((match||sameMonth||sameGroup[i]||sameGroup[0])?.id)
                 switchPanel(false)
                 showIdeas(s)
                 if(matchMedia('(max-width:1000px)').matches)$('modes').scrollIntoView()

@@ -6,7 +6,7 @@ export function lightJourney(ms, months, events) {
     const nearby = events.filter(event => {
         const [y, m] = event.date.split('-').map(Number);
         return Math.abs(y * 12 + m - 1 - month) <= 1;
-    });
+    }).sort((a, b) => Number(!!a.background) - Number(!!b.background));
     // The Date constructor interprets years 0–99 as 1900–1999.
     const departure = new Date(ms);
     departure.setFullYear(Math.floor(month / 12), ((month % 12) + 12) % 12, 1);
@@ -208,14 +208,9 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
             add(row, 'h3', title);
             add(row, 'p', text);
         }
-        const worldStart = history.events[year]?.findIndex(e => e.world);
-        rows.forEach((row, i) => {
-            if (i === worldStart)
-                add(storyPanel, 'small', zh ? '同年 · 世界' : 'Elsewhere that year', 'era-label');
-            render(row);
-        });
+        rows.forEach(render);
         if (context.length) {
-            add(storyPanel, 'small', zh ? '时代背景 · 中国' : 'Historical context · China', 'era-label');
+            add(storyPanel, 'small', zh ? '时代背景' : 'Historical context', 'era-label');
             context.forEach(render);
         }
     }
@@ -234,7 +229,10 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
                 const when = monthFormat.format(journey.departure);
                 add(storyPanel, 'h3', zh ? '约 ' + when + ' · 星光出发前后' : 'Around ' + when + ' · On Earth');
             }
+            const background = journey.nearby.find(e => e.background);
             for (const event of journey.nearby) {
+                if (event === background)
+                    add(storyPanel, 'small', zh ? '时代背景' : 'Historical context', 'era-label');
                 const row = add(storyPanel, 'section', '', 'earth-event');
                 const [title, text] = event[lang];
                 const date = new Date(event.date);

@@ -231,7 +231,7 @@ showGuide = true
 showStories = true
 showLightTravel = true
 history = "encyclopedia/years.json"
-description = "依次控制搜索后打开、插画、实时方位、关联跳转。showGuide 控制简介中的辨星按钮，showStories 控制详情中的神话、各地星空和诗词。showLightTravel 控制星光出发时间和地球往事。lightMonths 为估算光行月数，events 按日期排列，优先展示出发月和前后各一个月的事件。没有月度记录时，按人工条目的 lightYears 或普通星表距离估算出发年份。history 指向离线年表，优先显示同年的中国史事件，跨年故事单列为时代背景，留空停用补充事件。条目 accent 为六位十六进制主题色，guide.ids 按顺序填写 HIP 编号，closed 为真时闭合连线。"
+description = "依次控制搜索后打开、插画、实时方位、关联跳转。showGuide 控制简介中的辨星按钮，showStories 控制详情中的神话、各地星空和诗词。showLightTravel 控制星光出发时间和地球往事。lightMonths 为估算光行月数，events 按日期排列，优先展示出发月和前后各一个月的事件。没有月度记录时，按人工条目的 lightYears 或普通星表距离估算出发年份。history 指向离线年表，按同年选取中外大事，background = true 的月度记录和跨年故事单列为时代背景，留空停用补充事件。条目 accent 为六位十六进制主题色，guide.ids 按顺序填写 HIP 编号，closed 为真时闭合连线。"
 
 [features.aiChat]
 enabled = true

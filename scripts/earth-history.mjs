@@ -1,8 +1,9 @@
-// Run from the repository root. Chinese accounts come first within each year.
+// Run from the repository root. Only explicit editorial selections enter the packaged timeline.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {isDeepStrictEqual} from 'node:util'
 import {pathToFileURL} from 'node:url'
-import {events as china,periods} from './china-history.mjs'
+import {events as china,periods as chinesePeriods} from './china-history.mjs'
+import {events as world,periods as globalPeriods} from './world-history.mjs'
 
 const international={
     1579:[
@@ -23,11 +24,6 @@ const international={
          en:['Feb 14','ENIAC makes its debut','The University of Pennsylvania unveiled its general-purpose electronic computer.'],
          source:'https://almanac.upenn.edu/articles/75th-anniversary-of-the-electronic-numerical-integrator-and-computer-eniac'}
     ],
-    1947:[
-        {zh:['10月31日','联合国日定下来了','联合国大会决定把每年 10 月 24 日定为联合国日。'],
-         en:['Oct 31','A day for the UN','The General Assembly designated October 24 as United Nations Day.'],
-         source:'https://cdn.un.org/unyearbook/yun/pdf/1947-48/1947-48_225.pdf'}
-    ],
     1948:[
         {zh:['12月10日','《世界人权宣言》通过','在巴黎举行的联合国大会表决通过了这份宣言。'],
          en:['Dec 10','A declaration of human rights','The UN General Assembly adopted the Universal Declaration of Human Rights in Paris.'],
@@ -40,9 +36,137 @@ const international={
     ]
 }
 
-const events={...china}
+// Records in the source annals remain available for research, including
+// years without a suitable event. Never fill gaps with a routine decree.
+const selected=[
+    [-769,'周王室东迁'],
+    [25,'刘秀定都洛阳'],
+    [26,'被卖的孩子可以回家了'],
+    [27,'赤眉军在宜阳投降'],
+    [317,'晋室渡江'],
+    [494,'北魏迁都洛阳'],
+    [581,'杨坚建立隋朝'],
+    [589,'隋统一南北'],
+    [605,'百万民工开通济渠'],
+    [617,'李渊太原起兵'],
+    [628,'赎回饥民的孩子'],
+    [641,'文成公主入藏'],
+    [645,'玄奘带经书回到长安'],
+    [652,'大雁塔始建'],
+    [744,'李白和杜甫相遇'],
+    [754,'鉴真抵达奈良'],
+    [755,'安禄山起兵'],
+    [757,'长安城里的《春望》'],
+    [806,'白居易写《长恨歌》'],
+    [816,'浔阳江头的琵琶声'],
+    [826,'白居易和刘禹锡在扬州初逢'],
+    [868,'王玠为父母印经'],
+    [907,'唐朝落幕'],
+    [943,'捉蝗虫换粮食'],
+    [1023,'成都设交子务'],
+    [1026,'泰州修堤挡潮'],
+    [1046,'范仲淹写《岳阳楼记》'],
+    [1082,'苏轼两游赤壁'],
+    [1103,'《营造法式》颁行'],
+    [1127,'靖康之变'],
+    [1140,'郾城之战'],
+    [1206,'成吉思汗得名'],
+    [1271,'忽必烈定国号'],
+    [1279,'崖山海战'],
+    [1303,'太原平阳大地震'],
+    [1351,'红巾军起义'],
+    [1368,'朱元璋建立明朝'],
+    [1405,'郑和船队首航'],
+    [1407,'《永乐大典》编成'],
+    [1420,'北京紫禁城建成'],
+    [1449,'土木堡之变'],
+    [1556,'华县大地震'],
+    [1567,'隆庆开海'],
+    [1578,'《本草纲目》初稿完成'],
+    [1602,'《坤舆万国全图》在北京刊印'],
+    [1607,'《几何原本》有了中译本'],
+    [1637,'《天工开物》刊行'],
+    [1644,'清军入关'],
+    [1662,'郑成功收复台湾'],
+    [1689,'签订《尼布楚条约》'],
+    [1716,'《康熙字典》编成'],
+    [1791,'《红楼梦》印出一百二十回'],
+    [1839,'虎门销烟开始'],
+    [1840,'第一次鸦片战争爆发'],
+    [1842,'《南京条约》签订'],
+    [1843,'上海开埠'],
+    [1851,'金田起义'],
+    [1855,'黄河在铜瓦厢改道'],
+    [1856,'第二次鸦片战争爆发'],
+    [1858,'第二次鸦片战争打到大沽口'],
+    [1858,'中英签订《天津条约》'],
+    [1860,'英军火烧圆明园'],
+    [1872,'首批留美幼童出发'],
+    [1876,'吴淞铁路全线通车'],
+    [1882,'上海街头亮起电灯'],
+    [1894,'甲午战争爆发'],
+    [1895,'《马关条约》签订'],
+    [1898,'戊戌变法开始'],
+    [1899,'王懿荣辨认甲骨文字'],
+    [1900,'八国联军攻入北京'],
+    [1905,'清廷宣布废除科举'],
+    [1909,'京张铁路通车'],
+    [1910,'伍连德赶赴哈尔滨'],
+    [1911,'辛亥革命 · 武昌起义'],
+    [1912,'清帝退位'],
+    [1918,'《狂人日记》问世'],
+    [1919,'五四运动'],
+    [1931,'九一八事变'],
+    [1934,'长征开始'],
+    [1937,'卢沟桥事变'],
+    [1938,'三所大学共用一个校名'],
+    [1945,'南京受降'],
+    [1946,'西南联大在昆明告别'],
+    [1949,'开国大典'],
+    [1950,'婚姻法施行'],
+    [1955,'万隆会议'],
+    [1960,'从北坡登上珠峰'],
+    [1970,'东方红一号升空'],
+    [1972,'尼克松访华'],
+    [1973,'杂交水稻育种取得突破'],
+    [1974,'打井挖出了陶俑'],
+    [1976,'唐山大地震'],
+    [1977,'恢复高考'],
+    [1985,'南极长城站建成'],
+    [1994,'一条专线连上互联网'],
+    [1997,'香港回归'],
+    [1998,'多条大河迎来洪水'],
+    [2003,'杨利伟飞向太空'],
+    [2006,'火车开到拉萨'],
+    [2007,'嫦娥一号升空'],
+    [2008,'汶川大地震'],
+    [2016,'墨子号升空'],
+    [2019,'月球背面传回近照'],
+    [2020,'月壤抵达内蒙古'],
+    [2021,'天问一号在火星着陆'],
+    [2024,'月背样品第一次回到地球'],
+]
+const events={}
+for(const [year,title] of selected){
+    const row=china[year]?.find(e=>e.zh[1]===title)
+    if(!row)throw Error('Missing selection: '+year+' '+title)
+    ;(events[year]??=[]).push(row)
+}
 for(const [year,items] of Object.entries(international))
     events[year]=[...(events[year]??[]),...items.map(e=>({...e,world:true}))]
+for(const [year,items] of Object.entries(world))
+    events[year]=[...(events[year]??[]),...items]
+
+// Compare only known Gregorian dates. Keep historical calendar labels intact.
+function order(row){
+    const m=/^(\d+)月(?:(\d+)日)?$/.exec(row.zh[0])
+    return m?Number(m[1])*100+Number(m[2]||0):1300
+}
+for(const items of Object.values(events))items.sort((a,b)=>order(a)-order(b))
+
+const retired=new Set(['夏秋两次收税','北方换了五个朝廷','皇帝也收藏古画','瓷器底下的年款','一把壶上的两次绘画',
+    '石碑上的字走进书房','为什么又起战火','在松嫩平原找石油','江面上建起葛洲坝','海边的一座钢厂','把铁路铺上高原'])
+const periods=[...chinesePeriods.filter(e=>!retired.has(e.zh[1])),...globalPeriods]
 
 // Keep the original accounts intact. A changed source must be reconciled before
 // an older revision can be applied, even if its title has stayed the same.
