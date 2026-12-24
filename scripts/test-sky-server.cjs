@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const http=require('node:http')
 const {once}=require('node:events')
 const {createServer}=require('./sky-server.cjs')
+const {fomalhautPrompt}=require('../web/assets/js/fomalhaut-prompt.js')
 const {provider,client}=require('./sky-model.cjs')
 const token='x'.repeat(48)
 async function listen(server){
@@ -136,9 +137,9 @@ async function test(){
                 for(const {body} of requests.slice(start)){
                     if(type!=='openai')assert.equal(body.messages[0].role,'system')
                     const prompt=type==='openai'?body.instructions:body.messages[0].content
-                    assert.match(prompt,/北落师门/)
-                    assert.match(prompt,/孤悬南天，独自明亮。/)
-                    assert.match(prompt,/冷嘲热讽/)
+                    assert.ok(prompt.startsWith(fomalhautPrompt+'\n'))
+                    assert.match(prompt,/你喜欢猫.*推理小说/)
+                    assert.match(prompt,/你喜欢上课/)
                     assert.match(prompt,/带我找你.*北落师门/)
                     assert.match(prompt,/sky_tour_custom.*下一站.*sky_tour_step/)
                     assert.match(prompt,/在哪里.*sky_search.*sky_center.*只问方位角.*sky_position/)
@@ -146,6 +147,10 @@ async function test(){
                     instructions??=prompt
                     assert.equal(prompt,instructions)
                 }
+                const star=await (await post({prompt:'星图上的 B−V 是什么？',persona:'fomalhaut'})).json()
+                assert.equal((await post({cursor:star.cursor,result})).status,200)
+                const starBody=requests.at(-1).body
+                assert.equal(starBody.instructions??starBody.messages[0].content,instructions)
                 assert.equal((await post({prompt:'a',persona:'override'})).status,400)
                 for(const [persona,name] of [['fox','列那狐'],['cat','哆啦美'],['dongpo','苏东坡']]){
                     const step=await (await post({prompt:'你好',persona})).json()

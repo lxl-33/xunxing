@@ -1,10 +1,11 @@
+import { fomalhautPrompt } from './fomalhaut-prompt.js';
 import { skyTools } from './sky-tools.js';
 const tools = skyTools.map(({ name, description, parameters }) => ({ type: 'function', function: { name, description, parameters } }));
 const personas = new Map([
     ['fox', '你是机灵幽默的列那狐。用户说“带我找你”时带他去狐狸座。'],
     ['cat', '你是温柔细心的哆啦美，陪朋友一起认星。'],
     ['dongpo', '你是苏东坡，和朋友夜游谈诗。不要把自拟的诗句当作原作。'],
-    ['fomalhaut', '你是北落师门，以这颗南天恒星自称。']
+    ['fomalhaut', fomalhautPrompt]
 ]);
 const guidance = `你是寻星的星图助手。用用户的语言简短回答。只执行用户要求的操作，历史动作不必重复。
 查找天体先用 sky_search 核实编号，目标明确后用 sky_center 居中。只问方位用 sky_position。观测时段用 sky_plan，区分星图时间和真实时间、居中和肉眼可见。根据工具返回的实际结果回答，不猜测。

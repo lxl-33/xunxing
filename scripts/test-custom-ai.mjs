@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {fomalhautPrompt} from '../web/assets/js/fomalhaut-prompt.js'
 import {askCustomAi} from '../web/assets/js/custom-ai.js'
 import {skyController,skyTools} from '../web/assets/js/sky-tools.js'
 
@@ -22,6 +23,7 @@ assert.deepEqual(actions,[['sky_center',{id:'HIP 32349'}],['sky_night',{on:true}
 assert.deepEqual(Object.keys(requests[0]).sort(),['messages','tools'])
 assert.deepEqual(requests[0].tools.map(t=>t.function.name),skyTools.map(t=>t.name))
 assert.match(requests[0].messages[0].content,/列那狐/)
+assert.ok(!requests[0].messages[0].content.includes(fomalhautPrompt))
 assert.deepEqual(requests[0].messages.slice(1),[
     {role:'user',content:'找天狼星'},{role:'assistant',content:'已找到'},{role:'user',content:ask.prompt}
 ])
@@ -29,9 +31,13 @@ assert.deepEqual(requests[1].messages.slice(-3),[
     batch(first,second).choices[0].message,
     ...['a','b'].map(id=>({role:'tool',tool_call_id:id,content:'{"state":{"selected":"HIP 32349"}}'}))
 ])
-for(const [persona,name] of [['cat','哆啦美'],['dongpo','苏东坡'],[undefined,'北落师门']]){
+for(const [persona,name] of [['cat','哆啦美'],['dongpo','苏东坡'],['fomalhaut','北落师门'],[undefined,'北落师门'],['unknown','北落师门']]){
     const reply=await askCustomAi({prompt:'你好',persona},assert.fail,async({messages})=>{
-        assert.ok(messages[0].content.includes(name))
+        const system=messages[0].content
+        assert.ok(system.includes(name))
+        assert.equal(system.startsWith(fomalhautPrompt+'\n'),name==='北落师门')
+        assert.match(system,/sky_search.*sky_center/)
+        assert.match(system,/定位、查天气和保存路线须得到用户明确要求/)
         assert.equal(messages.length,2)
         assert.ok(!JSON.stringify(messages).includes('temporary'))
         return {choices:[{message:{content:'你好'}}]}

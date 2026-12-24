@@ -110,7 +110,9 @@ enabled = true
 
 点击「工具」里的角色名，或双击星图打开对话框。浮光默认由苏东坡陪你看星。留空发送「明月几时有？」可与他谈词，问「今晚月亮几点升起？」会按星图时刻和观测地查询。想直接转动星图，可输入「找到天狼星并居中」。关闭面板可查看星图，已发送的请求仍会继续。重新打开可接着问「它在哪个星座？」。点「新对话」清空当前页面的记录和上下文，保留星图视角。
 
-`interface.assistantByStyle` 可为不同界面指定角色。浮光、小王子和 Kitty 默认分别用苏东坡（`dongpo`）、列那狐（`fox`）和哆啦美（`cat`）。要恢复北落师门，将 `mist` 设为 `"fomalhaut"`。切换界面会保留对话，下一条消息交给新角色。手机直连使用 `web/src/custom-ai.ts` 中的角色和工具规则。网关使用 `scripts/sky-model.cjs`，更新后需重启配对的模型服务。
+`interface.assistantByStyle` 可为不同界面指定角色。浮光、小王子和 Kitty 默认分别用苏东坡（`dongpo`）、列那狐（`fox`）和哆啦美（`cat`）。要恢复北落师门，将 `mist` 设为 `"fomalhaut"`。切换界面会保留对话，下一条消息交给新角色。手机直连和网关共用 [北落师门提示词](src/fomalhaut-prompt.ts)，分别在 `web/src/custom-ai.ts` 和 `scripts/sky-model.cjs` 中追加各自的工具规则。
+
+北落师门的模板包含共用规则、人格设定和对话示例。定稿时将[审阅页](../scripts/persona-review.html)中北落师门的完整提示词同步到 `fomalhautPrompt`，不包含审阅意见或网页试聊专用限制。按[测试标准](../TESTING.md)重新生成 JS，运行 `./dev test js custom-ai sky-server persona-review`。手机直连需重新打包安装，网关需一并部署 `scripts/sky-model.cjs` 和 `web/assets/js/fomalhaut-prompt.js` 后重启服务。
 
 页面重载或应用进程结束后不保留历史。界面最多显示 20 组消息，默认向模型提供最近 10 轮成功问答和操作摘要，可通过 `features.aiChat.historyTurns` 设置 0–20，0 关闭记忆。长回复截取前 3000 个字符，接近请求体限制时优先舍弃较早的轮次。更换模型前请先清空对话，以免将历史发给新的服务商。聊天内容、视角和工具结果会经所选服务发给已配置的模型，可能产生费用。通过网关连接时手机不保存模型密钥。
 

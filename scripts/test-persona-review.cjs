@@ -1,3 +1,4 @@
+const {fomalhautPrompt}=require('../web/assets/js/fomalhaut-prompt.js')
 const {chromium}=require('playwright-core')
 const {pathToFileURL}=require('node:url')
 const {join}=require('node:path')
@@ -30,6 +31,7 @@ async function test(){
             for(const section of [...original.common,...p.sections])assert.ok(p.prompt.includes(section.text))
         }
         const star=original.personas[0]
+        assert.equal(star.prompt,fomalhautPrompt,'北落师门默认审阅稿与两端共用的人格模板不一致')
         assert.equal(star.examples[1].answer,'隔这么远，喊一声确实不太方便。')
         assert.equal(star.examples[2].answer,'星星越亮，死得越快。')
         assert.match(star.examples[3].answer,/主序星/)
