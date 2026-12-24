@@ -1,9 +1,10 @@
 import {clamp} from './sky.js'
 
-// Join the faint catalogue at 0.8 CSS px, widening each step towards brighter stars.
+// Keep bright cores intact and taper both catalogues together down to 82%.
 export function starPointRadius(magnitude:number){
     const delta=6-magnitude
-    return .8+delta*(delta>0?.02+.009*delta:.08)
+    const radius=.8+delta*(delta>0?.02+.009*delta:.08)
+    return radius*(1-.06*clamp(magnitude-1.5,0,3))
 }
 
 // Keep the magnitude ordering as the constellation fades in.

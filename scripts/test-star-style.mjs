@@ -15,13 +15,18 @@ for(const [w,h] of [[400,800],[800,400]]){
     assert.equal(growth(.001)(9,x,y),3)
 }
 
-// Distinguish bright stars at wide angles without a size jump into the Gaia layer.
+// Keep the bright end fixed, then taper the core through the Gaia boundary.
 const radius=mag=>starStyle(mag,1.4).radius
-assert.ok(radius(0)-radius(3)>=.3)
-assert.ok(radius(3)-radius(6)>=.14)
-assert.equal(radius(6),.8)
+for(const m of [-1.46,0,1,1.5]){
+    const delta=6-m
+    assert.equal(radius(m),.8+delta*(.02+.009*delta))
+}
+assert.ok(radius(3)>.85&&radius(3)<.87)
+assert.ok(radius(0)-radius(3)>.38)
+assert.ok(radius(3)-radius(6)>.19)
+assert.ok(radius(6)>.65&&radius(6)<.66)
 assert.ok(radius(6.01)<radius(6)&&radius(6)-radius(6.01)<.001)
-assert.equal(radius(9),.56)
+assert.ok(radius(9)>.45&&radius(9)<.47)
 
 for(const contrast of [.5,1.4,2]){
     let previous=starStyle(-2,contrast,.9)
