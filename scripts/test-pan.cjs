@@ -10,7 +10,7 @@ const fs=require('node:fs')
         const errors=[]
         page.on('pageerror',error=>errors.push(error))
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
-            .replace('pinchGain = 0.5','pinchGain = 1')
+            .replace(/^pinchGain = 0\.5$/m,'pinchGain = 1')
             .replace('altitude = 14','altitude = 85')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         await page.route('**/*',route=>{

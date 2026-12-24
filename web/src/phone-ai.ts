@@ -41,9 +41,12 @@ export async function customRequest(body:unknown){
 export function customSettings(msg:ReturnType<typeof language>['messages'],allow=false,clear?:()=>void,busy:()=>boolean=()=>false){
     const bridge=window.FieldSky
     const withAi=!!clear&&!!bridge?.customAiStatus
-    const display=document.getElementById('sky-settings')!
     const menu=document.getElementById('developer-menu')!
-    const showDisplay=document.getElementById('developer-display')!,showAi=document.getElementById('developer-ai')!
+    const showAi=document.getElementById('developer-ai')!
+    const sections=Array.from(menu.querySelectorAll<HTMLButtonElement>('button[aria-controls]'))
+        .filter(button=>button!==showAi)
+        .map(button=>({button,panel:document.getElementById(button.getAttribute('aria-controls')!)!}))
+    const hasSections=()=>sections.some(({button})=>!button.hidden)
     allow=allow&&withAi
     const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('custom-ai-'+id) as T
     const page=el('editor'),form=el<HTMLFormElement>('form')
@@ -80,7 +83,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
     }
     function navigate(target:HTMLElement){
         menu.hidden=target!==menu
-        display.hidden=target!==display
+        for(const {panel} of sections)panel.hidden=target!==panel
         form.hidden=target!==form
         key.value=''
         url.value=saved.url
@@ -96,12 +99,12 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         menu.parentElement!.scrollTop=0
         close.focus({preventScroll:true})
     }
-    showDisplay.onclick=()=>navigate(display)
+    for(const {button,panel} of sections)button.onclick=()=>navigate(panel)
     showAi.onclick=()=>navigate(form)
     function open(){
         if(busy()){notify(msg.customWait);return}
         showAi.hidden=!allow&&!saved.enabled
-        if(saving||!page.hidden||showAi.hidden&&showDisplay.hidden)return
+        if(saving||!page.hidden||showAi.hidden&&!hasSections())return
         fromChat=chat.open
         if(fromChat)chat.close()
         sky.inert=true
@@ -112,7 +115,8 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
     function leave(){
         key.value=''
         page.hidden=true
-        display.hidden=form.hidden=true
+        for(const {panel} of sections)panel.hidden=true
+        form.hidden=true
         sky.inert=false
         // Tours and full-page star details also own Android's Back button.
         bridge?.setReading?.(!!sky.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'))
@@ -185,7 +189,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
     badge()
     return {
         get enabled(){return saved.enabled},
-        get available(){return allow||saved.enabled||!showDisplay.hidden},
+        get available(){return allow||saved.enabled||hasSections()},
         open
     }
 }

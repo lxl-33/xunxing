@@ -850,7 +850,24 @@ async function start() {
     let panning=false,panMoved=false
     const resolutionFor=motionResolution(setting(ground?.motionScale,.65,.5,1))
     let resolution=1
-    const pinchGain=setting(config.features.zoom?.pinchGain,.5,.1,1)
+    let pinchGain=setting(config.features.zoom?.pinchGain,.5,.1,1)
+    let dragGain=setting(pan?.dragGain,1,.25,2)
+    el('developer-gestures').hidden=!canSetZoom&&!enabled('pan')
+    tuningSlider('pinch-gain',canSetZoom,pinchGain,.1,1,.025,n=>percent(n/.5),n=>{
+        config.features.zoom.pinchGain=pinchGain=n
+    },flushState)
+    tuningSlider('drag-gain',enabled('pan'),dragGain,.25,2,.05,percent,n=>{
+        pan.dragGain=dragGain=n
+    },flushState)
+    el('reset-gestures').onclick=()=>{
+        for(const [id,value] of [['pinch-gain',.5],['drag-gain',1]] as const){
+            const input=field(id)
+            if(input.parentElement!.hidden)continue
+            input.valueAsNumber=value
+            input.dispatchEvent(new Event('input'))
+        }
+        flushState()
+    }
     const wheelGain=setting(config.features.zoom?.wheelGain,.0008,.0001,.003)
     function zoomSky(factor:number){
         holdField=lensEnabled
@@ -1008,7 +1025,7 @@ async function start() {
             }
             stopMotion()
             if(following)track(false)
-            const unit=fov/Math.min(sky.clientWidth,sky.clientHeight)
+            const unit=dragGain*fov/Math.min(sky.clientWidth,sky.clientHeight)
             view={az:wrap(view.az-dx*unit/Math.max(1/maxYawGain,Math.cos(view.alt*rad))),alt:clamp(view.alt+dy*unit,-90,90)}
             panMoved=true
         }
@@ -1154,7 +1171,7 @@ async function start() {
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
-        const signature=JSON.stringify([snapshot,pointScale,magnitudeRate,dustContrast,config.features.ecliptic?.initial,config.interface,config.theme.active,config.artOpacity,config.glassOpacity,config.glassBlurPx,config.layout.icons,config.layout.iconLayout,config.layout.iconOrder,ground?.terrain,config.features.music?.file,verse.styles,state.lastVerse,state.verseSeen,state.verseRecent])
+        const signature=JSON.stringify([snapshot,pinchGain,dragGain,pointScale,magnitudeRate,dustContrast,config.features.ecliptic?.initial,config.interface,config.theme.active,config.artOpacity,config.glassOpacity,config.glassBlurPx,config.layout.icons,config.layout.iconLayout,config.layout.iconOrder,ground?.terrain,config.features.music?.file,verse.styles,state.lastVerse,state.verseSeen,state.verseRecent])
         if(signature===lastSnapshot)return
         if(config.rememberPreferences)importPreferences(config,snapshot)
         const value=stringify(config)

@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.12
 
 [guide]
+gestureTuning = "开发者模式 → 手势控制。双指缩放灵敏度 100% 对应 features.zoom.pinchGain 的默认值 0.5（0.1–1），拖动灵敏度 100% 对应 features.pan.dragGain 的默认值 1（0.25–2）。两项随各自功能启用，调节后立即生效，rememberPreferences 开启时保存。"
 starTuning = "开发者模式 → 星图显示。magnitude.pointScale 调节亮星及暗星的星点半径（0.5–2，默认 1，随 features.magnitude 启用）。features.zoomStars.magnitudesPerDoubling 调节暗星出现速度（1–3，默认 1.55）。features.milkyWay.dustContrast 调节银河暗带对比度（0–1，默认 0.8），松手后更新贴图。"
 skyDisplay = "在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认为 48%，可见星数显示当前视野里的恒星数量，滑杆调节广角下的星星疏密。默认缩放写入 view.fov，1× 对应 64°。可用滑杆调整，或先在星图上双指缩放，再点「使用当前缩放」。features.zoom.enabled 为 false 时隐藏默认缩放。三项自动应用，rememberPreferences 开启时保存。features.brightness 和 features.magnitude 可分别隐藏滑杆。"
 reopen = "启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。"
@@ -289,6 +290,7 @@ description = "举机跟随，由用户点击开启"
 
 [features.pan]
 enabled = true
+dragGain = 1.0
 startPx = 8
 jitterPx = 1.5
 maxYawGain = 2

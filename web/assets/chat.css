@@ -90,7 +90,7 @@ main[inert]{visibility:hidden;position:absolute;inset:0}
     overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px;flex:1;
     margin-bottom:var(--editor-bottom,0px)
 }
-#developer-menu,#sky-settings,#custom-ai-form{
+#developer-menu,.developer-panel,#custom-ai-form{
     width:min(100%,548px);margin:auto;padding:clamp(22px,5dvh,52px) var(--gutter) 28px
 }
 #developer-menu button{
@@ -102,17 +102,18 @@ main[inert]{visibility:hidden;position:absolute;inset:0}
     content:"";margin:0 5px 0 auto;width:8px;height:8px;border:solid var(--muted);
     border-width:1.5px 1.5px 0 0;transform:rotate(45deg)
 }
-#sky-settings label{display:flex;justify-content:space-between;gap:12px;font:500 15px/1.5 var(--sans);margin-top:18px}
-#sky-settings output{color:var(--action);font-variant-numeric:tabular-nums}
-#sky-settings input{display:block;width:100%;height:36px;touch-action:pan-y;background:transparent;border:0;padding:0;margin:0}
+.developer-panel label{display:flex;justify-content:space-between;gap:12px;font:500 15px/1.5 var(--sans);margin-top:18px}
+.developer-panel output{color:var(--action);font-variant-numeric:tabular-nums}
+.developer-panel input{display:block;width:100%;height:36px;touch-action:pan-y;background:transparent;border:0;padding:0;margin:0}
 #default-zoom-setting{padding-bottom:18px;border-bottom:1px solid var(--divider)}
+#gestures-settings .zoom-actions{margin-top:28px}
 .zoom-actions{display:flex;flex-wrap:wrap;gap:10px}
 .zoom-actions button{flex:auto;padding:8px 12px;color:var(--action);border:1px solid var(--rim);border-radius:6px;font-size:14px}
-#sky-settings-title,#custom-ai-title{
+.developer-panel h2,#custom-ai-title{
     display:flex;align-items:center;gap:12px;
     font:500 29px/1.35 var(--literary);color:var(--reading-heading,var(--accent))
 }
-#sky-settings p,#custom-ai-form p,#custom-ai-error{
+.developer-panel p,#custom-ai-form p,#custom-ai-error{
     color:var(--muted);font:400 14px/1.65 var(--sans);margin:12px 0 0;overflow-wrap:anywhere
 }
 #custom-ai-form label{margin-top:22px;color:inherit;font-weight:500;font-size:15px}

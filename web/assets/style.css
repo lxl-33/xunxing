@@ -126,11 +126,11 @@ label input{margin-top:6px;color:#edf5fc}
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%
 }
 .menu-frame :is(#place,#verse-control)::after{margin-left:0}
-#sky-settings input[type=range]{appearance:none}
-#sky-settings input[type=range]::-webkit-slider-runnable-track{
+.developer-panel input[type=range]{appearance:none}
+.developer-panel input[type=range]::-webkit-slider-runnable-track{
     background:linear-gradient(to right,var(--accent) var(--fill),#f0f3ff33 var(--fill));height:3px;border-radius:3px
 }
-#sky-settings input[type=range]::-webkit-slider-thumb{
+.developer-panel input[type=range]::-webkit-slider-thumb{
     appearance:none;width:15px;height:15px;border-radius:50%;margin-top:-6px;background:#eeeae2;box-shadow:0 1px 4px #0005
 }
 #time-panel{min-width:0;pointer-events:auto}

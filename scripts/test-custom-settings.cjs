@@ -265,7 +265,7 @@ async function test(){
         assert.ok(await zoom.isVisible())
         assert.equal(await page.isVisible('#brightness'),false)
         assert.equal(await page.isVisible('#magnitude'),false)
-        config=config.replace(/(\[features\.(zoom|milkyWay|zoomStars)\]\s*)enabled = true/g,'$1enabled = false')
+        config=config.replace(/(\[features\.(pan|zoom|milkyWay|zoomStars)\]\s*)enabled = true/g,'$1enabled = false')
         await page.reload()
         await ready()
         await taps(7)

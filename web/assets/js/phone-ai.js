@@ -35,9 +35,12 @@ export async function customRequest(body) {
 export function customSettings(msg, allow = false, clear, busy = () => false) {
     const bridge = window.FieldSky;
     const withAi = !!clear && !!bridge?.customAiStatus;
-    const display = document.getElementById('sky-settings');
     const menu = document.getElementById('developer-menu');
-    const showDisplay = document.getElementById('developer-display'), showAi = document.getElementById('developer-ai');
+    const showAi = document.getElementById('developer-ai');
+    const sections = Array.from(menu.querySelectorAll('button[aria-controls]'))
+        .filter(button => button !== showAi)
+        .map(button => ({ button, panel: document.getElementById(button.getAttribute('aria-controls')) }));
+    const hasSections = () => sections.some(({ button }) => !button.hidden);
     allow = allow && withAi;
     const el = (id) => document.getElementById('custom-ai-' + id);
     const page = el('editor'), form = el('form');
@@ -76,7 +79,8 @@ export function customSettings(msg, allow = false, clear, busy = () => false) {
     }
     function navigate(target) {
         menu.hidden = target !== menu;
-        display.hidden = target !== display;
+        for (const { panel } of sections)
+            panel.hidden = target !== panel;
         form.hidden = target !== form;
         key.value = '';
         url.value = saved.url;
@@ -95,7 +99,8 @@ export function customSettings(msg, allow = false, clear, busy = () => false) {
         menu.parentElement.scrollTop = 0;
         close.focus({ preventScroll: true });
     }
-    showDisplay.onclick = () => navigate(display);
+    for (const { button, panel } of sections)
+        button.onclick = () => navigate(panel);
     showAi.onclick = () => navigate(form);
     function open() {
         if (busy()) {
@@ -103,7 +108,7 @@ export function customSettings(msg, allow = false, clear, busy = () => false) {
             return;
         }
         showAi.hidden = !allow && !saved.enabled;
-        if (saving || !page.hidden || showAi.hidden && showDisplay.hidden)
+        if (saving || !page.hidden || showAi.hidden && !hasSections())
             return;
         fromChat = chat.open;
         if (fromChat)
@@ -116,7 +121,9 @@ export function customSettings(msg, allow = false, clear, busy = () => false) {
     function leave() {
         key.value = '';
         page.hidden = true;
-        display.hidden = form.hidden = true;
+        for (const { panel } of sections)
+            panel.hidden = true;
+        form.hidden = true;
         sky.inert = false;
         // Tours and full-page star details also own Android's Back button.
         bridge?.setReading?.(!!sky.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'));
@@ -214,7 +221,7 @@ export function customSettings(msg, allow = false, clear, busy = () => false) {
     badge();
     return {
         get enabled() { return saved.enabled; },
-        get available() { return allow || saved.enabled || !showDisplay.hidden; },
+        get available() { return allow || saved.enabled || hasSections(); },
         open
     };
 }
