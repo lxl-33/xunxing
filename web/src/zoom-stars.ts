@@ -1,4 +1,4 @@
-import {starColor} from './star-style.js'
+import {starColor,starPointRadius} from './star-style.js'
 import {clamp,rad,type Star,type screenProject} from './sky.js'
 
 export function zoomLimit(base:number,fov:number,start:number,rate=1.55){
@@ -110,7 +110,7 @@ export function faintLayer(buffer:ArrayBuffer){
                 if(!inField(stars[i],stars[i+1],stars[i+2]))continue
                 const p=project(stars[i],stars[i+1],stars[i+2])
                 const extra=growth(mag)
-                const core=.8+extra-.08*(mag-6)+(center?.(mag,p.x,p.y)??0)
+                const core=starPointRadius(mag)+extra+(center?.(mag,p.x,p.y)??0)
                 const edge=Math.max(1,core)
                 if(p.depth<=0||p.x< -edge||p.y< -edge||p.x>w+edge||p.y>h+edge)continue
                 if(colourGain&&stride>5){

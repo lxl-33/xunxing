@@ -1,15 +1,23 @@
 import {clamp} from './sky.js'
 
+// Join the faint catalogue at 0.8 CSS px, widening each step towards brighter stars.
+export function starPointRadius(magnitude:number){
+    const delta=6-magnitude
+    return .8+delta*(delta>0?.02+.009*delta:.08)
+}
+
 // Keep the magnitude ordering as the constellation fades in.
 export function starStyle(magnitude:number,contrast:number,boost=0,soft=true){
     const intensity=10**(-.1*contrast*magnitude)
     const base=clamp(intensity,.21,1)*(soft?.82:1)
     const disc=clamp(.55+1.85*intensity,.65,4)
     // The contrast control changes brightness, not the angular footprint of a point.
-    const radius=soft?.57+.38*10**(-.085*magnitude):disc
+    const radius=soft?starPointRadius(magnitude):disc
     const glow=soft?clamp((4-magnitude)/4,0,1):clamp((1.6-magnitude)/3,0,1)
     return {
         radius,
+        // Keep the halo footprint independent of the wider spread in core sizes.
+        haloScale:soft?.57+.38*10**(-.085*magnitude):disc,
         alpha:base+(1-base)*boost*.78,
         glow,
         // Zoom and constellation emphasis must never turn faint stars into crosses.

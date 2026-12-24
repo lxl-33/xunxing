@@ -15,14 +15,24 @@ for(const [w,h] of [[400,800],[800,400]]){
     assert.equal(growth(.001)(9,x,y),3)
 }
 
+// Distinguish bright stars at wide angles without a size jump into the Gaia layer.
+const radius=mag=>starStyle(mag,1.4).radius
+assert.ok(radius(0)-radius(3)>=.3)
+assert.ok(radius(3)-radius(6)>=.14)
+assert.equal(radius(6),.8)
+assert.ok(radius(6.01)<radius(6)&&radius(6)-radius(6.01)<.001)
+assert.equal(radius(9),.56)
+
 for(const contrast of [.5,1.4,2]){
     let previous=starStyle(-2,contrast,.9)
-    for(let m=-1.5;m<=6;m+=.25){
+    for(let m=-1.5;m<=9;m+=.25){
         const normal=starStyle(m,contrast), bright=starStyle(m,contrast,.9)
         assert.equal(bright.radius,normal.radius)
+        assert.equal(normal.haloScale,.57+.38*10**(-.085*m))
+        assert.equal(bright.haloScale,normal.haloScale)
         assert.equal(bright.glow,normal.glow)
         assert.equal(normal.radius,starStyle(m,1).radius)
-        assert.ok(normal.radius<=1.1&&normal.alpha<=.82)
+        assert.ok(normal.radius<=1.5&&normal.alpha<=.82)
         assert.equal(normal.spikes,bright.spikes)
         assert.equal(normal.spikes>0,m<1.5)
         for(const key of ['alpha','glow']){
