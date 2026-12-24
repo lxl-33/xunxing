@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>棋叙 · 和阿栗下国际象棋</title>
+<style>/*CSS*/</style>
+<header>
+  <div class="brand"><span id="logo"></span>棋叙 <small>Chess Chat</small></div>
+  <div class="actions">
+    <button id="help" data-icon="help">玩法</button>
+    <button class="primary" id="new" data-icon="plus">新对局</button>
+  </div>
+</header>
+<main>
+  <section class="game" aria-label="棋局">
+    <div id="top" class="player"></div>
+    <div id="board" aria-label="国际象棋棋盘"></div>
+    <div id="bottom" class="player"></div>
+    <nav>
+      <button data-icon="undo" id="undo">悔棋</button>
+      <button data-icon="flip" id="flip">翻转</button>
+      <button data-icon="hint" id="hint">提示</button>
+    </nav>
+  </section>
+  <aside>
+    <div class="tabs">
+      <button id="chat" data-icon="chat" aria-pressed="true">聊天</button>
+      <button id="log" data-icon="history" aria-pressed="false">棋谱</button>
+      <label>自动点评<input type="checkbox" checked id="auto" role="switch"></label>
+    </div>
+    <section id="conversation">
+      <div id="messages" role="log" aria-label="与阿栗聊天"></div>
+      <div class="prompts"><button>局势如何？</button><button>上一步走了什么？</button><button>给个提示</button></div>
+      <form id="compose">
+        <input id="question" autocomplete="off" maxlength="300" aria-label="消息" placeholder="和阿栗聊聊…">
+        <button id="send" data-icon="send" aria-label="发送" disabled></button>
+      </form>
+    </section>
+    <section id="record" hidden>
+      <div class="row"><b>回合</b><b>白方</b><b>黑方</b></div>
+      <div id="moves"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="dialog">
+  <form method="dialog"><button data-icon="close" aria-label="关闭" class="close"></button></form>
+  <h2 id="title"></h2>
+  <div id="content"></div>
+</dialog>
+<script>/*JS*/</script>
+</html>
