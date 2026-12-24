@@ -32,14 +32,14 @@ async function test(browser,projection,mode){
     await page.goto('http://localhost/')
     await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('0.0°'))
     await page.keyboard.press('Escape')
-    async function centerBlack(){
+    async function centerDim(){
         return page.evaluate(()=>{
             const sky=document.querySelector('#sky')
             const pixels=sky.getContext('2d').getImageData(190,405,10,10).data
-            return new Uint32Array(pixels.buffer).every(pixel=>pixel===0xff000000)
+            return pixels.every((v,i)=>i%4===3||v>0&&v<95)
         })
     }
-    assert.equal(await centerBlack(),false)
+    assert.equal(await centerDim(),false)
     await page.mouse.move(190,610)
     await page.mouse.down()
     // Check the terrain opacity independently of the shaded sky underneath.
@@ -71,12 +71,12 @@ async function test(browser,projection,mode){
             for(let x=5;x<390;x+=19)for(let y=5;y<820;y+=9){
                 const a=ray(x+.5,y+.5).alt
                 const blue=pixels[4*(y*390+x)+2]
-                if(a>1){above++;if(blue<50)wrong++}
-                if(a< -1){below++;if(blue!==0)wrong++}
+                if(a>16){above++;if(blue<50)wrong++}
+                if(a< -1){below++;if(blue===0||blue>95)wrong++}
             }
             return {above,below,wrong}
         },projection==='fixed')
-        assert.ok(samples.above>100&&samples.below>100&&samples.wrong===0,JSON.stringify(samples))
+        assert.ok(samples.above>25&&samples.below>100&&samples.wrong===0,JSON.stringify(samples))
     }
     if(panorama){
         // A full downward swipe must stay on opaque ground through the nadir.
@@ -102,7 +102,7 @@ async function test(browser,projection,mode){
         },alpha)
         await waitForGround('fading')
         await waitForGround(0)
-        assert.equal(await centerBlack(),true)
+        assert.equal(await centerDim(),true)
         await page.mouse.move(180,400)
         await page.mouse.down()
         // Observe the transition during the gesture too, even on slow renderers.
@@ -121,8 +121,19 @@ async function test(browser,projection,mode){
     }
     await page.mouse.move(190,310,{steps:4})
     await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('-49.2°'))
-    assert.equal(await centerBlack(),mode!=='disabled')
+    assert.equal(await centerDim(),mode!=='disabled')
     if(mode!=='disabled'){
+        const bands=await page.evaluate(()=>{
+            const ctx=document.querySelector('#sky').getContext('2d')
+            // At −49° these strips run from just below the horizon toward the nadir.
+            return [190,375,545].map(y=>{
+                const pixels=ctx.getImageData(80,y,230,24).data
+                const blue=pixels.filter((_,i)=>i%4===2)
+                return {mean:blue.reduce((a,b)=>a+b,0)/blue.length,range:Math.max(...blue)-Math.min(...blue)}
+            })
+        })
+        assert.ok(bands[0].mean>bands[1].mean&&bands[1].mean>bands[2].mean&&bands[2].mean>0,JSON.stringify(bands))
+        assert.ok(bands[0].range>2,'the landscape should retain texture')
         const coverage=await page.evaluate(()=>{
             const overlay=document.querySelector('#overlay')
             const pixels=overlay.getContext('2d').getImageData(0,0,overlay.width,overlay.height).data
@@ -136,13 +147,34 @@ async function test(browser,projection,mode){
             return pixels.some((v,i)=>i%4===2&&v>180&&pixels[i+1]>100)
         })
         assert.ok(sirius,'panning below the horizon should reveal Sirius without targeting it')
+        if(mode==='default'||mode==='upgrade'){
+            // HIP 30122 (mag 2.99) is just inside the default magnitude limit.
+            // Compare its actual star pixels with and without the background.
+            const [on,off,restored]=await page.evaluate(async fixed=>{
+                const ctx=document.querySelector('#overlay').getContext('2d')
+                const sky=document.querySelector('#sky').getContext('2d')
+                const [x,y]=fixed?[176,496]:[178,488]
+                const readings=[]
+                for(const on of [true,false,true]){
+                    await window.fieldSkyTool('sky_switch',{feature:'ground',on})
+                    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+                    const pixels=ctx.getImageData(x-2,y-2,5,5).data
+                    readings.push({pixels:[...pixels],bg:[...sky.getImageData(x,y,1,1).data]})
+                }
+                return readings
+            },projection==='fixed')
+            assert.ok(on.pixels.some((v,i)=>i%4===3&&v>45),'expected a faint star core')
+            assert.deepEqual(on.pixels,off.pixels)
+            assert.notDeepEqual(on.bg,off.bg)
+            assert.deepEqual(restored,on)
+        }
     }
     const returning=await opacityAt(488,'-20.0')
     assert.ok(Math.abs(returning-middle)<2)
     await page.mouse.move(190,680,{steps:4})
     await page.mouse.up()
     await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('11.5°'))
-    assert.equal(await centerBlack(),false)
+    assert.equal(await centerDim(),false)
     assert.equal(await hint.textContent(),'')
     if(mode==='default'){
         // Fomalhaut is only 2° below the horizon. Targeting it should fully
@@ -153,9 +185,9 @@ async function test(browser,projection,mode){
             const sky=document.querySelector('#sky')
             const pixel=sky.getContext('2d').getImageData(195,410,1,1).data
             const patch=document.querySelector('#overlay').getContext('2d').getImageData(160,445,60,8).data
-            return altitude<0&&altitude> -3&&pixel[2]===0&&patch.some((v,i)=>i%4===3&&v===0)
+            return altitude<0&&altitude> -3&&pixel[2]>0&&pixel[2]<95&&patch.some((v,i)=>i%4===3&&v===0)
         })
-        assert.equal(await centerBlack(),true)
+        assert.equal(await centerDim(),true)
     }
     assert.deepEqual(errors,[])
     await page.close()

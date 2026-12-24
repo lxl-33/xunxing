@@ -154,7 +154,7 @@ const fs=require('node:fs')
             })
             if(on)assert.equal(pixels.clear,0)
             else{
-                assert.deepEqual(pixels.sky,[0,0,0,255])
+                assert.deepEqual(pixels.sky,[4,9,19,255])
                 assert.ok(pixels.clear>.9&&pixels.star,'transparent ground should expose Sirius')
             }
         }

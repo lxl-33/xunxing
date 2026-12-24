@@ -28,7 +28,7 @@ import { loadPlates } from './plates.js';
 import { artLayer } from './art.js';
 import { isTerrain, loadTerrain, motionResolution } from './terrain.js';
 import { landscape } from './landscape.js';
-import { fieldRadius, horizonShadow } from './horizon.js';
+import { fieldRadius, horizonShadow, shadowColor } from './horizon.js';
 import { skyPalette } from './sky-palette.js';
 import { speedPicker } from './speed.js';
 import { minRate, maxRate, observationClock } from './clock.js';
@@ -243,7 +243,7 @@ async function start() {
     let site = { lat: 0, lon: 0 }, view = { az: wrap(config.view.azimuth), alt: clamp(config.view.altitude, -90, 90) }, fov = clamp(config.view.fov, config.view.minFov, config.view.maxFov);
     let selected, following = false, centerLines = initial('centerLines'), lines = initial('lines') && !centerLines, dirty = true, lastTime = 0;
     let { drawGround, fallbackGalaxy, galaxy } = environment;
-    let lastShadow;
+    let lastShadow, lastContour = 0;
     const maxTransparency = Number.isFinite(ground?.maxTransparency) ? clamp(ground.maxTransparency, 0, 0.8) : 0.8;
     if (ground)
         ground.maxTransparency = maxTransparency;
@@ -1466,6 +1466,10 @@ async function start() {
         if (below.textContent !== belowText)
             below.textContent = belowText;
         const groundOpacity = showGround ? (1 - (darken ? 1 : maxTransparency) * fade) * (1 - closeUp) : 0;
+        // As the foreground fades, retain the terrain behind the stars.
+        const contour = showGround && darken ? fade : 0;
+        const contourOpacity = contour * (1 - closeUp);
+        const renderGround = groundOpacity > 0 || contourOpacity > 0;
         const atmosphere = !tour?.active && actions.visible('atmosphere');
         const palette = !redLight && ui.skyTint ? skyPalette(ui.style) : undefined;
         const sunlight = atmosphere ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
@@ -1476,11 +1480,11 @@ async function start() {
         const night = atmosphere ? clamp((-sun.alt - 2) / 12, 0, 1) : 1;
         const milkyWay = galaxy && actions.visible('milkyWay') && skyVisible ?
             galaxyGain * (.72 + .28 * skyLight) * night * night * (3 - 2 * night) : 0;
-        const environment = drawGround && (groundOpacity > 0 || (atmosphere || milkyWay) && skyVisible) ? drawGround(view, fov, w, h, dpr, equidistant, {
-            sun, moon: directions.get('Moon'), brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: groundOpacity > 0,
+        const environment = drawGround && (renderGround || (atmosphere || milkyWay) && skyVisible) ? drawGround(view, fov, w, h, dpr, equidistant, {
+            sun, moon: directions.get('Moon'), brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: renderGround, showSky: skyVisible, contour,
             frame: frameAt, milkyWay, palette, playing: clock.rate() !== 0, resolution
         }) : null;
-        landscapeVisible = !!environment?.groundVisible;
+        landscapeVisible = groundOpacity > 0 && !!environment?.groundVisible;
         const gpuSky = environment && (atmosphere || milkyWay > 0);
         const depth = currentLimit();
         const growth = pointGrowth(limit, fov, startFov, magnitudeRate, growthStep);
@@ -1500,10 +1504,11 @@ async function start() {
                 skyField.width = overlay.width;
                 skyField.height = overlay.height;
             }
-            if (resize || !gpuSky || environment.updateSky || shade !== lastShadow) {
+            const contourChanged = contourOpacity !== lastContour || contourOpacity > 0 && environment?.updateGround;
+            if (resize || !gpuSky || environment.updateSky || shade !== lastShadow || contourChanged) {
                 background.setTransform(dpr, 0, 0, dpr, 0, 0);
                 if (!skyVisible) {
-                    background.fillStyle = '#000';
+                    background.fillStyle = shadowColor;
                     background.fillRect(0, 0, w, h);
                 }
                 else if (gpuSky)
@@ -1521,8 +1526,18 @@ async function start() {
                 }
                 if (!gpuSky && milkyWay)
                     fallbackGalaxy?.(background, frameAt, landscape(view, fov, w, h, equidistant).ray, w, h, milkyWay, palette);
-                if (shade && skyVisible)
-                    shadow(background, view, fov, w, h);
+                const edge = shade && skyVisible ? shadow(background, view, fov, w, h) : null;
+                if (contourOpacity && environment?.groundVisible) {
+                    background.globalAlpha = contourOpacity;
+                    environment.ground(background);
+                    background.globalAlpha = 1;
+                }
+                if (edge) {
+                    background.strokeStyle = 'rgba(166,200,225,.5)';
+                    background.lineWidth = 1;
+                    background.stroke(edge);
+                }
+                lastContour = contourOpacity;
                 lastShadow = gpuSky ? shade : undefined;
             }
         }
@@ -1767,7 +1782,7 @@ async function start() {
         }
         if (layers.active())
             dirty = true;
-        if (environment?.groundVisible) {
+        if (groundOpacity > 0 && environment?.groundVisible) {
             pen.globalAlpha = groundOpacity;
             environment.ground(pen);
             pen.globalAlpha = 1;

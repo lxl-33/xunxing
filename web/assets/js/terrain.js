@@ -71,6 +71,18 @@ export async function loadTerrain(name, galaxyReady) {
         uniform bool village;
         ${terrainLight}
         ${galacticLight}
+        uniform float contour;
+        vec4 groundColor(vec3 color,float alpha,float altitude){
+            if(contour<=0.)return vec4(color,alpha);
+            // Preserve the relief in cool shadow. Use the ray elevation so
+            // the same slope keeps its shading as it moves across the screen.
+            float value=dot(max(color,vec3(0.)),vec3(.26,.61,.13));
+            float detail=value/(.17+value);
+            float depth=clamp(-altitude/1.57079633,0.,1.);
+            vec3 dim=vec3(.024,.044,.078)+vec3(.12,.16,.205)*detail;
+            dim*=.26+.74*(1.-depth)*(1.-depth);
+            return vec4(mix(color,dim,contour),alpha);
+        }
         void main(){
             vec2 uv=plane*size*.5/focal;
             float angle=length(uv);
@@ -83,6 +95,7 @@ export async function loadTerrain(name, galaxyReady) {
             float up=depth*sin(view.y)+uv.y*cos(view.y);
             float altitude=atan(up,length(vec2(forward,uv.x)));
             float azimuth=view.x+atan(uv.x,forward);
+            float elevation=altitude;
             if(river&&equidistant&&!skyPass){
                 // A narrow cylindrical band keeps the river level when panning
                 // down. Return to spherical rays before reaching the nadir or
@@ -113,19 +126,19 @@ export async function loadTerrain(name, galaxyReady) {
             vec3 pink=mix(vec3(1.,.55,.71),vec3(1.,.87,.91),daylight)*exposure;
             if(pixel.a<.002){
                 if(petals<.002)discard;
-                gl_FragColor=vec4(pink,petals);
+                gl_FragColor=groundColor(pink,petals,elevation);
                 return;
             }
 
             if(desert){
-                gl_FragColor=vec4(duneColor(pixel.rgb,compass,st),pixel.a);
+                gl_FragColor=groundColor(duneColor(pixel.rgb,compass,st),pixel.a,elevation);
                 return;
             }
             if(river){
                 float bank=st.y*2048.-528.;
                 vec3 ink=inkWash(pixel.rgb);
                 if(bank>0.)ink=mix(ink,riverSurface(st,compass,altitude),smoothstep(0.,1.5,bank));
-                gl_FragColor=vec4(ink,pixel.a);
+                gl_FragColor=groundColor(ink,pixel.a,elevation);
                 return;
             }
             // Far blue ridges share the air colour of the adjacent sky. Keep
@@ -151,7 +164,7 @@ export async function loadTerrain(name, galaxyReady) {
             }else{
                 color=meadow(color,base,compass,altitude,st);
             }
-            gl_FragColor=vec4(color,pixel.a);
+            gl_FragColor=groundColor(color,pixel.a,elevation);
         }`);
     gl.linkProgram(program);
     // A status query may block until the GPU finishes compiling. Give it
@@ -278,7 +291,7 @@ export async function loadTerrain(name, galaxyReady) {
             Math.abs((current.az - previous.az) * Math.cos(current.alt * rad)) > .08;
     }
     function draw(view, fov, w, h, dpr, equidistant, light) {
-        const { sun, brightness, atmosphere, seconds, showGround = true, frame, palette } = light;
+        const { sun, brightness, atmosphere, seconds, showGround = true, showSky = true, contour = 0, frame, palette } = light;
         const intensity = hasGalaxy && frame ? light.milkyWay ?? 0 : 0;
         const scale = Math.min(dpr, 1920 / Math.max(w, h)) * (light.resolution ?? 1);
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
@@ -297,14 +310,14 @@ export async function loadTerrain(name, galaxyReady) {
         // During playback reuse the terrain between wind ticks for small light
         // changes. A pan, time jump or pause still gets an immediate update.
         const windClock = light.playing && seconds > 0 && atmosphere;
-        const groundKey = windClock ? camera + '/wind/' + seconds :
-            materials.length && atmosphere ? [camera, seconds, sun.az, sun.alt, moon.az, moon.alt].join('/') : skyLight + '/' + seconds;
+        const groundKey = contour + '/' + (windClock ? camera + '/wind/' + seconds :
+            materials.length && atmosphere ? [camera, seconds, sun.az, sun.alt, moon.az, moon.alt].join('/') : skyLight + '/' + seconds);
         // A broad daytime glow can reuse the sky pass between ground updates.
         // Keep the solar disc exact, and never quantize twilight or the camera.
         const sunMoved = day && moved(sun, previousSun);
         const skyKey = skyLight + '/' + intensity;
         const updateGround = rows > 0 && (groundKey !== lastGround || windClock && (moved(sun, groundSun) || moved(moon, groundMoon)));
-        const updateSky = (atmosphere || intensity > 0) && (lastSky !== skyKey || sunMoved || intensity > 0 && frame !== lastFrame);
+        const updateSky = showSky && (atmosphere || intensity > 0) && (lastSky !== skyKey || sunMoved || intensity > 0 && frame !== lastFrame);
         if (updateGround || updateSky) {
             // Overscan each pass by one texel so bilinear filtering at the
             // viewport edges never samples the other pass or transparent space.
@@ -335,6 +348,7 @@ export async function loadTerrain(name, galaxyReady) {
                 gl.drawArrays(gl.TRIANGLES, 0, 3);
             };
             if (updateGround) {
+                gl.uniform1f(uniform('contour'), contour);
                 gl.enable(gl.SCISSOR_TEST);
                 gl.scissor(0, 0, width + 2, height + 2);
                 gl.clear(gl.COLOR_BUFFER_BIT);
@@ -358,7 +372,7 @@ export async function loadTerrain(name, galaxyReady) {
             }
         }
         return {
-            updateSky,
+            updateSky, updateGround,
             groundVisible: rows > 0,
             sky: (ctx) => ctx.drawImage(canvas, 1, 1, sw, sh, 0, 0, w, h),
             ground: (ctx) => {

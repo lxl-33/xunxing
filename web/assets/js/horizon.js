@@ -1,4 +1,5 @@
 import { rad, screenProject } from './sky.js';
+export const shadowColor = '#040913';
 // A conservative bound for skipping the sky pass when the entire field is below zero.
 export function fieldRadius(fov, w, h, fixed) {
     const span = Math.hypot(w, h) / Math.min(w, h);
@@ -35,11 +36,9 @@ export function horizonShadow(fixed) {
             height = h;
         }
         ctx.save();
-        ctx.fillStyle = '#000';
+        ctx.fillStyle = shadowColor;
         ctx.fill(path, 'evenodd');
-        ctx.strokeStyle = 'rgba(166,200,225,.5)';
-        ctx.lineWidth = 1;
-        ctx.stroke(path);
         ctx.restore();
+        return path;
     };
 }
