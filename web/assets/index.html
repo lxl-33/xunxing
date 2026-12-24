@@ -37,7 +37,9 @@
 
 </div>
 <details class="corner graphics" name="corner-menu" id="graphics-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span data-text="graphics">图层</span></summary><div class="menu-frame" id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" aria-haspopup="dialog"><span data-text="place">观测地点</span><span id="place-name"></span></button><button aria-pressed="false" id="follow" data-text="follow">举机跟随</button>
-<div id="appearance-settings">
+<button type="button" id="appearance-settings" data-text="interfaceStyle" aria-controls="appearance-panel" aria-expanded="false">界面风格</button>
+<section id="appearance-panel" class="layer-panel" aria-labelledby="appearance-settings" hidden>
+<button type="button" id="appearance-back" data-text="back">返回</button>
 <fieldset id="interface-style">
 <legend data-text="interfaceStyle">界面风格</legend>
 <label><input type="radio" name="interface-style" value="mist" checked><span data-text="mist">浮光</span></label>
@@ -51,7 +53,7 @@
 <label><input type="radio" name="display-color" id="night" value="red"><span data-text="night">红光夜视</span></label>
 </div>
 <button type="button" id="follow-terrain" data-text="followTerrain" aria-pressed="true" hidden>地景随主题</button>
-</div>
+</section>
 <button id="ecliptic" data-text="ecliptic" aria-pressed="true" hidden>黄道线</button>
 <div id="terrain-row" class="split-control" hidden>
 <button id="terrain-control" aria-haspopup="dialog" aria-controls="terrain-picker"><span><span id="ground-label" data-text="terrain">地景</span><small id="terrain-name"></small></span></button>
@@ -133,7 +135,7 @@
 </div>
 <p id="terrain-status" role="status"></p>
 </dialog>
-<section id="constellation-panel" hidden>
+<section id="constellation-panel" class="layer-panel" aria-labelledby="constellations" hidden>
 <button id="constellation-back" data-text="back">返回</button>
 <div class="layer-mode" role="radiogroup" aria-labelledby="names-label"><span id="names-label" data-text="constellationNames">名称</span></div>
 <div class="layer-mode" role="radiogroup" aria-labelledby="lines-label"><span id="lines-label" data-text="lines">线条</span></div>

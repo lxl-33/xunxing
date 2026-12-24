@@ -693,20 +693,24 @@ async function start() {
         (all,center)=>{art=all;centerArt=center})
     layerMode('boundaries-label','boundaries','centerBoundaries',boundaries,centerBoundaries,
         (all,center)=>{boundaries=all;centerBoundaries=center})
-    const entry=el('constellations')
-    const panel=el('constellation-panel')
-    entry.after(panel)
-    function showLayers(open:boolean){
-        panel.hidden=!open
-        entry.setAttribute('aria-expanded',String(open))
-        entry.parentElement!.classList.toggle('show-layers',open)
-        if(open)el('constellation-back').focus()
+    // Layout may move either entry. Keep its submenu beside it in the same menu.
+    for(const id of ['constellations','appearance-settings']){
+        const entry=el(id)
+        const panel=el(entry.getAttribute('aria-controls')!)
+        const back=panel.querySelector('button')!
+        entry.after(panel)
+        function show(open:boolean){
+            panel.hidden=!open
+            entry.setAttribute('aria-expanded',String(open))
+            entry.parentElement!.classList.toggle('show-layers',open)
+            if(open)back.focus()
+        }
+        entry.onclick=()=>show(true)
+        back.onclick=()=>{show(false);entry.focus()}
+        entry.closest('details')?.addEventListener('toggle',event=>{
+            if(!(event.target as HTMLDetailsElement).open)show(false)
+        })
     }
-    entry.onclick=()=>showLayers(true)
-    el('constellation-back').onclick=()=>{showLayers(false);entry.focus()}
-    entry.closest('details')?.addEventListener('toggle',event=>{
-        if(!(event.target as HTMLDetailsElement).open)showLayers(false)
-    })
     // Every constellation has a position, even when it has no encyclopedia entry.
     const patterns=regions.labels.map<Star>(({id,point,cn,en})=>[id,point[0],point[1],0,cn,en])
     const deepSky=enabled('deepSky')?deepSkyCatalog(patterns):undefined
