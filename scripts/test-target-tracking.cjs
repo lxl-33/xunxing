@@ -17,7 +17,7 @@ async function test(browser){
     })
     let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-        .replace('defaultRate = 300','defaultRate = 0')
+        .replace('defaultRate = 1','defaultRate = 0')
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()

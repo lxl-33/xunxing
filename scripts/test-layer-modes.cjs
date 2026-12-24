@@ -14,7 +14,6 @@ async function test(browser){
     let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
         // A randomly selected long verse can cover the drag start and open its reader.
         .replace(/(\[features.starVerse\][^[]*?enabled = )true/,'$1false')
-        .replace('defaultRate = 300','defaultRate = 1')
         .replace('altitude = 14','altitude = 60')
         .replace('azimuth = 180','azimuth = 150')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')

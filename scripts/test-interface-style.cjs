@@ -14,7 +14,7 @@ async function test(browser){
     page.on('pageerror',error=>errors.push(error))
     await page.clock.setFixedTime(new Date('2026-12-15T01:00Z'))
     let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
-        .replace('defaultRate = 300','defaultRate = 0')
+        .replace('defaultRate = 1','defaultRate = 0')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         .replace('altitude = 14','altitude = 42')
         .replace('azimuth = 180','azimuth = 208')

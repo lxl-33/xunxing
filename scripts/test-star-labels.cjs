@@ -11,7 +11,7 @@ async function test(){
         await page.clock.setFixedTime(new Date('2026-12-19T00:00Z'))
         const base=readFileSync('web/assets/fieldsky.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-            .replace('defaultRate = 300','defaultRate = 0')
+            .replace('defaultRate = 1','defaultRate = 0')
             .replace('durationMs = 1200','durationMs = 0')
             .replace(/(\[features\.(?:ground|milkyWay|starVerse|art)\][^[]*?enabled = )true/g,'$1false')
         let fixture=base

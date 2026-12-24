@@ -271,6 +271,12 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             startGps()
         else message("gpsPermission")
     }
+    // Some WebViews stay "visible" while this Activity is stopped. A permission
+    // dialog only pauses the Activity and should keep the current observation.
+    override fun onRestart() {
+        super.onRestart()
+        emit("fieldSkyReopen", JSONObject())
+    }
     override fun onResume() {
         super.onResume()
         foreground = true

@@ -33,7 +33,7 @@ import {landscape} from './landscape.js'
 import {fieldRadius,horizonShadow,shadowColor} from './horizon.js'
 import {skyPalette} from './sky-palette.js'
 import {speedPicker} from './speed.js'
-import {minRate,maxRate,observationClock} from './clock.js'
+import {observationClock} from './clock.js'
 import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,searchTargets,validSite,wrap} from './sky.js'
 import {loadEngine,solarNames} from './engine.js'
 import {discRadius,drawDisc,moonLight} from './discs.js'
@@ -81,11 +81,15 @@ async function start() {
     let migrating=config.version===1||(!bridge&&!localStorage.getItem('fieldsky.config.toml')&&!!localStorage.getItem('fieldsky.state.toml'))
     if(migrating&&config.rememberPreferences){
         const legacy=bridge?bridge.readState():localStorage.getItem('fieldsky.state.toml')
-        if(legacy)importPreferences(config,parse(legacy))
+        if(legacy){
+            const saved=parse(legacy)
+            delete saved.fov
+            importPreferences(config,saved)
+        }
     }
     config.version=2
     const state=config.state??={}
-    const number=(key:string,fallback:number)=>typeof state[key]==='number'&&Number.isFinite(state[key])?Number(state[key]):fallback
+    delete state.offsetMinutes
     const root=document.documentElement.style
     const ui=config.interface??={}
     const styles=Array.from(document.querySelectorAll<HTMLInputElement>('#interface-style input'))
@@ -996,11 +1000,6 @@ async function start() {
         zoomSky(Math.exp(clamp(e.deltaY*wheelGain,-.16,.16)))
     }
     if(enabled('follow')&&state.following===true)track(true)
-    if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
-    if(enabled('speed')){
-        const rate=config.features.speed.defaultRate??300
-        clock.setRate(Number.isInteger(rate)&&rate>=minRate&&rate<=maxRate?rate:300)
-    }
     selected=targets.get(String(state.selected))
     if(selected){engine?.select(selected[0]);setTargetTracking(false)}
     if(enabled('search')&&typeof state.query==='string'){
@@ -1083,9 +1082,9 @@ async function start() {
     el('verse-apply').addEventListener('click',flushState)
     function flushState(){
         if(!config.rememberPreferences&&!migrating)return
-        const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,centerLines,
+        const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,following,lines,centerLines,
             constellationArt:art,centerArt,boundaries,centerBoundaries,constellationNames,centerNames,night:redLight,
-            limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
+            limitingMagnitude:limit,skyBrightness:Number(dimmer.value),
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
@@ -1103,11 +1102,29 @@ async function start() {
     }
     if(!hasSite&&enabled('location')&&config.features.location.promptOnStart!==false)
         el('place').click()
+    function setZoom(zoom:number){
+        holdField=false
+        lens.reset()
+        zoomTarget=undefined
+        if(motion)motion.toFov=undefined
+        fov=zoom
+        dirty=true
+    }
+    function openSky(){
+        setZoom(config.view.fov)
+        clock.live()
+        if(enabled('speed'))clock.setRate(config.features.speed.defaultRate??1)
+    }
+    window.addEventListener('fieldSkyReopen',openSky)
+    openSky()
     flushState()
     // A drag ends with the same state save, without a synchronous Android
     // file write between pointer events. Backgrounding still saves immediately.
     setInterval(()=>{if(!pointers.size)flushState()},500)
-    document.addEventListener('visibilitychange',flushState)
+    document.addEventListener('visibilitychange',()=>{
+        if(document.hidden)flushState()
+        else openSky()
+    })
     const fadeMs=config.features.constellations?.fadeMs
     const layers=transitions(Number.isFinite(fadeMs)?clamp(fadeMs!,0,3000):550)
     const trace=config.features.centerLines
@@ -1654,14 +1671,7 @@ async function start() {
             timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,display:actions.appearance()
         }),
         stopTracking:stopMotion,
-        zoom:zoom=>{
-            holdField=false
-            lens.reset()
-            zoomTarget=undefined
-            if(motion&&'toFov' in motion)motion.toFov=undefined
-            fov=zoom
-            dirty=true
-        },
+        zoom:setZoom,
         center:(star,tracking=false)=>{
             selectTarget(star,false)
             if(tracking)setTargetTracking(true)

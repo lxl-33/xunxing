@@ -16,7 +16,7 @@ async function test(browser,projection,mode){
         // At local noon Sirius lies at azimuth 321.65°, altitude −73.62°.
         .replace('azimuth = 180','azimuth = 321.65')
         .replace('altitude = 14','altitude = 0')
-        .replace('defaultRate = 300','defaultRate = 0')
+        .replace('defaultRate = 1','defaultRate = 0')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
     const panorama=mode==='panorama'
     if(panorama||mode==='upgrade')config=config.replace('keepGroundOnPan = false','keepGroundOnPan = true')

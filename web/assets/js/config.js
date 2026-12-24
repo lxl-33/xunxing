@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -216,9 +216,20 @@ export async function loadConfig() {
     if (!c.guide?.speed && !c.features.speed && !c.presets.speed) {
         c.features.speed = { enabled: true };
     }
-    if (c.features.speed && c.features.speed.defaultRate === undefined) {
-        c.features.speed.defaultRate = 300;
-        (c.guide ?? (c.guide = {})).speed = 'features.speed.defaultRate: 300× (−1101–2003×) / layout.icons.speed';
+    if (!c.guide?.reopen) {
+        // Older saved configurations used view.fov for the last gesture.
+        if (stored || window.FieldSky)
+            c.view.fov = clamp(64, c.view.minFov, c.view.maxFov);
+        if (c.features.speed?.defaultRate === 300)
+            c.features.speed.defaultRate = 1;
+        const guide = c.guide ?? (c.guide = {});
+        guide.reopen = '启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。';
+        if (guide.speed)
+            guide.speed = guide.speed.replace('默认 300）', '默认 1）');
+    }
+    if (c.features.speed) {
+        (_q = c.features.speed).defaultRate ?? (_q.defaultRate = 1);
+        (_r = (c.guide ?? (c.guide = {}))).speed ?? (_r.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003，默认 1）。');
     }
     if (c.features.speed)
         icons.speed ?? (icons.speed = { visible: true, bottomOffsetPx: 208 });
@@ -233,9 +244,9 @@ export async function loadConfig() {
         guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
         guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_q = c.time).glideMs ?? (_q.glideMs = 850);
+    (_s = c.time).glideMs ?? (_s.glideMs = 850);
     if (c.features.speed) {
-        const threshold = (_r = c.features.speed).swipePxPerMs ?? (_r.swipePxPerMs = 1.1);
+        const threshold = (_t = c.features.speed).swipePxPerMs ?? (_t.swipePxPerMs = 1.1);
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
@@ -245,7 +256,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_s = c.features).centerLines ?? (_s.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_u = c.features).centerLines ?? (_u.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);

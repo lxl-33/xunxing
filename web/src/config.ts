@@ -210,9 +210,17 @@ export async function loadConfig():Promise<Config>{
     if(!c.guide?.speed&&!c.features.speed&&!c.presets.speed){
         c.features.speed={enabled:true}
     }
-    if(c.features.speed&&c.features.speed.defaultRate===undefined){
-        c.features.speed.defaultRate=300
-        ;(c.guide??={}).speed='features.speed.defaultRate: 300× (−1101–2003×) / layout.icons.speed'
+    if(!c.guide?.reopen){
+        // Older saved configurations used view.fov for the last gesture.
+        if(stored||window.FieldSky)c.view.fov=clamp(64,c.view.minFov,c.view.maxFov)
+        if(c.features.speed?.defaultRate===300)c.features.speed.defaultRate=1
+        const guide=c.guide??={}
+        guide.reopen='启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。'
+        if(guide.speed)guide.speed=guide.speed.replace('默认 300）','默认 1）')
+    }
+    if(c.features.speed){
+        c.features.speed.defaultRate??=1
+        ;(c.guide??={}).speed??='features.speed.defaultRate 设置启动倍速（−1101 至 2003，默认 1）。'
     }
     if(c.features.speed)icons.speed??={visible:true,bottomOffsetPx:208}
     // Android retains the previous TOML. Only migrate former defaults once.
