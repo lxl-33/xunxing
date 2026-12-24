@@ -40,6 +40,13 @@ const international={
 // years without a suitable event. Never fill gaps with a routine decree.
 const selected=[
     [-769,'周王室东迁'],
+    [-201,'垓下之围'],
+    [-122,'霍去病封冠军侯'],
+    [-120,'霍去病两征河西'],
+    [-118,'霍去病封狼居胥'],
+    [-116,'霍去病陪葬茂陵'],
+    [-80,'苏武归汉'],
+    [-32,'昭君出塞'],
     [25,'刘秀定都洛阳'],
     [26,'被卖的孩子可以回家了'],
     [27,'赤眉军在宜阳投降'],
