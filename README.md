@@ -119,7 +119,11 @@ Android 外壳位于 [app](app/)，星图源码位于 [web/src](web/src/)。Grad
 
 使用 Node.js 22 或更高版本运行 `./dev test` 做快速检查。`./dev test list` 列出全部用例，`./dev test service` 用模拟请求检查 AI 网关和配对脚本，另需 Python 3.11+ 和支持 `node:sqlite` 的 Node.js。
 
-运行 `./dev review`，在电脑上打开 [「那年」审校工具](http://127.0.0.1:8767/)。选星和观测月份查看实际匹配的事件，或从「全部条目」按年份、正文和状态筛选。左右键切换条目，Ctrl / ⌘ + Enter 通过并继续。待核、已审和上次位置保存在当前浏览器。关闭服务按 Ctrl+C。
+运行 `./dev review`，在电脑上打开 [「那年」审校工具](http://127.0.0.1:8767/)。选星和观测月份查看实际匹配的事件，或从「全部条目」按年份、正文和状态筛选。左右键切换条目，在「直接编辑」中按 Ctrl / ⌘ + Enter 通过并继续。待核、已审和上次位置保存在当前浏览器。关闭服务按 Ctrl+C。
+
+「提建议」里可以只填事件、时代背景或其他意见。按恒星浏览时可勾选「针对整个时段提建议」。未提交草稿只保存在本机浏览器。点「保存建议」后，在聊天里说「扩写我的建议」。打开「我的建议」查看各版，写下新意见后点「追加建议」。点「认可这版」只记录认可，确认要采用时再让助手写入年表。
+
+建议与扩写稿保存在本项目本地的 `.history-review/suggestions.json`，不进 Git 或安装包。助手用 `./dev review pending` 读取待扩写的建议，按[百科规则](web/ENCYCLOPEDIA.md)核实出发年代、事件和背景，区分当年事件与跨年背景。把中英文稿和可核查的 HTTPS 出处作为纯文本，经标准输入交给 `./dev review reply ID REVISION`，用列表中的 id 和 revision 对应原建议。用 `./dev review accepted` 查看认可稿。
 
 「保存修改」会写入工作区。恒星专属事件只改 [百科](web/assets/encyclopedia/index.json) 中对应记录。共享年表修订保存在 [history-edits.json](scripts/history-edits.json)，同时更新 [years.json](web/assets/encyclopedia/years.json)。运行 `node scripts/earth-history.mjs` 会重新应用修订，原文冲突时需人工核对。修改后用 `./dev test details earth-history` 检查，已安装的手机应用需要重新打包更新。
 

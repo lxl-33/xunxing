@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url'
 import {createHash,randomUUID} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {original,compileHistory} from './earth-history.mjs'
+import {suggestions,suggest,replyToSuggestion} from './history-suggestions.mjs'
 import {physicsIndex} from '../web/assets/js/star-physics.js'
 
 const assets='web/assets/',catalog=assets+'encyclopedia/index.json',years=assets+'encyclopedia/years.json'
@@ -142,7 +143,8 @@ export function reviewServer(root=process.cwd()){
                 const [file,type]=files.get(req.url)
                 return reply(200,readFileSync(file),type)
             }
-            if(req.method==='POST'&&req.url==='/save'){
+            if(req.method==='GET'&&req.url==='/suggestions')return reply(200,suggestions(root))
+            if(req.method==='POST'&&['/save','/suggestions'].includes(req.url)){
                 if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')
                     return reply(403,{error:'只允许本机页面保存。'})
                 let body=''
@@ -153,15 +155,28 @@ export function reviewServer(root=process.cwd()){
                 }
                 const request=JSON.parse(body),state=snapshot(root)
                 if(request.version!==state.version)return reply(409,{error:'文件已在别处更新。请复制未保存的文字，刷新后重试。'})
+                if(req.url==='/suggestions'){
+                    const item=suggest(root,request,state,stars)
+                    return reply(200,{id:item.id,list:suggestions(root)})
+                }
                 save(root,state,request)
             }else if(req.method!=='GET'||req.url!=='/data')return reply(404,{error:'未知路径。'})
             const {entries,history,version}=snapshot(root)
             const monthly=Object.fromEntries(Object.entries(entries).filter(([,e])=>e.events).map(([id,e])=>[id,e.events]))
-            reply(200,{version,monthly,history,stars})
+            reply(200,{version,monthly,history,stars,suggestions:suggestions(root)})
         }catch(error){reply(400,{error:error.message})}
     })
     return server
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-    reviewServer().listen(8767,'127.0.0.1',()=>console.log('那年 · 审校   http://127.0.0.1:8767/   Ctrl+C 退出'))
+    const [command,id,revision]=process.argv.slice(2)
+    if(['pending','accepted'].includes(command)){
+        const kind=command==='pending'?'idea':'accepted'
+        const list=suggestions(process.cwd()).filter(s=>s.messages.at(-1).kind===kind)
+        console.log(json(list.map(s=>({...s,revision:s.messages.length})),null,2))
+    }else if(command==='reply'){
+        replyToSuggestion(process.cwd(),id,Number(revision),read(0))
+        console.log('已保存扩写稿。')
+    }else if(command)throw Error('用法：./dev review [pending | accepted | reply ID REVISION]')
+    else reviewServer().listen(8767,'127.0.0.1',()=>console.log('那年 · 审校   http://127.0.0.1:8767/   Ctrl+C 退出'))
 }

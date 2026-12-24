@@ -144,6 +144,7 @@ function select(row){
             zd:e.zh[0],zt:e.zh.at(-2),zb:e.zh.at(-1),ed:e.en[0],et:e.en.at(-2),eb:e.en.at(-1)}))$(key).value=value||''
     }
     scene=currentScene()
+    showIdeas()
     notify('')
     render()
     document.querySelector('.editor').scrollTop=0
@@ -206,7 +207,7 @@ function render(){
     $('flag').textContent=dirty?'保存并待核':'待核'
 }
 function canLeave(){
-    return !saving&&(!dirty||confirm('还有未保存的修改，确定放弃并切换吗？'))
+    return !submitting&&!saving&&(!dirty||confirm('还有未保存的修改，确定放弃并切换吗？'))
 }
 function change(patch){
     if(!canLeave())return syncControls()
@@ -218,7 +219,7 @@ function step(delta){
     if(row&&canLeave())select(row)
 }
 async function finish(status){
-    if(!current||saving)return
+    if(!current||saving||submitting)return
     const n=queue.indexOf(current),id=current.id,advance=status&&status!=='待审'
     const next=advance?queue[n+1]?.id:id
     const modified=dirty
@@ -275,13 +276,169 @@ $('star').onchange=()=>{
 }
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
 document.onkeydown=e=>{
-    if(e.isComposing)return
+    if(e.isComposing||$('ideas').open)return
+    if(!direct&&(e.ctrlKey||e.metaKey)&&['Enter','s'].includes(e.key)){
+        e.preventDefault()
+        if(!$('ideaForm').hidden)sendIdea()
+        return
+    }
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();finish('已审')}
     if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();if(dirty)finish()}
     if(!e.target.matches('input,textarea,select')&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)
 }
+// Suggestions and replies are private project files. Unsent text stays in this browser.
+let direct=localStorage.getItem('review.mode')==='edit',thread,ideaKey,submitting=false
+const ideaFields=['eventIdea','backgroundIdea','feedback']
+const latest=s=>s.messages.at(-1)
+const stage=s=>({idea:'待扩写',draft:'待看稿',accepted:'已认可'})[latest(s).kind]
+function ideaTarget(){
+    const target={}
+    if(settings.byStar)Object.assign(target,{star:settings.star,month:settings.month})
+    if(current&&(!settings.byStar||!$('whole').checked))Object.assign(target,{group:current.group,i:current.i})
+    return target
+}
+function targetKey(t){
+    return JSON.stringify([t.group,t.i,t.star,t.month])
+}
+function topic(t){
+    const record=t.original
+    const when=t.year!=null?year(t.year):record?.date||
+        (record?.from!=null?year(record.from)+'–'+year(record.to):'日期未定')
+    return [t.name,when,record?.zh.at(-2)].filter(Boolean).join(' · ')
+}
+function switchPanel(edit){
+    if(!edit&&dirty){notify('请先保存或撤销对原文的修改。',true);return}
+    direct=edit
+    localStorage.setItem('review.mode',edit?'edit':'suggest')
+    $('editMode').classList.toggle('active',edit)
+    $('suggestMode').classList.toggle('active',!edit)
+    $('directPanel').hidden=!edit
+    $('suggestPanel').hidden=edit
+    document.querySelector('.editor').scrollTop=0
+}
+function showMessages(){
+    const box=$('messages')
+    box.replaceChildren()
+    $('ideaCount').textContent=data.suggestions.length||''
+    $('ideaTitle').textContent=thread?stage(thread):'想让读者看到什么？'
+    $('decision').hidden=!thread||latest(thread).kind!=='draft'
+    $('submitIdea').textContent=thread?'追加建议':'保存建议'
+    $('feedback').placeholder=thread?'这一版哪里不合适？想怎么改？':'哪些想保留？哪些想换掉？也可以贴参考链接。'
+    let round=0
+    const messages=thread?.messages??[]
+    messages.forEach((msg,i)=>{
+        const details=add(box,'details','',msg.kind)
+        if(msg.kind==='draft')round++
+        const title=msg.kind==='draft'?'第 '+round+' 版扩写稿':msg.kind==='idea'?'我的建议':'已认可第 '+round+' 版'
+        add(details,'summary',title+' · '+new Date(msg.date).toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'}))
+        details.open=i===messages.length-1&&msg.kind!=='accepted'
+        if(msg.kind==='draft'){
+            const p=add(details,'p')
+            for(const part of msg.text.split(/(https:\/\/[^\s<>]+)/g)){
+                if(part.startsWith('https://'))link(add(p,'a',part),part)
+                else p.append(part)
+            }
+        }
+        for(const [key,label] of [['event','事件'],['background','时代背景'],['feedback','意见']])
+            if(msg[key])add(details,'p',label+' · '+msg[key])
+    })
+}
+function showIdeas(requested){
+    $('wholeLabel').hidden=!settings.byStar||!current
+    const t=requested?.target??ideaTarget()
+    ideaKey='review.draft.'+targetKey(t)
+    const saved=JSON.parse(localStorage.getItem(ideaKey)||'{}')
+    for(const id of ideaFields)$(id).value=saved[id]||''
+    $('draftState').textContent=Object.keys(saved).length?'草稿已保存在本机':'任选一栏，写几个关键词就行。'
+    $('ideaNotice').textContent=''
+    const subject=$('subject')
+    subject.replaceChildren()
+    const info=settings.byStar?[name(stars.get(settings.star)),settings.month+' 观测',scene.when]:[current?.label]
+    add(subject,'small',info.join(' · '))
+    thread=requested??data.suggestions.find(s=>targetKey(s.target)===targetKey(t))
+    const changed=thread?.target.original&&JSON.stringify(current?.item)!==JSON.stringify(thread.target.original)
+    add(subject,'b',changed?topic(thread.target)+' · 原条目已变化':t.group!=null?current.item.zh.at(-2):t.star?'为这个时段补充内容':'请先选择条目')
+    $('ideaForm').hidden=t.group==null&&!t.star
+    showMessages()
+}
+function rememberIdea(){
+    const values=Object.fromEntries(ideaFields.map(id=>[id,$(id).value]))
+    const hasText=Object.values(values).some(s=>s.trim())
+    if(hasText)localStorage.setItem(ideaKey,JSON.stringify(values))
+    else localStorage.removeItem(ideaKey)
+    $('draftState').textContent=hasText?'草稿已保存在本机':'任选一栏，写几个关键词就行。'
+}
+function ideaNotice(text,error=false){
+    $('ideaNotice').textContent=text
+    $('ideaNotice').className=error?'error':''
+}
+async function sendIdea(accept=false){
+    if(submitting||saving||!ideaKey)return
+    const [event,background,feedback]=ideaFields.map(id=>$(id).value.trim())
+    if(!accept&&!event&&!background&&!feedback)return ideaNotice('请至少写一条建议。',true)
+    const request={version:data.version,target:ideaTarget(),id:thread?.id,revision:thread?.messages.length,
+        event,background,feedback,accept}
+    submitting=true
+    $('whole').disabled=$('ideaForm').inert=true
+    try{
+        const response=await fetch('/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)})
+        const result=await response.json()
+        if(!response.ok)throw Error(result.error)
+        data.suggestions=result.list
+        if(!accept)localStorage.removeItem(ideaKey)
+        showIdeas(result.list.find(s=>s.id===result.id))
+        ideaNotice(accept?'已记录认可，正式年表保持原样。':'建议已保存。回到聊天说「扩写我的建议」即可。')
+    }catch(error){ideaNotice(error.message,true)}
+    finally{submitting=false;$('whole').disabled=$('ideaForm').inert=false}
+}
+async function refreshIdeas(inbox=false){
+    if(submitting||saving)return
+    try{
+        const response=await fetch('/suggestions')
+        const result=await response.json()
+        if(!response.ok)throw Error(result.error)
+        if(submitting||saving)return
+        data.suggestions=result
+        showIdeas(result.find(s=>s.id===thread?.id))
+        if(!inbox){ideaNotice('已刷新建议。');return}
+        const list=$('threads')
+        list.replaceChildren()
+        if(!result.length)add(list,'p','还没有建议。选一颗星，在「提建议」里写下你的想法。')
+        for(const s of result.sort((a,b)=>latest(b).date.localeCompare(latest(a).date))){
+            const btn=add(list,'button')
+            const top=add(btn,'div','','row')
+            add(top,'span',topic(s.target))
+            add(top,'span',stage(s))
+            const first=s.messages[0]
+            add(btn,'p',(first.event||first.background||first.feedback).slice(0,90))
+            btn.onclick=()=>{
+                if(!canLeave())return
+                $('ideas').close()
+                const {star,month,group,i}=s.target
+                Object.assign(settings,{byStar:!!star,star:star||settings.star,month:month||settings.month,query:'',category:'',filter:''})
+                $('whole').checked=group===undefined
+                refresh(group===undefined?undefined:group+'/'+i)
+                switchPanel(false)
+                showIdeas(s)
+                if(matchMedia('(max-width:1000px)').matches)$('modes').scrollIntoView()
+            }
+        }
+        $('ideas').showModal()
+    }catch(error){notify(error.message,true)}
+}
+$('whole').onchange=()=>showIdeas()
+$('suggestMode').onclick=()=>switchPanel(false)
+$('editMode').onclick=()=>switchPanel(true)
+$('ideaForm').oninput=rememberIdea
+$('ideaForm').onsubmit=e=>{e.preventDefault();sendIdea()}
+$('accept').onclick=()=>sendIdea(true)
+$('reloadIdeas').onclick=()=>refreshIdeas()
+$('inbox').onclick=()=>refreshIdeas(true)
+$('closeIdeas').onclick=()=>$('ideas').close()
+
 try{
     await load()
+    switchPanel(direct)
     if(!stars.has(settings.star))settings.star=initial.star
     for(const star of data.stars)add($('stars'),'option').value=starLabel(star)
     refresh(settings.id)

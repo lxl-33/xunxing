@@ -106,3 +106,28 @@ button.primary:hover:enabled{background:#0b534d;color:white}
   #notice{order:3;width:100%;font-size:12px}
   #pos{font-size:11px}
 }
+#modes{margin-bottom:20px}
+#inbox{font-size:13px;color:var(--teal)}
+#subject{font-size:14px;line-height:1.7;padding:12px 14px;background:#f2f6f3;border-left:3px solid #77a797;margin:14px 0;overflow-wrap:anywhere}
+#subject small{display:block;margin-bottom:3px}
+#ideaForm label{font-size:14px;margin:16px 0}
+#ideaForm textarea{padding:11px}
+#ideaForm textarea::placeholder{color:#81928e}
+#reloadIdeas{border:0;font-size:13px;color:var(--teal);padding:5px}
+.help,#ideaNotice{font-size:13px;line-height:1.75;color:var(--muted);margin:14px 0}
+#ideaNotice{color:var(--teal)}
+#ideaNotice.error{color:#ae381c}
+#messages details{border:1px solid var(--line);border-radius:9px;margin:10px 0;padding:12px 14px}
+#messages summary{cursor:pointer;font-size:13px;color:var(--teal)}
+#messages p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:8px 0}
+#messages .draft{background:#fbf8ed;border-color:#e9e0c4}
+#decision small{margin-left:10px}
+dialog{color:inherit;border:0;border-radius:15px;width:min(92vw,580px);max-height:80dvh;padding:24px;box-shadow:0 20px 90px #172b3350}
+dialog::backdrop{background:#122b3655}
+#threads button{display:block;text-align:left;width:100%;white-space:normal;margin-top:9px;overflow-wrap:anywhere;padding:12px 14px}
+#threads p{margin-top:4px}
+#threads .row{color:var(--teal);font-size:13px}
+#threads .row span:last-child{white-space:nowrap}
+@media(max-width:680px){.brand{display:none}#inbox{padding:6px}#ideaForm .primary{padding:8px 10px}}
+#wholeLabel{display:flex;align-items:center;gap:6px;margin:10px 0 0;color:var(--muted);cursor:pointer}
+#whole{width:15px;height:15px;margin:0;accent-color:var(--teal)}

@@ -9,7 +9,13 @@
   <svg viewBox="0 0 42 42" width="38" height="38" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="19" fill="#173c46"/><path d="M21 5Q22 20 36 21Q22 22 21 37Q20 22 6 21Q20 20 21 5" fill="#fbe5b9"/><circle cx="30" cy="11" r="2" fill="#fff"/></svg>
   <h1>那年</h1><span class="brand">寻星 · 事件审校</span>
   <div class="progress"><span id="count"></span><progress id="meter" value="0" max="1"></progress></div>
+  <button id="inbox">我的建议 <span id="ideaCount"></span></button>
 </header>
+<dialog id="ideas">
+  <div class="row heading"><h2>我的建议</h2><button id="closeIdeas">关闭</button></div>
+  <p class="help">选择一条查看扩写稿，或继续提建议。</p>
+  <div id="threads"></div>
+</dialog>
 <main>
   <aside>
     <div class="tools">
@@ -40,6 +46,23 @@
     <div id="preview"></div>
   </article>
   <section class="editor">
+    <div class="switch" id="modes"><button id="suggestMode">提建议</button><button id="editMode">直接编辑</button></div>
+    <section id="suggestPanel">
+      <div class="row heading"><h2 id="ideaTitle">想让读者看到什么？</h2><button id="reloadIdeas">刷新建议</button></div>
+      <label id="wholeLabel"><input type="checkbox" id="whole">针对整个时段提建议</label>
+      <div id="subject"></div>
+      <div id="messages"></div>
+      <div id="decision" hidden><button id="accept">认可这版</button><small>只记录选择，不改正式内容。</small></div>
+      <form id="ideaForm" autocomplete="off">
+        <label>想用的事件<textarea id="eventIdea" rows="3" maxlength="4000" placeholder="写下事件名、人物或一个画面，多个想法可以分行写。"></textarea></label>
+        <label>想写的时代背景<textarea id="backgroundIdea" rows="3" maxlength="4000" placeholder="比如当时人们怎么出行、听什么歌、用什么联络。"></textarea></label>
+        <label>其他意见<textarea id="feedback" rows="2" maxlength="4000" placeholder="哪些想保留？哪些想换掉？也可以贴参考链接。"></textarea></label>
+        <div class="row"><small id="draftState">任选一栏，写几个关键词就行。</small><button class="primary" id="submitIdea">保存建议</button></div>
+      </form>
+      <p id="ideaNotice" role="status"></p>
+      <p class="help">保存后，在聊天里说「扩写我的建议」。可以攒几条一起说。回到这里点「刷新建议」看稿，再写意见。</p>
+    </section>
+    <section id="directPanel" hidden>
     <div class="row heading"><h2>编辑事件</h2><span id="status"></span></div>
     <p id="hint"></p>
     <div class="row actions" id="actions" hidden><button id="reset" type="button">撤销未保存修改</button><button id="save" type="submit" form="form">保存修改</button></div>
@@ -61,6 +84,7 @@
       <label>资料来源 <a id="link" target="_blank" rel="noreferrer">查看原文 ↗</a><input id="source" type="url" required pattern="https://.+" placeholder="https://"></label>
       <label id="refsLabel">补充链接（每行一个）<span id="links"></span><textarea id="refs" rows="2"></textarea></label>
     </form>
+    </section>
   </section>
 </main>
 <footer>

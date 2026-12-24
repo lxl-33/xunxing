@@ -26,7 +26,7 @@ if [[ -x "${ANDROID_HOME:-}/platform-tools/adb" ]]; then
     adb_bin="$ANDROID_HOME/platform-tools/adb"
 fi
 case "${1:-help}" in
-    review) exec node scripts/history-review.mjs ;;
+    review) shift; exec node scripts/history-review.mjs "$@" ;;
     test) shift; exec node scripts/run-tests.mjs "$@" ;;
     bench)
         case "${2:-all}" in
