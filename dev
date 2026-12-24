@@ -57,7 +57,14 @@ case "${1:-help}" in
         fi
         "$adb_bin" version
         ;;
-    build) ./gradlew :app:assembleDebug ;;
+    build)
+        # Separate Gradle invocations can otherwise snapshot each other's outputs.
+        if command -v flock >/dev/null 2>&1; then
+            mkdir -p .gradle
+            exec flock -o .gradle/xunxing-build.lock ./gradlew :app:assembleDebug
+        fi
+        exec ./gradlew :app:assembleDebug
+        ;;
     run)
         if [[ $# -gt 2 ]]; then usage; exit 2; fi
         if [[ $# -eq 2 ]]; then "$adb_bin" install -r "$2"; fi
