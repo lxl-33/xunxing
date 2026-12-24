@@ -50,3 +50,23 @@ assert.ok(display.guide.skyDisplay)
 config.guide.skyDisplay=display.guide.skyDisplay
 const custom=await loadConfig()
 assert.deepEqual([custom.brightness.value,custom.magnitude.value],[0,6])
+
+const roles=config.interface.assistantByStyle
+assert.equal(roles[config.interface.style],'fomalhaut')
+assert.deepEqual({...roles},{mist:'fomalhaut',prince:'fomalhaut',kitty:'cat'})
+const currentGuide=config.guide.chatPersona
+for(const guide of ['浮光用北落师门。','浮光默认用 dongpo（苏东坡）。','浮光默认用苏东坡。']){
+    config.guide.chatPersona=guide
+    roles.mist=guide.includes('苏东坡')?'dongpo':'fomalhaut'
+    roles.prince='fox'
+    const updated=await loadConfig()
+    assert.deepEqual({...updated.interface.assistantByStyle},{mist:'fomalhaut',prince:'fomalhaut',kitty:'cat'})
+    assert.equal(updated.guide.chatPersona,currentGuide)
+}
+Object.assign(roles,{mist:'fox',prince:'dongpo'})
+assert.deepEqual({...(await loadConfig()).interface.assistantByStyle},{...roles})
+config.guide.chatPersona=currentGuide
+Object.assign(roles,{mist:'dongpo',prince:'fox'})
+assert.deepEqual({...(await loadConfig()).interface.assistantByStyle},{...roles})
+delete config.interface.assistantByStyle
+assert.deepEqual({...(await loadConfig()).interface.assistantByStyle},{mist:'fomalhaut',prince:'fomalhaut'})

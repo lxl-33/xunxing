@@ -33,14 +33,18 @@ export async function loadConfig():Promise<Config>{
         if(c.artOpacity===previous)c.artOpacity=.12
         c.guide.opacity=c.guide.opacity.replace(old,'artOpacity 是插画层不透明度，默认 0.12。')
     }
-    // Upgrade the shipped Mist persona once. A later choice of Fomalhaut must stick.
+    // Android keeps its old TOML. Replace shipped roles once, preserving later overrides.
     const ui=c.interface??={}
     const assistants=ui.assistantByStyle??={}
-    if(c.guide?.chatPersona?.includes('浮光用北落师门')){
-        if(assistants.mist==='fomalhaut')assistants.mist='dongpo'
-        c.guide.chatPersona='interface.assistantByStyle 可指定 dongpo（苏东坡）、fox（列那狐）、cat（哆啦美）或 fomalhaut（北落师门）。浮光默认用苏东坡。'
+    const oldPersona=c.guide?.chatPersona
+    const dongpoDefault=oldPersona?.includes('浮光默认用 dongpo')||oldPersona?.includes('浮光默认用苏东坡')
+    if(dongpoDefault||oldPersona?.includes('浮光用北落师门')){
+        if(dongpoDefault&&assistants.mist==='dongpo')assistants.mist='fomalhaut'
+        if(assistants.prince==='fox')assistants.prince='fomalhaut'
+        c.guide!.chatPersona='interface.assistantByStyle 按界面风格指定 AI。小王子和浮光默认用 fomalhaut（北落师门），Kitty 用 cat（哆啦美）。可改用 dongpo（苏东坡）或 fox（列那狐）。无效值回退到北落师门。切换角色保留对话，下一条消息使用新角色。'
     }
-    assistants.mist??='dongpo'
+    assistants.mist??='fomalhaut'
+    assistants.prince??='fomalhaut'
     if(!c.guide?.starLight&&!c.features.starLight){
         c.features.starLight={enabled:true,spikes:1}
         ;(c.guide??={}).starLight='features.starLight 为恒星加柔光，spikes 调节亮星十字星芒强度（0–1），0 仅保留柔光。enabled = false 恢复原来的星点。'

@@ -17,7 +17,7 @@ customAi = "Android 在星图同一处快速连点七下，进入开发者模式
 skyGlow = "features.milkyWay.dustContrast 增强银河底图暗带的局部对比，默认 0.8。features.atmosphere.zodiacalLight 控制黄道光，默认 0.7。两项均为 0–1，设为 0 关闭对应效果。黄道光随地点和时间沿黄道投影，日落后向西、日出前向东寻找，月光下减弱。亮度与范围为示意。"
 wideTint = "开启 features.deepSky 和 showImages 后，wideTint 让夜间广角里的亮目标留一点微光，昴星团的亮星成簇显示，轻点可放大。暗星云和小星系随视场缩小渐显，近看按实拍范围和星表位置绘制。白天浏览时隐去照片，搜索并打开目标仍可观察。设为 false 可关闭广角染色与昴星团放大排列。"
 deepSky = "features.deepSky 开启后，可搜星系、星云、星团、中英文名称或编号，如七姐妹星、M45、NGC 2068。showImages 默认开启，远看亮目标有微光，放大渐显离线实拍，点选自动取景。照片经过裁切和边缘淡化，色彩与肉眼所见不同，照片中的星点仅星表收录且可见的能单独点选。关闭后恢复图标。视场不大于 startFov（度）或选中时显示未分辨目标的图标，名称随恒星名称开关。详情页实拍由 objectDetails.showIllustration 控制。"
-chatPersona = "interface.assistantByStyle 按界面风格指定 AI，浮光默认用 dongpo（苏东坡），小王子用 fox（列那狐），Kitty 用 cat（哆啦美）。仍可指定 fomalhaut（北落师门），无效值回退到北落师门。切换后下一条消息使用新角色，保留对话。更新电脑端服务后请重启服务。"
+chatPersona = "interface.assistantByStyle 按界面风格指定 AI。小王子和浮光默认用 fomalhaut（北落师门），Kitty 用 cat（哆啦美）。可改用 dongpo（苏东坡）或 fox（列那狐）。无效值回退到北落师门。切换角色保留对话，下一条消息使用新角色。"
 readingStyle = "星语、AI 与星体百科共用 interface.reading 下的主题配置。titleFont 控制标题、诗词和引用，bodyFont 控制正文，可选 wenkai（霞鹜文楷）、sans（黑体）、serif（宋体）。page 为阅读底色，text 为正文色，均填六位十六进制颜色。恒星名称和右侧星图使用星色。其他天体名称、数据、编号、重点和出处分别沿用 heading、quote、translation、highlight 和 credit。"
 readingColors = "星语和 AI 随界面风格自动配色。在 interface.reading 下按 mist、kitty、prince 设置六位十六进制颜色。verse 为诗句，translation 为译文，credit 为出处，heading 为标题，question 为提问，highlight 为重点和发送，quote 为引用和数据。省略或无效时取当前主题色。"
 mistTerrain = "浮光默认搭配长江暮色。可在 interface.terrainByStyle 修改 mist 对应的地景，删除该行可取消搭配。"
@@ -80,8 +80,8 @@ accent = "#e4c592"
 keyboardGapPx = 12
 
 [interface.assistantByStyle]
-mist = "dongpo"
-prince = "fox"
+mist = "fomalhaut"
+prince = "fomalhaut"
 kitty = "cat"
 
 [interface.reading.mist]
@@ -248,7 +248,7 @@ historyTurns = 10
 sendSuggestion = true
 # 运行 python3 scripts/chat-picker.py 编辑问句库。北落师门用 chat 和 chatQuestions，苏东坡用 dongpo 和 dongpoQuestions，列那狐和哆啦美共用 questions。保存后刷新网页或重新打包。prompts 留空使用内置问句。
 prompts = "chat-prompts.json"
-description = "星图 AI 随界面风格切换。浮光下可与苏东坡谈诗赏月，也可直接通过云端 AI 服务操作星图。"
+description = "星图 AI 随界面风格切换。默认与北落师门聊天文，也可请 AI 操作星图。"
 
 [features.skyTools]
 enabled = true
