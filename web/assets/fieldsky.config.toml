@@ -337,8 +337,10 @@ description = "显示画面中心所在星座的插画，随视角变化。"
 
 [features.constellationNames]
 enabled = true
+font = "wenkai"
+color = "#c6e2e1"
 initial = false
-description = "在各星区内标注星座名称，随界面语言切换。拥挤时优先显示靠近中心的名称，可在星座菜单独立开关。"
+description = "居中和全部模式共用名称样式。font 可选 wenkai、serif、sans，color 为六位十六进制颜色。名称优先放在插画外，避开星点和其他标签，空间不足时隐藏。"
 
 [features.centerNames]
 enabled = true

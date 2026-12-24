@@ -47,7 +47,23 @@ function boundaryPaths(edges, region) {
         });
     });
 }
-export async function constellationMap(locale, fontFamily = 'system-ui,sans-serif') {
+// Rotated plates have transparent corners. When many overlap, allow a
+// neighbouring caption in the margins, but never across the central figure.
+function artClearance(art, x, y, width) {
+    let clear = 2;
+    for (const box of art.values()) {
+        const rx = (box.right - box.left) / 2, ry = (box.bottom - box.top) / 2;
+        const dx = Math.max(0, Math.abs(x - box.left - rx) - width / 2 - 5);
+        const dy = Math.max(0, Math.abs(y - box.top - ry) - 12);
+        if (dx > rx || dy > ry)
+            continue;
+        if ((dx / Math.max(1, rx)) ** 2 + (dy / Math.max(1, ry)) ** 2 < .5)
+            return 0;
+        clear = 1;
+    }
+    return clear;
+}
+export async function constellationMap(locale, fontFamily = 'system-ui,sans-serif', color = '#c6e2e1') {
     // Label positions are interior points near the star pattern, in B1875 degrees.
     const [names, data] = await Promise.all([
         fetch('constellation-labels.json').then(r => r.json()),
@@ -60,7 +76,7 @@ export async function constellationMap(locale, fontFamily = 'system-ui,sans-seri
     const widths = new Map();
     const offsets = new Map();
     const boxes = new Map();
-    function drawNames(ctx, frame, project, w, h, occupied, enabled, opacity, centers) {
+    function drawNames(ctx, frame, project, w, h, occupied, enabled, opacity, centers, art) {
         boxes.clear();
         if (!enabled && !centers?.size && !offsets.size)
             return;
@@ -70,13 +86,15 @@ export async function constellationMap(locale, fontFamily = 'system-ui,sans-seri
         });
         visible.sort((a, b) => a.distance - b.distance);
         ctx.save();
-        ctx.font = '500 14px ' + fontFamily;
+        ctx.font = '400 16px ' + fontFamily;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#e6cf9e';
-        ctx.strokeStyle = 'rgba(4,10,19,.85)';
+        ctx.fillStyle = color;
+        ctx.strokeStyle = 'rgba(4,17,33,.42)';
+        ctx.shadowColor = 'rgba(0,10,25,.85)';
+        ctx.shadowBlur = 3;
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 1.5;
         for (const p of visible) {
             const previous = offsets.get(p.id);
             let width = widths.get(p.id);
@@ -84,39 +102,63 @@ export async function constellationMap(locale, fontFamily = 'system-ui,sans-seri
                 width = ctx.measureText(p.name).width;
                 widths.set(p.id, width);
             }
+            const figure = art?.get(p.id);
+            const wanted = enabled || !!centers?.has(p.id);
+            const inside = p.depth > 0 && p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h;
             let chosen;
-            const inside = p.depth > 0 && p.x >= width / 2 + 6 && p.x <= w - width / 2 - 6 && p.y > 0 && p.y < h;
-            if (centers?.has(p.id) && p.depth > 0) {
-                // Retain the offset while panning so each name follows its pattern.
-                chosen = previous ?? [0, -22, 22, -44, 44].find(d => !occupied.some(b => Math.abs(b.y - p.y - d) < 20 && Math.abs(b.x - p.x) < (width + b.width) / 2 + 8)) ?? 0;
-                occupied.push({ x: p.x, y: p.y + chosen, width });
-            }
-            else if (enabled && inside)
-                for (const offset of previous === undefined ? [0, 20, -20, 40, -40] : [previous]) {
-                    const y = p.y + offset;
-                    if (y < 12 || y > h - 12)
+            if (wanted && inside) {
+                // Keep the same side of the drawing during a pan, but recheck
+                // its projected extent and the star field on every frame.
+                const slots = figure ? [
+                    [0, figure.top - p.y - 16], [0, figure.bottom - p.y + 16],
+                    [figure.left - p.x - width / 2 - 9, 0], [figure.right - p.x + width / 2 + 9, 0],
+                    [-28, figure.top - p.y - 16], [28, figure.top - p.y - 16],
+                    [-28, figure.bottom - p.y + 16], [28, figure.bottom - p.y + 16],
+                    [figure.left - p.x - width / 2 - 9, -26], [figure.left - p.x - width / 2 - 9, 26],
+                    [figure.right - p.x + width / 2 + 9, -26], [figure.right - p.x + width / 2 + 9, 26],
+                    [-56, figure.top - p.y - 16], [56, figure.top - p.y - 16],
+                    [-56, figure.bottom - p.y + 16], [56, figure.bottom - p.y + 16]
+                ] : [[0, 0], [0, -22], [0, 22], [-30, 0], [30, 0], [0, -44], [0, 44]];
+                const last = previous?.illustrated === !!figure ? previous.slot : -1;
+                for (let i = last >= 0 ? -1 : 0; i < slots.length; i++) {
+                    if (i === last)
                         continue;
-                    if (occupied.some(b => Math.abs(b.y - y) < 20 && Math.abs(b.x - p.x) < (width + b.width) / 2 + 8))
+                    const slot = i < 0 ? last : i;
+                    const [dx, dy] = slots[slot];
+                    const x = p.x + dx, y = p.y + dy;
+                    if (x < width / 2 + 6 || x > w - width / 2 - 6 || y < 12 || y > h - 12)
                         continue;
-                    chosen = offset;
-                    occupied.push({ x: p.x, y, width });
+                    if (occupied.some(b => Math.abs(b.y - y) < 10 + (b.height ?? 20) / 2 && Math.abs(b.x - x) < (width + b.width) / 2 + 5))
+                        continue;
+                    const clearance = art ? artClearance(art, x, y, width) : 2;
+                    if (clearance === 0)
+                        continue;
+                    if (clearance === 1) {
+                        if (figure && art.size > 1)
+                            chosen ?? (chosen = { slot, dx, dy, illustrated: true });
+                        continue;
+                    }
+                    chosen = { slot, dx, dy, illustrated: !!figure };
                     break;
                 }
-            const alpha = opacity('label:' + p.id, chosen !== undefined);
-            if (chosen === undefined && !alpha) {
-                offsets.delete(p.id);
-                if (enabled && inside && previous !== undefined)
-                    opacity('label:' + p.id, true);
-                continue;
+                if (chosen)
+                    occupied.push({ x: p.x + chosen.dx, y: p.y + chosen.dy, width });
             }
-            const offset = chosen ?? previous ?? 0;
-            offsets.set(p.id, offset);
-            if (alpha && p.depth > 0 && (!centers || centers.has(p.id))) {
-                if (chosen !== undefined)
-                    boxes.set(p.id, { x: p.x, y: p.y + offset, width });
+            const alpha = opacity('label:' + p.id, !!chosen);
+            if (chosen)
+                offsets.set(p.id, chosen);
+            else if (!alpha)
+                offsets.delete(p.id);
+            // Only fade an intentionally switched-off name at its old position.
+            // A slot blocked by a star must stop drawing and accepting taps now.
+            const offset = chosen ?? (!wanted ? previous : undefined);
+            if (offset && alpha && inside && (!centers || centers.has(p.id))) {
+                const x = p.x + offset.dx, y = p.y + offset.dy;
+                if (chosen)
+                    boxes.set(p.id, { x, y, width });
                 ctx.globalAlpha = alpha;
-                ctx.strokeText(p.name, p.x, p.y + offset);
-                ctx.fillText(p.name, p.x, p.y + offset);
+                ctx.strokeText(p.name, x, y);
+                ctx.fillText(p.name, x, y);
             }
         }
         ctx.restore();

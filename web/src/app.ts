@@ -26,7 +26,7 @@ import {starStyle,starColor,starVisibility,starSpikes} from './star-style.js'
 import {drawStarLines,lineReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
-import {artLayer,Figure} from './art.js'
+import {artLayer,Figure,type ArtBounds} from './art.js'
 import {isTerrain,loadTerrain,motionResolution,Terrain} from './terrain.js'
 import {landscape} from './landscape.js'
 import {fieldRadius,horizonShadow,shadowColor} from './horizon.js'
@@ -173,10 +173,17 @@ async function start() {
     // Decode the environment while independent catalogues and the opening
     // verse load. Plate registration only depends on the star catalogue.
     const labelFamily=getComputedStyle(document.documentElement).getPropertyValue('--sans').trim()||'sans-serif'
-    const labelsReady=document.fonts.load('500 14px '+labelFamily,'北落师门A').catch(()=>[])
+    const names=config.features.constellationNames
+    const face=names?.font==='sans'||names?.font==='serif'?names.font:'wenkai'
+    const nameFamily=getComputedStyle(document.documentElement).getPropertyValue('--'+face).trim()||labelFamily
+    const nameColor=names?.color&&/^#[a-f0-9]{6}$/i.test(names.color)?names.color:'#c6e2e1'
+    const labelsReady=Promise.all([
+        document.fonts.load('500 14px '+labelFamily,'北落师门A'),
+        (enabled('centerNames')||enabled('constellationNames'))&&document.fonts.load('16px '+nameFamily,'猎户座A')
+    ]).catch(()=>[])
     const starsReady:Promise<Catalog>=fetch('catalog.json').then(r=>r.json())
     const [catalog,regions,figures,initialPlates,environment,namedFaint]=await Promise.all([
-        starsReady,constellationMap(locale.tag,labelFamily),fetch('art.json').then(r=>r.json() as Promise<Figure[]>),
+        starsReady,constellationMap(locale.tag,nameFamily,nameColor),fetch('art.json').then(r=>r.json() as Promise<Figure[]>),
         starsReady.then(c=>loadPlates(el('plates'),c,enabled('art')?config.theme.entries[config.theme.active].manifest:null)),
         environmentReady,starsReady.then(c=>traditionalNames(c.stars,config.features.starNames?.catalog??'sky/chinese.json')),
         starVerse(verse,locale.tag,state,msg),labelsReady
@@ -1365,11 +1372,24 @@ async function start() {
         deepImages?.draw(pen,frameAt,project,w,h,fov,tour?.active?0:1-.85*daylight*(1-closeUp),!!drawGround&&groundOpacity===1,
             details?.guiding?false:!aimingAtTarget||!selected||!deepImages.members.includes(selected),
             Math.max(closeUp,night*night*(3-2*night)))
-        plates.draw(weights,frameAt,project,view,w,h,fov,equidistant,art||centerArt)
-        if(weights.size)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,weights)
+        const showLabels=constellationNames||centerNames
+        const artwork:ArtBounds|undefined=showLabels&&config.artOpacity>0&&weights.size?new Map():undefined
+        plates.draw(weights,frameAt,project,view,w,h,fov,equidistant,art||centerArt,artwork)
+        if(weights.size)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,weights,artwork)
         regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov,layers.opacity,boundaries,centerBoundaries?centers:undefined)
         pen.globalAlpha=1
         const occupied:LabelBox[]=[]
+        const starBoxes:LabelBox[]=[]
+        const reserveStar=showLabels?(x:number,y:number,r:number)=>{
+            const size=2*(r+2)
+            starBoxes.push({x,y,width:size,height:size})
+        }:undefined
+        const compass=actions.visible('directions')?[msg.north,msg.east,msg.south,msg.west].flatMap((label,i)=>{
+            const {x,y,depth}=project({az:i*90,alt:0})
+            if(depth<=.05||x<0||x>w||y<0||y>h+24)return []
+            occupied.push({x,y:y-16,width:26,height:28})
+            return [{label,x,y}]
+        }):[]
         const modelRadius=(id:string)=>config.features.planetModels?.enabled===false
             ?0:planetRadius(id,fov,Math.min(w,h),angularRadii.get(id)??0)
         const radius=(id:string)=>discRadius(id,fov,config.view.discScale)||modelRadius(id)*(id==='Saturn'?2.36:1)
@@ -1417,7 +1437,7 @@ async function start() {
         const countStar=inspect?(s:Star,x:number,y:number,margin=1)=>{
             if(!opaqueGround||directionFor(s).alt>=0)lens.add(s,x,y,margin)
         }:undefined
-        if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth,growCenter)
+        if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth,growCenter,reserveStar)
         const complete=inspect&&(depth<=6||!!faint?.ready())
         const showNames=actions.visible('starNames')
         const autoNames=actions.autoStarNames()
@@ -1444,6 +1464,7 @@ async function start() {
             const extra=baseStyle?growth(s[3]):0
             const baseRadius=style?style.radius+extra:clamp(1.05-.10*s[3],.62,1.5)
             const pointRadius=style&&growCenter?baseRadius+growCenter(s[3],p.x,p.y):baseRadius
+            if(reserveStar&&pen.globalAlpha>0)reserveStar(p.x,p.y,Math.max(r,pointRadius,aimingAtTarget&&selected===s?14:0))
             const planet=r>0&&layer(s[0])===1
             if(planet)pen.globalAlpha=1
             const rendered=planet&&drawPlanet(pen,s[0],p.x,p.y,modelRadius(s[0]),directionFor(s),sun,clock.now(),frameAt,project,()=>{dirty=true})
@@ -1520,7 +1541,7 @@ async function start() {
         // Give star labels priority while the reader follows a named guide.
         if(tour?.active)occupied.push({x:w/2,y:h/2,width:80})
         if(details?.guiding||tour?.outline)regions.boxes.clear()
-        else regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,centerNames?centers:undefined)
+        else regions.drawNames(pen,frameAt,project,w,h,starBoxes.concat(occupied),constellationNames,layers.opacity,centerNames?centers:undefined,artwork)
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directionFor(targets.get(id)!).alt>=0))hits.set(id,[box])
         lens.finish(now,complete,reducedMotion.matches)
@@ -1549,8 +1570,27 @@ async function start() {
             environment.ground(pen)
             pen.globalAlpha=1
         }
-        if(actions.visible('directions'))for(const [i,label] of [msg.north,msg.east,msg.south,msg.west].entries()){
-            const p=project({az:i*90,alt:0});if(p.depth>.05){pen.fillStyle='#819e95';pen.fillText(label,p.x,p.y-5)}
+        if(compass.length){
+            pen.save()
+            pen.font='600 18px '+labelFamily
+            pen.textAlign='center'
+            pen.textBaseline='middle'
+            pen.lineJoin='round'
+            pen.strokeStyle='rgba(9,18,34,.88)'
+            pen.lineWidth=3.5
+            pen.fillStyle='#ffedbf'
+            for(const {label,x,y} of compass){
+                pen.strokeText(label,x,y-17)
+                pen.fillText(label,x,y-17)
+                pen.beginPath()
+                pen.moveTo(x-3.5,y-5)
+                pen.lineTo(x+3.5,y-5)
+                pen.lineTo(x,y)
+                pen.closePath()
+                pen.stroke()
+                pen.fill()
+            }
+            pen.restore()
         }
         if(tour?.active){
             tour.update(hasSite?d.alt:null,sun.alt>=0)

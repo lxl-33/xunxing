@@ -91,7 +91,7 @@ export function faintLayer(buffer:ArrayBuffer){
     }
     const draw=(ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,
             limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,countStar?:(s:Star,x:number,y:number,core:number)=>void,growth:(mag:number)=>number=()=>0,
-            center?:ReturnType<typeof centerGrowth>)=>{
+            center?:ReturnType<typeof centerGrowth>,reserve?:(x:number,y:number,r:number)=>void)=>{
         used=0
         if(limit<=6||visibility<=0)return
         const margin=1+growth(6)
@@ -119,6 +119,7 @@ export function faintLayer(buffer:ArrayBuffer){
                 }
                 const light=alpha*(1-.12*(mag-6))
                 ctx.globalAlpha=visibility*starFade(mag,6,limit)*(light+(1-light)*extra*.26)
+                if(reserve&&ctx.globalAlpha>0)reserve(p.x,p.y,core)
                 if(countStar&&ctx.globalAlpha>0)countStar(record(tile,i/4),p.x,p.y,core)
                 if(selectable&&ctx.globalAlpha>0){
                     if(used===visible.length){

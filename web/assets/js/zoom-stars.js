@@ -95,7 +95,7 @@ export function faintLayer(buffer) {
         }
         return best;
     }
-    const draw = (ctx, project, w, h, fov, limit, visibility, contrast, gain, colourGain = 0, selectable = false, countStar, growth = () => 0, center) => {
+    const draw = (ctx, project, w, h, fov, limit, visibility, contrast, gain, colourGain = 0, selectable = false, countStar, growth = () => 0, center, reserve) => {
         used = 0;
         if (limit <= 6 || visibility <= 0)
             return;
@@ -128,6 +128,8 @@ export function faintLayer(buffer) {
                 }
                 const light = alpha * (1 - .12 * (mag - 6));
                 ctx.globalAlpha = visibility * starFade(mag, 6, limit) * (light + (1 - light) * extra * .26);
+                if (reserve && ctx.globalAlpha > 0)
+                    reserve(p.x, p.y, core);
                 if (countStar && ctx.globalAlpha > 0)
                     countStar(record(tile, i / 4), p.x, p.y, core);
                 if (selectable && ctx.globalAlpha > 0) {

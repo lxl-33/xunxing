@@ -50,9 +50,20 @@ export function registerPanel({ anchors, strokes }) {
     const radius = Math.max(...paths.flat().map(p => Math.acos(clamp(dot(center, unit(...p)), -1, 1))));
     return { paths, radius, register, center: [Math.atan2(center[1], center[0]) / rad, Math.asin(center[2]) / rad] };
 }
+export function includePoint(bounds, id, x, y) {
+    const box = bounds.get(id);
+    if (!box)
+        bounds.set(id, { left: x, right: x, top: y, bottom: y });
+    else {
+        box.left = Math.min(box.left, x);
+        box.right = Math.max(box.right, x);
+        box.top = Math.min(box.top, y);
+        box.bottom = Math.max(box.bottom, y);
+    }
+}
 export function artLayer(figures) {
     const panels = figures.flatMap(f => f.panels.map(panel => ({ ...registerPanel(panel), id: f.id })));
-    return (ctx, frame, project, view, fov, w, h, equidistant, weights) => {
+    return (ctx, frame, project, view, fov, w, h, equidistant, weights, bounds) => {
         const viewRadius = equidistant ? Math.hypot(w, h) * fov * rad / (2 * Math.min(w, h)) : Math.atan(Math.hypot(w, h) / Math.min(w, h) * Math.tan(fov * rad / 2));
         const forward = unit(view.az, view.alt);
         ctx.save();
@@ -78,6 +89,8 @@ export function artLayer(figures) {
                         previous = undefined;
                         continue;
                     }
+                    if (bounds)
+                        includePoint(bounds, panel.id, point.x, point.y);
                     if (previous && (!equidistant || Math.hypot(point.x - previous.x, point.y - previous.y) < Math.min(w, h) * 180 / fov))
                         ctx.lineTo(point.x, point.y);
                     else

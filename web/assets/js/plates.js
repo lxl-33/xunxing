@@ -1,4 +1,4 @@
-import { registration } from './art.js';
+import { registration, includePoint } from './art.js';
 import { rad, screenProject } from './sky.js';
 const side = 512;
 export async function loadPlates(layer, catalog, manifest) {
@@ -83,7 +83,7 @@ export async function loadPlates(layer, catalog, manifest) {
     });
     return {
         ids: new Set(plates.map(p => p.id)),
-        draw(weights, frame, project, view, w, h, fov, equidistant, keepRecent = false) {
+        draw(weights, frame, project, view, w, h, fov, equidistant, keepRecent = false, bounds) {
             const hidden = weights.size === 0;
             if (layer.hidden !== hidden)
                 layer.hidden = hidden;
@@ -103,6 +103,16 @@ export async function loadPlates(layer, catalog, manifest) {
                 const anchor = project(origin);
                 if (anchor.depth <= 0)
                     continue;
+                // A tiled picture has no single image quad. Reflect the fitted
+                // corners about its centre to include the opposite edges.
+                if (bounds && !image)
+                    for (const c of corners) {
+                        const p = project(frame(c.ra, c.dec));
+                        if (p.depth <= 0)
+                            continue;
+                        includePoint(bounds, id, p.x, p.y);
+                        includePoint(bounds, id, 2 * anchor.x - p.x, 2 * anchor.y - p.y);
+                    }
                 // Project each plate in its own tangent frame. Its corners can straddle
                 // the antipode of the camera, where screen coordinates wrap abruptly.
                 const local = screenProject(origin, 0, fov, w, h, true);
@@ -126,6 +136,9 @@ export async function loadPlates(layer, catalog, manifest) {
                 if (quad.some(p => p[2] <= 0) || quad.every(p => p[0] < 0) || quad.every(p => p[1] < 0)
                     || quad.every(p => p[0] > w * p[2]) || quad.every(p => p[1] > h * p[2]))
                     continue;
+                if (bounds)
+                    for (const [x, y, z] of quad)
+                        includePoint(bounds, id, x / z, y / z);
                 const column = (p) => [(p[0] - o[0]) / side, (p[1] - o[1]) / side, 0, (p[2] - o[2]) / side];
                 show(image, weight, 'matrix3d(' + [...column(u), ...column(v), 0, 0, 1, 0, o[0], o[1], 0, o[2]].join(',') + ')');
             }
