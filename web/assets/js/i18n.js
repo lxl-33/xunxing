@@ -1,4 +1,5 @@
 const english = {
+    ecliptic: 'Ecliptic',
     interfaceStyle: 'Interface style', mist: 'Mist', prince: 'Prince', displayColor: 'Colors', natural: 'Natural', skyTint: 'Theme', followTerrain: 'Match landscape to theme',
     dockToggle: 'Auto arrange', dockFree: 'Free layout', dockBottom: 'Bottom row', dockTop: 'Top row', dockLeft: 'Left column', dockRight: 'Right column', aiChat: 'Chat with Fomalhaut (AI)', chatName: 'Fomalhaut', chatMotto: 'Alone in the southern sky, I shine.',
     tourOverview: '{title} · Follow the gold outline from {name}. Tap Next to center on Procyon.',
@@ -51,6 +52,7 @@ const english = {
     azimuth: 'Azimuth', altitude: 'Altitude', below: 'Below the horizon', loadError: 'Could not load the sky map'
 };
 const chinese = {
+    ecliptic: '黄道线',
     interfaceStyle: '界面风格', mist: '浮光', prince: '小王子', displayColor: '显示配色', natural: '原色', skyTint: '随主题', followTerrain: '地景随主题',
     dockToggle: '自动重排', dockFree: '自由排版', dockBottom: '底部横排', dockTop: '顶部横排', dockLeft: '左侧竖排', dockRight: '右侧竖排', aiChat: '与北落师门对话（AI）', chatName: '北落师门', chatMotto: '孤悬南天，独自明亮。',
     tourOverview: '先看「{title}」全景，沿金线从{name}出发。点「下一站」移到南河三。',

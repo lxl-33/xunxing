@@ -21,6 +21,13 @@ function orbit(name:string,t:number){
     const u=x*cos(p-n)-y*sin(p-n),v=x*sin(p-n)+y*cos(p-n)
     return [u*cos(n)-v*sin(n)*cos(i),u*sin(n)+v*cos(n)*cos(i),v*sin(i)]
 }
+// Earth's node is zero in this model, so its inclination is a rotation
+// about the same x-axis as the J2000 obliquity.
+const obliquity=23.43928
+export function eclipticTilt(ms:number){
+    const t=(ms/86400000-10957.5)/36525
+    return obliquity+elements.Earth[2]+t*elements.Earth[8]
+}
 const bodies=['Sun',...Object.keys(elements).filter(id=>id!=='Earth')]
 // A visibility plan needs the Sun and at most one moving target at each sample.
 // Omitting the target keeps the full set for the live chart.
@@ -35,7 +42,7 @@ export function solarDirections(site:Site, ms:number,target?:string):Map<string,
     for(const id of bodies){
         if(target!==undefined&&id!=='Sun'&&id!==target)continue
         const v=id==='Sun'?[0,0,0]:orbit(id,t)
-        positions.set(id,frame(...equatorial(v[0]-earth[0],v[1]-earth[1],v[2]-earth[2],23.43928)))
+        positions.set(id,frame(...equatorial(v[0]-earth[0],v[1]-earth[1],v[2]-earth[2],obliquity)))
     }
     if(target!==undefined&&target!=='Moon')return positions
     // Leading periodic terms of lunar longitude, latitude and distance (of date).

@@ -30,13 +30,20 @@ export function skyActions(c) {
     const autoStarNames = () => visible('starNames', config.features.starNames?.initial === true);
     function setVisible(key, on) {
         overrides.set(key, on);
-        if (key === 'ground')
-            node('ground').setAttribute('aria-pressed', String(visible(key)));
+        if (key === 'ecliptic' && enabled(key))
+            config.features.ecliptic.initial = on;
+        if (key === 'ground' || key === 'ecliptic')
+            node(key).setAttribute('aria-pressed', String(visible(key)));
         c.redraw();
     }
     const showGround = (on) => setVisible('ground', on);
     showGround(config.features.ground?.initial !== false);
     node('ground').onclick = () => showGround(!visible('ground'));
+    setVisible('ecliptic', config.features.ecliptic?.initial !== false);
+    node('ecliptic').onclick = () => {
+        setVisible('ecliptic', !visible('ecliptic'));
+        c.save();
+    };
     const cityName = () => {
         const site = c.site();
         return cities.find(([, , lat, lon]) => lat === site?.lat && lon === site.lon)?.[0] ?? null;
@@ -57,7 +64,7 @@ export function skyActions(c) {
             brightness: Number(node('brightness').value), magnitude: Number(node('magnitude').value),
             terrain: c.terrain(), music: node('music').getAttribute('aria-pressed') === 'true',
             starNames: autoStarNames(),
-            ...Object.fromEntries(['ground', 'directions', 'atmosphere', 'milkyWay', 'colorStars'].map(key => [key, visible(key)])),
+            ...Object.fromEntries(['ground', 'directions', 'ecliptic', 'atmosphere', 'milkyWay', 'colorStars'].map(key => [key, visible(key)])),
             layers: Object.fromEntries(Object.entries(layers).map(([key, [all, center]]) => [key,
                 document.getElementById(center)?.matches(':checked') ? 'center' : document.getElementById(all)?.matches(':checked') ? 'all' : 'off'])) };
     }

@@ -12,6 +12,7 @@ import { deepSkyLayer } from './deep-sky-layer.js';
 import { deepSkyCatalog, drawDeepSky } from './deep-sky.js';
 import { objectDetails } from './details.js';
 import { musicPicker } from './music.js';
+import { drawEcliptic } from './ecliptic.js';
 import { zodiacalLight } from './zodiacal-light.js';
 import { galaxyLayer, loadGalaxy } from "./galaxy.js";
 import { starVerse } from './star-verse.js';
@@ -1256,7 +1257,7 @@ async function start() {
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconLayout, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
+        const signature = JSON.stringify([snapshot, config.features.ecliptic?.initial, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconLayout, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)
@@ -1550,6 +1551,8 @@ async function start() {
         }
         if (atmosphere && skyVisible)
             zodiacal?.(pen, view, fov, w, h, equidistant, frameAt, sun, directions.get('Moon'), zodiacGain * skyLight);
+        if (actions.visible('ecliptic') && !tour?.active && !closeUp)
+            drawEcliptic(pen, frameAt, project, view, clock.now(), radiusDeg, Math.min(w, h), fov);
         const target = details?.current && selected ? directions.get(selected[0]) : undefined;
         const center = centerArt || centerLines || centerNames || centerBoundaries ? regions.at(target ?? view, frameAt) : undefined;
         const centers = center ? new Set([center]) : undefined;

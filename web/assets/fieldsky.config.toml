@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.12
 
 [guide]
+ecliptic = "图层中的黄道线用金色虚线标出太阳相对恒星一年的视路径。features.ecliptic.initial 默认开启，enabled = false 停用。开关随偏好保存，独立于黄道光。"
 customAi = "Android 在星图同一处快速连点七下，进入独立的开发者模式页面。点左上角或系统返回键可放弃编辑，回到星图或原对话。填写兼容 Chat Completions 的 HTTPS 根地址或完整地址、模型名称和 API Key。保存后优先直连，失败不回退，切换时清空聊天。密钥由 Android Keystore 保护，不能写入本文件。features.aiChat.allowCustom 默认开启，设为 false 禁止新配置；已启用的服务仍可使用和清除。需开启 aiChat 与 skyTools。"
 skyGlow = "features.milkyWay.dustContrast 增强银河底图暗带的局部对比，默认 0.8。features.atmosphere.zodiacalLight 控制黄道光，默认 0.7。两项均为 0–1，设为 0 关闭对应效果。黄道光随地点和时间沿黄道投影，日落后向西、日出前向东寻找，月光下减弱。亮度与范围为示意。"
 wideTint = "开启 features.deepSky 和 showImages 后，wideTint 让夜间广角里的亮目标留一点微光，昴星团的亮星成簇显示，轻点可放大。暗星云和小星系随视场缩小渐显，近看按实拍范围和星表位置绘制。白天浏览时隐去照片，搜索并打开目标仍可观察。设为 false 可关闭广角染色与昴星团放大排列。"
@@ -440,6 +441,11 @@ fadeDegrees = 40
 maxTransparency = 0.8
 description = "terrain 可选 yangtze（长江暮色，取意东坡笔下的江月，南望赤壁与远帆，北望群山，东看汀柳，西看村舍。江心俯看东流的水波与月光）、cabin（草原木屋，南看木屋，北看马群，东望白桦河谷，西看蒙古包与营火，俯看野花小径）、sahara（撒哈拉沙漠，三维沙丘随日月光线明暗变化，俯看风纹与砂砾）或 sakura（樱花小镇，向南看朱桥与五重塔，东望雪山泊舟，北看鸟居，西望汤屋与瀑布，西北有垂樱。俯看湖面可见漂樱与涟漪）。各地景优先加载 8K 全景，设备不支持或加载失败时回退到 4K。全景贴图在 terrain 目录下。已移除的旧地景自动切换为 cabin。keepGroundOnPan 默认关闭，俯看时地景逐渐淡出。设为 true 可保留全景，定位地平线下的天体时仍会淡出。fadeDegrees 为地景完全退到星点后方的俯角（1–90 度）。两种模式下，fadeDegrees 设为 0 都会始终保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
 
+[features.ecliptic]
+enabled = true
+initial = true
+description = "黄道线随观测地、时间和投影变化，可在图层中开关。"
+
 [features.directions]
 enabled = true
 description = "显示地平线方位标记。视野中心低于地平线时，在读数区提示地平线下及中心高度角。"
@@ -456,7 +462,7 @@ iconOrder = ["follow", "speed", "graphics", "tools"]
 edgeInsetPx = 28
 top = [ "search", "aiChat", "weather", "time", "location", "starVerse", "music" ]
 readout = [ "target" ]
-bottom = [ "magnitude", "brightness", "constellations", "terrain" ]
+bottom = [ "magnitude", "brightness", "constellations", "ecliptic", "terrain" ]
 floating = []
 
 [layout.icons.speed]

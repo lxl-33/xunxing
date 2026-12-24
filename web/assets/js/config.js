@@ -45,6 +45,13 @@ export async function loadConfig() {
         c.features.deepSky.wideTint = true;
         (c.guide ?? (c.guide = {})).wideTint = '开启 features.deepSky 和 showImages 后，wideTint 让夜间广角里的亮目标留一点微光，昴星团的亮星成簇显示，轻点可放大。暗星云和小星系随视场缩小渐显，近看按实拍范围和星表位置绘制。白天浏览时隐去照片，搜索并打开目标仍可观察。设为 false 可关闭广角染色与昴星团放大排列。';
     }
+    if (!c.guide?.ecliptic && !c.features.ecliptic) {
+        c.features.ecliptic = { enabled: true, initial: true };
+        (c.guide ?? (c.guide = {})).ecliptic = '图层中的黄道线用金色虚线标出太阳相对恒星一年的视路径。features.ecliptic.initial 默认开启，enabled = false 停用。开关随偏好保存，独立于黄道光。';
+        if (![...c.layout.top, ...c.layout.bottom, ...c.layout.readout].includes('ecliptic') &&
+            !c.layout.floating?.some(item => item.id === 'ecliptic'))
+            c.layout.bottom.push('ecliptic');
+    }
     if (!c.guide?.skyGlow) {
         if (c.features.milkyWay && c.features.milkyWay.dustContrast === undefined)
             c.features.milkyWay.dustContrast = .8;
@@ -287,7 +294,7 @@ export function rangeInput(input, r, saved) {
 export function applyLayout(c, activate) {
     var _a, _b, _c, _d;
     const ids = { aiChat: 'ai-chat', speed: 'speed', search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', music: 'music-control',
-        constellations: 'constellations', terrain: 'terrain-row', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
+        constellations: 'constellations', ecliptic: 'ecliptic', terrain: 'terrain-row', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
         c.features.constellations = { enabled: true };
         (_a = c.features).centerArt ?? (_a.centerArt = { enabled: true, initial: false });
