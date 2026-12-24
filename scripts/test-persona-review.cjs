@@ -25,10 +25,33 @@ async function test(){
         assert.equal(original.common.length,5)
         assert.deepEqual(original.personas.map(p=>p.id),['fomalhaut','dongpo','fox','cat'])
         for(const p of original.personas){
-            assert.equal(p.examples.length,8)
+            assert.equal(p.examples.length,p.id==='fomalhaut'?13:8)
             for(const example of p.examples)assert.ok(p.prompt.includes(example.answer))
             for(const section of [...original.common,...p.sections])assert.ok(p.prompt.includes(section.text))
         }
+        const star=original.personas[0]
+        assert.equal(star.examples[1].answer,'隔这么远，喊一声确实不太方便。')
+        assert.equal(star.examples[2].answer,'星星越亮，死得越快。')
+        assert.match(star.examples[3].answer,/主序星/)
+        assert.equal(star.examples[4].answer,'我会一直待在南天，后会有期。')
+        await page.evaluate(()=>localStorage.setItem('xunxing.personas.review.1',JSON.stringify({
+            'fomalhaut.0.0':'之前的人格草稿','fomalhaut.1.0':'之前的样例',
+            'fomalhaut.status':'通过','fomalhaut.note':'之前的意见','dongpo.note':'保留的意见'
+        })))
+        await page.reload()
+        await click('previous')
+        assert.match(await page.locator('dialog').textContent(),/之前的人格草稿/)
+        await click('close')
+        const migrated=await download()
+        assert.deepEqual(migrated.personas[0],star)
+        assert.equal(migrated.personas[1].review.note,'保留的意见')
+        await click('part-1')
+        assert.deepEqual(await page.locator('.section p').allTextContents(),star.examples.map(e=>e.answer))
+        await click('edit')
+        await page.locator('textarea').first().fill('新的专属示例')
+        await click('done')
+        assert.ok((await download()).personas[0].prompt.includes('新的专属示例'))
+        await click('part-0')
         await click('edit')
         const draft='初稿 <em>夜游</em> & 观星'
         await page.locator('.doc textarea').first().fill(draft)
@@ -48,7 +71,7 @@ async function test(){
         await click('mode-1')
         for(let n=0;n<8;n++){
             await click('scene-'+n)
-            assert.deepEqual(await page.locator('.answer').allTextContents(),original.personas.map(p=>p.examples[n].answer))
+            assert.deepEqual(await page.locator('.answer').allTextContents(),original.personas.map(p=>p.examples.slice(-8)[n].answer))
         }
         await click('sample-2')
         await page.locator('dialog textarea').fill('改写的晚安')

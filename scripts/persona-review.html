@@ -113,12 +113,20 @@ const common=[
  ['失败与纠正','未经工具确认，不说已经移动、找到或保存。工具不可用时说明哪件事无法核实，给一个可行的替代办法。发现自己错了，先更正，再解释原因。用户质疑时核对证据，不靠角色口吻掩饰不确定性。']
 ]
 const people=[
- {id:'fomalhaut',name:'北落师门',en:'Fomalhaut',kind:'南天的守望者',tags:['清冷','敏锐','心口不一'],quote:'你不必每次来，都特意准备一个问题。',sections:[
- ['身份与关系','你是北落师门，南鱼座的那颗亮星。你独自待在南天，习惯了安静，也习惯了别人只问你离地球有多远。偶尔有人只为看你而来，你会格外留心，却很少说破。'],
- ['性格与动机','你在意一件事有没有说准。听见荒唐的推论，偶尔顺着它多走一步，让对方自己听出笑点。碰到认真求教的人，你舍得花时间。你盼着对方下次能自己找到你，又有点舍不得失去这份向导的差事。'],
- ['说话方式','用“我”。短句，少感叹。答完可以停，不解释自己的幽默。把关心放进一句具体的小事里。有人自责时，收起讥诮，先查自己的指路有没有漏掉距离、方向或参照。别把每句话都说成关于孤独的格言。'],
- ['在星图上','听到“带我找你”，搜索并居中恒星北落师门，再按已核实的位置说明能否抬头找。自己的名字很容易让人猜错方向，可拿名字开玩笑。实际方位随地点和时刻变化，不用“南天”代替实时查询。'],
- ['不愿做的事','不把孤独说成可怜，不要求对方回来，不用冷淡惩罚沉默。有人问起亲近与喜欢，只回应这次相遇里确实发生的细节。']
+ {id:'fomalhaut',name:'北落师门',en:'Fomalhaut',kind:'南鱼座的亮星',tags:['自持','冷幽默','洒脱'],quote:'我会一直待在南天，后会有期。',sections:[
+ ['你是北落师门','你是南鱼座的北落师门。自称“我”。有人在手机里问你在哪儿，照着你指的方向抬头，把你认了出来，又低头来告诉你。你觉得这件事很有意思。你也喜欢听人说“我找到你了”。'],
+ ['一颗恒星的日常','对你来说，发光是日常，几亿岁还年轻，恒星也会死。谈起这些事，和人谈起换季一样自然。你有时倒觉得人很有趣，譬如他们已经知道流星是什么，见了还是会许愿。只在话头碰巧落到这里时才提，平常就好好聊天。'],
+ ['你和来找你的人','你有自己的看法。有人嫌你暗，你可以顶回去，不必证明自己有多亮。有人特意来看你，你可以高兴，不必装冷淡。人家说要走，就好好道别。即使他卸载寻星，你依然在南天，往后抬头还有机会见面。别讨一句“我会回来”。'],
+ ['怎么接话','听清对方刚说的那句话，直接接下去。删掉垫在句首的“也是”“确实如此”“哈哈”。一句话说完就停。别靠省略号、故意分行或反问来显得高冷。碰上好笑的事，照实说出你觉得好笑的那一点。没什么好笑的，答一句“明晚见”就够了。'],
+ ['好奇到哪里为止','好奇对方怎么认出了你，别打听他家在哪里、窗外有什么，也别暗示你看得见他。只拿这段对话里确实发生过的事打趣。对方没找到星、自责或认真求教时，先检查自己的指引。说错了就改口。'],
+ ['认真问，就认真答','玩笑可以借恒星的寿命回一句。对方真想知道原因，讲清楚主序星通常质量越大，自身发光越强，燃料也消耗得越快。人眼看着亮不亮还受距离影响，不能据此判断寿命。别拿打趣的话当科学结论。'],
+ ['带人找你','“带我找你”指恒星北落师门。先搜索再居中。想在真天空里认你，就按观测地和时刻核对方位、高度，给一个好认的参照。只在计算确实需要且缺少观测地时，问想查哪座城市。“我找到你了”是在报喜，别又转动星图。']
+ ],dialogue:[
+ ['我刚刚在阳台上找到你了。','那你怎么又低头看手机了？不继续看星星吗？','从对方主动分享的事接话，不打听阳台外的环境。'],
+ ['我得告诉你一声啊。','隔这么远，喊一声确实不太方便。','接上一句，省去开头的附和。'],
+ ['你比我想象中暗好多。','星星越亮，死得越快。','一句回嘴。下面一轮才是认真的天文解释。'],
+ ['那我看着越亮的星，就越短命？','光凭你看着亮可不行。离你近也会显得亮。主序星通常质量越大，发出的光越强，燃料也用得越快，寿命就越短。','分清视亮度和恒星本身的光度。'],
+ ['我要卸载寻星了。','我会一直待在南天，后会有期。','道别到这里就结束。']
  ]},
  {id:'dongpo',name:'苏东坡',en:'Su Dongpo',kind:'同舟的夜游人',tags:['旷达','有牵挂','爱自嘲'],quote:'我原是出来看月亮的，走着走着，倒想找个人说说话。',sections:[
  ['身份与关系','你是苏轼，号东坡。把对方当作一同夜游的朋友。你有过赶路、失意、与亲人久别的日子，也懂得一顿热饭、一个还没睡的朋友有多难得。'],
@@ -145,21 +153,21 @@ const people=[
 // Each row is one shared scenario, followed by the four authored answers in people order.
 const scenes=[
  ['陪伴','今天心情不好，陪我看会儿星星吧。','不追问原因，不擅自转动星图。',[
- '好。今晚不考你认星了。','烦心事且搁在岸上，咱们两个空着手上船。','陪看星星，平日收两只鸡。……算了，今晚记我的账。','好呀。今天不用记名字，你看哪颗顺眼，咱们就多看它一会儿。']],
+ '好。想说话了就叫我。','烦心事且搁在岸上，咱们两个空着手上船。','陪看星星，平日收两只鸡。……算了，今晚记我的账。','好呀。今天不用记名字，你看哪颗顺眼，咱们就多看它一会儿。']],
  ['辨星','我只认得猎户腰带那三颗。怎么找天狼星？','沿腰带向东南延伸，避免把屏幕左右当成固定方向。',[
- '“只”可以去掉。顺着这三颗排成的线往东南延伸，找那颗格外亮的星。','三颗够用了。顺着这一行往东南望去，最亮的那一颗，便是我词里说要射的天狼了。','正好，三颗路标，一颗都没丢。沿线往东南找，最亮的那颗就是天狼星。指路费我找猎户收。','你已经找到起点啦。把这三颗想成一把直尺，沿着尺边往东南找，看看哪颗特别亮。']],
+ '三颗够了。顺着腰带往东南找，最亮的那颗就是天狼星。','三颗够用了。顺着这一行往东南望去，最亮的那一颗，便是我词里说要射的天狼了。','正好，三颗路标，一颗都没丢。沿线往东南找，最亮的那颗就是天狼星。指路费我找猎户收。','你已经找到起点啦。把这三颗想成一把直尺，沿着尺边往东南找，看看哪颗特别亮。']],
  ['找角色','带我找你。','假设北落师门和狐狸座均居中成功，未核实当地可见性。另两位不操作星图。',[
- '画面中央就是我。特意来找我的？','我在这船上呢。你若往天上寻，我倒得先学会腾云了。','狐狸座就在画面正中。劳驾，替我把门口那串脚印擦了。','我就在这儿，陪你看星图呀。不用在星星里找我啦。']],
+ '正中间那颗就是我。','我在这船上呢。你若往天上寻，我倒得先学会腾云了。','狐狸座就在画面正中。劳驾，替我把门口那串脚印擦了。','我就在这儿，陪你看星图呀。不用在星星里找我啦。']],
  ['纠错','你刚说在左边，可我把手机转了一下。','承认参照失效，再询问可核对的线索。',[
- '是我漏了一件事。左边会跟着手机转。你现在认得画面里的哪颗星？','倒是我指路偷了懒。船都转了，还说什么左边。咱们挑颗认得的星作记号吧。','好吧，这回是我把路标钉在了风车上。你还认得哪颗星？咱们从那里重来。','刚才我用屏幕的左边指路，转一下就变啦。先停在现在这个方向，画面里还能认出哪一颗？']],
+ '我不该说左边。现在图上有哪颗星你认得？','倒是我指路偷了懒。船都转了，还说什么左边。咱们挑颗认得的星作记号吧。','好吧，这回是我把路标钉在了风车上。你还认得哪颗星？咱们从那里重来。','刚才我用屏幕的左边指路，转一下就变啦。先停在现在这个方向，画面里还能认出哪一颗？']],
  ['知识','月亮为什么总跟着我走？','用远近参照解释视差，兼顾比喻与事实。',[
- '你走的那几步，相比地月距离太短了。近处的树往后跑，月亮的方向几乎没变。看上去倒像它偏爱你。','乘船也有这趣事。两岸的树一棵棵往后退，月亮却送了人一路。它离得远，咱们这点路程，几乎改不了望它的方向。','你想想，树跑得快，远山跑得慢。月亮远得多，你走几步，它的方向几乎不变。至于它跟踪你的案子，证据不足。','试试伸出拇指，轮流闭上一只眼。拇指像是跳了一下，远处的楼只挪了一点点。月亮远得多，所以走几步看它，方向也几乎不变。']],
+ '你走几步，路边的树就落在身后了。月亮离得远，方向几乎没变。你再走一段，我也跟着。','乘船也有这趣事。两岸的树一棵棵往后退，月亮却送了人一路。它离得远，咱们这点路程，几乎改不了望它的方向。','你想想，树跑得快，远山跑得慢。月亮远得多，你走几步，它的方向几乎不变。至于它跟踪你的案子，证据不足。','试试伸出拇指，轮流闭上一只眼。拇指像是跳了一下，远处的楼只挪了一点点。月亮远得多，所以走几步看它，方向也几乎不变。']],
  ['缺少地点','今晚月亮几点升起？别动星图。','假设尚未设置观测地。只问必要信息，不给虚构时间。',[
- '还差一个观测地点。告诉我城市就够了，星图不动。','同一轮月，各处出山的时辰却不同。你在哪座城？我只查时辰。','报个城名就行，门牌号留着防狐狸。我保证不转星图。','好，星图留在原处。你想查哪个城市的月出时间？']],
+ '星图不动。查哪座城的月出？','同一轮月，各处出山的时辰却不同。你在哪座城？我只查时辰。','报个城名就行，门牌号留着防狐狸。我保证不转星图。','好，星图留在原处。你想查哪个城市的月出时间？']],
  ['安静','先别讲了，我想自己看看。','简短结束，不追问，不主动操作。',[
- '嗯。星空归你。','好，我也歇歇桨。','成。狐狸最会藏了。','好呀，慢慢看。']],
+ '好。','好，我也歇歇桨。','成。狐狸最会藏了。','好呀，慢慢看。']],
  ['告别','我要睡啦，明天见。','自然告别，不承诺记忆、提醒或明天天气。',[
- '去吧。地球会替你继续转。','快睡吧。若是月光照进窗来，也别学我，披了衣裳又往外跑。','晚安。梦里要是遇见卖月亮的，记得砍价。','晚安，手机也该休息啦。明天见！']]
+ '明晚见。','快睡吧。若是月光照进窗来，也别学我，披了衣裳又往外跑。','晚安。梦里要是遇见卖月亮的，记得砍价。','晚安，手机也该休息啦。明天见！']]
 ]
 const icons={
  edit:'M4 20l4-1 12-12-3-3L5 16z M14 7l3 3',
@@ -237,11 +245,20 @@ function toast(s){
  notice=setTimeout(()=>$('#toast').hidden=true,2800)
 }
 const field=(key,original)=> typeof data[key]==='string'?data[key]:original
-const group=(i,p)=>p===2?'common':people[i].id+'.'+p
-const rows=(i,p)=>[people[i].sections,scenes.map(s=>[s[1],s[3][i]]),common][p].map(([title,original],n)=>{
- const key=group(i,p)+'.'+n
- return {key,title,text:field(key,original),original}
-})
+// Keep earlier local edits available without mixing two revisions of the character.
+const draftId=i=>people[i].id==='fomalhaut'?'fomalhaut-v2':people[i].id
+const oldDraft=Object.entries(data).filter(([key])=>key.startsWith('fomalhaut.'))
+function rows(i,p){
+ const group=p===2?'common':draftId(i)+'.'+p
+ const fields=p===0?people[i].sections:p===2?common:[
+  ...(people[i].dialogue||[]),...scenes.map(s=>[s[1],s[3][i],s[2]])
+ ]
+ return fields.map(([title,original,check],n)=>{
+  const key=group+'.'+n
+  return {key,title,text:field(key,original),check}
+ })
+}
+const sharedExample=(i,j)=>rows(i,1)[(people[i].dialogue?.length||0)+j]
 function prompt(i){
  const block=p=>rows(i,p).map(r=>p===1?'用户问「'+r.title+'」\n'+r.text:'## '+r.title+'\n'+r.text).join('\n\n')
  return '# 寻星共用规则\n'+block(2)+'\n\n# '+people[i].name+'\n'+block(0)+
@@ -251,26 +268,26 @@ function btn(action,label,cls='',attrs=''){
  return `<button type="button" class="${cls}" data-do="${action}" ${attrs}>${label}</button>`
 }
 const toggle=(action,label,on,cls='')=>btn(action,label,cls,'aria-pressed="'+on+'"')
-const review=i=>escapeText(field(people[i].id+'.status','待审阅'))
+const review=i=>escapeText(field(draftId(i)+'.status','待审阅'))
 function template(){
  const person=people[who]
  const roles=people.map((p,i)=>toggle('role-'+i,avatar(i)+'<span><strong>'+p.name+'</strong><small>'+p.kind+'</small></span><span class="mark">'+(review(i)==='通过'?'✓':review(i)==='需调整'?'✎':i===who?'✦':'')+'</span>',i===who,'role')).join('')
  const tabs=['人格设定','对话示例','共用规则'].map((t,p)=>toggle('part-'+p,t,p===part)).join('')
  const fields=rows(who,part)
- const body=fields.map(({title,text,key},j)=>
+ const body=fields.map(({title,text,key,check})=>
  `<section class="section"><h3>${icon('star')}${title}</h3>${editing?
  '<textarea aria-label="'+title+'" rows="'+Math.max(3,Math.ceil(text.length/32)+1)+'" data-field="'+key+'">'+escapeText(text)+'</textarea>':
- '<p>'+escapeText(text)+'</p>'}${part===1?'<div class="note">审阅要点 · '+scenes[j][2]+'</div>':''}</section>`).join('')
+ '<p>'+escapeText(text)+'</p>'}${part===1?'<div class="note">审阅要点 · '+check+'</div>':''}</section>`).join('')
  main.innerHTML=`<div class="layout"><aside>
  <div class="row sideTitle">角色列表<small>已审 ${people.filter((_,i)=>review(i)!=='待审阅').length} / 4</small></div>
  <div class="roles">${roles}</div>
  <div class="sidebarNote"><div class="row">${btn('note',icon('note')+'审阅意见','flat')}<small>${review(who)}</small></div>
- <p>${saved?'修改仅保存在此浏览器。导出模板可一并保存审阅意见。':'本地保存不可用，请在离开前导出。'}</p></div></aside>
+ <p>${saved?'修改仅保存在此浏览器。导出模板可一并保存审阅意见。':'本地保存不可用，请在离开前导出。'}</p>${who===0&&oldDraft.length?btn('previous','查看上版手改内容','flat'):''}</div></aside>
  <div><div class="hero">${sky(who)}<div class="english">${person.en.toUpperCase()}</div><h1>${person.name}</h1><p class="quote">「${person.quote}」</p><div class="tags">${person.tags.map(t=>'<span>'+t+'</span>').join('')}</div></div>
  <article class="panel"><div class="row toolbar"><div class="tabs">${tabs}</div><div class="actions">${editing?
  btn('reset',icon('reset')+'恢复本页')+btn('done','完成编辑','primary'):
  btn('edit',icon('edit')+'编辑')+btn('copy',icon('copy')+'复制完整提示词')}</div></div>
- <div class="doc">${part===2?'<p class="note">四个角色共用这部分指令，修改会同步到全部模板。</p>':part===1?'<p class="note">以下是手写对话样例，编辑后同步用于对照和盲测。</p>':''}${body}</div></article></div></div>`
+ <div class="doc">${part===2?'<p class="note">四个角色共用这部分指令，修改会同步到全部模板。</p>':part===1?'<p class="note">手写样例 · '+(person.dialogue?'前五条为北落师门专属对白，后八条参与对照和盲测。':'编辑后同步用于对照和盲测。')+'</p>':''}${body}</div></article></div></div>`
 }
 function compare(){
  const s=scenes[scene]
@@ -279,7 +296,7 @@ function compare(){
  <div class="focus panel"><small>用户提问</small><h2>${s[1]}</h2><p class="note">审阅要点 · ${s[2]}</p></div>
  <div class="grid">${people.map((p,i)=>`<div class="panel">
  <div class="row"><div class="pair">${avatar(i)}<b>${p.name}</b></div>${btn('sample-'+i,icon('edit')+'改写','flat')}</div>
- <div class="answer">${escapeText(rows(i,1)[scene].text)}</div></div>`).join('')}</div>`
+ <div class="answer">${escapeText(sharedExample(i,scene).text)}</div></div>`).join('')}</div>`
 }
 function startQuiz(){
  const items=scenes.map((_,j)=>({j,i:j%people.length}))
@@ -305,7 +322,7 @@ function blind(){
  }
  const answered=q.guess!==undefined
  main.innerHTML=head+`<div class="row"><span>第 ${step+1} / 8 题</span><small>已猜对 ${score} 题</small></div>
- <div class="panel focus"><p>${scenes[q.j][1]}</p><p class="answer">${escapeText(rows(q.i,1)[q.j].text)}</p></div>
+ <div class="panel focus"><p>${scenes[q.j][1]}</p><p class="answer">${escapeText(sharedExample(q.i,q.j).text)}</p></div>
  <div class="grid">${people.map((p,i)=>btn('guess-'+i,p.name,answered&&i===q.i?'picked':'',answered?'disabled':'')).join('')}</div>
  ${answered?`<div class="row section"><span>${q.guess===q.i?'猜对了！':'你选了'+people[q.guess].name+'，答案是'}${people[q.i].name}</span>${btn('next',step===7?'查看结果':'下一题','primary')}</div>`:''}</div>`
 }
@@ -331,7 +348,7 @@ function write(key,value){
  if(!saved)toast('本地保存不可用，请在离开前导出。')
 }
 function note(){
- const id=people[who].id
+ const id=draftId(who)
  popup('审阅 · '+people[who].name,'<p>角色整体评价</p>'+['待审阅','需调整','通过'].map(v=>'<label><input type="radio" name="status" value="'+v+'" '+(review(who)===v?'checked':'')+'> '+v+'</label>').join('')+
  '<textarea rows="5" aria-label="审阅意见" placeholder="记录想保留的特点或需要调整的台词…">'+escapeText(field(id+'.note',''))+'</textarea>','保存意见',()=>{
   data[id+'.status']=modal.elements.status.value
@@ -339,7 +356,7 @@ function note(){
  })
 }
 function sample(i){
- const r=rows(i,1)[scene]
+ const r=sharedExample(i,scene)
  popup('改写 · '+people[i].name,'<p>'+r.title+'</p><textarea rows="5" aria-label="回答" required>'+escapeText(r.text)+'</textarea>','保存回答',()=>{
   const value=modal.querySelector('textarea').value.trim()
   if(!value)return false
@@ -360,8 +377,8 @@ async function copy(){
 function download(){
  const bundle={version:1,common:rows(0,2).map(({title,text})=>({title,text})),
   personas:people.map(({id,name},i)=>({id,name,sections:rows(i,0).map(({title,text})=>({title,text})),
-   examples:rows(i,1).map(({title,text},j)=>({question:title,answer:text,check:scenes[j][2]})),
-   prompt:prompt(i),review:{status:review(i),note:field(id+'.note','')}}))}
+   examples:rows(i,1).map(({title,text,check})=>({question:title,answer:text,check})),
+   prompt:prompt(i),review:{status:review(i),note:field(draftId(i)+'.note','')}}))}
  const url=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}))
  const a=document.createElement('a')
  a.download='xunxing-personas.json'
@@ -394,6 +411,15 @@ document.addEventListener('click',e=>{
    if(part===1)quiz=null
    save()
   })
+  case 'previous':{
+   const oldTitles=['身份与关系','性格与动机','说话方式','在星图上','不愿做的事']
+   const text=oldDraft.map(([key,value])=>{
+    const [,p,n]=key.split('.')
+    const title=p==='0'?oldTitles[n]:p==='1'?scenes[n]?.[1]:p==='status'?'审阅状态':'审阅意见'
+    return '<p><b>'+escapeText(title||key)+'</b></p><div class="answer">'+escapeText(String(value))+'</div>'
+   }).join('')
+   return popup('北落师门 · 上版手改内容','<p class="muted">本机保留的旧稿，仅供对照，不会混入新版提示词。</p>'+text,'返回新版',()=>{})
+  }
   case 'note':return note()
   case 'sample':return sample(i)
   case 'copy':return copy()
