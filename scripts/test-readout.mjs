@@ -23,3 +23,15 @@ assert.equal(legacy.interface.accent,accent)
 assert.ok(legacy.guide.observation)
 config.interface.accent='#c58b71'
 assert.equal((await loadConfig()).interface.accent,'#c58b71')
+
+assert.equal(config.artOpacity,.18)
+const opacityGuide=config.guide.opacity
+config.artOpacity=.24
+assert.equal((await loadConfig()).artOpacity,.24)
+config.guide.opacity=opacityGuide.replace('，默认 0.18','')
+for(const [saved,expected] of [[.24,.18],[0,0],[.4,.4]]){
+    config.artOpacity=saved
+    const migrated=await loadConfig()
+    assert.equal(migrated.artOpacity,expected)
+    assert.equal(migrated.guide.opacity,opacityGuide)
+}

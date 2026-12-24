@@ -4,7 +4,7 @@ language = "auto"
 rememberPreferences = true
 glassOpacity = 0.68
 glassBlurPx = 12
-artOpacity = 0.24
+artOpacity = 0.18
 
 [guide]
 customAi = "Android 在星图同一处快速连点七下，进入独立的开发者模式页面。点左上角或系统返回键可放弃编辑，回到星图或原对话。填写兼容 Chat Completions 的 HTTPS 根地址或完整地址、模型名称和 API Key。保存后优先直连，失败不回退，切换时清空聊天。密钥由 Android Keystore 保护，不能写入本文件。features.aiChat.allowCustom 默认开启，设为 false 禁止新配置；已启用的服务仍可使用和清除。需开启 aiChat 与 skyTools。"
@@ -59,7 +59,7 @@ interface = "interface.accent 设置按钮、图标和滑杆强调色（六位�
 typography = "菜单、时间和星图标签使用包内 Noto Sans SC，标题和诗文使用 Noto Serif SC。字体及 SIL OFL 许可位于 fonts/，缺少的字回退到系统字体。"
 theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 manifest 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。moonlight 覆盖全天 88 个星座，巨蛇座分蛇头、蛇尾两幅。"
 artRegistration = "主题清单的 anchors 以 HIP 编号和从左上角起算的归一化坐标定位插画。分片图使用 triangles 引用这些点，HIP 0 表示透明边角。可另设 frame 指定三个不共线的拟合点来定位画布和边角，例如天龙座和大小熊座。实星仍按各自星位投影。"
-opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。"
+opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度，默认 0.18。0 为透明，1 为不透明。"
 preferences = "fieldsky.config.toml 同时保存配置和观测状态。rememberPreferences=true 时，界面操作写回本文件；false 时只读取配置。view、brightness.value、magnitude.value、observer、features 中的 initial 及 state 可直接编辑。./dev config get 导出，./dev config put 从标准输入导入并重启。"
 ai = "features.skyTools.enabled 开启当前页面的 fieldSkyTool(name, args)，支持星图、图层、外观、主题、面板、观测地、GPS 和天气。各动作遵守对应功能开关。sky_home 临时隐藏普通控件，轻触星空恢复。天气向 Open-Meteo 发送两位小数坐标。运行 node scripts/sky-mcp.cjs --android 提供 MCP 工具。电脑端运行 node scripts/fieldsky-gpt.cjs，可用 SKY_SERVER 连接自托管服务。服务端用 SKY_PROVIDER 切换模型，详见 web/GPT.md。密钥和令牌禁止写入本文件。"
 projection = "view.projection 选 fixed 时使用方位等距投影，天顶可居中，距画面中心的角距离与像素距离成正比；perspective 为透视模式。"
