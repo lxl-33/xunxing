@@ -179,6 +179,15 @@
 </nav>
 <section id="sky-settings" aria-labelledby="sky-settings-title" hidden>
 <h2 id="sky-settings-title" data-text="skyDisplay">星图显示</h2>
+<div id="default-zoom-setting">
+<label for="default-zoom"><span data-text="defaultZoom">默认缩放</span><output id="default-zoom-value" for="default-zoom"></output></label>
+<input id="default-zoom" type="range" step="any" aria-describedby="default-zoom-hint">
+<div class="zoom-actions">
+<button type="button" id="use-current-zoom" data-text="useCurrentZoom">使用当前缩放</button>
+<button type="button" id="reset-zoom" data-text="resetZoom">恢复 1×</button>
+</div>
+<p id="default-zoom-hint" data-text="defaultZoomHint"></p>
+</div>
 <div id="dimmer">
 <label for="brightness"><span data-text="brightness">天空亮度</span><output id="brightness-value" for="brightness"></output></label>
 <input type="range" id="brightness" min="0" max="100" step="1" value="48">

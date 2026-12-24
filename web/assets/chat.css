@@ -105,6 +105,9 @@ main[inert]{visibility:hidden;position:absolute;inset:0}
 #sky-settings label{display:flex;justify-content:space-between;gap:12px;font:500 15px/1.5 var(--sans);margin-top:18px}
 #sky-settings output{color:var(--action);font-variant-numeric:tabular-nums}
 #sky-settings input{display:block;width:100%;height:36px;touch-action:pan-y;background:transparent;border:0;padding:0;margin:0}
+#default-zoom-setting{padding-bottom:18px;border-bottom:1px solid var(--divider)}
+.zoom-actions{display:flex;flex-wrap:wrap;gap:10px}
+.zoom-actions button{flex:auto;padding:8px 12px;color:var(--action);border:1px solid var(--rim);border-radius:6px;font-size:14px}
 #sky-settings-title,#custom-ai-title{
     display:flex;align-items:center;gap:12px;
     font:500 29px/1.35 var(--literary);color:var(--reading-heading,var(--accent))

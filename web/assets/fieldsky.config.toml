@@ -7,7 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.12
 
 [guide]
-skyDisplay = "在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认为 48%，可见星数显示当前视野里的恒星数量，滑杆调节广角下的星星疏密。两项自动应用，rememberPreferences 开启时保存。features.brightness 和 features.magnitude 可分别隐藏滑杆。"
+skyDisplay = "在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认为 48%，可见星数显示当前视野里的恒星数量，滑杆调节广角下的星星疏密。默认缩放写入 view.fov，1× 对应 64°。可用滑杆调整，或先在星图上双指缩放，再点「使用当前缩放」。features.zoom.enabled 为 false 时隐藏默认缩放。三项自动应用，rememberPreferences 开启时保存。features.brightness 和 features.magnitude 可分别隐藏滑杆。"
 reopen = "启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。"
 ecliptic = "图层中的黄道线用金色虚线标出太阳相对恒星一年的视路径。features.ecliptic.initial 默认开启，enabled = false 停用。开关随偏好保存，独立于黄道光。"
 customAi = "Android 在星图同一处快速连点七下，进入开发者模式，选择「自定义 AI」。点左上角或系统返回键可放弃编辑，回到开发者菜单或原对话。填写兼容 Chat Completions 的 HTTPS 根地址或完整地址、模型名称和 API Key。保存后优先直连，失败不回退，切换时清空聊天。密钥由 Android Keystore 保护，不能写入本文件。features.aiChat.allowCustom 默认开启，设为 false 禁止新配置；已启用的服务仍可使用和清除。需开启 aiChat 与 skyTools。"

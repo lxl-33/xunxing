@@ -282,8 +282,40 @@ async function start() {
     const skySettings=el('sky-settings'),starCount=el('visible-star-count')
     el('dimmer').hidden=!enabled('brightness')
     el('star-filter').hidden=!enabled('magnitude')
-    el('developer-display').hidden=!enabled('brightness')&&!enabled('magnitude')
-    el('developer-display').addEventListener('click',()=>{dirty=true})
+    const canSetZoom=enabled('zoom')&&config.view.minFov<config.view.maxFov
+    el('default-zoom-setting').hidden=!canSetZoom
+    el('developer-display').hidden=!canSetZoom&&!enabled('brightness')&&!enabled('magnitude')
+    let entryFov=fov
+    el('developer-display').addEventListener('click',()=>{entryFov=fov;dirty=true})
+    if(canSetZoom){
+        const slider=field('default-zoom'),output=el('default-zoom-value')
+        const {minFov,maxFov}=config.view
+        // Right means more zoom. Store the underlying angle, including precise pinch values.
+        slider.min=String(-maxFov)
+        slider.max=String(-minFov)
+        const span=(degrees:number)=>equidistant?degrees:Math.tan(degrees*rad/2)
+        function showZoom(){
+            const degrees=config.view.fov
+            slider.value=String(-degrees)
+            slider.style.setProperty('--fill',(maxFov-degrees)*100/(maxFov-minFov)+'%')
+            output.textContent=Number((span(64)/span(degrees)).toFixed(2))+'× · '+Number(degrees.toFixed(3))+'°'
+            slider.setAttribute('aria-valuetext',output.textContent)
+        }
+        function applyZoom(degrees:number){
+            config.view.fov=clamp(degrees,minFov,maxFov)
+            setZoom(config.view.fov)
+            showZoom()
+        }
+        slider.oninput=()=>{
+            const degrees=-slider.valueAsNumber
+            applyZoom(degrees===maxFov||degrees===minFov?degrees:Number(degrees.toFixed(degrees<1?3:1)))
+        }
+        slider.onchange=flushState
+        el('use-current-zoom').onclick=()=>{applyZoom(entryFov);flushState()}
+        el('reset-zoom').hidden=minFov>64||maxFov<64
+        el('reset-zoom').onclick=()=>{applyZoom(64);flushState()}
+        showZoom()
+    }
     for(const input of [dimmer,magnitude])input.onchange=flushState
     const title=locale.name
     let targetName=el('target-name')
@@ -1083,7 +1115,7 @@ async function start() {
         if(!config.rememberPreferences&&!migrating)return
         const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,following,lines,centerLines,
             constellationArt:art,centerArt,boundaries,centerBoundaries,constellationNames,centerNames,night:redLight,
-            limitingMagnitude:limit,skyBrightness:Number(dimmer.value),
+            fov:config.view.fov,limitingMagnitude:limit,skyBrightness:Number(dimmer.value),
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
