@@ -27,9 +27,11 @@ export async function loadConfig():Promise<Config>{
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
     // Android retains the old TOML. Migrate the shipped opacity only once.
-    if(c.guide?.opacity?.includes('artOpacity 是插画层不透明度。')){
-        if(c.artOpacity===.24)c.artOpacity=.18
-        c.guide.opacity=c.guide.opacity.replace('artOpacity 是插画层不透明度。','artOpacity 是插画层不透明度，默认 0.18。')
+    for(const [suffix,previous] of [['。',.24],['，默认 0.18。',.18]] as const){
+        const old='artOpacity 是插画层不透明度'+suffix
+        if(!c.guide?.opacity?.includes(old))continue
+        if(c.artOpacity===previous)c.artOpacity=.12
+        c.guide.opacity=c.guide.opacity.replace(old,'artOpacity 是插画层不透明度，默认 0.12。')
     }
     // Upgrade the shipped Mist persona once. A later choice of Fomalhaut must stick.
     const ui=c.interface??={}
