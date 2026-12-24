@@ -1,4 +1,4 @@
-import type {ArtBounds} from './art.js'
+import type {ArtBounds,ArtBox} from './art.js'
 import type {Opacity} from './fade.js'
 import {Direction,rad,screenProject,wrap} from './sky.js'
 
@@ -54,19 +54,40 @@ function boundaryPaths(edges:MapData['edges'],region:(ra:number,dec:number)=>str
     })
 }
 
-// Rotated plates have transparent corners. When many overlap, allow a
-// neighbouring caption in the margins, but never across the central figure.
-function artClearance(art:ArtBounds,x:number,y:number,width:number){
-    let clear=2
-    for(const box of art.values()){
-        const rx=(box.right-box.left)/2,ry=(box.bottom-box.top)/2
-        const dx=Math.max(0,Math.abs(x-box.left-rx)-width/2-5)
-        const dy=Math.max(0,Math.abs(y-box.top-ry)-12)
-        if(dx>rx||dy>ry)continue
-        if((dx/Math.max(1,rx))**2+(dy/Math.max(1,ry))**2<.5)return 0
-        clear=1
+// Sweep a caption-sized strip through the silhouette. Using offsets from
+// the star pattern keeps candidate positions attached to the sky while panning.
+const centerSlots=[[0,0],[0,-22],[0,22],[-30,0],[30,0],[0,-44],[0,44]]
+function outlineSlots(box:ArtBox,x:number,y:number,width:number){
+    const slots=centerSlots.slice()
+    const half=width/2+5
+    for(const delta of [0,-16,16,-32,32,-48,48,-64,64]){
+        let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+        for(const part of box.parts??[box]){
+            if(x+delta+half>part.left&&x+delta-half<part.right){
+                top=Math.min(top,part.top)
+                bottom=Math.max(bottom,part.bottom)
+            }
+            if(y+delta+12>part.top&&y+delta-12<part.bottom){
+                left=Math.min(left,part.left)
+                right=Math.max(right,part.right)
+            }
+        }
+        slots.push([delta,top-y-13],[delta,bottom-y+13],
+            [left-x-half-1,delta],[right-x+half+1,delta])
     }
-    return clear
+    return slots
+}
+
+function coversArt(art:ArtBounds,x:number,y:number,width:number){
+    const half=width/2+5
+    for(const box of art.values()){
+        if(x+half<=box.left||x-half>=box.right||y+12<=box.top||y-12>=box.bottom)continue
+        if(!box.parts)return true
+        for(const part of box.parts){
+            if(x+half>part.left&&x-half<part.right&&y+12>part.top&&y-12<part.bottom)return true
+        }
+    }
+    return false
 }
 
 export type LabelBox={x:number,y:number,width:number,height?:number}
@@ -114,34 +135,24 @@ export async function constellationMap(locale:string,fontFamily='system-ui,sans-
             const inside=p.depth>0&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h
             let chosen:typeof previous
             if(wanted&&inside){
-                // Keep the same side of the drawing during a pan, but recheck
-                // its projected extent and the star field on every frame.
-                const slots=figure?[
-                    [0,figure.top-p.y-16],[0,figure.bottom-p.y+16],
-                    [figure.left-p.x-width/2-9,0],[figure.right-p.x+width/2+9,0],
-                    [-28,figure.top-p.y-16],[28,figure.top-p.y-16],
-                    [-28,figure.bottom-p.y+16],[28,figure.bottom-p.y+16],
-                    [figure.left-p.x-width/2-9,-26],[figure.left-p.x-width/2-9,26],
-                    [figure.right-p.x+width/2+9,-26],[figure.right-p.x+width/2+9,26],
-                    [-56,figure.top-p.y-16],[56,figure.top-p.y-16],
-                    [-56,figure.bottom-p.y+16],[56,figure.bottom-p.y+16]
-                ]:[[0,0],[0,-22],[0,22],[-30,0],[30,0],[0,-44],[0,44]]
+                const slots=figure?outlineSlots(figure,p.x,p.y,width):centerSlots
                 const last=previous?.illustrated===!!figure?previous.slot:-1
+                let best=Infinity
                 for(let i=last>=0?-1:0;i<slots.length;i++){
                     if(i===last)continue
                     const slot=i<0?last:i
                     const [dx,dy]=slots[slot]
                     const x=p.x+dx,y=p.y+dy
                     if(x<width/2+6||x>w-width/2-6||y<12||y>h-12)continue
+                    // Prefer a nearby opening. Keep the previous slot when the
+                    // improvement would be too small to justify a visible jump.
+                    const score=Math.hypot(dx,dy)-(slot===last?10:0)
+                    if(score>=best)continue
+                    if(art&&coversArt(art,x,y,width))continue
                     if(occupied.some(b=>Math.abs(b.y-y)<10+(b.height??20)/2&&Math.abs(b.x-x)<(width!+b.width)/2+5))continue
-                    const clearance=art?artClearance(art,x,y,width):2
-                    if(clearance===0)continue
-                    if(clearance===1){
-                        if(figure&&art!.size>1)chosen??={slot,dx,dy,illustrated:true}
-                        continue
-                    }
                     chosen={slot,dx,dy,illustrated:!!figure}
-                    break
+                    best=score
+                    if(!figure||score<=0)break
                 }
                 if(chosen)occupied.push({x:p.x+chosen.dx,y:p.y+chosen.dy,width})
             }

@@ -1,7 +1,8 @@
+import { plateOutline } from './plate-outline.js';
 import { registration, includePoint } from './art.js';
 import { rad, screenProject } from './sky.js';
 const side = 512;
-export async function loadPlates(layer, catalog, manifest) {
+export async function loadPlates(layer, catalog, manifest, redraw) {
     const base = manifest?.slice(0, manifest.lastIndexOf('/') + 1) ?? '';
     const plates = manifest ? (await (await fetch(manifest)).json()).plates : [];
     const stars = new Map(catalog.stars.map(star => [star[0], star]));
@@ -22,6 +23,8 @@ export async function loadPlates(layer, catalog, manifest) {
             image.style.zIndex = String(tile.order);
             if (tile.clip)
                 image.style.clipPath = tile.clip;
+            if (redraw && !tile.clip)
+                image.onload = redraw;
             image.src = tile.url;
             layer.append(image);
         }
@@ -136,9 +139,11 @@ export async function loadPlates(layer, catalog, manifest) {
                 if (quad.some(p => p[2] <= 0) || quad.every(p => p[0] < 0) || quad.every(p => p[1] < 0)
                     || quad.every(p => p[0] > w * p[2]) || quad.every(p => p[1] > h * p[2]))
                     continue;
-                if (bounds)
+                if (bounds) {
                     for (const [x, y, z] of quad)
                         includePoint(bounds, id, x / z, y / z);
+                    plateOutline(bounds.get(id), image.image, quad);
+                }
                 const column = (p) => [(p[0] - o[0]) / side, (p[1] - o[1]) / side, 0, (p[2] - o[2]) / side];
                 show(image, weight, 'matrix3d(' + [...column(u), ...column(v), 0, 0, 1, 0, o[0], o[1], 0, o[2]].join(',') + ')');
             }

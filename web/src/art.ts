@@ -56,7 +56,9 @@ export function registerPanel({anchors,strokes}:Panel) {
     const radius=Math.max(...paths.flat().map(p=>Math.acos(clamp(dot(center,unit(...p)),-1,1))))
     return {paths,radius,register,center:[Math.atan2(center[1],center[0])/rad,Math.asin(center[2])/rad] as Point}
 }
-export type ArtBounds=Map<string,{left:number,right:number,top:number,bottom:number}>
+export type Rect={left:number,right:number,top:number,bottom:number}
+export type ArtBox=Rect&{parts?:Rect[]}
+export type ArtBounds=Map<string,ArtBox>
 export function includePoint(bounds:ArtBounds,id:string,x:number,y:number){
     const box=bounds.get(id)
     if(!box)bounds.set(id,{left:x,right:x,top:y,bottom:y})
@@ -91,7 +93,14 @@ export function artLayer(figures:Figure[]) {
                     const point=project(frame(...star))
                     if(point.depth<.02){previous=undefined;continue}
                     if(bounds)includePoint(bounds,panel.id,point.x,point.y)
-                    if(previous&&(!equidistant||Math.hypot(point.x-previous.x,point.y-previous.y)<Math.min(w,h)*180/fov))ctx.lineTo(point.x,point.y);else ctx.moveTo(point.x,point.y)
+                    if(previous&&(!equidistant||Math.hypot(point.x-previous.x,point.y-previous.y)<Math.min(w,h)*180/fov)){
+                        ctx.lineTo(point.x,point.y)
+                        if(bounds){
+                            const parts=bounds.get(panel.id)!.parts??=[]
+                            parts.push({left:Math.min(previous.x,point.x),right:Math.max(previous.x,point.x),
+                                top:Math.min(previous.y,point.y),bottom:Math.max(previous.y,point.y)})
+                        }
+                    }else ctx.moveTo(point.x,point.y)
                     previous=point
                 }
             }

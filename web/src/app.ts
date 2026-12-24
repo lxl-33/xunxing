@@ -185,7 +185,7 @@ async function start() {
     const starsReady:Promise<Catalog>=fetch('catalog.json').then(r=>r.json())
     const [catalog,regions,figures,initialPlates,environment,namedFaint]=await Promise.all([
         starsReady,constellationMap(locale.tag,nameFamily,nameColor),fetch('art.json').then(r=>r.json() as Promise<Figure[]>),
-        starsReady.then(c=>loadPlates(el('plates'),c,enabled('art')?config.theme.entries[config.theme.active].manifest:null)),
+        starsReady.then(c=>loadPlates(el('plates'),c,enabled('art')?config.theme.entries[config.theme.active].manifest:null,()=>{dirty=true})),
         environmentReady,starsReady.then(c=>traditionalNames(c.stars,config.features.starNames?.catalog??'sky/chinese.json')),
         starVerse(verse,locale.tag,state,msg),labelsReady
     ])
@@ -1624,7 +1624,7 @@ async function start() {
         theme:async id=>{
             if(id===config.theme.active)return
             const layer=el('plates').cloneNode(false) as HTMLElement
-            const next=await loadPlates(layer,catalog,config.theme.entries[id].manifest)
+            const next=await loadPlates(layer,catalog,config.theme.entries[id].manifest,()=>{dirty=true})
             const nextArt=artLayer(figures.filter(f=>!next.ids.has(f.id)))
             el('plates').replaceWith(layer)
             config.theme.active=id

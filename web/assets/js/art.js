@@ -64,6 +64,7 @@ export function includePoint(bounds, id, x, y) {
 export function artLayer(figures) {
     const panels = figures.flatMap(f => f.panels.map(panel => ({ ...registerPanel(panel), id: f.id })));
     return (ctx, frame, project, view, fov, w, h, equidistant, weights, bounds) => {
+        var _a;
         const viewRadius = equidistant ? Math.hypot(w, h) * fov * rad / (2 * Math.min(w, h)) : Math.atan(Math.hypot(w, h) / Math.min(w, h) * Math.tan(fov * rad / 2));
         const forward = unit(view.az, view.alt);
         ctx.save();
@@ -91,8 +92,14 @@ export function artLayer(figures) {
                     }
                     if (bounds)
                         includePoint(bounds, panel.id, point.x, point.y);
-                    if (previous && (!equidistant || Math.hypot(point.x - previous.x, point.y - previous.y) < Math.min(w, h) * 180 / fov))
+                    if (previous && (!equidistant || Math.hypot(point.x - previous.x, point.y - previous.y) < Math.min(w, h) * 180 / fov)) {
                         ctx.lineTo(point.x, point.y);
+                        if (bounds) {
+                            const parts = (_a = bounds.get(panel.id)).parts ?? (_a.parts = []);
+                            parts.push({ left: Math.min(previous.x, point.x), right: Math.max(previous.x, point.x),
+                                top: Math.min(previous.y, point.y), bottom: Math.max(previous.y, point.y) });
+                        }
+                    }
                     else
                         ctx.moveTo(point.x, point.y);
                     previous = point;

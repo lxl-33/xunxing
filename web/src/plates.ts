@@ -1,10 +1,11 @@
+import {plateOutline} from './plate-outline.js'
 import {registration,includePoint,type ArtBounds} from './art.js'
 import {Catalog,Direction,rad,screenProject} from './sky.js'
 
 type Anchor=[number,number,number,string]
 type Plate={frame?:Anchor[],id:string,image:string,anchors:Anchor[]}
 const side=512
-export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:string|null){
+export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:string|null,redraw?:()=>void){
     const base=manifest?.slice(0,manifest.lastIndexOf('/')+1)??''
     const plates:Plate[]=manifest?(await (await fetch(manifest)).json()).plates:[]
     const stars=new Map(catalog.stars.map(star=>[star[0],star]))
@@ -25,6 +26,7 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
             image.alt=''
             image.style.zIndex=String(tile.order)
             if(tile.clip)image.style.clipPath=tile.clip
+            if(redraw&&!tile.clip)image.onload=redraw
             image.src=tile.url
             layer.append(image)
         }
@@ -128,7 +130,10 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
                 const quad=[o,u,v,u.map((n,i)=>n+v[i]-o[i])]
                 if(quad.some(p=>p[2]<=0)||quad.every(p=>p[0]<0)||quad.every(p=>p[1]<0)
                     ||quad.every(p=>p[0]>w*p[2])||quad.every(p=>p[1]>h*p[2]))continue
-                if(bounds)for(const [x,y,z] of quad)includePoint(bounds,id,x/z,y/z)
+                if(bounds){
+                    for(const [x,y,z] of quad)includePoint(bounds,id,x/z,y/z)
+                    plateOutline(bounds.get(id)!,image!.image,quad)
+                }
                 const column=(p:number[])=>[(p[0]-o[0])/side,(p[1]-o[1])/side,0,(p[2]-o[2])/side]
                 show(image,weight,'matrix3d('+[...column(u),...column(v),0,0,1,0,o[0],o[1],0,o[2]].join(',')+')')
             }
