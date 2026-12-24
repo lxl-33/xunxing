@@ -324,6 +324,8 @@ description = "在图层的显示配色中提供红光夜视，enabled = false �
 # 默认不提亮，切换居中星座时保持星点原有明暗。连线端点仍受可见星等限制。
 starEmphasis = 0
 lineOpacity = 0.32
+# 连线靠近星点时渐隐的距离（CSS 像素，0–32）。短线按比例缩短，0 恢复实线。
+lineFadePx = 12
 enabled = true
 fadeMs = 550
 description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。名称、线条、插画、边界各有关闭、居中、全部三档。每组的 initial 均为 false 时关闭，centerNames、centerLines、centerArt、centerBoundaries 分别控制居中，constellationNames、lines、art、boundaries 控制全部。居中优先。"

@@ -75,3 +75,36 @@ export function lineReveal(catalog, stepMs = 240, maxDurationMs = 1000) {
         return { layers: plan.layers, stars: plan.stars, progress: elapsed * count / duration, active: true };
     };
 }
+// A quarter of each fade stays clear of the core. Even close pairs keep a solid middle.
+export function drawStarLines(ctx, points, edges, color, fadePx, maxLength, progress = 1) {
+    const clear = color.slice(0, 7) + '00';
+    if (!fadePx) {
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+    }
+    for (const [a, b] of edges) {
+        const u = points.get('HIP ' + a), v = points.get('HIP ' + b);
+        if (!u || !v)
+            continue;
+        const dx = v.x - u.x, dy = v.y - u.y;
+        const length = Math.hypot(dx, dy);
+        if (!length || length >= maxLength)
+            continue;
+        if (fadePx) {
+            const fade = Math.min(.4, fadePx / length);
+            const gradient = ctx.createLinearGradient(u.x, u.y, v.x, v.y);
+            gradient.addColorStop(fade / 4, clear);
+            gradient.addColorStop(fade, color);
+            gradient.addColorStop(1 - fade, color);
+            gradient.addColorStop(1 - fade / 4, clear);
+            ctx.strokeStyle = gradient;
+            ctx.beginPath();
+        }
+        ctx.moveTo(u.x, u.y);
+        ctx.lineTo(u.x + dx * progress, u.y + dy * progress);
+        if (fadePx)
+            ctx.stroke();
+    }
+    if (!fadePx)
+        ctx.stroke();
+}

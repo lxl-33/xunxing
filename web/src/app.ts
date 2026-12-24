@@ -23,7 +23,7 @@ import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,defaultAccent,loadConfig,rangeInput} from './config.js'
 import {starStyle,starColor,starVisibility,starSpikes} from './star-style.js'
-import {lineReveal} from './line-reveal.js'
+import {drawStarLines,lineReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
@@ -214,6 +214,8 @@ async function start() {
     const options=config.features.constellations
     const emphasis=clamp(options?.starEmphasis??0,0,1)
     const lineOpacity=clamp(options?.lineOpacity??.32,0,1)
+    const lineFade=options?.lineFadePx
+    const lineFadePx=Number.isFinite(lineFade)?clamp(lineFade!,0,32):12
     const artGroups=new Map<string,string[]>()
     for(const [id,[start,count]] of Object.entries(catalog.groups)){
         for(const hip of new Set(catalog.lines.slice(start,start+count).flat())){
@@ -1361,37 +1363,23 @@ async function start() {
             points.set(s[0],p)
             if(showPoint)onScreen.push(item)
         }
-        // Draw the trace first so a star's core always covers the join.
+        // Fade towards the fixed star positions, even during a partial reveal.
+        const maxLineLength=Math.min(w,h)*180/fov
         pen.save()
-        pen.strokeStyle='#91bdcd'
         pen.lineWidth=centerLines?1:.85
-        pen.beginPath()
         pen.globalAlpha=lineAlpha*lineOpacity*(centerLines?1:.65)
         if(pen.globalAlpha)for(let i=0;i<segments.progress;i++){
-            const t=Math.min(1,segments.progress-i)
-            for(const [a,b] of segments.layers[i]){
-                const u=points.get('HIP '+a),v=points.get('HIP '+b)
-                if(u&&v&&(!equidistant||Math.hypot(u.x-v.x,u.y-v.y)<Math.min(w,h)*180/fov)){
-                    pen.moveTo(u.x,u.y)
-                    pen.lineTo(u.x+(v.x-u.x)*t,u.y+(v.y-u.y)*t)
-                }
-            }
+            drawStarLines(pen,points,segments.layers[i],'#91bdcd',lineFadePx,
+                equidistant?maxLineLength:Infinity,Math.min(1,segments.progress-i))
         }
-        pen.stroke()
         pen.restore()
         hits.clear()
         const group=catalog.groups[details?.current??'']
         if(group){
             const [start,count]=group
             pen.save()
-            pen.strokeStyle='#efcf91aa'
             pen.lineWidth=1.2
-            pen.beginPath()
-            for(const [a,b] of catalog.lines.slice(start,start+count)){
-                const u=points.get('HIP '+a),v=points.get('HIP '+b)
-                if(u&&v&&Math.hypot(u.x-v.x,u.y-v.y)<Math.min(w,h)*180/fov){pen.moveTo(u.x,u.y);pen.lineTo(v.x,v.y)}
-            }
-            pen.stroke()
+            drawStarLines(pen,points,catalog.lines.slice(start,start+count),'#efcf91aa',lineFadePx,maxLineLength)
             pen.restore()
         }
         const visibility=starVisibility(daylight,skyLight,colorful)

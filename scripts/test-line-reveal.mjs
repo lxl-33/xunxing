@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {lineReveal} from '../web/assets/js/line-reveal.js'
+import {drawStarLines,lineReveal} from '../web/assets/js/line-reveal.js'
 import {parse} from '../web/assets/js/vendor/smol-toml/index.js'
 import {importPreferences} from '../web/assets/js/preferences.js'
 
@@ -54,3 +54,33 @@ importPreferences(config,{lines:true,centerLines:false})
 assert.equal(config.features.centerLines.initial,false)
 assert.equal(config.features.lines.initial,true)
 console.log(Object.keys(catalog.groups).length,'constellations,',total,'segments passed')
+
+// The fade stays anchored to the stars as the leading edge advances.
+const fade=config.features.constellations.lineFadePx
+assert.equal(fade,12)
+const points=new Map([['HIP 1',{x:0,y:0}],['HIP 2',{x:100,y:0}],['HIP 3',{x:0,y:10}]])
+const gradients=[],ends=[],strokes=[]
+const pen={
+    beginPath(){},moveTo(){},lineTo(x,y){ends.push([x,y])},
+    stroke(){strokes.push(this.strokeStyle)},
+    createLinearGradient(...axis){
+        const stops=[]
+        gradients.push({axis,stops})
+        return {addColorStop(t,color){stops.push([t,color])}}
+    }
+}
+drawStarLines(pen,points,[[1,2],[1,1],[1,4]],'#91bdcd',fade,120,.5)
+assert.deepEqual(ends,[[50,0]])
+assert.deepEqual(gradients,[{axis:[0,0,100,0],stops:[
+    [.03,'#91bdcd00'],[.12,'#91bdcd'],[.88,'#91bdcd'],[.97,'#91bdcd00']
+]}])
+// A short pair still has a full-strength middle. Reject the projection seam.
+drawStarLines(pen,points,[[1,3],[1,2]],'#efcf91aa',fade,100)
+assert.deepEqual(ends.at(-1),[0,10])
+assert.deepEqual(gradients[1].stops,[
+    [.1,'#efcf9100'],[.4,'#efcf91aa'],[.6,'#efcf91aa'],[.9,'#efcf9100']
+])
+drawStarLines(pen,points,[[1,2],[1,3]],'#91bdcd',0,Infinity)
+assert.equal(gradients.length,2)
+assert.equal(strokes.length,3)
+assert.equal(strokes.at(-1),'#91bdcd')
