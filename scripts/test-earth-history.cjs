@@ -25,6 +25,10 @@ for(const e of [...Object.values(data.events).flat(),...data.periods]){
 }
 assert.ok(!('eclipses' in data))
 assert.doesNotMatch(JSON.stringify(data),/日[全偏环]?食|solar eclipse/i)
+// Keep the Qin burial complex distinct from its modern discovery.
+assert.equal(eraStories(data,-214,true)[0][1],'秦始皇陵兵马俑')
+assert.match(eraStories(data,-214,false)[0][1],/Terracotta Army/)
+assert.ok(annualEvents(data,1974,true).some(row=>row[1].includes('兵马俑')))
 const war=annualEvents(data,1858,true)
 assert.deepEqual(war.map(row=>row[0]),['5月20日','6月26日','7月1日'])
 assert.match(war[0][1],/第二次鸦片战争/)
