@@ -445,6 +445,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     }
     return {show,drawGuide,has,get guiding(){return !!active},get current(){return current},
         read,findGuides,highlightGuide,
+        storyIds:Object.keys(entries).filter(id=>entries[id][lang].stories?.length),
         get inset(){return !sheet.hidden&&level===1?sheet.offsetHeight:0},
         update(d:Direction,located:boolean,ms:number){
             observed=ms

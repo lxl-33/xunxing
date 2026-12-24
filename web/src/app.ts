@@ -7,7 +7,7 @@ import {skyActions} from './sky-actions.js'
 import {starLens} from './star-model.js'
 import {warmStarSurface} from './star-surface.js'
 import {starCards} from './star-cards.js'
-import {traditionalNames} from './star-names.js'
+import {starLabelBox,traditionalNames,type StarLabel} from './star-names.js'
 import {centerGrowth,pointGrowth,starFade,zoomLimit,zoomStars} from './zoom-stars.js'
 import {skyController} from './sky-tools.js'
 import {skyTour} from './tour.js'
@@ -189,7 +189,13 @@ async function start() {
         document.fonts.load('500 14px '+labelFamily,'北落师门A'),
         (enabled('centerNames')||enabled('constellationNames'))&&document.fonts.load('16px '+nameFamily,'猎户座A')
     ]).catch(()=>[])
-    const starsReady:Promise<Catalog>=fetch('catalog.json').then(r=>r.json())
+    const extraImportant=config.features.starNames?.extraImportant
+    const importantStars=new Set<string>(Array.isArray(extraImportant)?extraImportant:['HIP 14576'])
+    const starsReady:Promise<Catalog>=fetch('catalog.json').then(r=>r.json()).then((catalog:Catalog)=>{
+        // Capture the hand-picked names before the traditional index adds thousands more.
+        for(const star of catalog.stars)if(star[4])importantStars.add(star[0])
+        return catalog
+    })
     const [catalog,regions,figures,initialPlates,environment,namedFaint]=await Promise.all([
         starsReady,constellationMap(locale.tag,nameFamily,nameColor),fetch('art.json').then(r=>r.json() as Promise<Figure[]>),
         starsReady.then(c=>loadPlates(el('plates'),c,enabled('art')?config.theme.entries[config.theme.active].manifest:null,()=>{dirty=true})),
@@ -358,6 +364,7 @@ async function start() {
     }
     for(const input of [dimmer,magnitude])input.onchange=flushState
     const title=locale.name
+    const centerRadius=clamp(config.features.starNames?.centerRadius??.2,0,.5)
     let targetName=el('target-name')
     let trackingTarget=false
     function setTargetTracking(tracking:boolean){
@@ -727,6 +734,7 @@ async function start() {
             if(details?.current===id)centerOn(targets.get(id)!)
             else selectTarget(targets.get(id)!,true)
         },()=>{dirty=true},cards,deepSky?.entries).catch(error=>{console.warn(error);return null}):null
+    for(const id of details?.storyIds??[])importantStars.add(id)
     let faintSelectable=false,opaqueGround=false
     const hits=new Map<string,LabelBox[]>()
     function selectTarget(s:Star,open:boolean|'tour',keepZoom=false){
@@ -1502,11 +1510,6 @@ async function start() {
         onScreen.length=0
         const projectStar=project.fromAxes([frameAt(0,0),frameAt(90,0),frameAt(0,90)])
         const inField=projectStar.inField(50)
-        const showNames=actions.visible('starNames')
-        const centerName=showNames&&config.features.starNames.center!==false&&!aimingAtTarget&&!tour?.active&&!details?.guiding
-        let nearest2=(Math.min(w,h)*.12)**2
-        let centerStar:Star|undefined
-        opaqueGround=!!drawGround&&groundOpacity===1
         for(const item of plotted){
             if(item.style&&!inField(item.x,item.y,item.z))continue
             const s=item.star
@@ -1517,16 +1520,7 @@ async function start() {
             const margin=item.style?50:Math.max(50,4*radius(s[0]))
             if(p.depth<=0||p.x< -margin||p.x>w+margin||p.y< -margin||p.y>h+margin)continue
             points.set(s[0],p)
-            if(!showPoint)continue
-            onScreen.push(item)
-            // Use the catalogue's proper names, not every entry in the traditional name index.
-            if(centerName&&item.style&&s[3]<=3.5&&s[5]){
-                const distance2=(p.x-w/2)**2+(p.y-h/2)**2
-                if(distance2<nearest2&&!deepImages?.grouped.has(s)&&(!opaqueGround||directionFor(s).alt>=0)){
-                    nearest2=distance2
-                    centerStar=s
-                }
-            }
+            if(showPoint)onScreen.push(item)
         }
         // Fade towards the fixed star positions, even during a partial reveal.
         const maxLineLength=Math.min(w,h)*180/fov
@@ -1549,6 +1543,7 @@ async function start() {
         }
         const visibility=starVisibility(daylight,skyLight,colorful)
         faintSelectable=!!(cards&&details&&depth>6)
+        opaqueGround=!!drawGround&&groundOpacity===1
         const inspect=!tour?.active&&lensEnabled&&fov<lensFov&&!motion&&!following&&!observing&&!(aimingAtTarget&&selected&&planets.includes(selected))
         lens.begin(w,h,model?.maxDiameter??.42,model?.growthGain)
         const counting=!skySettings.hidden&&enabled('magnitude')
@@ -1560,7 +1555,11 @@ async function start() {
         }:undefined
         if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth,growCenter,reserveStar,pointScale)
         const complete=inspect&&(depth<=6||!!faint?.ready())
+        const showNames=actions.visible('starNames')
         const autoNames=actions.autoStarNames()
+        const centerNamesOn=showNames&&config.features.starNames.center!==false&&!aimingAtTarget&&!tour?.active&&!details?.guiding
+        const radius2=centerNamesOn?(Math.min(w,h)*centerRadius)**2:0
+        const labels:StarLabel[]=[]
         for(const {star:s,style:baseStyle} of onScreen){
             if(deepImages?.grouped.has(s))continue
             const p=points.get(s[0])!
@@ -1621,28 +1620,47 @@ async function start() {
             // A saved selection survives panning. Only label it while actively aiming.
             const focused=aimingAtTarget&&selected===s
             const brightLabel=s[3]<1.5&&(autoNames||layer(s[0])>=2||highlighted(s))
-            if(showNames&&(focused||brightLabel||s===centerStar)&&(s[4]||s[5])&&!discPreview(s[0])&&!tour?.highlights.has(s[0])){
-                const tinted=palette&&night>0&&skyVisible
-                pen.fillStyle=colorful&&daylight>.25?'#e2efff':tinted?'#c2d7e7':'#82969b'
-                pen.font='12px '+labelFamily
-                const name=title(s)
-                const labelX=p.x+Math.max(r,extra,lens.radius(s[0])*1.15)+6
-                if(r||tinted||colorful&&daylight>.25){
+            const distance2=radius2&&baseStyle&&importantStars.has(s[0])?(p.x-w/2)**2+(p.y-h/2)**2:Infinity
+            const nearby=distance2<radius2&&(!opaqueGround||directionFor(s).alt>=0)
+            if(showNames&&(focused||brightLabel||nearby)&&(s[4]||s[5])&&!discPreview(s[0])&&!tour?.highlights.has(s[0])&&pen.globalAlpha>0){
+                labels.push({star:s,x:p.x,y:p.y,radius:Math.max(r,extra,lens.radius(s[0])*1.15),
+                    alpha:pen.globalAlpha,priority:focused?3:r?2:nearby?1-distance2/radius2:0})
+            }
+        }
+        if(labels.length){
+            // Reserve the target and discs first, then work outwards from the centre.
+            labels.sort((a,b)=>b.priority-a.priority||a.star[3]-b.star[3])
+            const tinted=palette&&night>0&&skyVisible
+            pen.save()
+            pen.fillStyle=colorful&&daylight>.25?'#e2efff':tinted?'#c2d7e7':'#82969b'
+            pen.font='12px '+labelFamily
+            pen.textAlign='center'
+            pen.textBaseline='middle'
+            pen.strokeStyle='rgba(8,28,55,.8)'
+            pen.lineWidth=2.5
+            for(const item of labels){
+                const name=title(item.star)
+                const box=starLabelBox(item,pen.measureText(name).width,w,h,occupied,labels)
+                if(!box)continue
+                pen.globalAlpha=item.alpha
+                // A short leader links a displaced label to its own star.
+                const dx=box.x-item.x,dy=box.y-item.y
+                if(Math.abs(dy)>18+item.radius){
                     pen.save()
-                    pen.strokeStyle='rgba(8,28,55,.8)'
-                    pen.lineWidth=2.5
-                    pen.strokeText(name,labelX,p.y-4)
+                    pen.lineWidth=.7
+                    pen.strokeStyle='rgba(183,211,227,.6)'
+                    pen.beginPath()
+                    pen.moveTo(item.x,item.y+Math.sign(dy)*4)
+                    pen.lineTo(box.x-clamp(dx,-box.width/2+3,box.width/2-3),box.y-Math.sign(dy)*9)
+                    pen.stroke()
                     pen.restore()
                 }
-                pen.fillText(name,labelX,p.y-4)
-                const box=hits.get(s[0])
-                if(box||deepSky||constellationNames||centerNames){
-                    const width=pen.measureText(name).width
-                    const label={x:labelX+width/2,y:p.y-10,width}
-                    box?.push(label)
-                    if(deepSky||constellationNames||centerNames)occupied.push(label)
-                }
+                if(item.radius||tinted||colorful&&daylight>.25)pen.strokeText(name,box.x,box.y)
+                pen.fillText(name,box.x,box.y)
+                hits.get(item.star[0])?.push(box)
+                occupied.push(box)
             }
+            pen.restore()
         }
         pen.globalAlpha=1
         if(deepSky&&!tour?.active&&!details?.guiding)for(const s of deepSky.targets){

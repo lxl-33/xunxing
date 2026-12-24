@@ -1,3 +1,4 @@
+import type {LabelBox} from './boundaries.js'
 import type {Star} from './sky.js'
 
 type Names={bright:Record<string,string[]>,faint:Star[]}
@@ -21,5 +22,23 @@ export async function traditionalNames(stars:Star[],file:string){
     }catch(error){
         console.warn('Chinese star names unavailable',error)
         return []
+    }
+}
+
+export type StarLabel={star:Star,x:number,y:number,radius:number,alpha:number,priority:number}
+
+// Each slot is relative to the star, so dragging the sky moves the text with it.
+const slots=[[1,-10],[-1,-10],[1,10],[-1,10],[0,-15],[0,15],[1,0],[-1,0],
+    [1,-18],[-1,-18],[1,18],[-1,18]]
+// Fan out dense groups such as Orion’s belt before omitting a name.
+for(const dy of [22,29,36,43])for(const dx of [0,1,-1,.5,-.5,1.5,-1.5])slots.push([dx,-dy],[dx,dy])
+export function starLabelBox(point:StarLabel,width:number,w:number,h:number,occupied:LabelBox[],stars:StarLabel[]){
+    const side=width/2+point.radius+6
+    for(const [dx,dy] of slots){
+        const x=point.x+dx*side,y=point.y+dy+(dx?0:Math.sign(dy)*point.radius)
+        if(x<width/2+4||x>w-width/2-4||y<10||y>h-10)continue
+        if(occupied.some(b=>Math.abs(y-b.y)<10+(b.height??20)/2&&Math.abs(x-b.x)<(width+b.width)/2+6))continue
+        if(stars.some(s=>s!==point&&Math.abs(y-s.y)<13+s.radius&&Math.abs(x-s.x)<width/2+5+s.radius))continue
+        return {x,y,width,height:18}
     }
 }

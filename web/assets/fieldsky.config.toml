@@ -32,7 +32,7 @@ boundedZoom = "双指和滚轮直接缩放。features.zoom.pinchGain 默认 0.5�
 gaiaSearch = "开启 features.search 和 features.zoomStars 后，searchById 默认允许按完整 Gaia DR3 编号查暗星。可粘贴数字，或输入 Gaia 2965695877329800960。手动搜索与 sky_search 共用按需加载的 FSZ3 星表。关闭 searchById 后仍可检索已有名称和已点选的星。文件不可用时保留原搜索。"
 starParameters = "features.objectDetails.parameters 指向离线光谱、有效温度与距离表。首次打开恒星卡时加载，空字符串停用。无可靠匹配则略去该项，人工百科保留专门核对的距离。"
 starCards = "features.objectDetails.basicStars 开启普通恒星资料卡，点选可见星点或搜索查看。showObservation 控制方位与未来 24 小时几何升落，使用设备时区，不计折射和地形。已有百科优先。关闭 basicStars 只保留原有百科。"
-starLabels = "浏览时在屏幕中心附近（半径为短边的 12%）标出最近的一颗可见恒星，限星表中有专名且视星等不大于 3.5 的恒星，如大陵五、五车二。移出后收起。features.starNames.center 设为 false 可关闭居中标名。点选或搜索定位时优先标出目标。initial 设为 true 还会自动标出亮于 1.5 等的恒星和行星。sky_switch 的 starNames 可在本次使用中开启亮星标名或关闭全部天体名称。"
+starLabels = "浏览时只标出中心附近的主要恒星（如五车二）和有百科故事的恒星。features.starNames.extraImportant 可按 HIP 编号补充重要恒星，默认加入大陵五，空数组表示不补充。features.starNames.centerRadius 为半径占屏幕短边的比例（0–0.5，默认 0.2）。星名自动错开放置，空间不足时优先保留靠近中心的星名，移出后收起。features.starNames.center 设为 false 可关闭居中标名。点选或搜索定位时优先标出目标。initial 设为 true 还会自动标出亮于 1.5 等的恒星和行星。sky_switch 的 starNames 可在本次使用中开启亮星标名或关闭全部天体名称。"
 traditionalNames = "features.starNames.catalog 指向中文星名和别名，留空字符串可停用扩展。标签开关不影响搜索，放大星表开启后也可搜索有中文名的暗星。加载失败仍保留内置名称。"
 starColors = "features.colorStars.intensity 控制恒星色彩浓度（0–1）。按 B−V 色指数近似显示，暗星较淡，放大时增强色差。缺少可靠色指数时使用中性白色。"
 starLight = "features.starLight 为恒星加柔和光晕，只在亮于 1.5 等时渐显短而淡的十字星芒，横向稍长。spikes 调节星芒强度（0–1），设为 0 只保留柔光。enabled = false 恢复原来的圆点和亮星光晕。星色仍由 features.colorStars 控制。"
@@ -464,6 +464,8 @@ description = "显示地平线方位标记。视野中心低于地平线时，�
 [features.starNames]
 enabled = true
 initial = false
+extraImportant = ["HIP 14576"]
+centerRadius = 0.2
 center = true
 catalog = "sky/chinese.json"
 description = "center 控制居中恒星标名，initial 控制全视野亮星和行星标名。"
