@@ -35,12 +35,19 @@ assert.ok(champion.some(([,title,lead])=>title==='霍去病封冠军侯'&&lead.i
 for(const year of [-123,-121])assert.ok(!annualEvents(data,year,true).some(row=>row[1].includes('冠军侯')))
 assert.match(annualEvents(data,-118,true)[0][1],/封狼居胥/)
 assert.match(annualEvents(data,-32,true)[0][1],/昭君出塞/)
-for(const [year,title] of [[-204,'萧何'],[-191,'萧规曹随'],[-134,'张骞'],[-119,'霍去病'],[-92,'苏武'],[-63,'汉宣帝']])
+for(const [year,title] of [[-204,'萧何'],[-191,'萧规曹随'],[-134,'张骞'],[-119,'霍去病'],[-92,'司马迁'],[-88,'苏武'],[-63,'汉宣帝']])
     assert.ok(eraStories(data,year,true).some(row=>row[1].includes(title)),String(year))
 for(let year=-205;year<=8;year++){
     const stories=eraStories(data,year,true)
     assert.ok(stories.length)
     assert.doesNotMatch(JSON.stringify(stories),/长安城里的两座市场|陶屋里也有灶台/)
+}
+// A building may be part of the setting, but construction catalogues are not stories.
+const titles=[...Object.values(data.events).flat(),...data.periods].map(e=>e.zh[1]).join(' ')
+assert.doesNotMatch(titles,/大雁塔始建|紫禁城建成|金字塔|修堤挡潮|王陵|龙门石窟|神建庙|泥砖房|几千人接力抄书|三峡|长城上的人|开通济渠|营造法式|云冈崖壁|西湖边的新都城|长城站建成/)
+for(const [year,title] of [[-226,'荆轲'],[208,'赤壁'],[353,'兰亭'],[383,'淝水'],[960,'陈桥'],[1429,'贞德'],[1781,'赫歇尔'],[1930,'甘地']]){
+    assert.ok(annualEvents(data,year,true).some(row=>row[1].includes(title)),String(year))
+    for(const y of [year-1,year+1])assert.ok(!annualEvents(data,y,true).some(row=>row[1].includes(title)),String(y))
 }
 const war=annualEvents(data,1858,true)
 assert.deepEqual(war.map(row=>row[0]),['5月20日','6月26日','7月1日'])
@@ -54,34 +61,46 @@ assert.doesNotMatch(JSON.stringify(data),/农业税条例即将废止|鱼藻宫�
 assert.ok(data.events[2015].some(e=>e.zh[0]==='10月5日'&&e.zh[1].includes('屠呦呦')))
 assert.ok(data.events[2018].some(e=>e.zh[0]==='7月6日'&&e.zh[1].includes('贸易')))
 assert.equal(data.events[825],undefined)
-assert.ok(eraStories(data,825,true).some(row=>row[1].includes('星表')))
+assert.deepEqual(eraStories(data,825,true).map(row=>row[1]),['白居易与元稹隔空唱和','花拉子米怎样分遗产'])
+assert.equal(annualEvents(data,-217,true)[0][0],'前218年')
+assert.equal(annualEvents(data,-217,false)[0][0],'218 BCE')
+assert.match(eraStories(data,1775,true)[0][1],/纱锭/)
+for(const [year,story,work] of [[410,'木兰','木兰诗'],[1530,'空城计','三国演义'],[-600,'奥德修斯','奥德赛']]){
+    const row=eraStories(data,year,true).find(r=>r[1].includes(story))
+    assert.ok(row?.[2].includes(work),story)
+}
 assert.deepEqual(eraStories({events:{},periods:[
     {from:1,to:2,zh:['短时段']},{from:1,to:3,zh:['较长时段']},
     {from:0,to:4,world:true,zh:['其他地区']},{from:3,to:3,world:true,zh:['未发生']}
 ]},2,true),[['短时段'],['其他地区']])
 for(const [year,title] of [
-    [605,'通济渠'],[617,'太原起兵'],[628,'赎回饥民'],[744,'李白和杜甫'],[943,'捉蝗虫'],
-    [1023,'交子务'],[1140,'郾城'],[1279,'崖山'],[1351,'红巾军'],[1449,'土木堡'],
+    [200,'官渡'],[617,'太原起兵'],[628,'赎回饥民'],[744,'李白和杜甫'],[960,'陈桥兵变'],
+    [1054,'客星'],[1140,'郾城'],[1279,'崖山'],[1351,'红巾军'],[1449,'土木堡'],
     [1556,'华县大地震'],[1644,'清军入关'],[1689,'尼布楚'],[1791,'红楼梦'],[1839,'虎门销烟'],
     [1840,'第一次鸦片战争'],[1842,'南京条约'],[1856,'第二次鸦片战争'],[1859,'物种起源'],
-    [1860,'圆明园'],[1894,'甲午战争'],[1898,'戊戌变法'],[1911,'武昌起义']
+    [1860,'北京条约'],[1894,'甲午战争'],[1898,'戊戌变法'],[1911,'武昌起义']
 ]){
     assert.ok(annualEvents(data,year,true).some(row=>row[1].includes(title)),String(year))
 }
 assert.equal(annualEvents(data,1946,true)[0][1],'联合国大会首次开会')
 assert.match(annualEvents(data,26,true)[0][2],/被卖的子女/)
-assert.match(annualEvents(data,1026,true)[0][1],/修堤/)
+assert.deepEqual(annualEvents(data,1026,true),[])
+assert.match(eraStories(data,1026,true)[0][1],/司马光砸缸/)
 assert.match(annualEvents(data,1579,true)[0][1],/乌得勒支/)
 for(const zh of [true,false]){
-    for(let year=-13000;year<=2025;year++){
+    const visible=new Set()
+    for(let year=-17999;year<=2025;year++){
         const rows=annualEvents(data,year,zh),context=eraStories(data,year,zh)
         assert.ok(rows.length<=5&&context.length<=2,year)
         assert.ok(rows.length||context.length,year)
+        if(rows.length<3)for(const row of context)visible.add(row)
         if(data.events[year]){
             assert.equal(rows.length,data.events[year].length,'Hidden event in '+year)
             assert.equal(new Set(rows.map(row=>row[1])).size,rows.length,'Repeated title in '+year)
         }
     }
+    for(const story of data.periods)
+        assert.ok(visible.has(story[zh?'zh':'en']),'Hidden background: '+story.zh[1])
     assert.deepEqual(annualEvents(data,580,zh),[])
     assert.deepEqual(eraStories(data,3000,zh),[])
     assert.deepEqual(annualEvents(data,3000,zh),[])
@@ -145,16 +164,25 @@ async function test(){
                 await sheet.locator('.era-label').waitFor()
                 const panel=sheet.locator('.story-panel')
                 assert.match(await panel.innerText(),new RegExp(file))
-                assert.equal(await panel.locator('.earth-event:has(~.era-label)').count(),1)
+                assert.equal(await panel.locator('.earth-event:has(~.era-label)').count(),file==='1026'?0:1)
+                if(file==='1026')assert.match(await panel.innerText(),zh?/司马光砸缸/:/Sima Guang/)
                 assert.ok(await sheet.locator('.reading').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
                 await page.screenshot({path:'build/history-'+file+(zh?'-zh':'-en')+'.png'})
             }
             await run('sky_time',{localTime:'2025-12-19T22:00'})
             await sheet.locator('.story-panel h3').filter({hasText:/825/}).waitFor()
-            await sheet.locator('.story-panel').getByText(zh?'把不同文字的星表放在一起':'Comparing skies').waitFor()
+            await sheet.locator('.story-panel').getByText(zh?'花拉子米怎样分遗产':'Al-Khwarizmi divides an inheritance').waitFor()
             await page.screenshot({path:'build/history-825'+(zh?'-zh':'-en')+'.png'})
             await run('sky_time',{localTime:'1817-12-19T22:00'})
             await sheet.locator('.story-panel').getByText(zh?'李渊太原起兵':'Li Yuan rises at Taiyuan').waitFor()
+            await run('sky_time',{localTime:'2026-12-19T22:00'})
+            await run('sky_details',{id:'HIP 91971'})
+            await sheet.locator('.earth-link').click()
+            await run('sky_time',{localTime:'1949-12-19T22:00'})
+            await sheet.locator('.story-panel').getByText(zh?'赫歇尔发现天王星':'Herschel spots Uranus').waitFor()
+            assert.match(await sheet.locator('.story-panel').innerText(),/1781/)
+            assert.ok(await sheet.locator('.reading').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
+            await page.screenshot({path:'build/history-1781-'+(zh?'zh':'en')+'.png'})
             await run('sky_time',{localTime:'2026-12-19T22:00'})
             await run('sky_details',{id:'HIP 32349'})
             await sheet.locator('.earth-link').click()
