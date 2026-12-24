@@ -31,7 +31,10 @@ main:has(dialog:modal,#object-details:not([hidden])) #home-dock{visibility:hidde
 main[data-icon-layout]:not([data-icon-layout=free]) #speed::after{content:attr(data-caption) " " attr(data-rate);font-size:11px}
 main[data-icon-layout]:not([data-icon-layout=free]) #speed[data-long]::after{font-size:9px}
 @media(max-width:350px){main:is([data-icon-layout=bottom],[data-icon-layout=top]) #speed::after{content:attr(data-caption);font-size:11px}}
-#dock-toggle::before{content:"";width:20px;height:20px;background:var(--muted);mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'><rect x='2' y='6' width='20' height='12' rx='4'/><path d='M7 10v4m5-4v4m5-4v4'/></svg>") center/contain no-repeat}
+#dock-toggle::before{content:"";width:20px;height:20px;background:var(--muted);
+    --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'><rect x='2' y='6' width='20' height='12' rx='4'/><path d='M7 10v4m5-4v4m5-4v4'/></svg>");
+    -webkit-mask:var(--icon) center/contain no-repeat;
+    mask:var(--icon) center/contain no-repeat}
 #dock-mode{margin-inline-start:auto;color:var(--muted);font-size:13px}
 #dock-options:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0 0 8px}
 #dock-options button{min-height:44px;padding:7px 8px;background:var(--tint);font-size:14px}

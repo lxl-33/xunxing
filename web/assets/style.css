@@ -153,7 +153,9 @@ button#target-name{
 #target-name:empty{display:none}
 #target-name:enabled::before{
     content:"";flex:none;width:19px;height:19px;background:currentColor;
-    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'><circle cx='12' cy='12' r='8'/><path d='M12 1v5m0 12v5M1 12h5m12 0h5'/><circle cx='12' cy='12' r='1.5' fill='black' stroke='none'/></svg>") center/contain no-repeat
+    --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'><circle cx='12' cy='12' r='8'/><path d='M12 1v5m0 12v5M1 12h5m12 0h5'/><circle cx='12' cy='12' r='1.5' fill='black' stroke='none'/></svg>");
+    -webkit-mask:var(--icon) center/contain no-repeat;
+    mask:var(--icon) center/contain no-repeat
 }
 #target-name:active{border-color:var(--accent)}
 #target-name::after{content:none}
@@ -212,7 +214,9 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 
 :is(#search,#music-choose,#place,#time-toggle,#follow,#constellations,#appearance-settings,#ecliptic,#terrain-control,#view-mode,#constellation-back,#appearance-back,#boundaries)::before{
     content:"";display:inline-block;flex:none;width:20px;height:20px;
-    background:var(--accent);mask:var(--icon) center/contain no-repeat;
+    background:var(--accent);
+    -webkit-mask:var(--icon) center/contain no-repeat;
+    mask:var(--icon) center/contain no-repeat;
 }
 #music-choose{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'><path d='M9 17.5V6l11-3v12M9 10l11-3'/><ellipse cx='6' cy='18' rx='3' ry='2.6'/><ellipse cx='17' cy='15.3' rx='3' ry='2.6'/></svg>")}
 #search{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6'/></svg>")}
@@ -228,7 +232,9 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #boundaries{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'><path d='M3 5h5V2h5m4 1v4h4v4m0 4h-4v6h-4m-4 0v-4H3v-4m0-4V7'/></svg>")}
 #weather::before{
     content:"";width:20px;height:20px;flex:none;background:var(--accent);
-    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round'><path d='M7 19a5 5 0 1 1 1-10 6 6 0 0 1 11 3 3.5 3.5 0 0 1 0 7Z'/></svg>") center/contain no-repeat;
+    --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round'><path d='M7 19a5 5 0 1 1 1-10 6 6 0 0 1 11 3 3.5 3.5 0 0 1 0 7Z'/></svg>");
+    -webkit-mask:var(--icon) center/contain no-repeat;
+    mask:var(--icon) center/contain no-repeat;
 }
 #weather-panel{inset:0;margin:auto;height:fit-content;max-height:90dvh}
 #weather-panel small{color:var(--muted)}
@@ -277,7 +283,9 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #verse-control{display:flex;align-items:center;gap:13px;padding-block:2px;pointer-events:auto;color:inherit;font-size:15px}
 #verse-control::before{
     content:"";flex:none;width:20px;height:20px;background:var(--accent);
-    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'><path d='M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'/></svg>") center/contain no-repeat;
+    --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'><path d='M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'/></svg>");
+    -webkit-mask:var(--icon) center/contain no-repeat;
+    mask:var(--icon) center/contain no-repeat;
 }
 .menu-frame button::before{background:var(--muted)}
 .menu-frame :is(#constellation-back,#appearance-back,[aria-pressed=true])::before{background:var(--accent)}
