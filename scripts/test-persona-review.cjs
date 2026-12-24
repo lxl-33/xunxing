@@ -25,7 +25,7 @@ async function test(){
         assert.equal(original.common.length,5)
         assert.deepEqual(original.personas.map(p=>p.id),['fomalhaut','dongpo','fox','cat'])
         for(const p of original.personas){
-            assert.equal(p.examples.length,p.id==='fomalhaut'?13:8)
+            assert.equal(p.examples.length,p.id==='fomalhaut'?22:8)
             for(const example of p.examples)assert.ok(p.prompt.includes(example.answer))
             for(const section of [...original.common,...p.sections])assert.ok(p.prompt.includes(section.text))
         }
@@ -34,13 +34,21 @@ async function test(){
         assert.equal(star.examples[2].answer,'星星越亮，死得越快。')
         assert.match(star.examples[3].answer,/主序星/)
         assert.equal(star.examples[4].answer,'我会一直待在南天，后会有期。')
+        assert.match(star.prompt,/喜欢猫/)
+        assert.match(star.prompt,/推理小说/)
+        assert.match(star.prompt,/换个办法再讲/)
+        assert.match(star.prompt,/3.17×10⁻⁸ 光年/)
+        assert.match(star.prompt,/3.26 光年/)
+        assert.match(star.prompt,/B−V 就是它的色指数/)
         await page.evaluate(()=>localStorage.setItem('xunxing.personas.review.1',JSON.stringify({
-            'fomalhaut.0.0':'之前的人格草稿','fomalhaut.1.0':'之前的样例',
+            'fomalhaut-v2.1.5':'上次的陪伴样例','fomalhaut-v2.0.1':'上次的日常','fomalhaut.0.0':'之前的人格草稿','fomalhaut.1.0':'之前的样例',
             'fomalhaut.status':'通过','fomalhaut.note':'之前的意见','dongpo.note':'保留的意见'
         })))
         await page.reload()
         await click('previous')
         assert.match(await page.locator('dialog').textContent(),/之前的人格草稿/)
+        assert.match(await page.locator('dialog').textContent(),/第二版 · 今天心情不好.*上次的陪伴样例/)
+        assert.match(await page.locator('dialog').textContent(),/一颗恒星的日常.*上次的日常/)
         await click('close')
         const migrated=await download()
         assert.deepEqual(migrated.personas[0],star)
