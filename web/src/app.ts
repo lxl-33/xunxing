@@ -375,7 +375,7 @@ async function start() {
         const bottom=(viewport?.offsetTop??0)+Math.min(height,keyboardTop||height)
         root.setProperty('--editor-bottom',Math.max(0,innerHeight-bottom)+'px')
         const active=document.activeElement
-        if(active instanceof HTMLInputElement&&active.closest('.editor'))
+        if(active instanceof HTMLInputElement&&active.closest('.editor, #custom-ai-editor'))
             active.scrollIntoView({block:'nearest'})
     }
     window.visualViewport?.addEventListener('resize',fitEditor)
@@ -1020,7 +1020,7 @@ async function start() {
         const target=event.target
         if(target!==sky||event.type==='wheel')cancelTap()
         if(enabled('speed')&&target instanceof Element&&
-            target.id!=='chat-editor'&&!target.closest('#sky, #chat-log, #speed, #speed-editor, #time-panel, #time-toggle, #tour'))clock.setRate(0)
+            target.id!=='chat-editor'&&!target.closest('#sky, #chat-log, #custom-ai-editor, #speed, #speed-editor, #time-panel, #time-toggle, #tour'))clock.setRate(0)
     }
     document.addEventListener('pointerdown',pauseForInteraction,true)
     document.addEventListener('wheel',pauseForInteraction,{capture:true,passive:true})

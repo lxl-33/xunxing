@@ -26,7 +26,7 @@ async function test(){
             window.FieldSky={
                 configure(){},readState(){return ''},follow(){},setObserver(){},languages(){return 'zh-CN'},
                 writeConfig(toml){mock.writes++;mock.leaked||=toml.includes(key)},
-                supportsChat(){return true},
+                supportsChat(){return true},setReading(active){mock.back=active},
                 customAiStatus(){return JSON.stringify(status())},
                 saveCustomAi(id,json){
                     const data=JSON.parse(json)
@@ -64,9 +64,18 @@ async function test(){
         }
         async function settings(){
             await taps(7)
+            await checkPage()
+        }
+        async function checkPage(){
             await editor.waitFor()
+            assert.equal(await editor.evaluate(e=>e.matches('dialog, [role="dialog"]')),false)
+            assert.deepEqual(await editor.boundingBox(),{x:0,y:0,...page.viewportSize()})
+            assert.equal(await page.locator('#sky').isVisible(),false)
+            assert.ok(await page.locator('main').evaluate(e=>e.inert))
+            assert.ok(await page.evaluate(()=>mock.back))
             assert.equal(await chat.isVisible(),false)
             assert.equal(await secret.inputValue(),'')
+            assert.ok(await editor.evaluate(e=>e.scrollWidth<=e.clientWidth))
         }
         async function ask(prompt){
             const count=await log.count()
@@ -97,6 +106,30 @@ async function test(){
 
         await settings()
         assert.equal(await secret.getAttribute('type'),'password')
+        // Some edge-to-edge WebViews pass status bar and cutout sizes through Android only.
+        await page.evaluate(()=>document.documentElement.style.setProperty('--system-insets','48px 0px 24px 0px'))
+        assert.ok((await page.locator('#custom-ai-close').boundingBox()).y>=48)
+        await secret.fill(key)
+        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('keyboardTop',{detail:380*devicePixelRatio})))
+        const field=await secret.boundingBox()
+        assert.ok(field.y>=48&&field.y+field.height<=381)
+        await page.evaluate(()=>{
+            window.dispatchEvent(new CustomEvent('keyboardTop',{detail:0}))
+            document.documentElement.style.removeProperty('--system-insets')
+        })
+        await page.evaluate(()=>window.dispatchEvent(new Event('fieldSkyDetailsBack')))
+        assert.ok(await page.locator('#sky').isVisible())
+        assert.equal(await page.evaluate(()=>mock.back),false)
+        assert.equal(await secret.inputValue(),'')
+        await settings()
+        await page.setViewportSize({width:740,height:360})
+        await checkPage()
+        await page.locator('#custom-ai-save').scrollIntoViewIfNeeded()
+        assert.ok(await page.locator('#custom-ai-close').evaluate(e=>e.getBoundingClientRect().top>=0))
+        await page.keyboard.press('Escape')
+        await editor.waitFor({state:'hidden'})
+        await page.setViewportSize({width:360,height:740})
+        await settings()
         async function save(address,name,token){
             await page.fill('#custom-ai-url',address)
             await page.fill('#custom-ai-model',name)
@@ -128,6 +161,13 @@ async function test(){
         assert.doesNotMatch(JSON.stringify(requests),/原先的提问|默认回复|mock-private-key/)
         assert.ok(requests.every(body=>!('model' in body)&&!('key' in body)))
         assert.equal(await page.evaluate(()=>mock.gateway.length),1)
+        await page.click('#custom-ai-status')
+        await checkPage()
+        await page.fill('#custom-ai-model','discarded')
+        await page.click('#custom-ai-close')
+        await chat.waitFor()
+        assert.equal(await log.count(),1)
+        assert.ok((await page.innerText('#custom-ai-status')).includes(model))
         await page.evaluate(()=>{mock.writes=0;window.fieldSkyTool('sky_night',{on:true})})
         await page.waitForFunction(()=>mock.writes>0)
         assert.equal(await page.evaluate(key=>mock.leaked||JSON.stringify([localStorage,sessionStorage]).includes(key),key),false)
@@ -168,7 +208,7 @@ async function test(){
         assert.equal(await ask('禁用自定义后'),'默认回复')
         assert.equal(await page.evaluate(()=>mock.custom.length),0)
         assert.deepEqual(errors,[])
-        console.log('Custom AI gestures, validation, tool calls, route isolation, reload, reset and disabled mode passed')
+        console.log('Full-screen developer page, back navigation, gestures, validation, tools, route isolation, reload, reset and disabled mode passed')
     }finally{await browser.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1})

@@ -70,26 +70,49 @@ main [data-ai-hidden]{visibility:hidden}
     font-size:13px;color:var(--heading);border-bottom:1px solid var(--divider);margin-bottom:5px
 }
 #custom-ai-status::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 8px 1px 0}
+/* Keep the sky's projection dimensions intact when switching pages. */
+main[inert]{visibility:hidden;position:absolute;inset:0}
 #custom-ai-editor{
-    padding:22px 22px 18px;--action:var(--reading-highlight,var(--accent));
-    color:var(--reading-text,#edf5fc);text-shadow:none;
-    background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--action) 9%,transparent),transparent 60%),
-        color-mix(in srgb,var(--surface) 52%,#050d19 48%);
-    border-color:color-mix(in srgb,var(--action) 28%,transparent)
+    --action:var(--reading-highlight,var(--accent));
+    --gutter:clamp(20px,6vw,32px);
+    height:100dvh;display:flex;flex-direction:column;
+    padding:var(--system-insets,env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left));
+    color:var(--reading-text,#edf5fc);
+    background:linear-gradient(165deg,var(--reading-page,#0a1a34),#060d18 90%)
 }
-#custom-ai-editor::backdrop{background:#02071378}
-#custom-ai-editor .editor-head{align-items:flex-start;margin:0}
-#custom-ai-editor .editor-head small{letter-spacing:.14em;font-size:12px;color:var(--action)}
-#custom-ai-editor .editor-head h2{margin-top:3px;font:400 28px/1.35 var(--literary)}
-#custom-ai-editor p,#custom-ai-error{color:var(--muted);font:400 13px/1.6 var(--sans);margin:10px 0 0;overflow-wrap:anywhere}
-#custom-ai-form label{margin-top:16px;color:inherit;font-size:14px}
-#custom-ai-form input{background:#0002;border-color:var(--rim);color:inherit;caret-color:var(--action);text-shadow:none}
-#custom-ai-form input:focus-visible{outline:1px solid var(--action);outline-offset:0}
+#custom-ai-editor header{
+    flex:none;display:flex;align-items:center;gap:10px;min-height:56px;
+    padding:0 max(6px,calc((100% - 548px)/2));border-bottom:1px solid var(--divider)
+}
+#custom-ai-close{display:grid;place-items:center;width:46px;padding:0}
+#developer-title{font:500 18px/1.4 var(--sans);margin:0}
+.developer-content{
+    overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px;flex:1;
+    margin-bottom:var(--editor-bottom,0px)
+}
+#custom-ai-form{
+    width:min(100%,548px);margin:auto;padding:clamp(22px,5dvh,52px) var(--gutter) 28px
+}
+#custom-ai-title{
+    display:flex;align-items:center;gap:12px;
+    font:500 29px/1.35 var(--literary);color:var(--reading-heading,var(--accent))
+}
+#custom-ai-form p,#custom-ai-error{
+    color:var(--muted);font:400 14px/1.65 var(--sans);margin:12px 0 0;overflow-wrap:anywhere
+}
+#custom-ai-form label{margin-top:22px;color:inherit;font-weight:500;font-size:15px}
+#custom-ai-form input{
+    display:block;margin-top:8px;min-height:48px;padding:10px 14px;
+    background:#cedfff0a;border-color:var(--rim);border-radius:6px;
+    color:inherit;caret-color:var(--action);font-weight:400
+}
+#custom-ai-form input:focus{outline:1px solid var(--action);outline-offset:-1px}
 #custom-ai-error:empty{display:none}
 #custom-ai-form #custom-ai-error{color:#ffb69d}
-#custom-ai-form .editor-actions{margin-top:18px}
-#custom-ai-save{background:var(--action);color:#101925;font-weight:600;text-shadow:none}
-#custom-ai-reset{color:var(--muted);border-color:var(--rim)}
+.custom-ai-actions{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.custom-ai-actions button{min-height:48px;border-radius:6px}
+#custom-ai-save{background:var(--action);color:#101925;font-weight:600;flex:1 0 auto}
+#custom-ai-reset{border-color:var(--rim)}
 #custom-ai-form button:disabled{opacity:.55}
 #custom-ai-notice{
     position:absolute;bottom:calc(var(--ui-bottom) + 100px);left:50%;transform:translateX(-50%);
@@ -97,6 +120,7 @@ main [data-ai-hidden]{visibility:hidden}
     color:var(--accent);background:#071424f5;border:1px solid var(--rim);pointer-events:none;z-index:6
 }
 @media(max-height:500px){
-    #custom-ai-editor{padding:12px 18px}
-    #custom-ai-form label,#custom-ai-form .editor-actions{margin-top:10px}
+    #custom-ai-editor header{min-height:46px}
+    #custom-ai-form{padding-top:16px}
+    #custom-ai-form label,.custom-ai-actions{margin-top:14px}
 }

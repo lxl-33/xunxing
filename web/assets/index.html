@@ -88,7 +88,7 @@
 </dialog>
 <dialog class="editor" id="chat-editor" aria-labelledby="chat-title">
 <button id="chat-close" type="button" autofocus><span data-text="close">关闭</span></button>
-<button id="custom-ai-status" type="button" aria-haspopup="dialog" aria-controls="custom-ai-editor" hidden></button>
+<button id="custom-ai-status" type="button" aria-controls="custom-ai-editor" hidden></button>
 <div id="chat-log" role="log" aria-live="polite">
 <div id="chat-intro">
 <h2 id="chat-title" data-text="chatName">北落师门</h2>
@@ -96,24 +96,6 @@
 </div>
 </div>
 <form id="chat-form"><input id="chat-input" maxlength="4000" autocomplete="off" enterkeyhint="send"><button data-text="chatSend">发送</button><button id="chat-reset" type="button" data-text="chatReset" hidden>新对话</button></form>
-</dialog>
-<dialog class="editor" id="custom-ai-editor" aria-labelledby="custom-ai-title">
-<div class="editor-head">
-<div><small data-text="developerMode">开发者模式</small><h2 id="custom-ai-title" data-text="customAi">自定义 AI</h2></div>
-<button id="custom-ai-close" type="button" data-text="close" autofocus>关闭</button>
-</div>
-<p data-text="customIntro"></p>
-<form id="custom-ai-form" autocomplete="off" novalidate>
-<label><span data-text="customUrl"></span><input id="custom-ai-url" type="url" maxlength="2048" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="next" placeholder="https://api.example.com/v1" required></label>
-<label><span data-text="customModel"></span><input id="custom-ai-model" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="next" required></label>
-<label>API Key<input id="custom-ai-key" type="password" maxlength="4096" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="done"></label>
-<p data-text="customPrivacy"></p>
-<div id="custom-ai-error" role="alert"></div>
-<div class="editor-actions">
-<button id="custom-ai-reset" type="button" hidden></button>
-<button id="custom-ai-save" type="submit" data-text="customSave"></button>
-</div>
-</form>
 </dialog>
 <div id="custom-ai-notice" role="status" hidden></div>
 <dialog class="editor" id="search-editor" aria-labelledby="search-title">
@@ -180,4 +162,29 @@
 </footer>
 </section>
 <div id="star-verse" role="status" hidden></div>
-</main><script type="module" src="js/app.js"></script></body></html>
+</main>
+<section id="custom-ai-editor" role="main" aria-labelledby="developer-title" hidden>
+<header>
+<button id="custom-ai-close" type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<h1 id="developer-title" data-text="developerMode">开发者模式</h1>
+</header>
+<div class="developer-content">
+<form id="custom-ai-form" autocomplete="off" novalidate>
+<h2 id="custom-ai-title">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 5C14.4 14 16 16 25 17C16 18.4 14.4 20 13 29C11.6 20 10 18.4 1 17C10 15.6 11.6 14 13 5Z"/><path d="M25 1L26.5 5.5L31 7L26.5 8.5L25 13L23.5 8.5L19 7L23.5 5.5Z" fill="currentColor" stroke="none"/></svg>
+<span data-text="customAi">自定义 AI</span>
+</h2>
+<p data-text="customIntro"></p>
+<label><span data-text="customUrl"></span><input id="custom-ai-url" type="url" maxlength="2048" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="next" placeholder="https://api.example.com/v1" required></label>
+<label><span data-text="customModel"></span><input id="custom-ai-model" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="next" required></label>
+<label>API Key<input id="custom-ai-key" type="password" maxlength="4096" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="done"></label>
+<p data-text="customPrivacy"></p>
+<div id="custom-ai-error" role="alert"></div>
+<div class="custom-ai-actions">
+<button id="custom-ai-reset" type="button" hidden></button>
+<button id="custom-ai-save" type="submit" data-text="customSave"></button>
+</div>
+</form>
+</div>
+</section>
+<script type="module" src="js/app.js"></script></body></html>

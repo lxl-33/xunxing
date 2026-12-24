@@ -4,6 +4,7 @@ const events={chatStep:'skyChatReply',saveCustomAi:'customAiSaved',customAiReque
 export type PhoneAiBridge={
     supportsChat?():boolean
     customAiStatus?():string
+    setReading?(active:boolean):void
 }&Partial<Record<keyof typeof events,(id:number,body:string)=>void>>
 type Status={enabled:boolean,url:string,model:string,error?:string}
 type Response={status:number,error?:string,reply?:unknown}
@@ -41,11 +42,12 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
     const bridge=window.FieldSky
     if(!bridge?.customAiStatus)return
     const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('custom-ai-'+id) as T
-    const dialog=el<HTMLDialogElement>('editor'),form=el<HTMLFormElement>('form')
+    const page=el('editor'),form=el<HTMLFormElement>('form')
+    const sky=document.querySelector('main')!,chat=document.querySelector<HTMLDialogElement>('#chat-editor')!
     const url=el<HTMLInputElement>('url'),model=el<HTMLInputElement>('model'),key=el<HTMLInputElement>('key')
     const save=el<HTMLButtonElement>('save'),reset=el<HTMLButtonElement>('reset'),close=el<HTMLButtonElement>('close')
     const error=el('error'),status=el<HTMLButtonElement>('status'),notice=el('notice')
-    let confirming=false,saving=false,hideTimer=0
+    let confirming=false,saving=false,hideTimer=0,fromChat=false
     function read():Status{
         try{
             const data=JSON.parse(bridge!.customAiStatus!())
@@ -55,6 +57,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
     }
     let saved=read()
     model.placeholder=msg.customModelHint
+    close.setAttribute('aria-label',msg.back)
     function badge(){
         status.hidden=!saved.enabled
         status.textContent=msg.customAi+(saved.model?' · '+saved.model:'')
@@ -73,7 +76,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
     }
     function open(){
         if(busy()){notify(msg.customWait);return}
-        if(saving||dialog.open||!allow&&!saved.enabled)return
+        if(saving||!page.hidden||!allow&&!saved.enabled)return
         url.value=saved.url
         model.value=saved.model
         key.value=''
@@ -83,8 +86,30 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         edit()
         if(saved.error)error.textContent=msg.customStorage
         else if(!allow)error.textContent=msg.customDisabled
-        dialog.showModal()
-        dialog.scrollTop=0
+        fromChat=chat.open
+        if(fromChat)chat.close()
+        sky.inert=true
+        page.hidden=false
+        form.parentElement!.scrollTop=0
+        close.focus({preventScroll:true})
+        bridge?.setReading?.(true)
+    }
+    function leave(){
+        key.value=''
+        page.hidden=true
+        sky.inert=false
+        // Tours and full-page star details also own Android's Back button.
+        bridge?.setReading?.(!!sky.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'))
+        if(fromChat){
+            chat.showModal()
+            if(!status.hidden)status.focus({preventScroll:true})
+        }
+    }
+    function back(event:Event){
+        if(page.hidden)return
+        event.stopImmediatePropagation()
+        event.preventDefault()
+        if(!saving)leave()
     }
     function report(code:string){
         const [input,message]=code==='url'?[url,msg.customInvalidUrl]:code==='model'?[model,msg.customInvalidModel]:
@@ -94,7 +119,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         error.scrollIntoView({block:'nearest'})
     }
     async function persist(remove:boolean){
-        if(saving||busy()||!allow&&!remove)return
+        if(page.hidden||saving||busy()||!allow&&!remove)return
         const address=url.value.trim(),name=model.value.trim(),token=key.value.trim()
         if(!remove){
             let parsed:URL
@@ -113,7 +138,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
             saved=info
             badge()
             clear()
-            dialog.close()
+            leave()
             notify(remove?msg.customRestored:msg.customSaved)
         }catch{
             saved=read()
@@ -131,9 +156,13 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         error.textContent=msg.customRemove
         reset.scrollIntoView({block:'nearest'})
     }
-    close.onclick=()=>dialog.close()
-    dialog.oncancel=event=>{if(saving)event.preventDefault()}
-    dialog.onclose=()=>{key.value=''}
+    close.onclick=back
+    window.addEventListener('fieldSkyDetailsBack',back,true)
+    window.addEventListener('keydown',event=>{
+        if(page.hidden)return
+        if(event.key==='Escape')back(event)
+        else if(event.key==='ArrowLeft'||event.key==='ArrowRight')event.stopPropagation()
+    },true)
     status.onclick=open
     badge()
     return {

@@ -37,11 +37,12 @@ export function customSettings(msg, allow, clear, busy) {
     if (!bridge?.customAiStatus)
         return;
     const el = (id) => document.getElementById('custom-ai-' + id);
-    const dialog = el('editor'), form = el('form');
+    const page = el('editor'), form = el('form');
+    const sky = document.querySelector('main'), chat = document.querySelector('#chat-editor');
     const url = el('url'), model = el('model'), key = el('key');
     const save = el('save'), reset = el('reset'), close = el('close');
     const error = el('error'), status = el('status'), notice = el('notice');
-    let confirming = false, saving = false, hideTimer = 0;
+    let confirming = false, saving = false, hideTimer = 0, fromChat = false;
     function read() {
         try {
             const data = JSON.parse(bridge.customAiStatus());
@@ -53,6 +54,7 @@ export function customSettings(msg, allow, clear, busy) {
     }
     let saved = read();
     model.placeholder = msg.customModelHint;
+    close.setAttribute('aria-label', msg.back);
     function badge() {
         status.hidden = !saved.enabled;
         status.textContent = msg.customAi + (saved.model ? ' · ' + saved.model : '');
@@ -74,7 +76,7 @@ export function customSettings(msg, allow, clear, busy) {
             notify(msg.customWait);
             return;
         }
-        if (saving || dialog.open || !allow && !saved.enabled)
+        if (saving || !page.hidden || !allow && !saved.enabled)
             return;
         url.value = saved.url;
         model.value = saved.model;
@@ -88,8 +90,34 @@ export function customSettings(msg, allow, clear, busy) {
             error.textContent = msg.customStorage;
         else if (!allow)
             error.textContent = msg.customDisabled;
-        dialog.showModal();
-        dialog.scrollTop = 0;
+        fromChat = chat.open;
+        if (fromChat)
+            chat.close();
+        sky.inert = true;
+        page.hidden = false;
+        form.parentElement.scrollTop = 0;
+        close.focus({ preventScroll: true });
+        bridge?.setReading?.(true);
+    }
+    function leave() {
+        key.value = '';
+        page.hidden = true;
+        sky.inert = false;
+        // Tours and full-page star details also own Android's Back button.
+        bridge?.setReading?.(!!sky.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'));
+        if (fromChat) {
+            chat.showModal();
+            if (!status.hidden)
+                status.focus({ preventScroll: true });
+        }
+    }
+    function back(event) {
+        if (page.hidden)
+            return;
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        if (!saving)
+            leave();
     }
     function report(code) {
         const [input, message] = code === 'url' ? [url, msg.customInvalidUrl] : code === 'model' ? [model, msg.customInvalidModel] :
@@ -99,7 +127,7 @@ export function customSettings(msg, allow, clear, busy) {
         error.scrollIntoView({ block: 'nearest' });
     }
     async function persist(remove) {
-        if (saving || busy() || !allow && !remove)
+        if (page.hidden || saving || busy() || !allow && !remove)
             return;
         const address = url.value.trim(), name = model.value.trim(), token = key.value.trim();
         if (!remove) {
@@ -128,7 +156,7 @@ export function customSettings(msg, allow, clear, busy) {
             saved = info;
             badge();
             clear();
-            dialog.close();
+            leave();
             notify(remove ? msg.customRestored : msg.customSaved);
         }
         catch {
@@ -153,10 +181,16 @@ export function customSettings(msg, allow, clear, busy) {
         error.textContent = msg.customRemove;
         reset.scrollIntoView({ block: 'nearest' });
     };
-    close.onclick = () => dialog.close();
-    dialog.oncancel = event => { if (saving)
-        event.preventDefault(); };
-    dialog.onclose = () => { key.value = ''; };
+    close.onclick = back;
+    window.addEventListener('fieldSkyDetailsBack', back, true);
+    window.addEventListener('keydown', event => {
+        if (page.hidden)
+            return;
+        if (event.key === 'Escape')
+            back(event);
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+            event.stopPropagation();
+    }, true);
     status.onclick = open;
     badge();
     return {

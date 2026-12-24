@@ -58,6 +58,10 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         }
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+            override fun onPageFinished(view: WebView, url: String) {
+                // The first insets callback can arrive before the document exists.
+                if (Build.VERSION.SDK_INT >= 35) view.requestApplyInsets()
+            }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val uri = request.url
                 if (uri.scheme == "https" && uri.authority == "api.open-meteo.com" &&
@@ -91,7 +95,13 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         setContentView(web)
         if (Build.VERSION.SDK_INT >= 30) web.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
-            if (Build.VERSION.SDK_INT >= 35) v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            if (Build.VERSION.SDK_INT >= 35) {
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                // Edge-to-edge WebView can report zero CSS safe areas even under the status bar.
+                val padding = listOf(bars.top, bars.right, bars.bottom, bars.left)
+                    .joinToString(" ") { "${it / resources.displayMetrics.density}px" }
+                web.evaluateJavascript("document.documentElement?.style.setProperty('--system-insets','$padding')", null)
+            }
             val ime = insets.getInsets(android.view.WindowInsets.Type.ime())
             val bottom = if (ime.bottom > 0) v.rootView.height - ime.bottom - bars.top else 0
             web.evaluateJavascript("window.dispatchEvent(new CustomEvent('keyboardTop',{detail:$bottom}))", null)
