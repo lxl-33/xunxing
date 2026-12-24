@@ -20,6 +20,7 @@ const fs=require('node:fs')
         Object.assign(config.features.pan,{startPx:0,jitterPx:0})
         for(const key of ['centerNames','centerLines','centerArt'])config.features[key].initial=false
         config.features.ground.terrain='yangtze'
+        config.features.ground.keepGroundOnPan=true // Isolate the landscape switch from automatic fading.
         config.interface.style='mist' // Exercise migration of a saved Mist landscape.
         assert.equal(config.interface.followTerrain,true)
         assert.equal(config.interface.terrainByStyle.mist,'yangtze')
@@ -41,6 +42,8 @@ const fs=require('node:fs')
                 if(type==='webgl'&&result)usage.contexts++
                 return result
             }
+            // Dust enhancement also closes a 4K source bitmap before upload.
+            const uploaded=new WeakSet()
             const gl=WebGLRenderingContext.prototype
             const upload=gl.texImage2D,create=gl.createTexture,drop=gl.deleteTexture
             gl.texImage2D=function(...args){
@@ -50,14 +53,17 @@ const fs=require('node:fs')
                     window.retriedMeadow=true
                     throw Error('Simulated texture allocation failure')
                 }
-                if(args.at(-1) instanceof ImageBitmap&&args.at(-1).width===4096)usage.uploads++
+                if(source instanceof ImageBitmap&&source.width===4096){
+                    uploaded.add(source)
+                    usage.uploads++
+                }
                 return upload.apply(this,args)
             }
             gl.createTexture=function(){usage.live++;return create.call(this)}
             gl.deleteTexture=function(texture){if(texture)usage.live--;return drop.call(this,texture)}
             const close=ImageBitmap.prototype.close
             ImageBitmap.prototype.close=function(){
-                if(this.width===4096)usage.closed++
+                if(uploaded.delete(this))usage.closed++
                 return close.call(this)
             }
             if(localStorage.getItem('fieldsky.config.toml'))return

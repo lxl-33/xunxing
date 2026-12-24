@@ -13,12 +13,15 @@ async function test(browser,projection,mode){
         // Sample exact altitudes independently of the pan dead zone.
         .replace('startPx = 8','startPx = 0').replace('jitterPx = 1.5','jitterPx = 0')
         .replace('projection = "fixed"', 'projection = "'+projection+'"')
+        // At local noon Sirius lies at azimuth 321.65°, altitude −73.62°.
+        .replace('azimuth = 180','azimuth = 321.65')
         .replace('altitude = 14','altitude = 0')
         .replace('defaultRate = 300','defaultRate = 0')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-    const panorama=mode==='panorama'||mode==='upgrade'
-    if(!panorama)config=config.replace('keepGroundOnPan = true','keepGroundOnPan = false')
-    if(mode==='upgrade')config=config.replace('keepGroundOnPan = true','').replace('terrain = "yangtze"','terrain = "cabin"')
+    const panorama=mode==='panorama'
+    if(panorama||mode==='upgrade')config=config.replace('keepGroundOnPan = false','keepGroundOnPan = true')
+    if(mode==='upgrade')config=config.replace(/keepGroundOnPan 默认关闭.*?(?=fadeDegrees 为)/,'keepGroundOnPan 默认开启，俯看时保留地景，定位地平线下的天体时自动淡出。设为 false 可恢复按俯角淡出，')
+    if(mode==='legacy')config=config.replace('keepGroundOnPan = false','')
     if(mode==='disabled'||mode==='legacy')config=config.replace('blackBelowHorizon = true',mode==='legacy'?'':'blackBelowHorizon = false')
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
@@ -81,9 +84,9 @@ async function test(browser,projection,mode){
         assert.equal(await black(),true)
         await page.mouse.move(180,400)
         await page.mouse.down()
-        await page.mouse.move(210,400,{steps:3})
+        // Observe the transition during the gesture too, even on slow renderers.
+        await Promise.all([waitForGround('fading'),page.mouse.move(210,400,{steps:3})])
         await page.mouse.up()
-        await waitForGround('fading')
         await waitForGround(255)
         assert.ok(await opaque())
         assert.equal(await black(),false)
@@ -106,6 +109,13 @@ async function test(browser,projection,mode){
             return new Uint32Array(pixels.buffer).filter(pixel=>pixel!==0).length/(overlay.width*overlay.height)
         })
         assert.ok(coverage>0&&coverage<.25)
+        await brightnessAt(161,'-73.7')
+        const sirius=await page.evaluate(()=>{
+            const ctx=document.querySelector('#overlay').getContext('2d')
+            const pixels=ctx.getImageData(191,406,8,8).data
+            return pixels.some((v,i)=>i%4===2&&v>180&&pixels[i+1]>100)
+        })
+        assert.ok(sirius,'panning below the horizon should reveal Sirius without targeting it')
     }
     const returning=await brightnessAt(488,'-20.0')
     assert.ok(Math.abs(returning-middle)<2)
@@ -113,6 +123,18 @@ async function test(browser,projection,mode){
     await page.mouse.up()
     await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('11.5°'))
     assert.equal(await black(),false)
+    if(mode==='default'){
+        // Fomalhaut is only 2° below the horizon. Targeting it should fully
+        // clear the ground even though panning there would barely dim it.
+        await page.evaluate(()=>window.fieldSkyTool('sky_center',{id:'HIP 113368'}))
+        await page.waitForFunction(()=>{
+            const {altitude}=window.fieldSkyTool('sky_state',{}).state
+            const sky=document.querySelector('#sky')
+            const pixel=sky.getContext('2d').getImageData(195,410,1,1).data
+            return altitude<0&&altitude> -3&&pixel[2]===0
+        })
+        assert.equal(await black(),true)
+    }
     assert.deepEqual(errors,[])
     await page.close()
     console.log(projection,mode,'passed')
@@ -121,9 +143,9 @@ async function test(browser,projection,mode){
 ;(async()=>{
     const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
     try{
-        await test(browser,'fixed','panorama')
-        await test(browser,'perspective','upgrade')
         await test(browser,'fixed','default')
+        await test(browser,'perspective','upgrade')
+        await test(browser,'fixed','panorama')
         await test(browser,'perspective','legacy')
         await test(browser,'fixed','disabled')
     }finally{await browser.close()}

@@ -1441,15 +1441,15 @@ async function start() {
         const project = screenProject(view, 0, fov, w, h, equidistant);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const d = selected ? directions.get(selected[0]) : view;
-        // A pan can reach the nadir without dissolving the ground. Only an
-        // explicit target below the horizon needs a view through it.
         groundFade.begin(now);
         const closeUp = groundFade.opacity('deepSky', observing && fov <= selected.deepSky.fitFov * 1.5);
         const t = fadeDegrees > 0 ? clamp(-view.alt / fadeDegrees, 0, 1) : 0;
         // Use a temporary night chart for the tour, even when a route crosses the horizon.
         const showGround = !tour?.active && actions.visible('ground');
-        const fade = !showGround || ground?.keepGroundOnPan === false ? t * t * (3 - 2 * t)
-            : groundFade.opacity('target', aimingAtTarget && t > 0 && d.alt < 0);
+        // Even a shallow target needs a clear view before the pan fade reaches 100%.
+        const panFade = showGround && ground?.keepGroundOnPan ? 0 : t * t * (3 - 2 * t);
+        const targetFade = groundFade.opacity('target', aimingAtTarget && t > 0 && d.alt < 0);
+        const fade = Math.max(panFade, targetFade);
         if (groundFade.active())
             dirty = true;
         const darken = !tour?.active && ground?.enabled && ground.blackBelowHorizon !== false;

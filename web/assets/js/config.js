@@ -145,7 +145,16 @@ export async function loadConfig() {
     if (c.features.target)
         (_j = c.features.target).trackOnTap ?? (_j.trackOnTap = false);
     if (c.features.ground) {
-        (_k = c.features.ground).keepGroundOnPan ?? (_k.keepGroundOnPan = true);
+        // Android saves the entire shipped TOML. Retire its old default once.
+        const ground = c.features.ground;
+        const oldPan = 'keepGroundOnPan 默认开启，俯看时保留地景，定位地平线下的天体时自动淡出。设为 false 可恢复按俯角淡出，';
+        if (ground.description?.includes(oldPan)) {
+            ground.keepGroundOnPan = false;
+            ground.description = ground.description.replace(oldPan, 'keepGroundOnPan 默认关闭，俯看时地景逐渐淡出。设为 true 可保留全景，定位地平线下的天体时仍会淡出。');
+        }
+        if (c.guide?.ground)
+            c.guide.ground = c.guide.ground.replace('关闭后向下滑动可看地平线下的星空。', '默认俯看时地景逐渐淡出，露出地平线下的星空。');
+        (_k = c.features.ground).keepGroundOnPan ?? (_k.keepGroundOnPan = false);
         (_l = c.features.ground).initial ?? (_l.initial = true);
         (_m = c.features.ground).dynamic ?? (_m.dynamic = true);
         (_o = c.features.ground).motionScale ?? (_o.motionScale = .65);
