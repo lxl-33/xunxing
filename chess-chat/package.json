@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test game.test.mjs"
+    "start": "node build.mjs && node server.mjs",
+    "test": "node --test game.test.mjs server.test.mjs"
   },
   "dependencies": {
     "chess.js": "1.4.0"

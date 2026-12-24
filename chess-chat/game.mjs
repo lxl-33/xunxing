@@ -92,6 +92,12 @@ export function comment(game, m, human) {
   return ''
 }
 
+const nameQuestion = /我叫什么|记得我(?:的名字|吗|[？?。！!]|$)/
+export function localQuestion(text) {
+  return nameQuestion.test(text) ||
+    /提示|建议|怎么走|下一步|安静|别说|闭嘴|少说|点评|多说|^(?:我叫|叫我)|局势|局面|形势|子力|上一步|刚才走|轮到|过路兵|易位|谁走|重开|重新开局|再来一盘/.test(text)
+}
+
 const rules = {
   马: '马走“日”字，沿一个方向走两格，再垂直走一格。它能跳过其他棋子。',
   兵: '兵往前走一格，第一次可以走两格。它斜向前吃子，到底线就能升变。',
@@ -106,7 +112,7 @@ export function reply(game, human, text, memory = {}) {
   const end = outcome(game)
   if (/安静|别说话|别点评|少说|闭嘴/.test(q)) { memory.quiet = true; return '好，我先安静下棋。你问我时我再答。' }
   if (/继续点评|多说点|恢复点评|打开点评/.test(q)) { memory.quiet = false; return '好，遇到有意思的走法我就说两句。' }
-  if (/我叫什么|记得我/.test(q)) return memory.name ? '你是' + memory.name + '呀！' : '还没告诉我呢。可以说“我叫小林”。'
+  if (nameQuestion.test(q)) return memory.name ? '你是' + memory.name + '呀！' : '还没告诉我呢。可以说“我叫小林”。'
   const name = text.trim().match(/^(?:我叫|叫我)([\p{L}\d_-]{1,12})[。！!]?$/u)
   if (name) { memory.name = name[1]; return '好呀，' + memory.name + '，这盘棋我记住你啦。' }
   if (/你好|嗨|早安|晚上好|^hi\b|hello/.test(q)) return '你好' + (memory.name || '') + '！我是阿栗。你平时喜欢快攻，还是慢慢布局？'

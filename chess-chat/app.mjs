@@ -1,9 +1,12 @@
-import { Chess, piece, choose, outcome, reply, comment } from './game.mjs'
+import { Chess, piece, choose, outcome, reply, comment, localQuestion } from './game.mjs'
 import { figure, fox, sticker, icon } from './art.mjs'
 
 const byId = id => document.getElementById(id)
 const board = byId('board'), messages = byId('messages'), dialog = byId('dialog')
 const input = byId('question'), auto = byId('auto')
+const useModel = document.documentElement.dataset.model === 'local'
+if (useModel) input.placeholder = '和阿栗聊聊 · 本机 AI'
+let pending
 let game, human, flipped, memory, selected, timer, history, lastHint
 
 for (const button of document.querySelectorAll('[data-icon]')) {
@@ -36,6 +39,35 @@ function say(text, me = false, welcome = false) {
   if (welcome) el.insertAdjacentHTML('beforeend', sticker)
   messages.append(el)
   messages.scrollTop = messages.scrollHeight
+  return bubble
+}
+
+// Keep game commands deterministic. Free conversation runs independently of moves.
+async function chatWithModel(fallback) {
+  const turns = Array.from(messages.children).slice(-10).map(el => ({
+    role:el.classList.contains('me') ? 'user' : 'assistant',
+    content:el.querySelector('p').textContent.slice(0,600)
+  }))
+  const bubble = say('阿栗正在想…首次加载模型可能需要几分钟。')
+  const controller = new AbortController()
+  pending = controller
+  input.disabled = true
+  try {
+    const response = await fetch('/chat', {
+      method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+      body:JSON.stringify({turns, color:human, fen:game.fen(), moves:history.slice(-16).map(m=>m.san).join(' ')})
+    })
+    if (!response.ok) throw new Error('unavailable')
+    bubble.textContent = (await response.json()).answer
+  } catch {
+    bubble.textContent = '本机模型暂时不可用。' + fallback
+  } finally {
+    if (pending === controller) {
+      pending = null
+      input.disabled = false
+      messages.scrollTop = messages.scrollHeight
+    }
+  }
 }
 
 function ask(text) {
@@ -44,6 +76,10 @@ function ask(text) {
   say(text.trim(), true)
   const answer = reply(game, human, text, memory)
   auto.checked = !memory.quiet
+  if (useModel && !pending && !localQuestion(text.trim())) {
+    chatWithModel(answer)
+    return
+  }
   say(answer)
   if (/提示|建议|怎么走|下一步/.test(text) && game.turn() === human && !game.isGameOver()) {
     const move = choose(game, () => 0)
@@ -174,7 +210,7 @@ byId('undo').onclick = () => {
   render()
   if (auto.checked) say('好，我们退回到你上次落子之前。')
 }
-byId('help').onclick = () => openDialog('怎么玩', '白方先行。点自己的棋子，再点标有圆点或圆环的目标格。易位时把王向车移动两格。悔棋会退到你上次走棋之前。阿栗用本地规则聊天，可以问“马怎么走”“刚才走了什么”，或说“我叫小林”。关闭自动点评后，阿栗只在你提问时回答。三次重复或五十回合规则满足时自动判和。')
+byId('help').onclick = () => openDialog('怎么玩', '白方先行。点自己的棋子，再点标有圆点或圆环的目标格。易位时把王向车移动两格。悔棋会退到你上次走棋之前。阿栗可以陪你聊天，可以问“马怎么走”“刚才走了什么”，或说“我叫小林”。关闭自动点评后，阿栗只在你提问时回答。三次重复或五十回合规则满足时自动判和。')
 byId('new').onclick = () => openDialog('新对局', '选择执棋颜色，开始后会清空本局棋谱和聊天。', [
   [figure('k','w')+'我执白 · 先手', () => start('w')],
   [figure('k','b')+'我执黑 · 后手', () => start('b')]
@@ -182,6 +218,9 @@ byId('new').onclick = () => openDialog('新对局', '选择执棋颜色，开始
 
 function start(color) {
   clearTimeout(timer)
+  pending?.abort()
+  pending = null
+  input.disabled = false
   human = color
   flipped = human === 'b'
   selected = lastHint = null

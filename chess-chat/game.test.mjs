@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import { Chess, choose, reply, comment, outcome, hint } from './game.mjs'
+import { Chess, choose, reply, comment, outcome, hint, localQuestion } from './game.mjs'
 
 function position(...moves) {
   const game = new Chess()
@@ -69,4 +69,12 @@ test('piece questions and ordinary moves are distinct', () => {
   assert.match(reply(g,'w','刚才走了什么'),/还没落子/)
   assert.throws(() => g.move('e5'))
   assert.equal(g.history().length,0)
+})
+
+test('free conversation is not intercepted by name recall', () => {
+  const question = '还记得我给小猫织的东西是什么颜色的吗？'
+  assert.equal(localQuestion(question),false)
+  assert.doesNotMatch(reply(new Chess(),'w',question),/小林/)
+  assert.equal(localQuestion('还记得我吗？'),true)
+  assert.equal(localQuestion('上一步走了什么？'),true)
 })

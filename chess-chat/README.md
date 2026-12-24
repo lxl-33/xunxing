@@ -18,3 +18,11 @@ npm run build
 ```
 
 产物是单文件 [棋叙.html](build/棋叙.html)，内含 chess.js 的 BSD-2-Clause 许可。构建目录由 Git 忽略。可用本仓库已有的 playwright-core 和 Chrome 执行 `node browser.test.mjs`，离线验证对局、聊天、换边、悔棋、棋谱及多种视口。单独使用此目录时可用 `npm install --no-save --package-lock=false playwright-core` 安装浏览器测试依赖。
+
+## 本机 AI 对话
+
+本机 Ollama 已运行且已安装 `gemma3:4b` 时，在本目录执行 `npm start`，浏览器打开 [本机棋叙](http://127.0.0.1:18791/)。也可用 `CHESS_MODEL=模型名 npm start` 指定其他已安装、支持聊天的本地模型。按 Ctrl+C 停止服务。
+
+输入框标有“本机 AI”时，闲聊会将当前局面、最近 16 个半回合和最多 10 条本局消息交给本机 Ollama。棋盘不等模型回答，可以继续落子。模型无法连接时退回规则回答。提示、棋谱、自动点评和实际落子仍由本地程序负责。模型可能会说错棋局细节，走法以棋盘校验为准。
+
+`npm test` 包括本机回环端口上的模拟服务测试。在服务已运行的情况下执行 `node live.test.mjs`，会用两条虚构消息和一次落子检查真实模型回复。该测试需要 Chrome、playwright-core 和本机模型。
