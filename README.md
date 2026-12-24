@@ -119,6 +119,10 @@ Android 外壳位于 [app](app/)，星图源码位于 [web/src](web/src/)。Grad
 
 使用 Node.js 22 或更高版本运行 `./dev test` 做快速检查。`./dev test list` 列出全部用例，`./dev test service` 用模拟请求检查 AI 网关和配对脚本，另需 Python 3.11+ 和支持 `node:sqlite` 的 Node.js。
 
+运行 `./dev review`，在电脑上打开 [「那年」审校工具](http://127.0.0.1:8767/)。选星和观测月份查看实际匹配的事件，或从「全部条目」按年份、正文和状态筛选。左右键切换条目，Ctrl / ⌘ + Enter 通过并继续。待核、已审和上次位置保存在当前浏览器。关闭服务按 Ctrl+C。
+
+「保存修改」会写入工作区。恒星专属事件只改 [百科](web/assets/encyclopedia/index.json) 中对应记录。共享年表修订保存在 [history-edits.json](scripts/history-edits.json)，同时更新 [years.json](web/assets/encyclopedia/years.json)。运行 `node scripts/earth-history.mjs` 会重新应用修订，原文冲突时需人工核对。修改后用 `./dev test details earth-history` 检查，已安装的手机应用需要重新打包更新。
+
 [测试与验收](TESTING.md) · [星空百科写作](web/ENCYCLOPEDIA.md) · [恒星资料](web/STAR-CATALOG.md) · [多语言支持](web/LOCALIZATION.md)
 
 项目采用 [GNU AGPL v3](LICENSE)。星表、影像、地景和字体各有来源与许可，详见[星表与银河](web/assets/sky/CREDITS.md)、[深空实拍](web/assets/deep-sky/CREDITS.md)、[地景](web/assets/terrain/SOURCES.md)和[字体](web/assets/fonts/README.md)。

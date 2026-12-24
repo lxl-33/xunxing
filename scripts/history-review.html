@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>那年 · 寻星审校</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/review.css">
+<header>
+  <svg viewBox="0 0 42 42" width="38" height="38" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="19" fill="#173c46"/><path d="M21 5Q22 20 36 21Q22 22 21 37Q20 22 6 21Q20 20 21 5" fill="#fbe5b9"/><circle cx="30" cy="11" r="2" fill="#fff"/></svg>
+  <h1>那年</h1><span class="brand">寻星 · 事件审校</span>
+  <div class="progress"><span id="count"></span><progress id="meter" value="0" max="1"></progress></div>
+</header>
+<main>
+  <aside>
+    <div class="tools">
+      <div class="switch"><button id="all">全部条目</button><button id="bystar">按恒星</button></div>
+      <div id="browse">
+        <input id="query" type="search" aria-label="搜索条目" placeholder="搜索标题、年份、正文或出处">
+        <select id="category" aria-label="内容类型"><option value="">全部类型</option><option>恒星专属</option><option>中国史</option><option>世界史</option><option>时代背景</option></select>
+      </div>
+      <div id="observe" hidden>
+        <div class="row"><button id="prevStar" title="上一颗">‹</button><input id="star" aria-label="恒星" list="stars" placeholder="星名或编号"><datalist id="stars"></datalist><button id="nextStar" title="下一颗">›</button></div>
+        <div class="row monthLabel">观测月份<button id="today">回到本月</button></div>
+        <div class="row"><button id="prevYear" title="前一年">−1 年</button><input id="month" type="month" aria-label="观测月份" min="0001-01" max="9999-12"><button id="nextYear" title="后一年">+1 年</button></div>
+      </div>
+      <div class="row"><span id="total"></span><select id="filter" aria-label="审校状态"><option value="">全部状态</option><option>待审</option><option>待核</option><option>已审</option></select></div>
+    </div>
+    <nav id="list" aria-label="事件目录"></nav>
+  </aside>
+  <article>
+    <section class="sky">
+      <svg aria-hidden="true" viewBox="0 0 500 170" preserveAspectRatio="xMaxYMid slice">
+        <defs><radialGradient id="halo"><stop stop-color="#cdeafa" stop-opacity=".65"/><stop offset="1" stop-color="#9cdeff" stop-opacity="0"/></radialGradient><pattern id="dust" width="144" height="111" patternUnits="userSpaceOnUse"><path stroke="#d6f4ff" opacity=".6" stroke-linecap="round" d="M19 13h.6M60 39h.1M30 88h1M90 99h.2M128 37h.5M99 67h.2M70 78h.3M112 14h.9M44 61h.3M10 50h.4"/></pattern></defs>
+        <rect width="500" height="170" fill="url(#dust)"/><g stroke="#b6d9d9" fill="none" stroke-opacity=".28"><ellipse cx="430" cy="155" rx="185" ry="78" transform="rotate(-35 430 155)"/><ellipse cx="430" cy="155" rx="214" ry="102" transform="rotate(-35 430 155)"/></g>
+        <circle cx="396" cy="74" r="58" fill="url(#halo)"/><path d="M396 41Q397 73 420 74Q397 75 396 107Q395 75 372 74Q395 73 396 41" fill="#fff9dd"/><circle cx="468" cy="30" r="2" fill="#ffe1a3"/>
+      </svg>
+      <div id="context"></div><h2 id="when"></h2><div id="scope"></div>
+    </section>
+    <div class="row caption">阅读预览 <div class="switch"><button id="zh">中文</button><button id="en">EN</button></div></div>
+    <div id="preview"></div>
+  </article>
+  <section class="editor">
+    <div class="row heading"><h2>编辑事件</h2><span id="status"></span></div>
+    <p id="hint"></p>
+    <div class="row actions" id="actions" hidden><button id="reset" type="button">撤销未保存修改</button><button id="save" type="submit" form="form">保存修改</button></div>
+    <form id="form" autocomplete="off" hidden>
+      <div id="monthly">
+        <label>事件日期<input id="date" type="date" required></label>
+      </div>
+      <div class="fields">
+        <label id="dateZh">日期或时代<input id="zd" required></label>
+        <label>中文标题<input id="zt" required></label>
+      </div>
+      <label>中文短讯 <small id="nz"></small><textarea id="zb" rows="2" required></textarea></label>
+      <div class="fields">
+        <label id="dateEn">英文日期<input id="ed" required></label>
+        <label>英文标题<input id="et" required></label>
+      </div>
+      <label>英文短讯 <small id="ne"></small><textarea id="eb" rows="2" required></textarea></label>
+      <label id="creditLabel">出处署名<input id="credit" required></label>
+      <label>资料来源 <a id="link" target="_blank" rel="noreferrer">查看原文 ↗</a><input id="source" type="url" required pattern="https://.+" placeholder="https://"></label>
+      <label id="refsLabel">补充链接（每行一个）<span id="links"></span><textarea id="refs" rows="2"></textarea></label>
+    </form>
+  </section>
+</main>
+<footer>
+  <div class="row"><button id="prev" title="上一条">←</button><span id="pos"></span><button id="next" title="下一条">→</button></div>
+  <span id="notice" role="status"></span>
+  <div class="row"><button id="undo">重设待审</button><button id="flag">待核</button><button id="done" class="primary" title="Ctrl / ⌘ + Enter">通过并下一条 →</button></div>
+</footer>
+<script type="module" src="/review.js"></script>
+</html>

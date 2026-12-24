@@ -1,5 +1,7 @@
 // Run from the repository root. Chinese accounts come first within each year.
-import {writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {isDeepStrictEqual} from 'node:util'
+import {pathToFileURL} from 'node:url'
 import {events as china,periods} from './china-history.mjs'
 
 const international={
@@ -42,4 +44,23 @@ const events={...china}
 for(const [year,items] of Object.entries(international))
     events[year]=[...(events[year]??[]),...items.map(e=>({...e,world:true}))]
 
-writeFileSync('web/assets/encyclopedia/years.json',JSON.stringify({events,periods})+'\n')
+// Keep the original accounts intact. A changed source must be reconciled before
+// an older revision can be applied, even if its title has stayed the same.
+export const original={events,periods}
+export function compileHistory(edits){
+    const result=structuredClone(original)
+    for(const {group,before,after} of edits){
+        const rows=group==='periods'?result.periods:result.events[group]
+        const row=rows?.find(e=>isDeepStrictEqual(e,before))
+        if(!row)throw Error('年表原文已变，请核对 history-edits.json 中的「'+before.zh[1]+'」')
+        row.zh=after.zh
+        row.en=after.en
+        row.source=after.source
+    }
+    return result
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+    const data=compileHistory(JSON.parse(readFileSync(new URL('./history-edits.json',import.meta.url),'utf8')))
+    writeFileSync('web/assets/encyclopedia/years.json',JSON.stringify(data)+'\n')
+}

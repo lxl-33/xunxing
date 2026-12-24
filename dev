@@ -6,6 +6,7 @@ usage() {
     cat <<'HELP'
 ./dev config get|put  从设备导出配置到标准输出，或从标准输入导入 TOML 并重启
 ./dev state get|put   兼容旧状态格式，读取或更新同一配置（Node.js、Python 3.11+，调试 APK）
+./dev review          在电脑浏览器逐条审校「那年」的中英文事件
 ./dev doctor          检查 Git、Gradle Wrapper、Android SDK 和 ADB
 ./dev test [组或用例名 ...]  默认 quick。用 list 查看分组，详见 TESTING.md
 ./dev bench [all|resources]  前台调试包连续测 3 轮，标准输出为 JSONL
@@ -25,6 +26,7 @@ if [[ -x "${ANDROID_HOME:-}/platform-tools/adb" ]]; then
     adb_bin="$ANDROID_HOME/platform-tools/adb"
 fi
 case "${1:-help}" in
+    review) exec node scripts/history-review.mjs ;;
     test) shift; exec node scripts/run-tests.mjs "$@" ;;
     bench)
         case "${2:-all}" in
