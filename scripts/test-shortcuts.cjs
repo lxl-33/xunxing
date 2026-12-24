@@ -24,14 +24,25 @@ async function test(browser){
         .replace('[layout.icons.speed]','[layout.icons.aiChat]\nvisible = true\nxPercent = 65\nyPercent = 72\n\n[layout.icons.speed]')
         .replace('readout = [ "target" ]','readout = [ "target", "coordinates" ]')
         .replace(/^readout = ".*"$/m,'')
-    await page.route('**/*',route=>{
+    const startup=[]
+    await page.route('**/*',async route=>{
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()
+        // Sample both before configuration and after the shortcuts leave the menu.
+        if(url.pathname==='/fieldsky.config.toml'||url.pathname==='/encyclopedia/index.json'){
+            const visible=await page.locator('main > .corner > summary:visible, main > .shortcut:visible')
+                .evaluateAll(nodes=>nodes.map(node=>node.id||node.parentElement.id))
+            startup.push([url.pathname,visible])
+        }
         if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
         return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
     })
+    async function checkStartup(){
+        await page.waitForFunction(()=>window.saved)
+        assert.deepEqual(startup.splice(0),[['/fieldsky.config.toml',[]],['/encyclopedia/index.json',[]]])
+    }
     await page.goto('http://localhost/')
-    await page.waitForFunction(()=>window.saved)
+    await checkStartup()
     assert.equal(await page.isVisible('#coordinates'),false)
     assert.equal(await page.isVisible('#view-mode'),false)
     const box=id=>page.locator('main > #'+id).boundingBox()
@@ -111,7 +122,7 @@ async function test(browser){
     await checkFollow(false)
     config=await page.evaluate(()=>window.saved)
     await page.reload()
-    await page.waitForFunction(()=>window.saved)
+    await checkStartup()
     assert.deepEqual(await box('speed'),speed)
     assert.equal(await page.locator('#slot-top > #search').count(),1)
     assert.equal(await home.count(),4)
@@ -165,7 +176,7 @@ async function test(browser){
     assert.match(config,/iconLayout = "right"/)
     assert.doesNotMatch(config,/iconRow =/)
     await page.reload()
-    await page.waitForFunction(()=>window.saved)
+    await checkStartup()
     assert.deepEqual(await positions(),right)
     await pickLayout('free')
     assert.deepEqual(await positions(),free)

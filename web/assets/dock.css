@@ -1,3 +1,5 @@
+/* Keep the controls measurable while the saved layout is loading. */
+main:not([data-icon-layout]) > :is(.corner,.shortcut){visibility:hidden}
 #home-dock{
     position:absolute;border-radius:var(--panel-corner);
     border:1px solid var(--rim);pointer-events:none;
