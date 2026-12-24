@@ -1,17 +1,22 @@
 import { findTours, itinerary, builtinRoute } from './tour-routes.js';
 import { validTour } from './sky-tools.js';
-const key = 'fieldsky.tours.v1';
+const key = 'xunxing.tours.v1';
 const normalize = (s) => s.toLowerCase().replace(/\s/g, '');
 const summary = ({ id, title, stops }) => ({ id, title, count: stops.length });
 const validId = (id) => /^[a-z][a-z0-9-]{0,39}$/.test(id);
 const unavailable = { error: 'tour_storage_unavailable' };
 export async function tourLibrary(objects, zh, changed) {
     // The desktop controller uses a temporary Chrome profile. WebView keeps its own storage.
-    const desktop = window.fieldSkyTours;
+    const desktop = window.xunxingTours;
     let snapshot;
     let plans = new Map();
     const byTitle = (title) => Array.from(plans.values()).find(p => normalize(p.title) === title)?.id;
     try {
+        if (!desktop && localStorage.getItem(key) === null) {
+            const legacy = localStorage.getItem('fieldsky.tours.v1');
+            if (legacy !== null)
+                localStorage.setItem(key, legacy);
+        }
         const raw = desktop ? await desktop() : localStorage.getItem(key) ?? '[]';
         const data = JSON.parse(raw);
         if (!Array.isArray(data))

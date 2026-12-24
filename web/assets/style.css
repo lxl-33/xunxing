@@ -11,7 +11,7 @@
     font-style:normal;font-weight:200 900;font-display:swap
 }
 @font-face{
-    font-family:"FieldSky Symbols";src:url("fonts/symbols.woff2") format("woff2");
+    font-family:"Xunxing Symbols";src:url("fonts/symbols.woff2") format("woff2");
     unicode-range:U+2070,U+21BA,U+2610-2611,U+2726-2727;font-display:swap
 }
 :root{
@@ -27,8 +27,8 @@
     --wenkai:"LXGW WenKai",var(--serif);
     --literary:var(--wenkai);
     --reading-body:var(--sans);
-    --sans:"Noto Sans SC","FieldSky Symbols",system-ui,sans-serif;
-    --serif:"Noto Serif SC","FieldSky Symbols",Georgia,"Noto Serif CJK SC","Songti SC",serif;
+    --sans:"Noto Sans SC","Xunxing Symbols",system-ui,sans-serif;
+    --serif:"Noto Serif SC","Xunxing Symbols",Georgia,"Noto Serif CJK SC","Songti SC",serif;
     background:#020508;
     color:#f0f0ed;
     font:15px/1.45 var(--sans);

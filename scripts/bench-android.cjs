@@ -2,7 +2,7 @@
 // Usage: node scripts/bench-android.cjs [all|day|summer-night|pan|resources] [seconds per scene]
 // Foreground debug build, one device or ANDROID_SERIAL. Omit the scene to run all.
 // One temporary, unsaved configuration. The normal page is reloaded in finally.
-const {android}=require('./fieldsky-gpt.cjs')
+const {android}=require('./xunxing-gpt.cjs')
 const {execFileSync}=require('node:child_process')
 const {createHash}=require('node:crypto')
 const fs=require('node:fs')
@@ -50,13 +50,13 @@ async function resources(page){
     for(let n=0;n<40&&!await page.evaluate(()=>window.firstSky);n++)await wait(100)
     const initial=await page.evaluate(()=>({
         webViewFirstDrawMs:Math.round(window.firstSky??0),width:document.querySelector('#overlay').width,
-        fixture:window.benchmarkActive,visible:!document.hidden,rate:window.fieldSkyTool('sky_state',{}).state.rate
+        fixture:window.benchmarkActive,visible:!document.hidden,rate:window.xunxingTool('sky_state',{}).state.rate
     }))
     assert(initial.fixture&&initial.visible&&initial.webViewFirstDrawMs>0&&initial.rate===300,'test scene did not render')
     const tool=(name,args)=>page.evaluate(async([name,args])=>{
         if(document.hidden||window.interrupted)throw Error('Scene interrupted')
         const t=performance.now()
-        const result=await window.fieldSkyTool(name,args)
+        const result=await window.xunxingTool(name,args)
         if(result.error)throw Error(result.error)
         return Math.round(performance.now()-t)
     },[name,args])
@@ -96,7 +96,7 @@ async function run(){
     const duration=Number(process.argv[3]??5)*1000
     assert(profile||selected.length&&duration>=3000&&duration<=120000,'expected all, day, summer-night, pan or resources and 3–120 seconds')
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-    const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
+    const config=parse(fs.readFileSync('web/assets/xunxing.config.toml','utf8'))
     Object.assign(config,{rememberPreferences:false,observer:{lat:31,lon:120},state:{}})
     // A style's mapped landscape otherwise takes precedence over ground.terrain.
     config.interface.followTerrain=false
@@ -113,19 +113,19 @@ async function run(){
     let session,identifier
     async function ready(){
         for(let n=0;n<60;n++){
-            if(await page.evaluate(()=>typeof window.fieldSkyTool==='function'))return
+            if(await page.evaluate(()=>typeof window.xunxingTool==='function'))return
             await wait(180)
         }
         throw Error(await page.evaluate(()=>[document.hidden,document.querySelector('#status')?.textContent,document.readyState].join(' ')))
     }
     try{
-        assert.equal(await page.evaluate(()=>document.hidden),false,'bring FieldSky to the foreground')
+        assert.equal(await page.evaluate(()=>document.hidden),false,'bring Xunxing to the foreground')
         session=await page.context().newCDPSession(page)
         await session.send('Page.enable')
         await session.send('Runtime.enable')
         const fixture=(toml,profile)=>{
             const fetch=window.fetch.bind(window)
-            window.fetch=(url,options)=>url==='fieldsky.config.toml'?Promise.resolve(new Response(toml)):fetch(url,options)
+            window.fetch=(url,options)=>url==='xunxing.config.toml'?Promise.resolve(new Response(toml)):fetch(url,options)
             window.benchmarkActive=true
             document.addEventListener('pointerdown',e=>{if(e.isTrusted)window.interrupted=true},true)
             document.addEventListener('visibilitychange',()=>{if(document.hidden)window.interrupted=true})
@@ -145,7 +145,7 @@ async function run(){
         await ready()
         assert(await page.evaluate(()=>window.benchmarkActive),'WebView did not load the temporary configuration')
         const environment=await page.evaluate(()=>{
-            const {display,rate,timezone}=window.fieldSkyTool('sky_state',{}).state
+            const {display,rate,timezone}=window.xunxingTool('sky_state',{}).state
             return {timezone,userAgent:navigator.userAgent,size:[innerWidth,innerHeight],dpr:devicePixelRatio,
                 reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,rate,terrain:display.terrain,
                 ground:display.ground,layers:display.layers,galaxy:display.milkyWay,theme:display.theme}
@@ -160,10 +160,10 @@ async function run(){
         const results={}
         for(const [name,time,alt,pan] of selected){
             await page.evaluate(async({localTime,alt})=>{
-                window.fieldSkyTool('sky_speed',{rate:300})
-                const result=await window.fieldSkyTool('sky_time',{localTime})
+                window.xunxingTool('sky_speed',{rate:300})
+                const result=await window.xunxingTool('sky_time',{localTime})
                 if(result.error)throw Error(result.error)
-                const view=window.fieldSkyTool('sky_view',{azimuth:180,altitude:alt,fov:64})
+                const view=window.xunxingTool('sky_view',{azimuth:180,altitude:alt,fov:64})
                 if(view.error)throw Error(view.error)
             },{localTime:await localTime(page,time),alt})
             await wait(1400)
@@ -195,10 +195,10 @@ async function run(){
                         if(window.interrupted)throw Error('Scene interrupted by touch or app switch')
                         if(pan){
                             touch('pointermove',205+155*Math.sin((t-start)*.0023))
-                            if(!moved&&t-start>350)moved=Math.abs(window.fieldSkyTool('sky_state',{}).state.azimuth-180)>2
+                            if(!moved&&t-start>350)moved=Math.abs(window.xunxingTool('sky_state',{}).state.azimuth-180)>2
                         }
                     }
-                    const {azimuth:az,rate,altitude,fov}=window.fieldSkyTool('sky_state',{}).state
+                    const {azimuth:az,rate,altitude,fov}=window.xunxingTool('sky_state',{}).state
                     return {raf,draw,visible:!document.hidden,az,rate,altitude,fov,moved}
                 }finally{
                     delete ctx.clearRect

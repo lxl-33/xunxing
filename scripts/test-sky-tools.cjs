@@ -1,15 +1,15 @@
 const assert=require('node:assert/strict')
-const {desktop,connect,ask,skyTools}=require('./fieldsky-gpt.cjs')
+const {desktop,connect,ask,skyTools}=require('./xunxing-gpt.cjs')
 async function test(){
     const {page,close}=await desktop(true)
     try{
         const errors=[]
         page.on('pageerror',e=>errors.push(e))
         const run=await connect(page)
-        const config=require('node:fs').readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const config=require('node:fs').readFileSync('web/assets/xunxing.config.toml','utf8')
         const reverse=(await run('sky_speed',{rate:-1101})).state
         assert.equal(reverse.rate,-1101)
-        await page.waitForFunction(t=>Date.parse(window.fieldSkyTool('sky_state',{}).state.time)<t,Date.parse(reverse.time))
+        await page.waitForFunction(t=>Date.parse(window.xunxingTool('sky_state',{}).state.time)<t,Date.parse(reverse.time))
         assert.equal((await run('sky_speed',{rate:0})).state.rate,0)
         const view={azimuth:155,altitude:35,fov:42}
         const {state}=await run('sky_view',view)
@@ -103,7 +103,7 @@ async function test(){
         await run('sky_shift',{minutes:60})
         const shifted=await run('sky_position',{id})
         await page.waitForFunction(p=>{
-            const {state}=window.fieldSkyTool('sky_state',{})
+            const {state}=window.xunxingTool('sky_state',{})
             return state.trackingTarget&&Math.abs(state.altitude-p.altitude)<.01&&Math.abs(state.azimuth-p.azimuth)<.01
         },shifted)
         await run('sky_track',{on:false})
@@ -113,10 +113,10 @@ async function test(){
             .replace('showGuide = true','showGuide = false')
             .replace('[features.target]\nenabled = true','[features.target]\nenabled = false')
             .replace('[features.time]\nenabled = true','[features.time]\nenabled = false')
-        await page.route('**/fieldsky.config.toml',route=>route.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',route=>route.fulfill({body:fixture}))
         const reload=async()=>{
             await page.reload()
-            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+            await page.waitForFunction(()=>typeof window.xunxingTool==='function')
         }
         await reload()
         await run('sky_city',{city:'成都'})
@@ -131,7 +131,7 @@ async function test(){
         const labels=Object.entries(require('../web/assets/constellation-labels.json'))
         assert.equal(labels.length,88)
         const missing=await page.evaluate(labels=>labels.flatMap(([id,[zh,en]])=>
-            [zh,en,id].filter(query=>window.fieldSkyTool('sky_search',{query}).matches[0]?.id!==id)),labels)
+            [zh,en,id].filter(query=>window.xunxingTool('sky_search',{query}).matches[0]?.id!==id)),labels)
         assert.deepEqual(missing,[])
         assert.equal((await run('sky_read',{id:'CMi'})).error,'feature_disabled')
         await run('sky_city',{city:'成都'})
@@ -152,7 +152,7 @@ async function test(){
             ['sky_separation',{id,otherId:'Moon'}],['sky_read',{id:'Ori'}],['sky_guide',{id:'Ori'}]]){
             assert.equal((await run(name,args)).error,'feature_disabled',name)
         }
-        await page.route('**/fieldsky.config.toml',route=>route.fulfill({
+        await page.route('**/xunxing.config.toml',route=>route.fulfill({
             body:config.replace('[features.skyTools]\nenabled = true','[features.skyTools]\nenabled = false')
         }))
         await page.reload()
@@ -160,9 +160,9 @@ async function test(){
         assert.equal(await page.isVisible('#speed'),false)
         await page.click('#location .editor-head button')
         await page.waitForSelector('#speed[data-rate]')
-        assert.equal(await page.evaluate(()=>typeof window.fieldSkyTool),'undefined')
+        assert.equal(await page.evaluate(()=>typeof window.xunxingTool),'undefined')
         assert.deepEqual(errors,[])
-        console.log('FieldSky browser controls and simulated Responses loop passed')
+        console.log('Xunxing browser controls and simulated Responses loop passed')
     }finally{await close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

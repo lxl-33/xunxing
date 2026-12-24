@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 async function test(){
     const {page,close}=await desktop(true)
     try{
@@ -9,11 +9,11 @@ async function test(){
         page.setDefaultTimeout(8000)
         for(const lang of ['zh','en']){
             const zh=lang==='zh'
-            const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+            const config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
                 .replace('language = "auto"','language = "'+lang+'"')
                 .replace('durationMs = 1200','durationMs = 0')
             await page.setViewportSize({width:zh?390:360,height:zh?844:740})
-            await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:config}))
+            await page.route('**/xunxing.config.toml',r=>r.fulfill({body:config}))
             await page.reload()
             const run=await connect(page)
             await run('sky_city',{city:'成都'})
@@ -49,7 +49,7 @@ async function test(){
             await sheet.locator('.related button').first().click()
             assert.equal(await sheet.locator('h2').textContent(),zh?'猎户座':'Orion')
             assert.equal((await run('sky_state',{})).state.night,true)
-            await page.unroute('**/fieldsky.config.toml')
+            await page.unroute('**/xunxing.config.toml')
         }
         assert.deepEqual(errors,[])
         console.log('Betelgeuse in Chinese and English: search, guide, chapters, scrolling, night mode and Orion link passed')

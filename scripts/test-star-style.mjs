@@ -78,12 +78,12 @@ assert.equal(starColor(1.85,1,16,0),'240,247,255')
 // constellation and zoom defaults. Migrate them once, preserving custom values.
 const {loadConfig}=await import('../web/assets/js/config.js')
 const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-const config=parse(readFileSync('web/assets/fieldsky.config.toml','utf8'))
+const config=parse(readFileSync('web/assets/xunxing.config.toml','utf8'))
 const defaultCenter=config.features.zoomStars.centerGrowth
 assert.equal(defaultCenter,.65)
 delete config.features.zoomStars.centerGrowth
 delete config.guide.centerGrowth
-globalThis.window={FieldSky:{}}
+globalThis.window={Xunxing:{}}
 globalThis.fetch=async()=>({text:async()=>stringify(config)})
 for(const [emphasis,growth,expectedEmphasis,expectedGrowth] of [[.9,.65,0,0],[.35,.4,.35,.4],[0,0,0,0]]){
     delete config.guide.pointSizes

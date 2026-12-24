@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {lightJourney}=require('../web/assets/js/details.js')
 const {annualEvents,eraStories,yearLabel}=require('../web/assets/js/earth-history.js')
 const data=require('../web/assets/encyclopedia/years.json')
@@ -114,9 +114,9 @@ async function test(){
         page.on('pageerror',e=>errors.push(String(e)))
         page.setDefaultTimeout(7000)
         await page.setViewportSize({width:390,height:844})
-        const config=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const config=readFileSync('web/assets/xunxing.config.toml','utf8')
         let fixture=config
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:fixture}))
         const sheet=page.locator('#object-details')
         for(const zh of [true,false]){
             fixture=config.replace('language = "auto"',zh?'language = "zh"':'language = "en"')

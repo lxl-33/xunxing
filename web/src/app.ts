@@ -42,7 +42,7 @@ import {discRadius,drawDisc,moonLight} from './discs.js'
 import {drawPlanet,planetRadius} from './planet-model.js'
 import {planetAppearance,solarDirections} from './solar.js'
 import {language, MessageKey} from './i18n.js'
-declare global {interface Window {FieldSky?:PhoneAiBridge&{requestMainPss?():void;configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
+declare global {interface Window {Xunxing?:PhoneAiBridge&{requestMainPss?():void;configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const sky=el<HTMLCanvasElement>('sky'),overlay=el<HTMLCanvasElement>('overlay')
 const pen=overlay.getContext('2d')!
@@ -78,11 +78,11 @@ async function start() {
     const intensity=config.features.milkyWay?.intensity
     const galaxyGain=Number.isFinite(intensity)?clamp(intensity!,0,1):.56
     const initial=(id:string)=>enabled(id)&&config.features[id].initial===true
-    const bridge=window.FieldSky
+    const bridge=window.Xunxing
     bridge?.configure(JSON.stringify(config.native))
-    let migrating=config.version===1||(!bridge&&!localStorage.getItem('fieldsky.config.toml')&&!!localStorage.getItem('fieldsky.state.toml'))
+    let migrating=config.version===1||(!bridge&&!localStorage.getItem('xunxing.config.toml')&&!!localStorage.getItem('xunxing.state.toml'))
     if(migrating&&config.rememberPreferences){
-        const legacy=bridge?bridge.readState():localStorage.getItem('fieldsky.state.toml')
+        const legacy=bridge?bridge.readState():localStorage.getItem('xunxing.state.toml')
         if(legacy){
             const saved=parse(legacy)
             delete saved.fov
@@ -170,7 +170,7 @@ async function start() {
     root.setProperty('--glass-opacity',String(clamp(config.glassOpacity,0,1)))
     root.setProperty('--glass-blur',clamp(config.glassBlurPx,0,40)+'px')
     root.setProperty('--art-opacity',String(clamp(config.artOpacity,0,1)))
-    const locale=language(config.language==='auto'?(window.FieldSky?.languages?.().split(',') ?? navigator.languages):[config.language])
+    const locale=language(config.language==='auto'?(window.Xunxing?.languages?.().split(',') ?? navigator.languages):[config.language])
     const msg=locale.messages
     document.documentElement.lang=locale.tag
     document.title=msg.appName
@@ -515,7 +515,7 @@ async function start() {
     }
     const setSite=(s:Site)=>{
         if(!validSite(s))return
-        site=s; hasSite=true; window.FieldSky?.setObserver(s.lat,s.lon)
+        site=s; hasSite=true; window.Xunxing?.setObserver(s.lat,s.lon)
         location.summary(s)
         locationEditor.close()
         lastTime=0;dirty=true
@@ -524,7 +524,7 @@ async function start() {
     if(validSite(observer))setSite(observer)
     el('gps').hidden=!enabled('gps')
     el('location').onsubmit=e=>{e.preventDefault();setSite({lat:coordinateValue('lat'),lon:coordinateValue('lon')})}
-    el('gps').onclick=()=>{if(window.FieldSky)window.FieldSky.gps();else el('gpsStatus').textContent=msg.manual}
+    el('gps').onclick=()=>{if(window.Xunxing)window.Xunxing.gps();else el('gpsStatus').textContent=msg.manual}
     window.addEventListener('fix',e=>{if(locationEditor.open)setSite((e as CustomEvent<Site>).detail)})
     window.addEventListener('gpsStatus',e=>el('gpsStatus').textContent=msg[(e as CustomEvent).detail.key as MessageKey] ?? msg.manual)
     const mode=el<HTMLButtonElement>('view-mode')
@@ -533,8 +533,8 @@ async function start() {
     const track=(enabled:boolean)=>{
         if(enabled)tour?.exit()
         stopMotion()
-        following=enabled&&!!window.FieldSky
-        window.FieldSky?.follow(following)
+        following=enabled&&!!window.Xunxing
+        window.Xunxing?.follow(following)
         el('follow').setAttribute('aria-pressed',String(following))
         mode.textContent=following?msg.follow:msg.freeView
         mode.setAttribute('aria-pressed',String(following))
@@ -542,7 +542,7 @@ async function start() {
         pose=undefined
         dirty=true
     }
-    mode.onclick=el('follow').onclick=()=>{track(!following);if(!window.FieldSky)report(msg.drag)}
+    mode.onclick=el('follow').onclick=()=>{track(!following);if(!window.Xunxing)report(msg.drag)}
     window.addEventListener('unavailable',()=>{if(following){track(false);report(msg.noSensor)}})
     window.addEventListener('pose',e=>{
         if(!following)return
@@ -572,7 +572,7 @@ async function start() {
         document.body.classList.toggle('night',on)
         redLight=on
         showColors()
-        window.FieldSky?.setNightMode?.(on)
+        window.Xunxing?.setNightMode?.(on)
         dirty=true
     }
     if(enabled('music')){
@@ -1192,8 +1192,8 @@ async function start() {
         const value=stringify(config)
         if(bridge)bridge.writeConfig(value)
         else {
-            localStorage.setItem('fieldsky.config.toml',value)
-            localStorage.removeItem('fieldsky.state.toml')
+            localStorage.setItem('xunxing.config.toml',value)
+            localStorage.removeItem('xunxing.state.toml')
         }
         lastSnapshot=signature
         migrating=false
@@ -1213,7 +1213,7 @@ async function start() {
         clock.live()
         if(enabled('speed'))clock.setRate(config.features.speed.defaultRate??1)
     }
-    window.addEventListener('fieldSkyReopen',openSky)
+    window.addEventListener('xunxingReopen',openSky)
     openSky()
     flushState()
     // A drag ends with the same state save, without a synchronous Android
@@ -1788,7 +1788,7 @@ async function start() {
             return true
         }
     })
-    if(enabled('skyTools'))Object.assign(window,{fieldSkyTool:skyController({
+    if(enabled('skyTools'))Object.assign(window,{xunxingTool:skyController({
         enabled,targets,findGaia,night,speed:clock.setRate,live:clock.live,
         extra:(name,args)=>name.startsWith('sky_tour')?tour!.run(name,args):actions.extra(name,args),
         scene:()=>({site:hasSite?site:null,ms:clock.now(),view,fov,width:sky.clientWidth,height:sky.clientHeight,

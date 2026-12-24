@@ -18,7 +18,7 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 import org.json.JSONObject
 
-private const val chatAlias = "fieldsky-chat-v1"
+private const val chatAlias = "xunxing-chat-v1"
 private const val domainUrl = "https://xunxing.space/v1/sky"
 private const val testUrl = "https://121.43.146.151/v1/sky"
 private val random = SecureRandom()
@@ -31,7 +31,8 @@ private fun ByteArray.base64() = Base64.encodeToString(this, Base64.NO_WRAP)
 @Synchronized
 private fun signingKey(): KeyPair {
     val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    val entry = store.getEntry(chatAlias, null) as? KeyStore.PrivateKeyEntry
+    val entry = (store.getEntry(chatAlias, null) ?: store.getEntry("fieldsky-chat-v1", null))
+        as? KeyStore.PrivateKeyEntry
     if (entry != null) return KeyPair(entry.certificate.publicKey, entry.privateKey)
     val spec = KeyGenParameterSpec.Builder(chatAlias, KeyProperties.PURPOSE_SIGN)
         .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
@@ -48,8 +49,9 @@ private fun signingKey(): KeyPair {
 private fun deviceHash(context: Context): String {
     val id = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
         ?.takeIf { it.matches(Regex("[a-fA-F0-9]{1,16}")) && it.any { digit -> digit != '0' } }
-        ?: context.getSharedPreferences("fieldsky-ai", Context.MODE_PRIVATE).run {
-            getString("fallback", null) ?: ByteArray(16).also(random::nextBytes).hex().also {
+        ?: context.getSharedPreferences("xunxing-ai", Context.MODE_PRIVATE).run {
+            getString("fallback", null) ?: context.getSharedPreferences("fieldsky-ai", Context.MODE_PRIVATE)
+                .getString("fallback", null) ?: ByteArray(16).also(random::nextBytes).hex().also {
                 check(edit().putString("fallback", it).commit())
             }
         }

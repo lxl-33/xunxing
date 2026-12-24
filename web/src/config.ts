@@ -22,9 +22,17 @@ export type Config={
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
-    const defaults=await (await fetch('fieldsky.config.toml')).text()
-    const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
-    if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
+    const defaults=await (await fetch('xunxing.config.toml')).text()
+    // Import once. The previous config may contain personalized settings.
+    if(!window.Xunxing&&localStorage.getItem('xunxing.config.source')===null){
+        for(const suffix of ['config.toml','state.toml']){
+            const old=localStorage.getItem('fieldsky.'+suffix)
+            if(old!==null&&localStorage.getItem('xunxing.'+suffix)===null)localStorage.setItem('xunxing.'+suffix,old)
+        }
+        localStorage.setItem('xunxing.config.source',defaults)
+    }
+    const stored=!window.Xunxing&&localStorage.getItem('xunxing.config.source')===defaults?localStorage.getItem('xunxing.config.toml'):null
+    if(!window.Xunxing&&!stored){localStorage.removeItem('xunxing.config.toml');localStorage.setItem('xunxing.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
     // Android retains the old TOML. Migrate the shipped opacity only once.
     for(const [suffix,previous] of [['。',.24],['，默认 0.18。',.18]] as const){
@@ -220,7 +228,7 @@ export async function loadConfig():Promise<Config>{
     }
     if(!c.guide?.skyDisplay){
         // The former layer sliders saved their last values, even in old Android installs.
-        if(c.rememberPreferences&&(stored||window.FieldSky)){
+        if(c.rememberPreferences&&(stored||window.Xunxing)){
             c.brightness.value=clamp(48,c.brightness.min,c.brightness.max)
             c.magnitude.value=clamp(3,c.magnitude.min,c.magnitude.max)
         }
@@ -231,7 +239,7 @@ export async function loadConfig():Promise<Config>{
     }
     if(!c.guide?.reopen){
         // Older saved configurations used view.fov for the last gesture.
-        if(stored||window.FieldSky)c.view.fov=clamp(64,c.view.minFov,c.view.maxFov)
+        if(stored||window.Xunxing)c.view.fov=clamp(64,c.view.minFov,c.view.maxFov)
         if(c.features.speed?.defaultRate===300)c.features.speed.defaultRate=1
         const guide=c.guide??={}
         guide.reopen='启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。'
@@ -264,7 +272,7 @@ export async function loadConfig():Promise<Config>{
     if(c.features.lines?.enabled)c.features.centerLines??={enabled:true,initial:false,stepMs:240}
     c.observer??=null
     for(const entry of Object.values(c.theme.entries))entry.manifest??=null
-    if(![1,2].includes(c.version) || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.toml: version / engine')
+    if(![1,2].includes(c.version) || !['preview','stellarium'].includes(c.engine))throw Error('xunxing.config.toml: version / engine')
     if(!Object.prototype.hasOwnProperty.call(c.theme.entries,c.theme.active))throw Error('theme.active')
     if(c.observer!==null && !validSite(c.observer))throw Error('observer')
     for(const [key,r] of Object.entries({brightness:c.brightness,magnitude:c.magnitude})){
@@ -274,9 +282,9 @@ export async function loadConfig():Promise<Config>{
         && Number.isFinite(c.time.glideMs)&&c.time.glideMs>=0&&c.time.glideMs<=1600))throw Error('time')
     if(!(c.view.minFov>0 && c.view.minFov<=c.view.fov && c.view.fov<=c.view.maxFov && c.view.maxFov<180))throw Error('view.fov')
     // Older Android installations serve the saved TOML instead of the packaged one.
-    if(window.FieldSky&&!c.guide?.readingStyle){
+    if(window.Xunxing&&!c.guide?.readingStyle){
         try{
-            const bundled=parse(await (await fetch('fieldsky.config.toml?bundled')).text()) as unknown as Config
+            const bundled=parse(await (await fetch('xunxing.config.toml?bundled')).text()) as unknown as Config
             if(bundled.interface?.reading&&bundled.guide?.readingStyle){
                 const ui=c.interface??={}
                 const guide=c.guide??={}
@@ -324,7 +332,7 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
     for(const [key,id] of Object.entries(ids)){
         const node=document.getElementById(id)!
         node.hidden=true
-        if(key==='aiChat'&&(!c.features.skyTools?.enabled||!window.FieldSky?.supportsChat?.()))continue
+        if(key==='aiChat'&&(!c.features.skyTools?.enabled||!window.Xunxing?.supportsChat?.()))continue
         if(c.features[key]?.enabled&&(key!=='terrain'||c.features.ground?.enabled))controls.set(key,node)
     }
     for(const [key,preset] of Object.entries(c.presets)){

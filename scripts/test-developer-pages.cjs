@@ -1,19 +1,19 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 
 ;(async()=>{
     const {page,close}=await desktop(true)
     try{
         page.setDefaultTimeout(15000)
         const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-        const config=parse(readFileSync('web/assets/fieldsky.config.toml','utf8'))
+        const config=parse(readFileSync('web/assets/xunxing.config.toml','utf8'))
         config.observer={lat:31,lon:120}
         config.features.starVerse.enabled=config.features.music.enabled=false
         config.features.ground.dynamic=false
         config.features.speed.defaultRate=0
         await page.setViewportSize({width:360,height:740})
-        await page.route('**/fieldsky.config.toml',route=>route.fulfill({body:stringify(config)}))
+        await page.route('**/xunxing.config.toml',route=>route.fulfill({body:stringify(config)}))
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
         const reload=async()=>{await page.reload();await connect(page)}

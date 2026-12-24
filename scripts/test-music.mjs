@@ -3,11 +3,11 @@ import {readFileSync} from 'node:fs'
 import {musicControl} from '../web/assets/js/music.js'
 import {loadConfig} from '../web/assets/js/config.js'
 import {parse,stringify} from '../web/assets/js/vendor/smol-toml/index.js'
-const toml=readFileSync(new URL('../web/assets/fieldsky.config.toml',import.meta.url),'utf8')
+const toml=readFileSync(new URL('../web/assets/xunxing.config.toml',import.meta.url),'utf8')
 const config=parse(toml)
 const options=config.features.music
 assert.ok(readFileSync(new URL('../web/assets/'+options.file,import.meta.url)).length>0)
-globalThis.window={FieldSky:{}}
+globalThis.window={Xunxing:{}}
 globalThis.fetch=async()=>({text:async()=>stringify(config)})
 delete config.features.music
 assert.equal((await loadConfig()).features.music,undefined)

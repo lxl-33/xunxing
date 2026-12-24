@@ -260,9 +260,9 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     const actions = add(sheet, 'footer');
     const center = add(actions, 'button', zh ? '居中观测' : 'Center');
     const more = add(actions, 'button');
-    const bridge = window.FieldSky;
+    const bridge = window.Xunxing;
     let current = '', level = 1;
-    window.addEventListener('fieldSkyDetailsBack', () => { if (level === 2)
+    window.addEventListener('xunxingDetailsBack', () => { if (level === 2)
         resize(1); });
     let transition, summaryScroll = 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');

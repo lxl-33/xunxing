@@ -242,9 +242,9 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const actions=add(sheet,'footer')
     const center=add(actions,'button',zh?'居中观测':'Center')
     const more=add(actions,'button')
-    const bridge=window.FieldSky as {setReading?:(active:boolean)=>void}|undefined
+    const bridge=window.Xunxing as {setReading?:(active:boolean)=>void}|undefined
     let current='',level=1
-    window.addEventListener('fieldSkyDetailsBack',()=>{if(level===2)resize(1)})
+    window.addEventListener('xunxingDetailsBack',()=>{if(level===2)resize(1)})
     let transition:Animation|undefined,summaryScroll=0
     const reduced=matchMedia('(prefers-reduced-motion: reduce)')
     function resize(next:number,section=0){

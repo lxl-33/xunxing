@@ -9,7 +9,7 @@ async function test(){
     assert.equal(opening,'东坡，今夜的月亮像哪一夜？')
     const browser=await chromium.launch({channel:'chrome'})
     try{
-        const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         const custom=config
             .replace('mist = "fomalhaut"','mist = "dongpo"').replace('prince = "fomalhaut"','prince = "fox"')
@@ -26,7 +26,7 @@ async function test(){
             })
             await page.addInitScript(mode=>{
                 window.calls=[]
-                window.FieldSky={
+                window.Xunxing={
                     configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return mode==='english'||mode==='default-en'?'en-US':'zh-CN'},
                     supportsChat(){return mode!=='unsupported'},
                     async chatStep(id,json){
@@ -54,7 +54,7 @@ async function test(){
             await page.route('**/*',route=>{
                 const url=new URL(route.request().url())
                 if(url.origin!=='http://localhost')return route.abort()
-                if(url.pathname==='/fieldsky.config.toml'){
+                if(url.pathname==='/xunxing.config.toml'){
                     const body=mode==='legacy'?custom
                         .replace(/^aiChat = .*$/m,'').replace(/\[features.aiChat\][^[]+/,'').replace(/\[layout.icons.aiChat\][^[]+/,''):
                         mode==='english'?custom:
@@ -64,7 +64,7 @@ async function test(){
                 return route.fulfill({path:'web/assets'+url.pathname})
             })
             await page.goto('http://localhost/index.html')
-            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+            await page.waitForFunction(()=>typeof window.xunxingTool==='function')
 
             if(mode.startsWith('default')){
                 const en=mode==='default-en'
@@ -84,15 +84,15 @@ async function test(){
                     return node.textContent
                 })
                 const answer=()=>page.locator('#chat-log article:last-child .answer').innerText()
-                const at=localTime=>page.evaluate(localTime=>window.fieldSkyTool('sky_time',{localTime}),localTime)
-                const state=()=>page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state)
+                const at=localTime=>page.evaluate(localTime=>window.xunxingTool('sky_time',{localTime}),localTime)
+                const state=()=>page.evaluate(()=>window.xunxingTool('sky_state',{}).state)
                 const send=async()=>{
                     const start=await page.evaluate(()=>window.calls.length)
                     await page.evaluate(()=>document.querySelector('#chat-form').requestSubmit())
                     await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
                     return page.evaluate(i=>window.calls[i]?.prompt,start)
                 }
-                await page.evaluate(()=>window.fieldSkyTool('sky_speed',{rate:0}))
+                await page.evaluate(()=>window.xunxingTool('sky_speed',{rate:0}))
                 await at('2026-01-01T00:01') // Still December 2025 in UTC.
                 const before=await state()
                 assert.equal(await hint(),list.chat)
@@ -133,9 +133,9 @@ async function test(){
                 assert.equal(await ai.textContent(),'Su Dongpo')
                 assert.equal(await ai.isVisible(),false)
                 assert.equal(await page.locator('#ai-chat.shortcut').count(),0)
-                const state=()=>page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state)
+                const state=()=>page.evaluate(()=>window.xunxingTool('sky_state',{}).state)
                 // Sky gestures preserve the current playback speed. Start this check paused.
-                await page.evaluate(()=>window.fieldSkyTool('sky_speed',{rate:0}))
+                await page.evaluate(()=>window.xunxingTool('sky_speed',{rate:0}))
                 await page.mouse.click(160,80)
                 const paused=await state()
                 assert.equal(paused.rate,0)
@@ -183,7 +183,7 @@ async function test(){
                 await pinch('touchStart',x+20,x+60)
                 await pinch('touchMove',x+5,x+85)
                 await pinch('touchEnd')
-                await page.waitForFunction(fov=>window.fieldSkyTool('sky_state',{}).state.fov<fov,afterDrag.fov)
+                await page.waitForFunction(fov=>window.xunxingTool('sky_state',{}).state.fov<fov,afterDrag.fov)
                 assert.equal(await page.evaluate(()=>window.calls.length),0)
                 await input.fill('long')
                 await input.press('Enter')
@@ -211,7 +211,7 @@ async function test(){
                 await pinch('touchStart',x+20,x+60)
                 await pinch('touchMove',x+5,x+85)
                 await pinch('touchEnd')
-                await page.waitForFunction(fov=>window.fieldSkyTool('sky_state',{}).state.fov<fov,afterScroll.fov)
+                await page.waitForFunction(fov=>window.xunxingTool('sky_state',{}).state.fov<fov,afterScroll.fov)
                 await page.click('#chat-reset')
                 assert.equal(await log.evaluate(el=>getComputedStyle(el).touchAction),'none')
             }else if(mode==='legacy'){
@@ -308,13 +308,13 @@ async function test(){
                 await openAI()
                 await submit('北落师门')
                 assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/HIP 113368/)
-                await page.evaluate(()=>window.fieldSkyTool('sky_speed',{rate:0}))
+                await page.evaluate(()=>window.xunxingTool('sky_speed',{rate:0}))
                 await submit('小犬座在哪里？')
                 assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/小犬座就在画面中央/)
                 assert.match(await page.locator('#target-name').textContent(),/小犬座/)
-                const state=()=>page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state)
+                const state=()=>page.evaluate(()=>window.xunxingTool('sky_state',{}).state)
                 const centered=await state()
-                const position=await page.evaluate(()=>window.fieldSkyTool('sky_position',{id:'CMi'}))
+                const position=await page.evaluate(()=>window.xunxingTool('sky_position',{id:'CMi'}))
                 assert.equal(centered.selected,'CMi')
                 assert.equal(Math.round(centered.azimuth*100)/100%360,position.azimuth)
                 assert.equal(Math.round(centered.altitude*100)/100,position.altitude)

@@ -1,16 +1,16 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 
 async function test(){
     const {page,close}=await desktop(true)
     try{
-        const config=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const config=readFileSync('web/assets/xunxing.config.toml','utf8')
         const errors=[]
         page.on('pageerror',e=>errors.push(e))
         await page.setViewportSize({width:390,height:844})
         let fixture=config
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:fixture}))
         await page.reload()
         const run=await connect(page)
         const state=async()=>(await run('sky_state',{})).state
@@ -30,7 +30,7 @@ async function test(){
             for(const dx of span)await touch('touchMove',195-dx,195+dx)
             await touch('touchEnd')
         }
-        const settle=expected=>page.waitForFunction(f=>Math.abs(window.fieldSkyTool('sky_state',{}).state.fov-f)<.0001,expected,{timeout:6000})
+        const settle=expected=>page.waitForFunction(f=>Math.abs(window.xunxingTool('sky_state',{}).state.fov-f)<.0001,expected,{timeout:6000})
         for(let i=1;i<=8;i++){
             await pinch(1)
             const expected=64/Math.sqrt(2)**i

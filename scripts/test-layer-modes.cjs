@@ -11,7 +11,7 @@ async function test(browser){
     const errors=[]
     page.on('pageerror',error=>errors.push(error))
     await page.clock.setFixedTime(new Date('2026-12-15T00:00Z'))
-    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+    let config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
         // A randomly selected long verse can cover the drag start and open its reader.
         .replace(/(\[features.starVerse\][^[]*?enabled = )true/,'$1false')
         .replace('altitude = 14','altitude = 60')
@@ -20,7 +20,7 @@ async function test(browser){
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()
-        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+        if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:config})
         return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
     })
     await page.addInitScript(()=>{
@@ -96,7 +96,7 @@ async function test(browser){
     await page.mouse.up()
     await settle()
     await page.waitForFunction(name=>window.names.length===1&&window.names[0].name!==name,first.name)
-    await page.waitForFunction(()=>localStorage.getItem('fieldsky.config.toml')?.includes('features.centerNames'))
+    await page.waitForFunction(()=>localStorage.getItem('xunxing.config.toml')?.includes('features.centerNames'))
     await page.waitForTimeout(600)
     await page.reload()
     await page.waitForFunction(()=>window.names?.length===1)
@@ -117,9 +117,9 @@ async function test(browser){
     await page.waitForSelector('#object-details:not([hidden])')
     assert.match(await page.textContent('#object-details'),/猎户座/)
     await page.reload()
-    await page.waitForFunction(()=>!!window.fieldSkyTool)
+    await page.waitForFunction(()=>!!window.xunxingTool)
     for(const [i,letter] of [...'北东南西'].entries()){
-        await page.evaluate(azimuth=>window.fieldSkyTool('sky_view',{azimuth,altitude:10,fov:64}),i*90)
+        await page.evaluate(azimuth=>window.xunxingTool('sky_view',{azimuth,altitude:10,fov:64}),i*90)
         await page.waitForFunction(letter=>window.compass?.some(d=>d.name===letter),letter)
         const [mark]=await page.evaluate(()=>window.compass)
         assert.equal(mark.align,'center')
@@ -127,7 +127,7 @@ async function test(browser){
         assert.match(mark.font,/18px/)
         assert.ok(Math.abs(mark.x-195)<1)
     }
-    await page.evaluate(()=>window.fieldSkyTool('sky_switch',{feature:'directions',on:false}))
+    await page.evaluate(()=>window.xunxingTool('sky_switch',{feature:'directions',on:false}))
     await page.waitForFunction(()=>window.compass.length===0)
     assert.deepEqual(errors,[])
     console.log('Centered label, pan, preferences and details passed',first,before,label)

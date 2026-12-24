@@ -10,7 +10,7 @@ def findTool = { name ->
 def node = findTool('node')
 def magick = findTool('magick') ?: findTool('convert')
 def skyAssets = assetsRoot
-if (node && !providers.gradleProperty('fieldskyRawAssets').isPresent()) {
+if (node && !providers.gradleProperty('xunxingRawAssets').isPresent()) {
     def tables = ['sky/faint.bin', 'sky/physics.bin', 'sky/lunar-relief.bin']
     def data = tasks.register('packSkyData', Exec) {
         def script = file('../scripts/pack-sky-data.mjs')
@@ -50,8 +50,8 @@ android {
         applicationId 'org.xunxing.app'
         minSdk 28
         targetSdk 35
-        versionCode providers.gradleProperty('fieldskyVersionCode').getOrElse('16').toInteger()
-        versionName providers.gradleProperty('fieldskyVersionName').getOrElse('0.1.15')
+        versionCode providers.gradleProperty('xunxingVersionCode').getOrElse('16').toInteger()
+        versionName providers.gradleProperty('xunxingVersionName').getOrElse('0.1.15')
     }
     sourceSets.main.assets.srcDirs = [skyAssets]
 }

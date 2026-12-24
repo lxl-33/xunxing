@@ -27,7 +27,7 @@ export function phoneCall<T>(method:keyof typeof events,body:unknown):Promise<T>
             resolve(reply)
         }
         window.addEventListener(event,receive)
-        try{window.FieldSky![method]!(id,JSON.stringify(body))}
+        try{window.Xunxing![method]!(id,JSON.stringify(body))}
         catch{failed()}
     })
 }
@@ -39,7 +39,7 @@ export async function customRequest(body:unknown){
 }
 
 export function customSettings(msg:ReturnType<typeof language>['messages'],allow=false,clear?:()=>void,busy:()=>boolean=()=>false){
-    const bridge=window.FieldSky
+    const bridge=window.Xunxing
     const withAi=!!clear&&!!bridge?.customAiStatus
     const menu=document.getElementById('developer-menu')!
     const showAi=document.getElementById('developer-ai')!
@@ -179,7 +179,7 @@ export function customSettings(msg:ReturnType<typeof language>['messages'],allow
         reset.scrollIntoView({block:'nearest'})
     }
     close.onclick=back
-    window.addEventListener('fieldSkyDetailsBack',back,true)
+    window.addEventListener('xunxingDetailsBack',back,true)
     window.addEventListener('keydown',event=>{
         if(page.hidden)return
         if(event.key==='Escape')back(event)

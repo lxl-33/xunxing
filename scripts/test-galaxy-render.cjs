@@ -5,7 +5,7 @@ const fs=require('node:fs')
 
 async function run(){
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-    const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
+    const config=parse(fs.readFileSync('web/assets/xunxing.config.toml','utf8'))
     config.rememberPreferences=false
     config.interface.style='mist' // Natural sky baseline for palette comparisons.
     config.observer={lat:31,lon:120}
@@ -27,7 +27,7 @@ async function run(){
             await page.route('**/*',route=>{
                 const url=new URL(route.request().url())
                 if(url.origin!=='http://localhost')return route.abort()
-                if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:stringify(config)})
+                if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:stringify(config)})
                 if(mode==='missing'&&url.pathname==='/sky/milky-way.webp')return route.abort()
                 return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
             })
@@ -40,13 +40,13 @@ async function run(){
                 if(mode==='fallback')base.getContext=function(type,...args){return type==='webgl'?null:context.call(this,type,...args)}
             },mode)
             await page.goto('http://localhost/')
-            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function'&&document.querySelector('#overlay').height===1830)
+            await page.waitForFunction(()=>typeof window.xunxingTool==='function'&&document.querySelector('#overlay').height===1830)
             if(mode==='fixed'&&process.env.SKY_CAPTURE)await page.screenshot({path:process.env.SKY_CAPTURE})
             const result=await page.evaluate(async()=>{
                 const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
                 const ctx=document.querySelector('#sky').getContext('2d')
                 const sample=()=>ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data
-                async function layer(feature,on){await window.fieldSkyTool('sky_switch',{feature,on});await tick();return sample()}
+                async function layer(feature,on){await window.xunxingTool('sky_switch',{feature,on});await tick();return sample()}
                 function compare(a,b){
                     let changed=0,peak=0,total=0,x=0,y=0
                     for(let i=0;i<a.length;i+=4){
@@ -63,7 +63,7 @@ async function run(){
                 const off=await layer('milkyWay',false)
                 const restored=await layer('milkyWay',true)
                 const {localFrame,screenProject}=await import('/js/sky.js')
-                const {azimuth:az,altitude:alt,fov,time}=window.fieldSkyTool('sky_state',{}).state
+                const {azimuth:az,altitude:alt,fov,time}=window.xunxingTool('sky_state',{}).state
                 const frame=localFrame({lat:31,lon:120},Date.parse(time))
                 const centre=screenProject({az,alt},0,fov,ctx.canvas.width,ctx.canvas.height,true)(frame(266.405,-28.9362))
                 const delta=compare(night,off)
@@ -102,7 +102,7 @@ async function run(){
                     galaxy:compare(prince,princeOff).peak,reset:compare(night,await style('mist')).peak
                 }
                 const noGround=await layer('ground',false)
-                await window.fieldSkyTool('sky_time',{localTime:'2026-06-21T12:00'})
+                await window.xunxingTool('sky_time',{localTime:'2026-06-21T12:00'})
                 await tick()
                 const day=sample(),dayOff=await layer('milkyWay',false)
                 theme.day=compare(day,await style('prince')).peak

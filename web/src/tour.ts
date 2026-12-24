@@ -31,7 +31,7 @@ export async function skyTour({objects,name,zh,allowBatch,winterFov,changed,focu
     const panel=node(''),heading=node('-name'),intro=node('-intro'),position=node('-position')
     const next=button('-next'),previous=button('-previous'),recenter=button('-recenter'),close=button('-close')
     const voice=tourVoice(button('-voice'),zh)
-    const bridge=window.FieldSky as {setReading?:(on:boolean)=>void}|undefined
+    const bridge=window.Xunxing as {setReading?:(on:boolean)=>void}|undefined
     let active:Route|undefined,index=0,overview:[number,number]|undefined
     const highlights=new Set<string>()
     const status=()=>{
@@ -132,7 +132,7 @@ export async function skyTour({objects,name,zh,allowBatch,winterFov,changed,focu
         else if(overview&&index>0)show(index)
         else exit()
     }
-    window.addEventListener('fieldSkyDetailsBack',back)
+    window.addEventListener('xunxingDetailsBack',back)
     document.addEventListener('keydown',e=>{
         if(!active||document.querySelector('dialog[open]'))return
         if(e.key==='Escape')back()

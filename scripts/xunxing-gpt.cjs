@@ -19,10 +19,10 @@ async function desktop(headless=false,persistTours=false){
         await page.route('**/*',route=>{
             const url=new URL(route.request().url())
             if(url.origin==='https://api.open-meteo.com'&&url.pathname==='/v1/forecast')return route.continue()
-            if(url.origin!=='https://fieldsky.local')return route.abort()
+            if(url.origin!=='https://xunxing.local')return route.abort()
             return route.fulfill({path:path.join(root,url.pathname)}).catch(()=>route.abort())
         })
-        await page.goto('https://fieldsky.local/index.html')
+        await page.goto('https://xunxing.local/index.html')
         return {page,close:()=>browser.close()}
     }catch(error){await browser.close();throw error}
 }
@@ -43,10 +43,10 @@ async function android(){
 }
 
 async function connect(page){
-    await page.waitForFunction(()=>typeof window.fieldSkyTool==='function',null,{timeout:15000})
+    await page.waitForFunction(()=>typeof window.xunxingTool==='function',null,{timeout:15000})
         .catch(()=>{throw Error('星图尚未就绪，请检查版本和 features.skyTools.enabled')})
     return (name,args)=>page.evaluate(([name,args])=>document.hidden?
-        {error:'page_hidden'}:window.fieldSkyTool(name,args),[name,args])
+        {error:'page_hidden'}:window.xunxingTool(name,args),[name,args])
 }
 
 async function main(){

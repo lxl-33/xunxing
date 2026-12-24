@@ -11,8 +11,8 @@ async function attachTourStore(page){
         try{return fs.readFileSync(file,'utf8')}
         catch(error){if(error.code==='ENOENT')return '[]';throw error}
     }
-    await page.exposeBinding('fieldSkyTours',({frame},previous,next)=>{
-        if(frame!==page.mainFrame()||frame.url()!=='https://fieldsky.local/index.html')throw Error('Unknown origin')
+    await page.exposeBinding('xunxingTours',({frame},previous,next)=>{
+        if(frame!==page.mainFrame()||frame.url()!=='https://xunxing.local/index.html')throw Error('Unknown origin')
         if(previous===undefined)return read()
         if(typeof next!=='string'||!Array.isArray(JSON.parse(next)))throw Error('Invalid library')
         fs.mkdirSync(dir,{recursive:true,mode:0o700})

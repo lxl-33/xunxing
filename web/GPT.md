@@ -36,7 +36,7 @@ npm install --no-save --package-lock=false playwright-core@1.62.1
 export SKY_SERVER=https://sky.example.org
 read -rsp '客户端访问令牌 ' SKY_TOKEN && echo
 export SKY_TOKEN
-node scripts/fieldsky-gpt.cjs
+node scripts/xunxing-gpt.cjs
 ```
 
 电脑会打开独立的临时星图窗口。在终端输入「暂停时间，找到天狼星并居中，打开夜视」。连续输入可追问，输入 `/new` 清空对话，不改变星图。输入 `/quit` 退出。初次使用请在星图中设置观测地点。居中地平线以下的对象并不表示当地可见。
@@ -48,7 +48,7 @@ node scripts/fieldsky-gpt.cjs
 每次请求均为 POST /v1/sky，附带 `Authorization: Bearer <SKY_TOKEN>` 和 `Content-Type: application/json`。客户端无需提供模型名和供应商密钥。首次请求可带 `"persona":"dongpo"` 指定苏东坡，也支持 `fox`、`cat`、`fomalhaut`。省略角色时仍用北落师门。首次请求可省略历史，追问时可传 `{"prompt":"它在哪个星座？","history":[{"question":"找天狼星","answer":"已找到天狼星。"}]}`。历史最多 20 轮，只允许 question、answer 两个字段。
 
 1. 发送 `{"prompt":"找到天狼星"}`。
-2. 收到 `{"name":"sky_search","args":{"query":"天狼星"},"cursor":"…"}`，在当前页面调用 `window.fieldSkyTool(name,args)`。只执行已登记动作，禁止执行模型生成的脚本。
+2. 收到 `{"name":"sky_search","args":{"query":"天狼星"},"cursor":"…"}`，在当前页面调用 `window.xunxingTool(name,args)`。只执行已登记动作，禁止执行模型生成的脚本。
 3. 发送 `{"cursor":"…","result":{"matches":[{"id":"HIP 32349","zh":"天狼星","en":"Sirius"}]}}`，result 使用实际返回值，包括工具错误。后续若有居中等动作，重复本步骤并使用新 cursor。
 4. 收到 `{"text":"…"}` 后结束。单次最多 10 轮模型请求、10 个动作。已执行的动作不会自动撤销。
 
@@ -58,7 +58,7 @@ node scripts/fieldsky-gpt.cjs
 
 ## Android 调试版
 
-用 `./dev build` 打包，在已授权 USB 调试的设备上安装并打开调试版，保持星图在前台。确认 ADB 服务已启动且 WebView 支持调试，然后运行 `node scripts/fieldsky-gpt.cjs --android`。多设备时设置 ANDROID_SERIAL。脚本只连接 org.xunxing.app，不会自动安装或覆盖应用。手机上视角、夜视等变化沿用原有偏好保存规则。
+用 `./dev build` 打包，在已授权 USB 调试的设备上安装并打开调试版，保持星图在前台。确认 ADB 服务已启动且 WebView 支持调试，然后运行 `node scripts/xunxing-gpt.cjs --android`。多设备时设置 ANDROID_SERIAL。脚本只连接 org.xunxing.app，不会自动安装或覆盖应用。手机上视角、夜视等变化沿用原有偏好保存规则。
 
 旧配置如果缺少下列段落，用 `./dev config get` 导出配置，补全后用 `./dev config put` 从标准输入导入。关闭或删除该段并重启可停用页面接口。无需在手机上保存密钥。
 
@@ -69,7 +69,7 @@ enabled = true
 
 ## 离线检查与复用
 
-运行 `node scripts/test-sky-tools.cjs` 测试浏览器及模拟模型调用。运行 `node scripts/fieldsky-gpt.cjs --offline` 可直接逐行输入以下 JSON，也可加 `--android`。
+运行 `node scripts/test-sky-tools.cjs` 测试浏览器及模拟模型调用。运行 `node scripts/xunxing-gpt.cjs --offline` 可直接逐行输入以下 JSON，也可加 `--android`。
 
 ```json
 ["sky_state",{}]
@@ -81,7 +81,7 @@ enabled = true
 ["sky_live",{}]
 ```
 
-已有 Node.js 服务可从 `scripts/fieldsky-gpt.cjs` 导入 skyTools 作为 Responses 的 tools 参数。用 `const execute = await connect(page)` 绑定受信任的 Playwright 星图页面。对 function_call 调用 `await execute(call.name, JSON.parse(call.arguments))`，将返回值序列化为 function_call_output 并保留原 call_id。完整循环见 scripts/sky-model.cjs 的 conversation 函数。禁止将模型文本当作脚本执行。
+已有 Node.js 服务可从 `scripts/xunxing-gpt.cjs` 导入 skyTools 作为 Responses 的 tools 参数。用 `const execute = await connect(page)` 绑定受信任的 Playwright 星图页面。对 function_call 调用 `await execute(call.name, JSON.parse(call.arguments))`，将返回值序列化为 function_call_output 并保留原 call_id。完整循环见 scripts/sky-model.cjs 的 conversation 函数。禁止将模型文本当作脚本执行。
 
 搜索返回 matches 数组，空数组表示无结果。居中和调整视角返回 state，游览动作返回 tour。失败返回 error，如 unknown_target、invalid_arguments、invalid_fov、feature_disabled、page_hidden。搜索和居中受 search 开关约束，夜视、倍速和恢复现在分别受 night、speed、time 开关约束。
 
@@ -89,7 +89,7 @@ enabled = true
 
 在个人电脑上运行 `node scripts/sky-local.cjs`，打开 [本机配置页](http://127.0.0.1:8788/)。填写模型 ID 和密钥，保存后即可在浏览器星图下方发送指令。保存不验证密钥，不产生模型请求。更换配置需要重新填写密钥。
 
-配置和自动生成的访问令牌以明文写入当前用户的 `~/.config/fieldsky/local-ai.json`（如设置了 XDG_CONFIG_HOME 则使用该目录），权限为 0600。模型接口监听本机 8787，未配置时返回 503。配置页监听本机 8788，允许同机用户操作，不要将它代理到公网或部署在多人共享主机上。可用 SKY_PORT、SKY_UI_PORT 修改端口。浏览器测试运行 `node scripts/test-sky-local.cjs`。
+配置和自动生成的访问令牌以明文写入当前用户的 `~/.config/xunxing/local-ai.json`（如设置了 XDG_CONFIG_HOME 则使用该目录），权限为 0600。模型接口监听本机 8787，未配置时返回 503。配置页监听本机 8788，允许同机用户操作，不要将它代理到公网或部署在多人共享主机上。可用 SKY_PORT、SKY_UI_PORT 修改端口。浏览器测试运行 `node scripts/test-sky-local.cjs`。
 
 ## 手机上的星图 AI
 

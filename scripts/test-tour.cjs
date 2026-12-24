@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 
 async function test(){
     const {page,close}=await desktop(true)
@@ -10,15 +10,15 @@ async function test(){
         page.setDefaultTimeout(6500)
         await page.setViewportSize({width:320,height:640})
         await page.clock.setFixedTime(new Date('2026-12-22T12:00Z'))
-        const base=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const base=readFileSync('web/assets/xunxing.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
             .replace('defaultRate = 1','defaultRate = 0').replace('durationMs = 1200','durationMs = 0')
         let fixture=base
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:fixture}))
         await page.addInitScript(()=>{
             window.calls=0
             window.speech=[]
-            window.FieldSky={configure(){},readState(){return ''},writeConfig(){},setObserver(){},follow(){},
+            window.Xunxing={configure(){},readState(){return ''},writeConfig(){},setObserver(){},follow(){},
                 speakTour(id,text,zh){window.speech.push({id,text,zh})},stopTourVoice(){window.speech.push('stop')},
                 languages(){return 'zh-CN'},supportsChat(){return true},chatStep(){window.calls++;throw Error('offline')}}
         })
@@ -41,7 +41,7 @@ async function test(){
         const ids=[37826,37279,32349,24436,21421,24608]
         const checkOverview=async()=>{
             assert.ok((await state()).tour.overview)
-            await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov===92)
+            await page.waitForFunction(()=>window.xunxingTool('sky_state',{}).state.fov===92)
             for(const hip of ids)assert.ok((await run('sky_position',{id:'HIP '+hip})).inView)
         }
         await checkOverview()
@@ -82,7 +82,7 @@ async function test(){
             intros.add(intro)
             const pos=await run('sky_position',{id})
             await page.waitForFunction(p=>{
-                const s=window.fieldSkyTool('sky_state',{}).state
+                const s=window.xunxingTool('sky_state',{}).state
                 return Math.abs(s.altitude-p.altitude)<.01&&Math.abs(s.azimuth-p.azimuth)<.01
             },pos)
             assert.equal((await state()).fov,92)
@@ -127,7 +127,7 @@ async function test(){
         await page.click('#results button')
         assert.equal((await state()).tour.name,'Pollux')
         assert.ok((await state()).tour.overview)
-        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov===86)
+        await page.waitForFunction(()=>window.xunxingTool('sky_state',{}).state.fov===86)
         assert.match(await page.innerText('#tour-intro'),/Gemini/)
         assert.equal((await step('next')).tour.name,'Procyon')
         await run('sky_zoom',{fov:72})
@@ -146,7 +146,7 @@ async function test(){
         await page.reload()
         await connect(page)
         assert.equal((await run('sky_tour',winter)).tour.id,'HIP 37826')
-        await page.evaluate(()=>window.dispatchEvent(new Event('fieldSkyDetailsBack')))
+        await page.evaluate(()=>window.dispatchEvent(new Event('xunxingDetailsBack')))
         assert.equal((await state()).tour,null)
         for(const feature of ['tour','search']){
             fixture=base.replace('[features.'+feature+']\nenabled = true','[features.'+feature+']\nenabled = false')
@@ -183,12 +183,12 @@ async function test(){
         await page.waitForSelector('#tour')
         assert.equal((await state()).tour.name,'天狼星')
         assert.equal(await page.evaluate(()=>window.calls),0)
-        await page.evaluate(()=>localStorage.setItem('fieldsky.tours.v1','broken'))
+        await page.evaluate(()=>localStorage.setItem('xunxing.tours.v1','broken'))
         fixture=base
         await page.reload()
         await connect(page)
         assert.equal((await save()).error,'tour_storage_unavailable')
-        assert.equal(await page.evaluate(()=>localStorage.getItem('fieldsky.tours.v1')),'broken')
+        assert.equal(await page.evaluate(()=>localStorage.getItem('xunxing.tours.v1')),'broken')
         assert.equal((await run('sky_tour',winter)).tour.name,'北河三')
         assert.deepEqual(errors,[])
         console.log('Offline chat, bilingual tours, centering, overview, custom route validation and feature gates passed')

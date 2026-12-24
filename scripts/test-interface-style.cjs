@@ -13,7 +13,7 @@ async function test(browser){
     })
     page.on('pageerror',error=>errors.push(error))
     await page.clock.setFixedTime(new Date('2026-12-15T01:00Z'))
-    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+    let config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
         .replace('defaultRate = 1','defaultRate = 0')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         .replace('altitude = 14','altitude = 42')
@@ -23,11 +23,11 @@ async function test(browser){
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()
-        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+        if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:config})
         return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
     })
     const current=()=>page.getAttribute('html','data-ui')
-    const saved=()=>page.evaluate(()=>localStorage.getItem('fieldsky.config.toml'))
+    const saved=()=>page.evaluate(()=>localStorage.getItem('xunxing.config.toml'))
     const tools=()=>page.click('#tools-menu summary')
     const layers=()=>page.click('#graphics-menu summary')
     const appearance=async()=>{

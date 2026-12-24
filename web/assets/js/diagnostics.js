@@ -12,8 +12,8 @@ export function diagnostics(msg, stars, faint) {
     function showMemory(kib) {
         memory.textContent = kib && Number.isFinite(kib) && kib > 0 ? (kib / 1024).toFixed(1) + ' MiB' : msg.unavailable;
     }
-    const bridge = window.FieldSky;
-    window.addEventListener('fieldSkyMainPss', event => {
+    const bridge = window.Xunxing;
+    window.addEventListener('xunxingMainPss', event => {
         if (!panel.hidden && !document.hidden)
             showMemory(event.detail?.kib);
     });

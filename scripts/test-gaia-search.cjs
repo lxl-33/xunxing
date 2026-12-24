@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {faintLayer}=require('../web/assets/js/zoom-stars.js')
 const {searchTargets}=require('../web/assets/js/sky.js')
 const id='Gaia 2965695877329800960'
 const bytes=readFileSync('web/assets/sky/faint.bin')
 const file=faintLayer(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length))
-const config=readFileSync('web/assets/fieldsky.config.toml','utf8')
+const config=readFileSync('web/assets/xunxing.config.toml','utf8')
 
 async function test(){
     let offset=4,total=0
@@ -39,7 +39,7 @@ async function test(){
         page.setDefaultTimeout(7000)
         await page.setViewportSize({width:390,height:844})
         let fixture=config.replace('durationMs = 1200','durationMs = 0')
-        await page.route('**/fieldsky.config.toml',route=>route.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',route=>route.fulfill({body:fixture}))
         let loads=0,release
         const gate=new Promise(resolve=>{release=resolve})
         await page.route('**/sky/faint.bin',async r=>{loads++;await gate;await r.fulfill({body:bytes})})

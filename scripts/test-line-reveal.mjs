@@ -6,7 +6,7 @@ import {importPreferences} from '../web/assets/js/preferences.js'
 
 const asset=name=>readFileSync(new URL('../web/assets/'+name,import.meta.url),'utf8')
 const catalog=JSON.parse(asset('catalog.json'))
-const config=parse(asset('fieldsky.config.toml'))
+const config=parse(asset('xunxing.config.toml'))
 const step=config.features.centerLines.stepMs
 assert.equal(config.features.centerLines.initial,true)
 assert.equal(config.features.lines.initial,false)

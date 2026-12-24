@@ -6,7 +6,7 @@ const {randomBytes}=require('node:crypto')
 const {provider}=require('./sky-model.cjs')
 const {createServer}=require('./sky-server.cjs')
 
-const dir=path.join(process.env.XDG_CONFIG_HOME||path.join(require('node:os').homedir(),'.config'),'fieldsky')
+const dir=path.join(process.env.XDG_CONFIG_HOME||path.join(require('node:os').homedir(),'.config'),'xunxing')
 const file=path.join(dir,'local-ai.json')
 const root=fs.realpathSync(path.join(__dirname,'../web/assets'))
 const host='127.0.0.1'
@@ -14,6 +14,11 @@ const ui=Number(process.env.SKY_UI_PORT||8788)
 const api=Number(process.env.SKY_PORT||8787)
 const origin='http://'+host+':'+ui
 fs.mkdirSync(dir,{recursive:true,mode:0o700})
+const legacy=path.join(dir,'..','fieldsky','local-ai.json')
+if(!fs.existsSync(file)&&fs.existsSync(legacy)){
+    fs.copyFileSync(legacy,file,fs.constants.COPYFILE_EXCL)
+    fs.chmodSync(file,0o600)
+}
 let saved=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null
 const token=saved?.SKY_TOKEN||randomBytes(32).toString('hex')
 let gateway=saved?createServer(token,provider(saved)):null
@@ -86,4 +91,4 @@ const setup=http.createServer(async(req,res)=>{
         fs.createReadStream(asset).on('error',()=>res.destroy()).pipe(res)
     }catch{res.writeHead(req.method==='GET'?404:400).end()}
 })
-http.createServer(route).listen(api,host,()=>setup.listen(ui,host,()=>console.log('FieldSky local '+origin)))
+http.createServer(route).listen(api,host,()=>setup.listen(ui,host,()=>console.log('Xunxing local '+origin)))

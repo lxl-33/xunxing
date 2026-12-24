@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 
 async function test(){
     const {page,close}=await desktop(true)
@@ -9,13 +9,13 @@ async function test(){
         page.on('pageerror',error=>errors.push(error))
         await page.setViewportSize({width:390,height:844})
         await page.clock.setFixedTime(new Date('2026-12-19T00:00Z'))
-        const base=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const base=readFileSync('web/assets/xunxing.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
             .replace('defaultRate = 1','defaultRate = 0')
             .replace('durationMs = 1200','durationMs = 0')
             .replace(/(\[features\.(?:ground|milkyWay|starVerse|art)\][^[]*?enabled = )true/g,'$1false')
         let fixture=base
-        await page.route('**/fieldsky.config.toml',route=>route.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',route=>route.fulfill({body:fixture}))
         await page.addInitScript(()=>{
             const ctx=CanvasRenderingContext2D.prototype
             const clear=ctx.clearRect,fill=ctx.fillText

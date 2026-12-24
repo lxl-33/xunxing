@@ -9,18 +9,18 @@ const fs=require('node:fs')
         const page=await browser.newPage({viewport:{width:400,height:820},hasTouch:true})
         const errors=[]
         page.on('pageerror',error=>errors.push(error))
-        const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
             .replace(/^pinchGain = 0\.5$/m,'pinchGain = 1')
             .replace('altitude = 14','altitude = 85')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         await page.route('**/*',route=>{
             const url=new URL(route.request().url())
             if(url.origin!=='http://localhost')return route.abort()
-            if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+            if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:config})
             return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
         })
         await page.addInitScript(()=>{
-            window.FieldSky={configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return 'zh-CN'},supportsChat(){return true}}
+            window.Xunxing={configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return 'zh-CN'},supportsChat(){return true}}
             const raf=requestAnimationFrame.bind(window)
             window.requestAnimationFrame=callback=>raf(t=>callback(window.testTime??t))
             const gl=WebGLRenderingContext.prototype,viewport=gl.viewport
@@ -84,8 +84,8 @@ const fs=require('node:fs')
         // change resolution, and a paused sky must recover without new input.
         const sizes=await page.evaluate(async()=>{
             const sky=document.querySelector('#sky'),overlay=document.querySelector('#overlay')
-            window.fieldSkyTool('sky_speed',{rate:0})
-            window.fieldSkyTool('sky_view',{azimuth:180,altitude:14,fov:64})
+            window.xunxingTool('sky_speed',{rate:0})
+            window.xunxingTool('sky_view',{azimuth:180,altitude:14,fov:64})
             window.testTime=performance.now()
             const next=async dt=>{
                 window.testTime+=dt

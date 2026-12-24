@@ -67,7 +67,7 @@ function createServer(token,config,access,log){
                 if(step.done){
                     if(log&&typeof step.value==='string'&&step.value.trim()){
                         try{log.record(session.persona,session.prompt,step.value)}
-                        catch{console.error('FieldSky chat log write failed')}
+                        catch{console.error('Xunxing chat log write failed')}
                     }
                     return send(200,{text:step.value})
                 }
@@ -101,6 +101,6 @@ if(require.main===module){
     const access=process.env.SKY_USAGE_DB?require('./sky-access.cjs').accessControl():null
     const log=require('./sky-chat-log.cjs').chatLog()
     createServer(process.env.SKY_TOKEN,provider(),access,log).listen(port,'127.0.0.1',()=>{
-        console.log('FieldSky AI listening on 127.0.0.1:'+port)
+        console.log('Xunxing AI listening on 127.0.0.1:'+port)
     })
 }

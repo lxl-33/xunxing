@@ -1,4 +1,4 @@
-"""Transfer FieldSky TOML documents to and from a debuggable Android install."""
+"""Transfer Xunxing TOML documents to and from a debuggable Android install."""
 import json
 import math
 from pathlib import Path
@@ -11,7 +11,7 @@ if len(sys.argv) != 3:
     sys.exit("usage: ./dev {config|state} {get|put}")
 kind, action = sys.argv[1:]
 package = "org.xunxing.app"
-path = f"files/fieldsky.{kind}.toml"
+path = f"files/xunxing.{kind}.toml"
 if kind not in {"config", "state"} or action not in {"get", "put"}:
     sys.exit("usage: ./dev {config|state} {get|put}")
 def read_remote(name):
@@ -21,7 +21,7 @@ def translate(config, **kwargs):
     script = Path(__file__).with_name("state-config.mjs")
     return subprocess.check_output(["node", str(script)], input=json.dumps({"config": config.decode(), **kwargs}).encode())
 
-config_path = "files/fieldsky.config.toml"
+config_path = "files/xunxing.config.toml"
 current = read_remote(config_path) if kind == "state" else None
 unified = current is not None and tomllib.loads(current.decode()).get("version") == 2
 if action == "get":
@@ -32,7 +32,7 @@ else:
     if doc.get("version") not in ((1, 2) if kind == "config" else (1,)):
         sys.exit("unsupported TOML version")
     if kind == "config":
-        defaults = tomllib.loads(Path("web/assets/fieldsky.config.toml").read_text())
+        defaults = tomllib.loads(Path("web/assets/xunxing.config.toml").read_text())
         def check(value, sample, name):
             if isinstance(sample, dict) and isinstance(value, dict):
                 if name in {"guide", "features", "presets", "theme.entries"}:

@@ -3,11 +3,20 @@ import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
     var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v;
-    const defaults = await (await fetch('fieldsky.config.toml')).text();
-    const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
-    if (!window.FieldSky && !stored) {
-        localStorage.removeItem('fieldsky.config.toml');
-        localStorage.setItem('fieldsky.config.source', defaults);
+    const defaults = await (await fetch('xunxing.config.toml')).text();
+    // Import once. The previous config may contain personalized settings.
+    if (!window.Xunxing && localStorage.getItem('xunxing.config.source') === null) {
+        for (const suffix of ['config.toml', 'state.toml']) {
+            const old = localStorage.getItem('fieldsky.' + suffix);
+            if (old !== null && localStorage.getItem('xunxing.' + suffix) === null)
+                localStorage.setItem('xunxing.' + suffix, old);
+        }
+        localStorage.setItem('xunxing.config.source', defaults);
+    }
+    const stored = !window.Xunxing && localStorage.getItem('xunxing.config.source') === defaults ? localStorage.getItem('xunxing.config.toml') : null;
+    if (!window.Xunxing && !stored) {
+        localStorage.removeItem('xunxing.config.toml');
+        localStorage.setItem('xunxing.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
     // Android retains the old TOML. Migrate the shipped opacity only once.
@@ -227,7 +236,7 @@ export async function loadConfig() {
     }
     if (!c.guide?.skyDisplay) {
         // The former layer sliders saved their last values, even in old Android installs.
-        if (c.rememberPreferences && (stored || window.FieldSky)) {
+        if (c.rememberPreferences && (stored || window.Xunxing)) {
             c.brightness.value = clamp(48, c.brightness.min, c.brightness.max);
             c.magnitude.value = clamp(3, c.magnitude.min, c.magnitude.max);
         }
@@ -240,7 +249,7 @@ export async function loadConfig() {
     }
     if (!c.guide?.reopen) {
         // Older saved configurations used view.fov for the last gesture.
-        if (stored || window.FieldSky)
+        if (stored || window.Xunxing)
             c.view.fov = clamp(64, c.view.minFov, c.view.maxFov);
         if (c.features.speed?.defaultRate === 300)
             c.features.speed.defaultRate = 1;
@@ -283,7 +292,7 @@ export async function loadConfig() {
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
     if (![1, 2].includes(c.version) || !['preview', 'stellarium'].includes(c.engine))
-        throw Error('fieldsky.config.toml: version / engine');
+        throw Error('xunxing.config.toml: version / engine');
     if (!Object.prototype.hasOwnProperty.call(c.theme.entries, c.theme.active))
         throw Error('theme.active');
     if (c.observer !== null && !validSite(c.observer))
@@ -298,9 +307,9 @@ export async function loadConfig() {
     if (!(c.view.minFov > 0 && c.view.minFov <= c.view.fov && c.view.fov <= c.view.maxFov && c.view.maxFov < 180))
         throw Error('view.fov');
     // Older Android installations serve the saved TOML instead of the packaged one.
-    if (window.FieldSky && !c.guide?.readingStyle) {
+    if (window.Xunxing && !c.guide?.readingStyle) {
         try {
-            const bundled = parse(await (await fetch('fieldsky.config.toml?bundled')).text());
+            const bundled = parse(await (await fetch('xunxing.config.toml?bundled')).text());
             if (bundled.interface?.reading && bundled.guide?.readingStyle) {
                 const ui = c.interface ?? (c.interface = {});
                 const guide = c.guide ?? (c.guide = {});
@@ -357,7 +366,7 @@ export function applyLayout(c, activate) {
     for (const [key, id] of Object.entries(ids)) {
         const node = document.getElementById(id);
         node.hidden = true;
-        if (key === 'aiChat' && (!c.features.skyTools?.enabled || !window.FieldSky?.supportsChat?.()))
+        if (key === 'aiChat' && (!c.features.skyTools?.enabled || !window.Xunxing?.supportsChat?.()))
             continue;
         if (c.features[key]?.enabled && (key !== 'terrain' || c.features.ground?.enabled))
             controls.set(key, node);

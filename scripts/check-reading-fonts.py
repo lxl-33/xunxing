@@ -16,7 +16,7 @@ def strings(value):
 def characters():
     chars = set()
     for file in [*assets.rglob('*.json'), *assets.rglob('*.css'), *web.joinpath('src').glob('*.ts'),
-                 assets / 'index.html', assets / 'fieldsky.config.toml']:
+                 assets / 'index.html', assets / 'xunxing.config.toml']:
         text = file.read_text(encoding='utf-8')
         if file.suffix == '.json':
             text = ''.join(strings(json.loads(text)))

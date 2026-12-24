@@ -19,7 +19,7 @@ export function phoneCall(method, body) {
         }
         window.addEventListener(event, receive);
         try {
-            window.FieldSky[method](id, JSON.stringify(body));
+            window.Xunxing[method](id, JSON.stringify(body));
         }
         catch {
             failed();
@@ -33,7 +33,7 @@ export async function customRequest(body) {
     return reply;
 }
 export function customSettings(msg, allow = false, clear, busy = () => false) {
-    const bridge = window.FieldSky;
+    const bridge = window.Xunxing;
     const withAi = !!clear && !!bridge?.customAiStatus;
     const menu = document.getElementById('developer-menu');
     const showAi = document.getElementById('developer-ai');
@@ -208,7 +208,7 @@ export function customSettings(msg, allow = false, clear, busy = () => false) {
         reset.scrollIntoView({ block: 'nearest' });
     };
     close.onclick = back;
-    window.addEventListener('fieldSkyDetailsBack', back, true);
+    window.addEventListener('xunxingDetailsBack', back, true);
     window.addEventListener('keydown', event => {
         if (page.hidden)
             return;

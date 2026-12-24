@@ -19,7 +19,7 @@ export async function skyTour({ objects, name, zh, allowBatch, winterFov, change
     const panel = node(''), heading = node('-name'), intro = node('-intro'), position = node('-position');
     const next = button('-next'), previous = button('-previous'), recenter = button('-recenter'), close = button('-close');
     const voice = tourVoice(button('-voice'), zh);
-    const bridge = window.FieldSky;
+    const bridge = window.Xunxing;
     let active, index = 0, overview;
     const highlights = new Set();
     const status = () => {
@@ -147,7 +147,7 @@ export async function skyTour({ objects, name, zh, allowBatch, winterFov, change
         else
             exit();
     }
-    window.addEventListener('fieldSkyDetailsBack', back);
+    window.addEventListener('xunxingDetailsBack', back);
     document.addEventListener('keydown', e => {
         if (!active || document.querySelector('dialog[open]'))
             return;

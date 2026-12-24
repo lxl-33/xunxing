@@ -23,7 +23,7 @@ function gps(timeout:number){
         function status(e:Event){if((e as CustomEvent).detail.key!=='gpsWaiting')finish(null)}
         window.addEventListener('fix',fix)
         window.addEventListener('gpsStatus',status)
-        window.FieldSky!.gps()
+        window.Xunxing!.gps()
     })
 }
 
@@ -104,7 +104,7 @@ export function skyActions(c:Actions){
                     if(!city)return {error:'unknown_city'}
                     site={lat:city[2],lon:city[3]}
                 }else if(name==='sky_gps'){
-                    if(!enabled('gps')||!window.FieldSky?.gps)return disabled('gps')
+                    if(!enabled('gps')||!window.Xunxing?.gps)return disabled('gps')
                     site=await gps(config.native.gpsTimeoutMs)
                 }else site={lat:Number(a.lat),lon:Number(a.lon)}
                 if(!validSite(site))return {error:'location_unavailable'}
@@ -212,7 +212,7 @@ export function skyActions(c:Actions){
                 const key=a.feature,on=args.on===true
                 if(!enabled(key))return disabled(key)
                 if(key==='follow'){
-                    if(!window.FieldSky)return {error:'sensor_unavailable'}
+                    if(!window.Xunxing)return {error:'sensor_unavailable'}
                     c.track(on)
                     return {following:on}
                 }

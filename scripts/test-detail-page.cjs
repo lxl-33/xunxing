@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {readFileSync}=require('node:fs')
 
 async function test(){
@@ -8,9 +8,9 @@ async function test(){
         const errors=[]
         page.on('pageerror',err=>errors.push(String(err)))
         page.setDefaultTimeout(6000)
-        const base=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const base=readFileSync('web/assets/xunxing.config.toml','utf8')
         let config=base
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:config}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:config}))
         const sheet=page.locator('#object-details')
         const back=sheet.locator('footer button').last()
         const reading=sheet.locator('.reading')
@@ -127,7 +127,7 @@ async function test(){
             assert.ok(await page.locator('#sky').isVisible())
             await sheet.locator('.earth-link').click()
             await full()
-            await page.evaluate(()=>window.dispatchEvent(new Event('fieldSkyDetailsBack')))
+            await page.evaluate(()=>window.dispatchEvent(new Event('xunxingDetailsBack')))
             assert.equal(await sheet.getAttribute('data-level'),'1')
             await run('sky_details',{id:'HIP 13268'})
             await checkStar('HIP 13268')

@@ -5,7 +5,7 @@ const fs=require('node:fs')
 
 async function test(browser,terrain,dynamic,reducedMotion){
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-    const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
+    const config=parse(fs.readFileSync('web/assets/xunxing.config.toml','utf8'))
     config.observer={lat:56,lon:0}
     config.rememberPreferences=false
     config.interface.followTerrain=false
@@ -25,15 +25,15 @@ async function test(browser,terrain,dynamic,reducedMotion){
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()
-        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:stringify(config)})
+        if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:stringify(config)})
         return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
     })
     await page.goto('http://localhost/')
-    await page.waitForFunction(()=>typeof window.fieldSkyTool==='function'&&document.querySelector('#overlay').height===800)
+    await page.waitForFunction(()=>typeof window.xunxingTool==='function'&&document.querySelector('#overlay').height===800)
     const result=await page.evaluate(async terrain=>{
         const sky=document.querySelector('#sky').getContext('2d')
         const ground=document.querySelector('#overlay').getContext('2d')
-        const state=()=>window.fieldSkyTool('sky_state',{}).state
+        const state=()=>window.xunxingTool('sky_state',{}).state
         const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
         const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
         // The centre of the horizon projects to y=452.5. Compare the foreground
@@ -59,7 +59,7 @@ async function test(browser,terrain,dynamic,reducedMotion){
             return rgb.map(sum=>sum*4/data.length)
         }
         async function at(time){
-            const result=await window.fieldSkyTool('sky_time',{localTime:'2026-12-22T'+time})
+            const result=await window.xunxingTool('sky_time',{localTime:'2026-12-22T'+time})
             if(result.error)throw Error(result.error)
             await frames()
             return horizon()
@@ -71,7 +71,7 @@ async function test(browser,terrain,dynamic,reducedMotion){
         await frames()
         const after=sample(),end=state().time
         const [foreground,landmark,clouds]=before.map((data,i)=>compare(data,after[i]))
-        await window.fieldSkyTool('sky_switch',{feature:'ground',on:false})
+        await window.xunxingTool('sky_switch',{feature:'ground',on:false})
         await frames()
         const skyOnly=horizon()
         async function checkIdle(){
@@ -85,10 +85,10 @@ async function test(browser,terrain,dynamic,reducedMotion){
             if(paints)throw Error('Hidden terrain triggered '+paints+' full redraws')
         }
         await checkIdle()
-        await window.fieldSkyTool('sky_switch',{feature:'ground',on:true})
-        await window.fieldSkyTool('sky_view',{azimuth:180,altitude:80,fov:15})
+        await window.xunxingTool('sky_switch',{feature:'ground',on:true})
+        await window.xunxingTool('sky_view',{azimuth:180,altitude:80,fov:15})
         await checkIdle()
-        await window.fieldSkyTool('sky_view',{azimuth:180,altitude:8,fov:64})
+        await window.xunxingTool('sky_view',{azimuth:180,altitude:8,fov:64})
         const dusk=await at('15:40'),night=await at('23:00')
         return {rate,time,end,terrain:display.terrain,foreground,landmark,clouds,skyOnly,day,dusk,night}
     },terrain)

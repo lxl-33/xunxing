@@ -40,7 +40,7 @@ async function session(home,check){
 }
 
 async function test(){
-    const home=mkdtempSync(join(tmpdir(),'fieldsky-tours-'))
+    const home=mkdtempSync(join(tmpdir(),'xunxing-tours-'))
     const stops=[{target:'北河三',intro:'看双子座。'},{target:'木星',intro:'看木星。'}]
     const a={id:'twins-1',title:'从双子座出发',stops}
     const b={id:'b'.repeat(40),title:'从木星出发',stops:[...stops].reverse()}

@@ -44,7 +44,7 @@
 
 ## 接入与验收
 
-- 先读 [配置的 guide 和 features.objectDetails](assets/fieldsky.config.toml)，再核对 [渲染代码](src/details.ts) 和 [本地化说明](LOCALIZATION.md)。优先复用数据结构。资源路径相对于 `web/assets`。
+- 先读 [配置的 guide 和 features.objectDetails](assets/xunxing.config.toml)，再核对 [渲染代码](src/details.ts) 和 [本地化说明](LOCALIZATION.md)。优先复用数据结构。资源路径相对于 `web/assets`。
 - 在 [星座标签](assets/constellation-labels.json) 或 [恒星目录](assets/catalog.json) 查找现有 ID。英文和中文使用同一 ID。设置 `accent`、`source`、`related`，可选 `image` 和 `guide`。关联项指向真实已收录对象。辨星线用至少两个真实 HIP 编号依次连接，只有闭合图形才设 `closed`。
 - `zh` 和 `en` 各含 `subtitle`、`intro`、`highlights`、`facts`、`sections`。高亮词按出现顺序逐字匹配。英文自然转述，诗词译写注明性质。避免把中文典故逐字硬译。
 - 当前 `stories[0]` 展示在神话，其余展示在各地星空。`poem` 包含 `quote`。每则有 `title`、`body`、`credit`，段落用 JSON 的 `\n\n` 分开。当前界面需要至少两则 stories 和 poem 才显示文化栏目。缺项时检查实际显示，必要时单独改进渲染逻辑。

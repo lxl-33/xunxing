@@ -5,7 +5,7 @@ type VoiceBridge={
 let sequence=0
 
 export function tourVoice(button:HTMLButtonElement,zh:boolean){
-    const bridge=(window as Window & {FieldSky?:VoiceBridge}).FieldSky
+    const bridge=(window as Window & {Xunxing?:VoiceBridge}).Xunxing
     const native=typeof bridge?.speakTour==='function'&&typeof bridge.stopTourVoice==='function'?bridge:null
     const synth=!native&&typeof SpeechSynthesisUtterance!=='undefined'?window.speechSynthesis:null
     let voice:SpeechSynthesisVoice|undefined

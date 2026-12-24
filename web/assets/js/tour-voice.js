@@ -1,6 +1,6 @@
 let sequence = 0;
 export function tourVoice(button, zh) {
-    const bridge = window.FieldSky;
+    const bridge = window.Xunxing;
     const native = typeof bridge?.speakTour === 'function' && typeof bridge.stopTourVoice === 'function' ? bridge : null;
     const synth = !native && typeof SpeechSynthesisUtterance !== 'undefined' ? window.speechSynthesis : null;
     let voice;

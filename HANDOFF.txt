@@ -5,7 +5,7 @@
 当前可测试版本为 Android 0.1.7-preview，versionCode 8，包名 org.xunxing.app。
 Git 分支 master，HEAD 为 9a21282（0.1.4 基线），交接时没有配置远端。
 0.1.5–0.1.7 的改动保存在工作区。先运行 git status --short --branch 和 git diff --stat，再继续修改。仅克隆 HEAD 得到的是 0.1.4。
-APK 位于 build/fieldsky-0.1.7-preview.apk，build/ 被 Git 忽略。
+APK 位于 build/*-0.1.7-preview.apk，build/ 被 Git 忽略。
 SHA-256  90f04e6ca01539be6a7f94512084c900eefc68201341a6118994cd56753a03b8
 用户已在宿主机用 ADB 成功安装 0.1.4；截至交接，尚未收到 0.1.7 的真机安装或体验结果。
 
@@ -26,14 +26,14 @@ web/assets/catalog.json 随 APK 打包，含 5,013 个恒星条目和 690 个星
   ./dev doctor
   tsc -p .
   ./dev build
-  ./dev run build/fieldsky-0.1.7-preview.apk
+  ./dev run build/*-0.1.7-preview.apk
   ./dev logs
 
 tsc 使用 TypeScript 5.9。当前工作机也可执行 node ~/AwesomeProject/node_modules/typescript/bin/tsc -p . 。修改 web/src 后须更新 web/assets/js，Gradle 会直接打包这些 JS。./dev build 构建调试包，默认输出 app/build/outputs/apk/debug/app-debug.apk；上面的 run 命令安装已有的 0.1.7 预览包。只启动已安装版本可运行 ./dev run。
 配置为 Gradle 9.3.1、Android Gradle Plugin 9.1.0、compileSdk 36、targetSdk 35、minSdk 28。宿主机终端能访问手机；此前会话沙箱无法监听 ADB 5037 或访问 USB，Gradle 的文件锁服务也无法启动。遇到同样问题先区分沙箱和宿主机。
-当时通过 Android SDK 命令行工具离线生成和签名 APK。本机临时构建脚本是 /tmp/fieldsky-tenths-build.sh，其中有 0.1.7 的固定版本号，并依赖 /tmp 中的预览签名密钥。临时目录可能被清理。若要覆盖安装，需沿用原签名；常规 Gradle debug 构建可能采用不同证书。勿提交签名私钥。
+当时通过 Android SDK 命令行工具离线生成和签名 APK。当时的本机临时构建脚本中有 0.1.7 的固定版本号，并依赖 /tmp 中的预览签名密钥。临时目录可能被清理。若要覆盖安装，需沿用原签名；常规 Gradle debug 构建可能采用不同证书。勿提交签名私钥。
 
 五、验证记录和下次优先项
-0.1.7 已完成 TypeScript 编译和 APK 签名验证。对 5,013 个条目核对了全部 51 个阈值的过滤逻辑；全天 2.9、3.0、3.1 等分别有 155、175、188 颗符合阈值（不含星座线例外）。中英文 DOM 测试覆盖滑杆、保存与连线行为；本机临时入口为 node /tmp/fieldsky-tenths-test.cjs zh-CN 或 en-US。
+0.1.7 已完成 TypeScript 编译和 APK 签名验证。对 5,013 个条目核对了全部 51 个阈值的过滤逻辑；全天 2.9、3.0、3.1 等分别有 155、175、188 颗符合阈值（不含星座线例外）。中英文 DOM 测试覆盖滑杆、保存与连线行为。
 下一步优先实测现有 APK：飞行模式首次启动、手动设地点；开关星座线，比较 2.9 / 3.0 / 3.1，并重启确认记忆；在户外用两颗亮星核对指向和跟随延迟。屏幕亮度与舒适度以用户实际体验为准。
 后续再推进 Web Engine 离线真机验证、可复现公开构建和跨平台样机。下一次会话若有新要求，以用户最新指示为准。

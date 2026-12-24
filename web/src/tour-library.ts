@@ -4,7 +4,7 @@ import {validTour} from './sky-tools.js'
 
 type Summary={id:string,title:string,count:number}
 type Store=(previous?:string,next?:string)=>Promise<string>
-const key='fieldsky.tours.v1'
+const key='xunxing.tours.v1'
 const normalize=(s:string)=>s.toLowerCase().replace(/\s/g,'')
 const summary=({id,title,stops}:Saved):Summary=>({id,title,count:stops.length})
 const validId=(id:string)=>/^[a-z][a-z0-9-]{0,39}$/.test(id)
@@ -12,11 +12,15 @@ const unavailable={error:'tour_storage_unavailable'}
 
 export async function tourLibrary(objects:Star[],zh:boolean,changed:()=>void){
     // The desktop controller uses a temporary Chrome profile. WebView keeps its own storage.
-    const desktop=(window as Window&{fieldSkyTours?:Store}).fieldSkyTours
+    const desktop=(window as Window&{xunxingTours?:Store}).xunxingTours
     let snapshot:string|undefined
     let plans=new Map<string,Saved>()
     const byTitle=(title:string)=>Array.from(plans.values()).find(p=>normalize(p.title)===title)?.id
     try{
+        if(!desktop&&localStorage.getItem(key)===null){
+            const legacy=localStorage.getItem('fieldsky.tours.v1')
+            if(legacy!==null)localStorage.setItem(key,legacy)
+        }
         const raw=desktop?await desktop():localStorage.getItem(key)??'[]'
         const data:unknown=JSON.parse(raw)
         if(!Array.isArray(data))throw Error('Invalid tour library')

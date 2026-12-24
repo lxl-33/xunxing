@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {faintLayer,pointGrowth,zoomLimit,starFade}=require('../web/assets/js/zoom-stars.js')
 const {screenProject,localFrame}=require('../web/assets/js/sky.js')
 
@@ -64,11 +64,11 @@ async function test(){
         page.on('pageerror',e=>errors.push(e))
         await page.setViewportSize({width:390,height:844})
         // This was the shipped Android configuration before the centre boost was removed.
-        const legacy=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const legacy=readFileSync('web/assets/xunxing.config.toml','utf8')
             .replace(/^pointSizes = .*$/m,'')
             .replace('pointGrowth = 0','pointGrowth = 0.65')
             .replace('starEmphasis = 0','starEmphasis = 0.9')
-        await page.route('**/fieldsky.config.toml',route=>route.fulfill({body:legacy}))
+        await page.route('**/xunxing.config.toml',route=>route.fulfill({body:legacy}))
         await page.reload()
         const run=await connect(page)
         await run('sky_speed',{rate:0})

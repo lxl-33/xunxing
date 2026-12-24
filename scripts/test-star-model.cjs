@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {starLens}=require('../web/assets/js/star-model.js')
 
 const lens=starLens(),a=['HIP 1'],b=['Gaia 2']
@@ -92,8 +92,8 @@ async function test(){
         const errors=[]
         page.on('pageerror',e=>errors.push(e))
         page.setDefaultTimeout(9000)
-        let fixture=readFileSync('web/assets/fieldsky.config.toml','utf8').replace('durationMs = 1200','durationMs = 0')
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:fixture}))
+        let fixture=readFileSync('web/assets/xunxing.config.toml','utf8').replace('durationMs = 1200','durationMs = 0')
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:fixture}))
         await page.setViewportSize({width:390,height:844})
         const gaia='Gaia 2965695877329800960'
         const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
@@ -236,7 +236,7 @@ async function test(){
         }
         // The Android double-tap timeout must not postpone or replay a direct tap.
         await page.addInitScript(()=>{
-            window.FieldSky={configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},
+            window.Xunxing={configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},
                 languages(){return 'zh-CN'},supportsChat(){return true}}
         })
         await start()
@@ -244,7 +244,7 @@ async function test(){
         await view(gaia,.15)
         await page.waitForFunction(()=>document.querySelector('#star-count').textContent.includes('可继续放大'))
         await page.evaluate(()=>document.querySelector('#sky').addEventListener('pointerup',()=>{
-            window.selectedOnRelease=window.fieldSkyTool('sky_state',{}).state.selected
+            window.selectedOnRelease=window.xunxingTool('sky_state',{}).state.selected
         },{once:true}))
         await touch('touchStart',195)
         await touch('touchEnd')

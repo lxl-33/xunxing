@@ -19,7 +19,7 @@ function gps(timeout) {
             finish(null); }
         window.addEventListener('fix', fix);
         window.addEventListener('gpsStatus', status);
-        window.FieldSky.gps();
+        window.Xunxing.gps();
     });
 }
 export function skyActions(c) {
@@ -94,7 +94,7 @@ export function skyActions(c) {
                     site = { lat: city[2], lon: city[3] };
                 }
                 else if (name === 'sky_gps') {
-                    if (!enabled('gps') || !window.FieldSky?.gps)
+                    if (!enabled('gps') || !window.Xunxing?.gps)
                         return disabled('gps');
                     site = await gps(config.native.gpsTimeoutMs);
                 }
@@ -236,7 +236,7 @@ export function skyActions(c) {
                 if (!enabled(key))
                     return disabled(key);
                 if (key === 'follow') {
-                    if (!window.FieldSky)
+                    if (!window.Xunxing)
                         return { error: 'sensor_unavailable' };
                     c.track(on);
                     return { following: on };

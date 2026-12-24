@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const entries=require('../web/assets/encyclopedia/index.json')
 const {stars}=require('../web/assets/catalog.json')
 const cases=[
@@ -16,9 +16,9 @@ async function test(){
         const errors=[]
         page.on('pageerror',e=>errors.push(e))
         page.setDefaultTimeout(6000)
-        const base=readFileSync('web/assets/fieldsky.config.toml','utf8').replace('durationMs = 1200','durationMs = 0')
+        const base=readFileSync('web/assets/xunxing.config.toml','utf8').replace('durationMs = 1200','durationMs = 0')
         let fixture=base
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:fixture}))
         const sheet=page.locator('#object-details')
         const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
         for(const lang of ['zh','en']){

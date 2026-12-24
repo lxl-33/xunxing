@@ -11,20 +11,20 @@ async function test(){
         const errors=[]
         page.on('pageerror',error=>errors.push(error.message))
         const key='mock-private-key-1234567890',url='https://model.example.org/v1',model='my-sky-model'
-        let config=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        let config=readFileSync('web/assets/xunxing.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         await page.route('**/*',route=>{
             const {origin,pathname}=new URL(route.request().url())
             if(origin!=='http://localhost')return route.abort()
-            return route.fulfill(pathname==='/fieldsky.config.toml'?{body:config}:{path:'web/assets'+pathname})
+            return route.fulfill(pathname==='/xunxing.config.toml'?{body:config}:{path:'web/assets'+pathname})
         })
         await page.addInitScript(key=>{
             const mock=window.mock={gateway:[],custom:[],writes:0,leaked:false}
             const emit=(name,detail)=>queueMicrotask(()=>window.dispatchEvent(new CustomEvent(name,{detail})))
             // Only the same non-secret metadata Android exposes survives a reload.
             const status=()=>JSON.parse(sessionStorage.getItem('mock-status'))??{enabled:false,url:'',model:''}
-            window.FieldSky={
-                requestMainPss(){mock.samples=(mock.samples??0)+1;emit('fieldSkyMainPss',{kib:123392})},
+            window.Xunxing={
+                requestMainPss(){mock.samples=(mock.samples??0)+1;emit('xunxingMainPss',{kib:123392})},
                 configure(){},readState(){return ''},follow(){},setObserver(){},languages(){return 'zh-CN'},
                 writeConfig(toml){mock.writes++;mock.leaked||=toml.includes(key)},
                 supportsChat(){return true},setReading(active){mock.back=active},
@@ -56,7 +56,7 @@ async function test(){
         },key)
         const editor=page.locator('#custom-ai-editor'),chat=page.locator('#chat-editor')
         const secret=page.locator('#custom-ai-key'),log=page.locator('#chat-log article')
-        const ready=()=>page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+        const ready=()=>page.waitForFunction(()=>typeof window.xunxingTool==='function')
         const taps=(clickCount,x=180)=>page.mouse.click(x,80,{clickCount})
         async function ordinaryChat(){
             await taps(2)
@@ -134,7 +134,7 @@ async function test(){
         await page.waitForFunction(n=>Number(document.querySelector('#visible-star-count').textContent)>n,count)
         await page.locator('#brightness').press('Home')
         assert.equal(await page.innerText('#brightness-value'),'0%')
-        const display=await page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state.display)
+        const display=await page.evaluate(()=>window.xunxingTool('sky_state',{}).state.display)
         assert.equal(display.brightness,0)
         assert.equal(display.magnitude,6)
         if(process.env.DISPLAY_PREVIEW)await page.screenshot({path:'build/bench/reopen/display.png'})
@@ -145,7 +145,7 @@ async function test(){
         assert.match(await page.innerText('#memory-scope'),/PSS/)
         assert.equal(await page.isVisible('#sky-settings'),false)
         assert.equal(await page.isVisible('#gestures-settings'),false)
-        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('fieldSkyDetailsBack')))
+        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('xunxingDetailsBack')))
         assert.ok(await page.isVisible('#developer-menu'))
         await page.click('#developer-ai')
         assert.equal(await page.isVisible('#diagnostics-settings'),false)
@@ -164,7 +164,7 @@ async function test(){
             window.dispatchEvent(new CustomEvent('keyboardTop',{detail:0}))
             document.documentElement.style.removeProperty('--system-insets')
         })
-        await page.evaluate(()=>window.dispatchEvent(new Event('fieldSkyDetailsBack')))
+        await page.evaluate(()=>window.dispatchEvent(new Event('xunxingDetailsBack')))
         assert.ok(await page.isVisible('#developer-menu'))
         assert.equal(await secret.inputValue(),'')
         await page.click('#custom-ai-close')
@@ -192,7 +192,7 @@ async function test(){
         for(const args of [['http://example.org/v1',model,key],[url,'',key],[url,model,'']]){
             await save(...args)
             assert.ok(await editor.isVisible())
-            assert.equal(await page.evaluate(()=>JSON.parse(FieldSky.customAiStatus()).enabled),false)
+            assert.equal(await page.evaluate(()=>JSON.parse(Xunxing.customAiStatus()).enabled),false)
         }
         await page.evaluate(()=>mock.saveError='storage')
         await save(url,model,key)
@@ -223,7 +223,7 @@ async function test(){
         await chat.waitFor()
         assert.equal(await log.count(),1)
         assert.ok((await page.innerText('#custom-ai-status')).includes(model))
-        await page.evaluate(()=>{mock.writes=0;window.fieldSkyTool('sky_night',{on:true})})
+        await page.evaluate(()=>{mock.writes=0;window.xunxingTool('sky_night',{on:true})})
         await page.waitForFunction(()=>mock.writes>0)
         assert.equal(await page.evaluate(key=>mock.leaked||JSON.stringify([localStorage,sessionStorage]).includes(key),key),false)
 
@@ -246,7 +246,7 @@ async function test(){
         await page.click('#developer-ai')
         await page.click('#custom-ai-reset')
         assert.ok(await editor.isVisible())
-        assert.ok(await page.evaluate(()=>JSON.parse(FieldSky.customAiStatus()).enabled))
+        assert.ok(await page.evaluate(()=>JSON.parse(Xunxing.customAiStatus()).enabled))
         await page.click('#custom-ai-reset')
         await editor.waitFor({state:'hidden'})
         await ordinaryChat()

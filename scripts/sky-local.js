@@ -53,7 +53,7 @@ el('ask').onsubmit=async event=>{
     if(button.disabled)return
     el('reset').disabled=button.disabled=el('edit').disabled=true
     try{
-        const execute=el('sky').contentWindow.fieldSkyTool
+        const execute=el('sky').contentWindow.xunxingTool
         if(!execute)throw Error('星图尚未就绪，请稍后再试并确认已启用 skyTools。')
         const turn=history.begin(el('prompt').value)
         let body=turn.body

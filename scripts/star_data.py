@@ -1,4 +1,4 @@
-"""Read only the three verified Star1 catalogues used by FieldSky."""
+"""Read only the three verified Star1 catalogues used by Xunxing."""
 from pathlib import Path
 import hashlib
 import math

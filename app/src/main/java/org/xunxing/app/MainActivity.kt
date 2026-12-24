@@ -18,8 +18,8 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private val timer = Handler(Looper.getMainLooper())
     private val timeout = Runnable { stopGps(); message("gpsTimeout") }
     private lateinit var nativeSettings: JSONObject
-    private val configFile by lazy { java.io.File(filesDir, "fieldsky.config.toml") }
-    private val stateFile by lazy { android.util.AtomicFile(java.io.File(filesDir, "fieldsky.state.toml")) }
+    private val configFile by lazy { java.io.File(filesDir, "xunxing.config.toml") }
+    private val stateFile by lazy { android.util.AtomicFile(java.io.File(filesDir, "xunxing.state.toml")) }
     private var tracking = false
     private var foreground = false
     private var gpsPending = false
@@ -31,6 +31,17 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        // Keep the existing installation's settings, including AtomicFile recovery files.
+        for (suffix in listOf("config.toml", "state.toml")) {
+            val target = java.io.File(filesDir, "xunxing.$suffix")
+            val previous = android.util.AtomicFile(java.io.File(filesDir, "fieldsky.$suffix"))
+            if (!target.exists() && !java.io.File("$target.bak").exists() &&
+                (previous.baseFile.exists() || java.io.File("${previous.baseFile}.bak").exists())) {
+                val temp = java.io.File(filesDir, "migrate-$suffix")
+                temp.writeBytes(previous.readFully())
+                android.system.Os.rename(temp.path, target.path)
+            }
+        }
         // Upgrade installations still using unedited earlier TOML defaults.
         val oldDefaults = configFile.exists() && java.security.MessageDigest.getInstance("SHA-256")
             .digest(configFile.readBytes()).joinToString("") { "%02x".format(it) } in setOf(
@@ -91,7 +102,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 return WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), null)
             }
         }
-        web.addJavascriptInterface(Bridge(), "FieldSky")
+        web.addJavascriptInterface(Bridge(), "Xunxing")
         setContentView(web)
         if (Build.VERSION.SDK_INT >= 30) web.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
@@ -112,7 +123,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
 
     private var reading = false
     private fun returnToCard() {
-        web.evaluateJavascript("window.dispatchEvent(new Event('fieldSkyDetailsBack'))", null)
+        web.evaluateJavascript("window.dispatchEvent(new Event('xunxingDetailsBack'))", null)
     }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
@@ -177,7 +188,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 val kib = runCatching { Debug.getPss() }.getOrDefault(0L)
                 runOnUiThread {
                     if (!isDestroyed && !isFinishing && foreground)
-                        emit("fieldSkyMainPss", JSONObject().put("kib", kib))
+                        emit("xunxingMainPss", JSONObject().put("kib", kib))
                 }
             }
         }
@@ -286,7 +297,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     // dialog only pauses the Activity and should keep the current observation.
     override fun onRestart() {
         super.onRestart()
-        emit("fieldSkyReopen", JSONObject())
+        emit("xunxingReopen", JSONObject())
     }
     override fun onResume() {
         super.onResume()
@@ -296,5 +307,5 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         if (gpsPending) startGps()
     }
     override fun onPause() { foreground = false; tourVoice.stop(); updateSensor(); stopGps(); web.onPause(); super.onPause() }
-    override fun onDestroy() { tourVoice.shutdown(); chatWorker.shutdownNow(); web.removeJavascriptInterface("FieldSky"); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { tourVoice.shutdown(); chatWorker.shutdownNow(); web.removeJavascriptInterface("Xunxing"); web.destroy(); super.onDestroy() }
 }

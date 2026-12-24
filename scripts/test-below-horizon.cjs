@@ -9,7 +9,7 @@ async function test(browser,projection,mode){
     const errors=[]
     page.on('pageerror',error=>errors.push(error))
     await page.clock.setFixedTime(new Date('2026-12-22T12:00Z'))
-    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+    let config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
         // Sample exact altitudes independently of the pan dead zone.
         .replace('startPx = 8','startPx = 0').replace('jitterPx = 1.5','jitterPx = 0')
         .replace('projection = "fixed"', 'projection = "'+projection+'"')
@@ -26,7 +26,7 @@ async function test(browser,projection,mode){
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()
-        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+        if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:config})
         return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
     })
     await page.goto('http://localhost/')
@@ -64,7 +64,7 @@ async function test(browser,projection,mode){
         // shadow even though the foreground is still partially visible.
         const samples=await page.evaluate(async fixed=>{
             const {landscape}=await import('/js/landscape.js')
-            const {altitude:alt,azimuth:az,fov}=window.fieldSkyTool('sky_state',{}).state
+            const {altitude:alt,azimuth:az,fov}=window.xunxingTool('sky_state',{}).state
             const pixels=document.querySelector('#sky').getContext('2d').getImageData(0,0,390,820).data
             const {ray}=landscape({alt,az},fov,390,820,fixed)
             let above=0,below=0,wrong=0
@@ -91,7 +91,7 @@ async function test(browser,projection,mode){
         assert.ok(await opaque())
         // At local noon Sirius is far below the horizon. Centering it should
         // still reveal the star field, then a fresh pan should restore the ground.
-        const {state}=await page.evaluate(()=>window.fieldSkyTool('sky_center',{id:'HIP 32349'}))
+        const {state}=await page.evaluate(()=>window.xunxingTool('sky_center',{id:'HIP 32349'}))
         assert.ok(state.altitude < -40)
         const waitForGround=alpha=>page.waitForFunction(alpha=>{
             const c=document.querySelector('#overlay')
@@ -156,7 +156,7 @@ async function test(browser,projection,mode){
                 const [x,y]=fixed?[176,496]:[178,488]
                 const readings=[]
                 for(const on of [true,false,true]){
-                    await window.fieldSkyTool('sky_switch',{feature:'ground',on})
+                    await window.xunxingTool('sky_switch',{feature:'ground',on})
                     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
                     const pixels=ctx.getImageData(x-2,y-2,5,5).data
                     readings.push({pixels:[...pixels],bg:[...sky.getImageData(x,y,1,1).data]})
@@ -179,9 +179,9 @@ async function test(browser,projection,mode){
     if(mode==='default'){
         // Fomalhaut is only 2° below the horizon. Targeting it should fully
         // clear the ground even though panning there would barely dim it.
-        await page.evaluate(()=>window.fieldSkyTool('sky_center',{id:'HIP 113368'}))
+        await page.evaluate(()=>window.xunxingTool('sky_center',{id:'HIP 113368'}))
         await page.waitForFunction(()=>{
-            const {altitude}=window.fieldSkyTool('sky_state',{}).state
+            const {altitude}=window.xunxingTool('sky_state',{}).state
             const sky=document.querySelector('#sky')
             const pixel=sky.getContext('2d').getImageData(195,410,1,1).data
             const patch=document.querySelector('#overlay').getContext('2d').getImageData(160,445,60,8).data

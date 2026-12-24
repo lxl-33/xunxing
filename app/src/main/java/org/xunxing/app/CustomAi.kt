@@ -19,7 +19,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.net.ssl.HttpsURLConnection
 
-private const val keyAlias = "fieldsky-custom-ai-v1"
+private const val keyAlias = "xunxing-custom-ai-v1"
 private const val maxPayload = 512 * 1024
 private val fileLock = Any()
 
@@ -35,7 +35,7 @@ private fun endpoint(url: String): URL? = runCatching {
 
 private fun encryptionKey(): SecretKey {
     val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    (store.getKey(keyAlias, null) as? SecretKey)?.let { return it }
+    ((store.getKey(keyAlias, null) ?: store.getKey("fieldsky-custom-ai-v1", null)) as? SecretKey)?.let { return it }
     val spec = KeyGenParameterSpec.Builder(keyAlias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
         .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
         .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)

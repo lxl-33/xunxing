@@ -5,7 +5,7 @@ const fs=require('node:fs')
 
 async function test(browser){
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-    const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
+    const config=parse(fs.readFileSync('web/assets/xunxing.config.toml','utf8'))
     config.features.location.promptOnStart=false
     const music=config.features.music
     const tracks=JSON.parse(fs.readFileSync('web/assets/'+music.catalog,'utf8'))
@@ -22,11 +22,11 @@ async function test(browser){
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.origin!==origin)return route.abort()
-        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:toml})
+        if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:toml})
         return route.fulfill({path:'web/assets'+url.pathname})
     })
     await page.addInitScript(()=>{
-        window.FieldSky={configure(){},follow(){},setObserver(){},writeConfig(value){window.saved=value}}
+        window.Xunxing={configure(){},follow(){},setObserver(){},writeConfig(value){window.saved=value}}
         // Retain Chrome's decoder and playback clock, even on a silent test machine.
         window.Audio=new Proxy(window.Audio,{construct(Audio,args){
             const audio=new Audio(...args)
@@ -39,7 +39,7 @@ async function test(browser){
     const choose=page.locator('#music-control #music-choose')
     const toggle=page.locator('#music-control #music')
     async function menu(){
-        await page.waitForFunction(()=>window.saved&&typeof window.fieldSkyTool==='function')
+        await page.waitForFunction(()=>window.saved&&typeof window.xunxingTool==='function')
         if(!await toggle.isVisible())await page.click('#tools-menu summary')
         await choose.waitFor()
     }
@@ -102,7 +102,7 @@ async function test(browser){
     if(music.initial!==true)await toggle.click()
     await playing(selected)
     for(const on of [false,true]){
-        const result=await page.evaluate(on=>window.fieldSkyTool('sky_switch',{feature:'music',on}),on)
+        const result=await page.evaluate(on=>window.xunxingTool('sky_switch',{feature:'music',on}),on)
         assert.equal(result.music,on)
         assert.equal(await toggle.getAttribute('aria-pressed'),String(on))
         assert.equal(await page.evaluate(()=>window.musicAudio.paused),!on)

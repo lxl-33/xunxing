@@ -9,8 +9,10 @@ import sys
 import time
 
 adb = sys.argv[1]
-directory = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'fieldsky'
+directory = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'xunxing'
 config = directory / 'local-ai.json'
+if not config.is_file():
+    config = directory.parent / 'fieldsky' / 'local-ai.json'
 port = 'tcp:8787'
 
 
@@ -55,7 +57,7 @@ def tunnel_args(serial):
 
 def pair_remote(tunnel):
     import tomllib
-    host = tomllib.loads(Path('web/assets/fieldsky.config.toml').read_text())['features']['aiChat'].get('remoteHost')
+    host = tomllib.loads(Path('web/assets/xunxing.config.toml').read_text())['features']['aiChat'].get('remoteHost')
     if host != 'xunxing.space':
         sys.exit('请将 features.aiChat.remoteHost 设为 xunxing.space。')
     serial = subprocess.check_output([adb, 'get-serialno'], text=True, timeout=8).strip()
@@ -66,7 +68,7 @@ def pair_remote(tunnel):
         print('已切回寻星 HTTPS 服务。手机会自动签名，无需配对。')
         return
     token = subprocess.check_output(['ssh', '-o', 'BatchMode=yes', ssh_host,
-                                     'cat /etc/fieldsky/client.token'], text=True, timeout=15).strip()
+                                     'if test -r /etc/xunxing/client.token; then cat /etc/xunxing/client.token; else cat /etc/fieldsky/client.token; fi'], text=True, timeout=15).strip()
     if len(token) != 64 or any(c not in '0123456789abcdef' for c in token):
         sys.exit('远程访问令牌格式有误。')
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)

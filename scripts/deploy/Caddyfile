@@ -54,7 +54,7 @@ https://121.43.146.151 {
 	@sky {
 		method POST
 		path /v1/sky
-		remote_ip 127.0.0.1 {$FIELDSKY_TEST_IP:127.0.0.1}
+		remote_ip 127.0.0.1 {$XUNXING_TEST_IP:127.0.0.1}
 	}
 	import sky_api
 }

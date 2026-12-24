@@ -88,7 +88,7 @@ async function test(){
         console.error=(...args)=>warnings.push(args)
         try{assert.equal((await send({prompt:'写入失败'})).text,'答：写入失败')}
         finally{console.error=warn}
-        assert.deepEqual(warnings,[['FieldSky chat log write failed']])
+        assert.deepEqual(warnings,[['Xunxing chat log write failed']])
         assert.deepEqual(rows(),saved)
         db.exec('DROP TRIGGER reject_insert')
         await send({prompt:'近期'})

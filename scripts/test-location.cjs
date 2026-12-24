@@ -36,11 +36,11 @@ const assert=require('node:assert/strict')
         await page.evaluate(()=>window.dispatchEvent(new CustomEvent('keyboardTop',{detail:0})))
         assert.equal(await page.textContent('#gpsStatus'),'')
         assert.ok(await page.isVisible('#location'))
-        assert.ok(!await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')?.includes('121.4737')))
+        assert.ok(!await page.evaluate(()=>localStorage.getItem('xunxing.config.toml')?.includes('121.4737')))
         assert.equal(await page.inputValue('#lat'),'31.2304')
         assert.equal(await page.inputValue('#lon'),'121.4737')
         await page.click('#location button[type=submit]')
-        await page.waitForFunction(()=>localStorage.getItem('fieldsky.config.toml')?.includes('121.4737'))
+        await page.waitForFunction(()=>localStorage.getItem('xunxing.config.toml')?.includes('121.4737'))
         await page.reload()
         await page.waitForFunction(()=>document.querySelector('#place')?.onclick!=null)
         assert.equal(await page.locator('#panel').isVisible(),false)
@@ -64,7 +64,7 @@ const assert=require('node:assert/strict')
         const fix={lat:31.123456789,lon:-121.987654321}
         const result=await page.evaluate(fix=>{
             const calls=[]
-            window.FieldSky={setObserver:(lat,lon)=>calls.push({lat,lon})}
+            window.Xunxing={setObserver:(lat,lon)=>calls.push({lat,lon})}
             const el=id=>document.getElementById(id)
             el('place').click()
             window.dispatchEvent(new CustomEvent('fix',{detail:fix}))

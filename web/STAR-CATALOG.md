@@ -49,6 +49,6 @@
 
 球面在星图内实时绘制，直径最多为屏幕短边的 42%，不表示真实角直径。基色按星表 B−V 近似换算。光球米粒、暗斑和边缘弧状结构由程序离线模拟，具体位置和形状没有观测依据。旋转时，表面细节随球体转到背面，临边昏暗效果随观察角度变化。
 
-[配置](assets/fieldsky.config.toml)中的 `features.zoom.pinchGain` 和 `wheelGain` 控制双指和滚轮速度。`features.starModel` 的 `enabled`、`startFov`、`maxDiameter` 控制单星放大、起始视场和直径比例。单独调慢星点放大时，可将 `growthGain` 从 1.35 调低至 1.0，允许范围为 0.5 至 2。当前 `view.minFov` 为 0.001°，仅是数值下限，不代表星表或设备的测角精度。若到下限仍有多颗星，全部保持点状。
+[配置](assets/xunxing.config.toml)中的 `features.zoom.pinchGain` 和 `wheelGain` 控制双指和滚轮速度。`features.starModel` 的 `enabled`、`startFov`、`maxDiameter` 控制单星放大、起始视场和直径比例。单独调慢星点放大时，可将 `growthGain` 从 1.35 调低至 1.0，允许范围为 0.5 至 2。当前 `view.minFov` 为 0.001°，仅是数值下限，不代表星表或设备的测角精度。若到下限仍有多颗星，全部保持点状。
 
 专项回归运行 `node scripts/test-gaia-search.cjs`、`node scripts/test-bright-stars.mjs`、`node scripts/test-bright-guides.cjs`、`node scripts/test-deep-zoom.cjs` 和 `node scripts/test-star-model.cjs`。其中浏览器用例需要本机 Chrome 与 playwright-core。

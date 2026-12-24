@@ -1,6 +1,6 @@
 // Local MCP stdio server. Only JSON-RPC messages go to stdout.
 const {createInterface}=require('node:readline')
-const {skyTools,connect,desktop,android}=require('./fieldsky-gpt.cjs')
+const {skyTools,connect,desktop,android}=require('./xunxing-gpt.cjs')
 const tools=skyTools.map(({name,description,parameters})=>({name,description,inputSchema:parameters}))
 const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 
@@ -23,7 +23,7 @@ async function serve(open){
             if(method==='initialize'){
                 ready=true
                 reply({protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
-                    capabilities:{tools:{}},serverInfo:{name:'fieldsky',version:'1.0.0'}})
+                    capabilities:{tools:{}},serverInfo:{name:'xunxing',version:'1.0.0'}})
             }else if(method==='ping')reply({})
             else if(!ready)error(id,-32002,'Initialize first')
             else if(method==='tools/list')reply({tools})
@@ -42,7 +42,7 @@ async function serve(open){
                 }catch{
                     await session?.close().catch(()=>{})
                     session=execute=undefined
-                    reply({content:[{type:'text',text:'FieldSky unavailable. Check the foreground app and ADB connection.'}],isError:true})
+                    reply({content:[{type:'text',text:'Xunxing unavailable. Check the foreground app and ADB connection.'}],isError:true})
                 }
             }else error(id,-32601,'Method not found')
         }

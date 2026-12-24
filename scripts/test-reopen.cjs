@@ -1,15 +1,15 @@
 const assert=require('node:assert/strict')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {readFileSync}=require('node:fs')
 
 ;(async()=>{
     const {page,close}=await desktop(true)
     try{
         const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-        const config=parse(readFileSync('web/assets/fieldsky.config.toml','utf8'))
+        const config=parse(readFileSync('web/assets/xunxing.config.toml','utf8'))
         const run=await connect(page)
         const opening=()=>page.evaluate(()=>{
-            const {fov,rate,time}=window.fieldSkyTool('sky_state',{}).state
+            const {fov,rate,time}=window.xunxingTool('sky_state',{}).state
             return {fov,rate,live:Math.abs(Date.parse(time)-Date.now())<1000}
         })
         const reload=async()=>{await page.reload();await connect(page)}
@@ -28,7 +28,7 @@ const {readFileSync}=require('node:fs')
         old.view.azimuth=123
         old.features.speed.defaultRate=300
         old.state.offsetMinutes=-1440
-        await page.evaluate(value=>localStorage.setItem('fieldsky.config.toml',value),stringify(old))
+        await page.evaluate(value=>localStorage.setItem('xunxing.config.toml',value),stringify(old))
         await reload()
         assert.deepEqual(await opening(),defaults)
         assert.equal((await run('sky_state',{})).state.azimuth,123)
@@ -47,7 +47,7 @@ const {readFileSync}=require('node:fs')
         assert.deepEqual(await opening(),defaults)
         // Android may stop and restart the Activity without a visibilitychange.
         await change()
-        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('fieldSkyReopen')))
+        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('xunxingReopen')))
         assert.deepEqual(await opening(),defaults)
         // A normal zoom is temporary. Only the developer controls change the default.
         const settings=async()=>{
@@ -69,7 +69,7 @@ const {readFileSync}=require('node:fs')
         await reload()
         assert.equal((await opening()).fov,27.125)
         await change()
-        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('fieldSkyReopen')))
+        await page.evaluate(()=>window.dispatchEvent(new CustomEvent('xunxingReopen')))
         assert.deepEqual(await opening(),{...defaults,fov:27.125})
         await settings()
         await page.click('#reset-zoom')
@@ -82,14 +82,14 @@ const {readFileSync}=require('node:fs')
         config.view.maxFov=50
         config.features.speed.enabled=false
         config.state.offsetMinutes=720
-        await page.route('**/fieldsky.config.toml',route=>route.fulfill({body:stringify(config)}))
+        await page.route('**/xunxing.config.toml',route=>route.fulfill({body:stringify(config)}))
         await reload()
         assert.deepEqual(await opening(),{...defaults,fov:48})
         await settings()
         assert.equal(await page.isVisible('#reset-zoom'),false)
         await page.locator('#default-zoom').press('Home')
         assert.equal((await opening()).fov,50)
-        assert.equal(await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')),null)
+        assert.equal(await page.evaluate(()=>localStorage.getItem('xunxing.config.toml')),null)
         await reload()
         assert.equal((await opening()).fov,48)
     }finally{await close()}

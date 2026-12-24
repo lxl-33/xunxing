@@ -10,7 +10,7 @@ const fs=require('node:fs')
         const errors=[]
         page.on('pageerror',error=>errors.push(error))
         const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-        const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
+        const config=parse(fs.readFileSync('web/assets/xunxing.config.toml','utf8'))
         config.features.location.promptOnStart=false
         config.features.speed.defaultRate=0
         config.observer={lat:30,lon:0}
@@ -88,16 +88,16 @@ const fs=require('node:fs')
                 if(uploaded.delete(this))usage.closed++
                 return close.call(this)
             }
-            if(localStorage.getItem('fieldsky.config.toml'))return
-            localStorage.setItem('fieldsky.config.source',defaults)
-            localStorage.setItem('fieldsky.config.toml',saved)
+            if(localStorage.getItem('xunxing.config.toml'))return
+            localStorage.setItem('xunxing.config.source',defaults)
+            localStorage.setItem('xunxing.config.toml',saved)
         },{defaults,saved:stringify(config)})
         let failRiver=true,failDesert=false
         const textures=new Set()
         await page.route('**/*',route=>{
             const url=new URL(route.request().url())
             if(url.origin!=='http://localhost')return route.abort()
-            if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:defaults})
+            if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:defaults})
             if(failDesert&&/^\/terrain\/sahara(-8k)?\.webp$/.test(url.pathname))return route.abort()
             if(failRiver&&/^\/terrain\/yangtze(-8k)?\.webp$/.test(url.pathname))return route.abort()
             if(/^\/terrain\/(cabin|sahara|sakura|yangtze)(-8k)?\.webp$/.test(url.pathname))textures.add(url.pathname)
@@ -107,7 +107,7 @@ const fs=require('node:fs')
         const options=picker.locator('button[data-terrain]')
         const ground=page.locator('#ground')
         async function menu(){
-            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+            await page.waitForFunction(()=>typeof window.xunxingTool==='function')
             if(!await page.isVisible('#terrain-control'))await page.click('#graphics-menu summary')
             await ground.waitFor()
         }
@@ -118,18 +118,18 @@ const fs=require('node:fs')
         }
         async function visible(on){
             assert.equal(await ground.getAttribute('aria-pressed'),String(on))
-            assert.equal(await page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state.display.ground),on)
+            assert.equal(await page.evaluate(()=>window.xunxingTool('sky_state',{}).state.display.ground),on)
         }
-        const switchGround=on=>page.evaluate(on=>window.fieldSkyTool('sky_switch',{feature:'ground',on}),on)
-        const tool=terrain=>page.evaluate(terrain=>window.fieldSkyTool('sky_terrain',{terrain}),terrain)
+        const switchGround=on=>page.evaluate(on=>window.xunxingTool('sky_switch',{feature:'ground',on}),on)
+        const tool=terrain=>page.evaluate(terrain=>window.xunxingTool('sky_terrain',{terrain}),terrain)
         async function selected(id,manual=id){
             const current=picker.locator('[aria-pressed=true]')
             assert.equal(await current.getAttribute('data-terrain'),id)
             const name=await current.locator('[data-text="'+id+'"]').textContent()
             assert.ok(name.trim())
             assert.equal(await page.textContent('#terrain-name'),name)
-            assert.equal(await page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state.display.terrain),id)
-            const saved=await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml'))
+            assert.equal(await page.evaluate(()=>window.xunxingTool('sky_state',{}).state.display.terrain),id)
+            const saved=await page.evaluate(()=>localStorage.getItem('xunxing.config.toml'))
             assert.equal(parse(saved).features.ground.terrain,manual)
             assert.ok(textures.has('/terrain/'+id+'.webp')||textures.has('/terrain/'+id+'-8k.webp'))
         }
@@ -166,7 +166,7 @@ const fs=require('node:fs')
         await page.mouse.down()
         await page.mouse.move(180,196,{steps:4})
         await page.mouse.up()
-        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.altitude< -73)
+        await page.waitForFunction(()=>window.xunxingTool('sky_state',{}).state.altitude< -73)
         async function checkGround(on){
             const pixels=await page.evaluate(async()=>{
                 await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
@@ -238,7 +238,7 @@ const fs=require('node:fs')
         const style=id=>page.evaluate(id=>document.querySelector('#interface-style [value='+id+']').click(),id)
         const follow=page.locator('#follow-terrain')
         const ready=async()=>{
-            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function'&&!document.querySelector('#terrain-control').disabled)
+            await page.waitForFunction(()=>typeof window.xunxingTool==='function'&&!document.querySelector('#terrain-control').disabled)
         }
         await switchGround(false)
         assert.equal(await follow.getAttribute('aria-pressed'),'false')
@@ -308,13 +308,13 @@ const fs=require('node:fs')
         assert.equal((await tool('sakura')).terrain,'sakura')
         await selected('sakura')
         assert.equal(await page.evaluate(()=>window.terrainUsage.live),3)
-        const saved=parse(await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')))
+        const saved=parse(await page.evaluate(()=>localStorage.getItem('xunxing.config.toml')))
         saved.features.ground.initial=false
         saved.language='en'
         saved.interface.style='kitty'
         saved.interface.followTerrain=true
         saved.interface.terrainByStyle.kitty='yangtze'
-        await page.evaluate(toml=>localStorage.setItem('fieldsky.config.toml',toml),stringify(saved))
+        await page.evaluate(toml=>localStorage.setItem('xunxing.config.toml',toml),stringify(saved))
         await page.reload()
         await menu()
         await visible(false)

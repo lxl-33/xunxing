@@ -1,17 +1,17 @@
 [Unit]
-Description=FieldSky AI gateway
+Description=Xunxing AI gateway
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 DynamicUser=yes
-StateDirectory=fieldsky
+StateDirectory=xunxing
 StateDirectoryMode=0700
-Environment=SKY_USAGE_DB=/var/lib/fieldsky/usage.sqlite
-WorkingDirectory=/opt/fieldsky
-EnvironmentFile=/etc/fieldsky/gateway.env
-LoadCredential=client.token:/etc/fieldsky/client.token
-ExecStart=/bin/sh -ec 'export SKY_TOKEN="$$(cat %d/client.token)"; exec /opt/fieldsky/bin/node scripts/sky-server.cjs'
+Environment=SKY_USAGE_DB=/var/lib/xunxing/usage.sqlite
+WorkingDirectory=/opt/xunxing
+EnvironmentFile=/etc/xunxing/gateway.env
+LoadCredential=client.token:/etc/xunxing/client.token
+ExecStart=/bin/sh -ec 'export SKY_TOKEN="$$(cat %d/client.token)"; exec /opt/xunxing/bin/node scripts/sky-server.cjs'
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes

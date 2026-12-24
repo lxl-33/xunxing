@@ -107,10 +107,10 @@ dialog::backdrop{background:#030b19b8;backdrop-filter:blur(4px)}
 <script type="module">
 const $=s=>document.querySelector(s)
 const main=$('main'), panel=$('dialog'), list=$('#list'), cover=$('#cover'), article=$('article')
-const key='fieldsky.reader.preview.v1'
+const key='xunxing.reader.preview.v1'
 let rows=[],index=0,reading=false,onlyLiked=false,timeout
 let state={liked:[],coins:{}}
-try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+try{Object.assign(state,JSON.parse((localStorage.getItem(key)??localStorage.getItem('fieldsky.reader.preview.v1'))))}catch{}
 function notice(text){
     clearTimeout(timeout)
     $('#notice').textContent=text

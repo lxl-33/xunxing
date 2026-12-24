@@ -87,7 +87,7 @@ node scripts/sky-local.cjs
 
 兼容接口会自动追加 `/chat/completions`。远程地址必须用 HTTPS。本机模型需已启动，若它忽略鉴权，可在必填的 API Key 栏填 `local`。找不到模型或收到 502 时，先检查接口路径、模型 ID、密钥和工具调用支持。
 
-**通过电脑连接时，手机无需保存模型密钥。** 本机服务用密钥向你选择的模型接口鉴权。密钥和自动生成的访问令牌以明文保存在电脑的 `~/.config/fieldsky/local-ai.json`（权限 `0600`）。设置了 `XDG_CONFIG_HOME` 时，文件位于该目录下的 `fieldsky/`。只在可信的个人电脑上运行，勿将配置页暴露到公网，也不要把密钥或令牌写进项目、TOML 或 APK。
+**通过电脑连接时，手机无需保存模型密钥。** 本机服务用密钥向你选择的模型接口鉴权。密钥和自动生成的访问令牌以明文保存在电脑的 `~/.config/xunxing/local-ai.json`（权限 `0600`）。设置了 `XDG_CONFIG_HOME` 时，文件位于该目录下的 `xunxing/`。只在可信的个人电脑上运行，勿将配置页暴露到公网，也不要把密钥或令牌写进项目、TOML 或 APK。
 
 ### 通过 USB 连接手机
 
@@ -112,13 +112,13 @@ node scripts/sky-local.cjs
 - 打开星图、搜索、阅读百科和播放内置游览可离线完成。查询天气时会向 Open-Meteo 发送保留两位小数的经纬度。
 - 使用 AI 时，所选服务可能收到提问、近期对话和星图工具结果，并按其规则收费。切换服务前先点「新对话」，避免把先前的内容带给新模型。
 - 寻星内置 AI 网关会[保存完成的问答](scripts/deploy/README.md#对话记录)、角色和时间，保留 30 天。请勿在对话中输入密钥或敏感信息。「新对话」只清空本地记录。使用手机自定义 AI 直连时，问答不会经过寻星网关。
-- 功能、布局和主题集中在 [fieldsky.config.toml](web/assets/fieldsky.config.toml)，文件开头的 `[guide]` 说明各项用法。要关闭手机聊天入口，在 `[features.aiChat]` 下设置 `enabled = false`。已安装的调试版会保留旧配置，可用 `./dev config get` 导出，编辑后通过 `./dev config put` 从标准输入导入。
+- 功能、布局和主题集中在 [xunxing.config.toml](web/assets/xunxing.config.toml)，文件开头的 `[guide]` 说明各项用法。要关闭手机聊天入口，在 `[features.aiChat]` 下设置 `enabled = false`。已安装的调试版会保留旧配置，可用 `./dev config get` 导出，编辑后通过 `./dev config put` 从标准输入导入。
 
 ## 参与开发
 
 Android 外壳位于 [app](app/)，星图源码位于 [web/src](web/src/)。Gradle 使用 [web/assets](web/assets/) 中的资源。修改 TypeScript 后，先运行 `npx --yes --package typescript@6.0.3 tsc -p .` 重新生成 JavaScript，再预览或打包。
 
-构建 Android 包时，如能找到 Node.js，会在构建目录里无损重排暗星表、恒星参数表和月面高程，让 APK 压缩得更小。星图在首次使用对应数据时原地还原并校验，浏览器和没有 Node.js 的构建仍读原文件。另有 ImageMagick 时，构建还会尝试将月光和玻璃主题无损转码为更小的 WebP。使用 `./gradlew :app:assembleDebug -PfieldskyRawAssets` 可跳过这两步。普通构建后用 `node scripts/test-packed-data.mjs app/build/outputs/apk/debug/app-debug.apk` 核对三份数据，用 `./dev test apk` 核对主题。
+构建 Android 包时，如能找到 Node.js，会在构建目录里无损重排暗星表、恒星参数表和月面高程，让 APK 压缩得更小。星图在首次使用对应数据时原地还原并校验，浏览器和没有 Node.js 的构建仍读原文件。另有 ImageMagick 时，构建还会尝试将月光和玻璃主题无损转码为更小的 WebP。使用 `./gradlew :app:assembleDebug -PxunxingRawAssets` 可跳过这两步。普通构建后用 `node scripts/test-packed-data.mjs app/build/outputs/apk/debug/app-debug.apk` 核对三份数据，用 `./dev test apk` 核对主题。
 
 使用 Node.js 22 或更高版本运行 `./dev test` 做快速检查。`./dev test list` 列出全部用例，`./dev test service` 用模拟请求检查 AI 网关和配对脚本，另需 Python 3.11+ 和支持 `node:sqlite` 的 Node.js。
 

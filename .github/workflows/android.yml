@@ -32,7 +32,7 @@ jobs:
           echo "code=$((16 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
       - name: Build APK
         run: |
-          ./gradlew :app:assembleRelease -PfieldskyVersionCode=${{ steps.version.outputs.code }} -PfieldskyVersionName=${{ steps.version.outputs.version }}
+          ./gradlew :app:assembleRelease -PxunxingVersionCode=${{ steps.version.outputs.code }} -PxunxingVersionName=${{ steps.version.outputs.version }}
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-apk

@@ -2,12 +2,12 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
 const {chromium}=require('playwright-core')
-const {connect}=require('./fieldsky-gpt.cjs')
+const {connect}=require('./xunxing-gpt.cjs')
 const {solarDirections}=require('../web/assets/js/solar.js')
 
 async function test(){
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-    const config=parse(readFileSync('web/assets/fieldsky.config.toml','utf8'))
+    const config=parse(readFileSync('web/assets/xunxing.config.toml','utf8'))
     config.rememberPreferences=false
     config.observer={lat:30.5728,lon:104.0668}
     config.magnitude.value=3
@@ -26,7 +26,7 @@ async function test(){
         await page.route('**/*',route=>{
             const url=new URL(route.request().url())
             if(url.origin!=='http://localhost')return route.abort()
-            if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:stringify(config)})
+            if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:stringify(config)})
             return route.fulfill({path:'web/assets'+url.pathname})
         })
         await page.goto('http://localhost/index.html')

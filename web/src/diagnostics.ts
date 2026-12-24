@@ -15,8 +15,8 @@ export function diagnostics(msg:ReturnType<typeof language>['messages'],stars:nu
     function showMemory(kib?:number){
         memory.textContent=kib&&Number.isFinite(kib)&&kib>0?(kib/1024).toFixed(1)+' MiB':msg.unavailable
     }
-    const bridge=window.FieldSky
-    window.addEventListener('fieldSkyMainPss',event=>{
+    const bridge=window.Xunxing
+    window.addEventListener('xunxingMainPss',event=>{
         if(!panel.hidden&&!document.hidden)showMemory((event as CustomEvent).detail?.kib)
     })
     function sampleMemory(){

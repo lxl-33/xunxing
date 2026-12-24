@@ -13,22 +13,22 @@ async function test(browser){
     page.on('pageerror',error=>errors.push(error))
     await page.addInitScript(()=>{
         window.calls=[]
-        window.FieldSky={configure(){},setObserver(){},follow:on=>window.calls.push(on),writeConfig:value=>window.saved=value}
+        window.Xunxing={configure(){},setObserver(){},follow:on=>window.calls.push(on),writeConfig:value=>window.saved=value}
     })
-    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+    let config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         .replace('defaultRate = 1','defaultRate = 0')
     await page.route('**/*',route=>{
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()
-        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+        if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:config})
         return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
     })
     async function ready(){
-        await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+        await page.waitForFunction(()=>typeof window.xunxingTool==='function')
         await page.keyboard.press('Escape') // Dismiss the startup verse.
     }
-    const run=(name,args={})=>page.evaluate(([name,args])=>window.fieldSkyTool(name,args),[name,args])
+    const run=(name,args={})=>page.evaluate(([name,args])=>window.xunxingTool(name,args),[name,args])
     const star=page.locator('#target-name')
     async function staticLabel(name){
         assert.equal(await page.locator('button#target-name').count(),0)
@@ -57,7 +57,7 @@ async function test(browser){
         await page.mouse.up()
     }
     const centered=expected=>page.waitForFunction(({azimuth,altitude})=>{
-        const {state}=window.fieldSkyTool('sky_state',{})
+        const {state}=window.xunxingTool('sky_state',{})
         return Math.abs(state.azimuth-azimuth)<1e-6&&Math.abs(state.altitude-altitude)<1e-6
     },expected)
     await page.goto('http://localhost/')
@@ -80,7 +80,7 @@ async function test(browser){
     const poses=await page.evaluate(async()=>{
         const pose=(az,alt)=>window.dispatchEvent(new CustomEvent('pose',{detail:{az,alt,roll:0}}))
         const tick=()=>new Promise(requestAnimationFrame)
-        const az=()=>window.fieldSkyTool('sky_state',{}).state.azimuth
+        const az=()=>window.xunxingTool('sky_state',{}).state.azimuth
         pose(358,30)
         await tick()
         pose(358.1,30.1)
@@ -114,7 +114,7 @@ async function test(browser){
     assert.ok(away>start.altitude+5)
     await tap()
     await page.waitForFunction(([from,to])=>{
-        const {altitude}=window.fieldSkyTool('sky_state',{}).state
+        const {altitude}=window.xunxingTool('sky_state',{}).state
         return altitude<from-.1&&altitude>to+.1
     },[away,start.altitude])
     await centered(start)
@@ -132,7 +132,7 @@ async function test(browser){
 
     await run('sky_speed',{rate:1000})
     await page.waitForFunction(az=>{
-        const {state}=window.fieldSkyTool('sky_state',{})
+        const {state}=window.xunxingTool('sky_state',{})
         const [a,h]=document.getElementById('coordinates').textContent.match(/-?\d+\.\d+/g).map(Number)
         return Math.abs(state.azimuth-az)>3&&Math.abs(state.azimuth-a)<.051&&Math.abs(state.altitude-h)<.051
     },later.azimuth)

@@ -10,10 +10,10 @@ async function test(browser){
     page.on('pageerror',error=>errors.push(error))
     await page.addInitScript(()=>{
         window.calls=[]
-        window.FieldSky={supportsChat:()=>true,configure(){},setObserver(){},follow:on=>window.calls.push(on),
+        window.Xunxing={supportsChat:()=>true,configure(){},setObserver(){},follow:on=>window.calls.push(on),
             writeConfig:value=>window.saved=value}
     })
-    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+    let config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
         .replace('promptOnStart = true','promptOnStart = false')
         .replace('iconLayout = "bottom"','iconRow = true')
         .replace(/^searchMenu = .*$/m,'')
@@ -29,17 +29,17 @@ async function test(browser){
         const url=new URL(route.request().url())
         if(url.origin!=='http://localhost')return route.abort()
         // Sample both before configuration and after the shortcuts leave the menu.
-        if(url.pathname==='/fieldsky.config.toml'||url.pathname==='/encyclopedia/index.json'){
+        if(url.pathname==='/xunxing.config.toml'||url.pathname==='/encyclopedia/index.json'){
             const visible=await page.locator('main > .corner > summary:visible, main > .shortcut:visible')
                 .evaluateAll(nodes=>nodes.map(node=>node.id||node.parentElement.id))
             startup.push([url.pathname,visible])
         }
-        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+        if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:config})
         return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
     })
     async function checkStartup(){
         await page.waitForFunction(()=>window.saved)
-        assert.deepEqual(startup.splice(0),[['/fieldsky.config.toml',[]],['/encyclopedia/index.json',[]]])
+        assert.deepEqual(startup.splice(0),[['/xunxing.config.toml',[]],['/encyclopedia/index.json',[]]])
     }
     await page.goto('http://localhost/')
     await checkStartup()

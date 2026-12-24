@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core')
 
 async function test(){
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-    const config=parse(readFileSync('web/assets/fieldsky.config.toml','utf8'))
+    const config=parse(readFileSync('web/assets/xunxing.config.toml','utf8'))
     config.rememberPreferences=false
     config.observer={lat:31,lon:120}
     config.magnitude.value=3
@@ -22,17 +22,17 @@ async function test(){
         await page.route('**/*',route=>{
             const url=new URL(route.request().url())
             if(url.origin!=='http://localhost')return route.abort()
-            if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:stringify(config)})
+            if(url.pathname==='/xunxing.config.toml')return route.fulfill({body:stringify(config)})
             return route.fulfill({path:'web/assets'+url.pathname})
         })
         async function sample(){
             await page.goto('http://localhost/index.html')
-            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+            await page.waitForFunction(()=>typeof window.xunxingTool==='function')
             return page.evaluate(async()=>{
                 const ctx=document.querySelector('#overlay').getContext('2d')
                 async function profile(id){
-                    const {azimuth,altitude}=await window.fieldSkyTool('sky_position',{id})
-                    await window.fieldSkyTool('sky_view',{azimuth,altitude,fov:64})
+                    const {azimuth,altitude}=await window.xunxingTool('sky_position',{id})
+                    await window.xunxingTool('sky_view',{azimuth,altitude,fov:64})
                     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
                     const {width,height}=ctx.canvas
                     const data=ctx.getImageData(width/2-24,height/2-24,48,48).data

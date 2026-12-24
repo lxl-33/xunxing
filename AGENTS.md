@@ -18,7 +18,7 @@
 
 ## 设置、功能与主题
 
-先读 web/assets/fieldsky.config.toml 的 guide。修改已有功能、默认值、主题或位置时，优先编辑这一份配置；新增底层功能时同步接入配置，并写明用法。配置中的资源路径相对于 web/assets。
+先读 web/assets/xunxing.config.toml 的 guide。修改已有功能、默认值、主题或位置时，优先编辑这一份配置；新增底层功能时同步接入配置，并写明用法。配置中的资源路径相对于 web/assets。
 
 ## 星空百科
 

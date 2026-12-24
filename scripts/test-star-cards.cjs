@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {localFrame}=require('../web/assets/js/sky.js')
 const file=fs.readFileSync('web/assets/sky/faint.bin')
-const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+const config=fs.readFileSync('web/assets/xunxing.config.toml','utf8')
 
 async function test(){
     const {page,close}=await desktop(true)
@@ -13,7 +13,7 @@ async function test(){
         page.setDefaultTimeout(6000)
         await page.setViewportSize({width:390,height:844})
         let fixture=config.replace('durationMs = 1200','durationMs = 0')
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:fixture}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:fixture}))
         await page.reload()
         const run=await connect(page)
         const sheet=page.locator('#object-details')

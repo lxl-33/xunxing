@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {readFileSync,mkdirSync}=require('node:fs')
-const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {desktop,connect}=require('./xunxing-gpt.cjs')
 const {run:ask}=require('./sky-model.cjs')
 
 const expected={
@@ -16,10 +16,10 @@ async function test(){
         const errors=[]
         page.on('pageerror',e=>errors.push(e))
         page.setDefaultTimeout(8000)
-        const base=readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const base=readFileSync('web/assets/xunxing.config.toml','utf8')
             .replace('durationMs = 1200','durationMs = 0')
         let config=base
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:config}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:config}))
         await page.setViewportSize({width:390,height:844})
         await page.reload()
         const run=await connect(page)
@@ -143,7 +143,7 @@ async function test(){
         await page.mouse.click(195,422)
         await sheet.waitFor()
         assert.equal((await state()).selected,'M45')
-        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov<3)
+        await page.waitForFunction(()=>window.xunxingTool('sky_state',{}).state.fov<3)
         await settleImage()
         await capture('cluster')
         await run('sky_zoom',{fov:1.35})
@@ -159,7 +159,7 @@ async function test(){
         },{view:await state(),star})
         assert.ok(point.y>0&&point.y<(await sheet.boundingBox()).y)
         await page.mouse.click(point.x,point.y)
-        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.selected==='HIP 17499')
+        await page.waitForFunction(()=>window.xunxingTool('sky_state',{}).state.selected==='HIP 17499')
         await sheet.locator('.dismiss').click()
         async function settleImage(){
             await page.waitForFunction(()=>{
@@ -186,7 +186,7 @@ async function test(){
         assert.equal(await page.locator('#results button').count(),1)
         await page.press('#query','Enter')
         await sheet.waitFor()
-        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.fov<4)
+        await page.waitForFunction(()=>window.xunxingTool('sky_state',{}).state.fov<4)
         assert.equal(await page.textContent('#object-title'),'昴星团')
         await sheet.locator('.guide-toggle').click()
         await page.waitForFunction(()=>document.querySelector('.guide-toggle').getAttribute('aria-pressed')==='true')

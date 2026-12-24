@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const {desktop}=require('./fieldsky-gpt.cjs')
+const {desktop}=require('./xunxing-gpt.cjs')
 
 async function test(){
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
-    const cfg=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
+    const cfg=parse(fs.readFileSync('web/assets/xunxing.config.toml','utf8'))
     cfg.observer={lat:30,lon:0}
     cfg.language='zh'
     cfg.features.speed.defaultRate=0
@@ -18,7 +18,7 @@ async function test(){
         await page.setViewportSize({width:390,height:844})
         await page.emulateMedia({reducedMotion:'reduce'})
         await page.clock.setFixedTime(new Date('2026-12-19T14:00:00Z'))
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:stringify(cfg)}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:stringify(cfg)}))
         let verse='sky-river'
         await page.route('**/verse-selection.json',r=>r.fulfill({json:[verse]}))
         const color=selector=>page.locator(selector).first().evaluate(n=>getComputedStyle(n).color)
@@ -32,7 +32,7 @@ async function test(){
             const colors=cfg.interface.reading[theme]
             await page.reload()
             const button=page.locator('#star-verse button')
-            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+            await page.waitForFunction(()=>typeof window.xunxingTool==='function')
             await button.waitFor()
             await capture(theme+'-verse')
             assert.equal(await color('#star-verse span'),rgb(colors.verse))
@@ -76,8 +76,8 @@ async function test(){
         assert.equal(await color('#star-verse small'),await color('#speed-custom'))
         const font=selector=>page.locator(selector).first().evaluate(n=>getComputedStyle(n).fontFamily)
         assert.match(await font('#star-verse span'),/^"Noto Serif SC"/)
-        await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
-        await page.evaluate(()=>window.fieldSkyTool('sky_details',{id:'HIP 32349'}))
+        await page.waitForFunction(()=>typeof window.xunxingTool==='function')
+        await page.evaluate(()=>window.xunxingTool('sky_details',{id:'HIP 32349'}))
         assert.equal(await font('#object-details h2'),await font('#star-verse span'))
         assert.match(await font('#object-details .reading p'),/^"LXGW WenKai"/)
         verse='western1'
@@ -88,11 +88,11 @@ async function test(){
         assert.equal(await color('#star-verse .verse-translation'),rgb('#afffcd'))
         await page.locator('#star-verse button').click()
         assert.equal(await color('#verse-reader .verse-translation'),rgb('#afffcd'))
-        await page.route('**/fieldsky.config.toml?bundled',r=>r.fulfill({body:stringify(cfg)}))
+        await page.route('**/xunxing.config.toml?bundled',r=>r.fulfill({body:stringify(cfg)}))
         const saved={...cfg,guide:{},interface:{style:'prince',reading:{kitty:{heading:'#ab1234'}}}}
-        await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:stringify(saved)}))
+        await page.route('**/xunxing.config.toml',r=>r.fulfill({body:stringify(saved)}))
         const migrated=await page.evaluate(async()=>{
-            window.FieldSky={}
+            window.Xunxing={}
             const {loadConfig}=await import('./js/config.js')
             return (await loadConfig()).interface.reading
         })

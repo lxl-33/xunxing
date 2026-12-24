@@ -31,8 +31,8 @@ for(const fixed of [true,false])for(const fov of [.001,64,110])for(const lat of 
         draw({az:359.99,alt:10})
     }
 }
-const config=parse(readFileSync('web/assets/fieldsky.config.toml','utf8'))
-globalThis.window={FieldSky:{}}
+const config=parse(readFileSync('web/assets/xunxing.config.toml','utf8'))
+globalThis.window={Xunxing:{}}
 globalThis.fetch=async()=>({text:async()=>stringify(config)})
 assert.ok((await loadConfig()).features.ecliptic.initial)
 config.features.ecliptic.initial=false

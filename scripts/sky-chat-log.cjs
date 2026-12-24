@@ -34,7 +34,7 @@ function chatLog(env=process.env,clock=()=>Math.floor(Date.now()/1000)){
         const cleanup=()=>purge.run(clock()-days*86400)
         cleanup()
         const timer=setInterval(()=>{
-            try{cleanup()}catch{console.error('FieldSky chat log cleanup failed')}
+            try{cleanup()}catch{console.error('Xunxing chat log cleanup failed')}
         },3600000).unref()
         return {
             record(persona,question,answer){insert.run(clock(),persona,question,answer)},

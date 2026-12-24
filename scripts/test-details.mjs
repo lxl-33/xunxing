@@ -7,10 +7,10 @@ import {solarNames} from '../web/assets/js/engine.js'
 import {search} from '../web/assets/js/sky.js'
 
 const read=file=>readFileSync(new URL('../web/assets/'+file,import.meta.url),'utf8')
-const config=parse(read('fieldsky.config.toml'))
+const config=parse(read('xunxing.config.toml'))
 const entries=JSON.parse(read(config.features.objectDetails.catalog))
 const {stars}=JSON.parse(read('catalog.json'))
-globalThis.window={FieldSky:{}}
+globalThis.window={Xunxing:{}}
 globalThis.fetch=async file=>({json:async()=>JSON.parse(read(file)),text:async()=>stringify(config)})
 const {labels}=await constellationMap('zh-Hans')
 const patterns=labels.filter(l=>entries[l.id]).map(l=>[l.id,...l.point,0,l.cn,l.en])

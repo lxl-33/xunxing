@@ -6,7 +6,7 @@ import { renderReply } from './chat-markdown.js';
 import { customSettings, customRequest, phoneCall } from './phone-ai.js';
 import { askCustomAi } from './custom-ai.js';
 async function lightReply(zh, historyPath) {
-    const result = await window.fieldSkyTool?.('sky_state', {});
+    const result = await window.xunxingTool?.('sky_state', {});
     if (!result?.state?.time)
         return;
     // The chart and the Earth timeline both use the device's local calendar.
@@ -87,8 +87,8 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
     async function ask(prompt) {
         const turn = history.begin(prompt);
         const route = tourCommand(prompt, savedTour);
-        if (route && window.fieldSkyTool) {
-            const result = await window.fieldSkyTool('sky_tour', { route });
+        if (route && window.xunxingTool) {
+            const result = await window.xunxingTool('sky_tour', { route });
             if (!result.tour)
                 return msg.tourFailed;
             const reply = (result.tour.overview ? msg.tourOverview : msg.tourStarted).replace('{title}', result.tour.title).replace('{name}', result.tour.name);
@@ -107,7 +107,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
         const execute = async (name, args) => {
             if (document.hidden)
                 throw Error('hidden');
-            const result = await window.fieldSkyTool(name, args);
+            const result = await window.xunxingTool(name, args);
             if (name === 'sky_center' && result?.state?.selected === args.id)
                 log.classList.add('show-target');
             turn.record(name, args, result);
@@ -154,7 +154,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
             }
             if (document.hidden)
                 return msg.chatPaused;
-            if (i === 10 || !step.cursor || !window.fieldSkyTool)
+            if (i === 10 || !step.cursor || !window.xunxingTool)
                 return msg.chatFailed;
             const result = await execute(step.name, step.args);
             body = { cursor: step.cursor, result };
