@@ -1447,6 +1447,11 @@ async function start() {
         onScreen.length=0
         const projectStar=project.fromAxes([frameAt(0,0),frameAt(90,0),frameAt(0,90)])
         const inField=projectStar.inField(50)
+        const showNames=actions.visible('starNames')
+        const centerName=showNames&&config.features.starNames.center!==false&&!aimingAtTarget&&!tour?.active&&!details?.guiding
+        let nearest2=(Math.min(w,h)*.12)**2
+        let centerStar:Star|undefined
+        opaqueGround=!!drawGround&&groundOpacity===1
         for(const item of plotted){
             if(item.style&&!inField(item.x,item.y,item.z))continue
             const s=item.star
@@ -1457,7 +1462,16 @@ async function start() {
             const margin=item.style?50:Math.max(50,4*radius(s[0]))
             if(p.depth<=0||p.x< -margin||p.x>w+margin||p.y< -margin||p.y>h+margin)continue
             points.set(s[0],p)
-            if(showPoint)onScreen.push(item)
+            if(!showPoint)continue
+            onScreen.push(item)
+            // Use the catalogue's proper names, not every entry in the traditional name index.
+            if(centerName&&item.style&&s[3]<=3.5&&s[5]){
+                const distance2=(p.x-w/2)**2+(p.y-h/2)**2
+                if(distance2<nearest2&&!deepImages?.grouped.has(s)&&(!opaqueGround||directionFor(s).alt>=0)){
+                    nearest2=distance2
+                    centerStar=s
+                }
+            }
         }
         // Fade towards the fixed star positions, even during a partial reveal.
         const maxLineLength=Math.min(w,h)*180/fov
@@ -1480,7 +1494,6 @@ async function start() {
         }
         const visibility=starVisibility(daylight,skyLight,colorful)
         faintSelectable=!!(cards&&details&&depth>6)
-        opaqueGround=!!drawGround&&groundOpacity===1
         const inspect=!tour?.active&&lensEnabled&&fov<lensFov&&!motion&&!following&&!observing&&!(aimingAtTarget&&selected&&planets.includes(selected))
         lens.begin(w,h,model?.maxDiameter??.42,model?.growthGain)
         const counting=!skySettings.hidden&&enabled('magnitude')
@@ -1492,7 +1505,6 @@ async function start() {
         }:undefined
         if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth,growCenter,reserveStar)
         const complete=inspect&&(depth<=6||!!faint?.ready())
-        const showNames=actions.visible('starNames')
         const autoNames=actions.autoStarNames()
         for(const {star:s,style:baseStyle} of onScreen){
             if(deepImages?.grouped.has(s))continue
@@ -1554,7 +1566,7 @@ async function start() {
             // A saved selection survives panning. Only label it while actively aiming.
             const focused=aimingAtTarget&&selected===s
             const brightLabel=s[3]<1.5&&(autoNames||layer(s[0])>=2||highlighted(s))
-            if(showNames&&(focused||brightLabel)&&(s[4]||s[5])&&!discPreview(s[0])&&!tour?.highlights.has(s[0])){
+            if(showNames&&(focused||brightLabel||s===centerStar)&&(s[4]||s[5])&&!discPreview(s[0])&&!tour?.highlights.has(s[0])){
                 const tinted=palette&&night>0&&skyVisible
                 pen.fillStyle=colorful&&daylight>.25?'#e2efff':tinted?'#c2d7e7':'#82969b'
                 pen.font='12px '+labelFamily
