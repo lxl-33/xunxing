@@ -112,6 +112,12 @@ async function test(){
             await page.waitForTimeout(750)
             assert.deepEqual(await points(),baseline)
         }
+        // The developer size control changes star cores without changing visibility.
+        await page.mouse.click(190,120,{clickCount:7})
+        await page.click('#developer-display')
+        await page.locator('#star-size').press('End')
+        await page.waitForFunction(r=>window.points[0]?.[2]===r*2,baseline[0][2])
+        assert.deepEqual((await points()).map(p=>p[2]),baseline.map(p=>p[2]*2))
         assert.deepEqual(errors,[])
     }finally{await close()}
 }

@@ -268,12 +268,23 @@ export async function loadTerrain(name:Terrain|null,galaxyReady?:ImageBitmap|Pro
     gl.uniform1i(uniform('noiseMap'),1)
 
     const galaxy=await galaxyReady
-    const hasGalaxy=!!galaxy
-    if(galaxy){
-        texture(2,gl.CLAMP_TO_EDGE)
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,galaxy)
+    let clouds:WebGLTexture|null=null
+    function changeGalaxy(map:ImageBitmap){
+        const next=texture(2,gl.CLAMP_TO_EDGE)
+        try{
+            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map)
+            if(gl.getError()!==gl.NO_ERROR)throw Error('Milky Way texture upload failed')
+        }catch(error){
+            gl.deleteTexture(next)
+            gl.bindTexture(gl.TEXTURE_2D,clouds)
+            throw error
+        }
+        gl.deleteTexture(clouds)
+        clouds=next
         gl.uniform1i(uniform('starClouds'),2)
+        lastSky=''
     }
+    if(galaxy)changeGalaxy(galaxy)
 
     // Use one context and one buffer for both passes. The lower-resolution sky
     // goes behind the stars. The opaque terrain is composited in front of them.
@@ -285,7 +296,7 @@ export async function loadTerrain(name:Terrain|null,galaxyReady?:ImageBitmap|Pro
     }
     function draw(view:Direction,fov:number,w:number,h:number,dpr:number,equidistant:boolean,light:Light){
         const {sun,brightness,atmosphere,seconds,showGround=true,showSky=true,contour=0,frame,palette}=light
-        const intensity=hasGalaxy&&frame?light.milkyWay??0:0
+        const intensity=clouds&&frame?light.milkyWay??0:0
         const scale=Math.min(dpr,1920/Math.max(w,h))*(light.resolution??1)
         const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale))
         const focal=Math.min(w,h)/(equidistant?fov*rad:2*Math.tan(fov*rad/2))
@@ -373,5 +384,5 @@ export async function loadTerrain(name:Terrain|null,galaxyReady?:ImageBitmap|Pro
             }
         }
     }
-    return Object.assign(draw,{changeTerrain})
+    return Object.assign(draw,{changeTerrain,changeGalaxy})
 }

@@ -1,3 +1,4 @@
+import {percent,tuningSlider} from './developer.js'
 import {setupChat} from './chat.js'
 import {customSettings,type PhoneAiBridge} from './phone-ai.js'
 import {sitePicker} from './site-picker.js'
@@ -53,7 +54,7 @@ async function start() {
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&!isTerrain(ground.terrain))ground.terrain='cabin'
     const dust=config.features.milkyWay?.dustContrast
-    const dustContrast=Number.isFinite(dust)?clamp(dust!,0,1):.8
+    let dustContrast=Number.isFinite(dust)?clamp(dust!,0,1):.8
     const zodiac=config.features.atmosphere?.zodiacalLight
     const zodiacGain=Number.isFinite(zodiac)?clamp(zodiac!,0,1):.7
     const zodiacal=enabled('atmosphere')&&zodiacGain?zodiacalLight():undefined
@@ -264,7 +265,10 @@ async function start() {
     const zoomOptions=config.features.zoomStars
     const growthStep=clamp(zoomOptions?.pointGrowth??0,0,1.5)
     const centerStep=clamp(zoomOptions?.centerGrowth??0,0,1.5)
-    const magnitudeRate=clamp(zoomOptions?.magnitudesPerDoubling??1.55,1,3)
+    const setting=(v:number|undefined,fallback:number,min:number,max:number)=>
+        Number.isFinite(v)?clamp(v!,min,max):fallback
+    let pointScale=setting(config.magnitude.pointScale,1,.5,2)
+    let magnitudeRate=setting(zoomOptions?.magnitudesPerDoubling,1.55,1,3)
     const startFov=enabled('zoomStars')?clamp(zoomOptions.startFov??56,1,180):0
     const faint=startFov&&zoomOptions.file?zoomStars(zoomOptions.file,()=>{dirty=true}):null
     const findGaia=enabled('search')&&zoomOptions?.searchById!==false?faint?.find:undefined
@@ -284,7 +288,40 @@ async function start() {
     el('star-filter').hidden=!enabled('magnitude')
     const canSetZoom=enabled('zoom')&&config.view.minFov<config.view.maxFov
     el('default-zoom-setting').hidden=!canSetZoom
-    el('developer-display').hidden=!canSetZoom&&!enabled('brightness')&&!enabled('magnitude')
+    tuningSlider('star-size',enabled('magnitude'),pointScale,.5,2,.05,percent,n=>{
+        config.magnitude.pointScale=pointScale=n
+        dirty=true
+    },flushState)
+    tuningSlider('faint-rate',!!startFov,magnitudeRate,1,3,.05,n=>n.toFixed(2),n=>{
+        zoomOptions.magnitudesPerDoubling=magnitudeRate=n
+        dirty=true
+    },flushState)
+    const mapStatus=el('galaxy-update')
+    let mapRevision=0
+    tuningSlider('galaxy-contrast',enabled('milkyWay'),dustContrast,0,1,.01,percent,n=>{
+        config.features.milkyWay.dustContrast=dustContrast=n
+    },async()=>{
+        flushState()
+        // Rebuild only on release. Discard late decodes and keep the last usable texture.
+        const revision=++mapRevision
+        mapStatus.hidden=false
+        mapStatus.textContent=msg.mapUpdating
+        try{
+            const map=await loadGalaxy(dustContrast)
+            try{
+                if(revision!==mapRevision)return
+                if(drawGround)drawGround.changeGalaxy(map)
+                else fallbackGalaxy=galaxyLayer(map)
+                galaxy=true
+                dirty=true
+                mapStatus.hidden=true
+            }finally{map.close()}
+        }catch(error){
+            if(revision===mapRevision)mapStatus.textContent=msg.mapFailed
+            console.warn(error)
+        }
+    })
+    el('developer-display').hidden=!canSetZoom&&!enabled('brightness')&&!enabled('magnitude')&&!startFov&&!enabled('milkyWay')
     let entryFov=fov
     el('developer-display').addEventListener('click',()=>{entryFov=fov;dirty=true})
     if(canSetZoom){
@@ -800,8 +837,6 @@ async function start() {
     const pointers=new Map<number,{x:number,y:number}>()
     const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
     const pan=config.features.pan
-    const setting=(v:number|undefined,fallback:number,min:number,max:number)=>
-        Number.isFinite(v)?clamp(v!,min,max):fallback
     const startPx=setting(pan?.startPx,8,0,16)
     const jitterPx=setting(pan?.jitterPx,1.5,0,4)
     const maxYawGain=setting(pan?.maxYawGain,2,1,5)
@@ -1119,7 +1154,7 @@ async function start() {
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
-        const signature=JSON.stringify([snapshot,config.features.ecliptic?.initial,config.interface,config.theme.active,config.artOpacity,config.glassOpacity,config.glassBlurPx,config.layout.icons,config.layout.iconLayout,config.layout.iconOrder,ground?.terrain,config.features.music?.file,verse.styles,state.lastVerse,state.verseSeen,state.verseRecent])
+        const signature=JSON.stringify([snapshot,pointScale,magnitudeRate,dustContrast,config.features.ecliptic?.initial,config.interface,config.theme.active,config.artOpacity,config.glassOpacity,config.glassBlurPx,config.layout.icons,config.layout.iconLayout,config.layout.iconOrder,ground?.terrain,config.features.music?.file,verse.styles,state.lastVerse,state.verseSeen,state.verseRecent])
         if(signature===lastSnapshot)return
         if(config.rememberPreferences)importPreferences(config,snapshot)
         const value=stringify(config)
@@ -1353,7 +1388,7 @@ async function start() {
         const growCenter=centerGrowth(limit,fov,startFov,magnitudeRate,centerStep,w,h)
         const gain=startFov?clamp(Math.log2(startFov/fov)/3,0,1)*(softStars?.2:1):0
         if(bucket(depth)!==plotLimit)updateVisibility()
-        const canvasSky=depth>limit||gpuSky||shade||colorful||!!galaxy||equidistant||!engine||skyLight<1
+        const canvasSky=pointScale!==1||depth>limit||gpuSky||shade||colorful||!!galaxy||equidistant||!engine||skyLight<1
         if(engine)sky.style.opacity=canvasSky?'0':'1'
         if(canvasSky){
             const resize=skyField.width!==overlay.width||skyField.height!==overlay.height
@@ -1503,7 +1538,7 @@ async function start() {
             if(inspect)lens.add(s,x,y,margin)
             if(counting&&x>=0&&x<w&&y>=0&&y<h)starsInView++
         }:undefined
-        if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth,growCenter,reserveStar)
+        if(depth>6)faint?.(pen,projectStar,w,h,fov,depth,visibility,contrast,gain,colourGain,faintSelectable,countStar,growth,growCenter,reserveStar,pointScale)
         const complete=inspect&&(depth<=6||!!faint?.ready())
         const autoNames=actions.autoStarNames()
         for(const {star:s,style:baseStyle} of onScreen){
@@ -1528,7 +1563,7 @@ async function start() {
             const style=boost&&baseStyle?starStyle(s[3],contrast,boost,softStars):baseStyle
             const extra=baseStyle?growth(s[3]):0
             const baseRadius=style?style.radius+extra:clamp(1.05-.10*s[3],.62,1.5)
-            const pointRadius=style&&growCenter?baseRadius+growCenter(s[3],p.x,p.y):baseRadius
+            const pointRadius=style?(baseRadius+(growCenter?.(s[3],p.x,p.y)??0))*pointScale:baseRadius
             if(reserveStar&&pen.globalAlpha>0)reserveStar(p.x,p.y,Math.max(r,pointRadius,aimingAtTarget&&selected===s?14:0))
             const planet=r>0&&layer(s[0])===1
             if(planet)pen.globalAlpha=1

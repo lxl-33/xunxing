@@ -91,10 +91,10 @@ export function faintLayer(buffer:ArrayBuffer){
     }
     const draw=(ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,
             limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,countStar?:(s:Star,x:number,y:number,core:number)=>void,growth:(mag:number)=>number=()=>0,
-            center?:ReturnType<typeof centerGrowth>,reserve?:(x:number,y:number,r:number)=>void)=>{
+            center?:ReturnType<typeof centerGrowth>,reserve?:(x:number,y:number,r:number)=>void,pointScale=1)=>{
         used=0
         if(limit<=6||visibility<=0)return
-        const margin=1+growth(6)
+        const margin=(1+growth(6))*Math.max(1,pointScale)
         // The furthest corner of a 10° tile is at most sqrt(5²+5²)° away.
         const tileVisible=project.inField(margin,7.08)
         const inField=project.inField(margin)
@@ -110,7 +110,7 @@ export function faintLayer(buffer:ArrayBuffer){
                 if(!inField(stars[i],stars[i+1],stars[i+2]))continue
                 const p=project(stars[i],stars[i+1],stars[i+2])
                 const extra=growth(mag)
-                const core=starPointRadius(mag)+extra+(center?.(mag,p.x,p.y)??0)
+                const core=(starPointRadius(mag)+extra+(center?.(mag,p.x,p.y)??0))*pointScale
                 const edge=Math.max(1,core)
                 if(p.depth<=0||p.x< -edge||p.y< -edge||p.x>w+edge||p.y>h+edge)continue
                 if(colourGain&&stride>5){

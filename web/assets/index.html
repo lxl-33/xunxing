@@ -198,6 +198,21 @@
 <div class="scale"><span data-text="fewer">更少</span><span data-text="more">更多</span></div>
 <p id="count-hint" data-text="starCountHint"></p>
 </div>
+<div>
+<label for="star-size"><span data-text="starSize"></span><output id="star-size-value" for="star-size"></output></label>
+<input id="star-size" type="range">
+</div>
+<div>
+<label for="faint-rate"><span data-text="faintRate"></span><output id="faint-rate-value" for="faint-rate"></output></label>
+<input id="faint-rate" type="range" aria-describedby="faint-rate-hint">
+<p id="faint-rate-hint" data-text="faintRateHint"></p>
+</div>
+<div>
+<label for="galaxy-contrast"><span data-text="galaxyContrast"></span><output id="galaxy-contrast-value" for="galaxy-contrast"></output></label>
+<input id="galaxy-contrast" type="range" aria-describedby="galaxy-contrast-hint">
+<p id="galaxy-contrast-hint" data-text="galaxyContrastHint"></p>
+</div>
+<p id="galaxy-update" role="status" hidden></p>
 </section>
 <form id="custom-ai-form" autocomplete="off" novalidate hidden>
 <h2 id="custom-ai-title">
