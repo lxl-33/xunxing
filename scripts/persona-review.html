@@ -95,6 +95,33 @@ dialog label{display:block;margin-bottom:10px}
 @media(max-width:590px){
 .brand{gap:6px;font-size:20px}.brand span{font-size:13px;padding-left:8px;margin-left:2px;letter-spacing:0}.bar>.actions button{padding:7px 10px}.roles{gap:6px}.role strong{font-size:14px;letter-spacing:0}.hero{padding:20px 16px;min-height:216px}.hero h1{font-size:27px}.hero .art{inset:0 auto 0 0;width:128%}.hero .quote{font-size:16px;max-width:100%;text-wrap:balance;text-shadow:0 1px 4px #08132a}.hero .english{font-size:12px}.toolbar{flex-wrap:wrap;padding:0 16px 12px;gap:0}.toolbar .tabs{height:54px;width:100%;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:12px}.toolbar .actions{width:100%;justify-content:flex-end}.toolbar .actions button{padding:5px 10px}.doc{padding:0 16px 14px}.section{padding:16px 0}.intro h1{font-size:25px}.grid .panel,.focus{padding:18px}.blind .grid button{padding:12px}.blind .answer{font-size:19px}.blind .row{flex-wrap:wrap}.choices{gap:7px}.choices button{padding:6px 11px}.tags span{padding:2px 9px}
 }
+.chatbox{max-width:900px;margin:0 auto;display:flex;flex-direction:column;height:clamp(530px,calc(100dvh - 150px),900px)}
+.chatHead{padding:16px 24px;border-bottom:1px solid var(--line)}
+.chatHead .avatar{width:48px;height:48px}
+.stream{overflow-y:auto;flex:1;padding:20px 26px;overscroll-behavior:contain}
+.welcome{height:100%;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.welcome a{color:var(--gold)}
+.welcome .hero{flex-shrink:0;min-height:156px}
+.welcome h1{font-size:27px;letter-spacing:2px}
+.suggest{display:flex;flex-wrap:wrap;gap:10px}
+.reply{display:flex;gap:12px;align-items:flex-start}
+.reply .avatar{width:38px;height:38px}
+.bubble{width:fit-content;max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere;background:#202c43;border-radius:4px 16px 16px 16px;padding:12px 18px;margin-bottom:20px;line-height:1.85}
+.mine{background:#344975;margin-left:auto;border-radius:16px 4px 16px 16px}
+.composer{padding:14px 24px 18px;border-top:1px solid var(--line)}
+.entry{display:flex;align-items:center;gap:14px}
+.entry textarea{resize:none;line-height:1.6}
+.entry button{flex-shrink:0;min-width:76px}
+.chatError:not(:empty){margin-bottom:12px;color:#ffb99d}
+.chatbox .note{font-size:13px}
+@media(max-width:840px){
+ nav{gap:8px}.chatbox{height:calc(100dvh - 142px);min-height:425px}.chatHead{padding:12px 14px;flex-wrap:wrap}.chatHead .pair{gap:8px}.chatHead .actions{gap:12px}
+ .chatHead button{padding:4px 0;background:none;border:none}.chatHead .avatar{width:39px;height:39px}.chatHead .muted{font-size:12px}
+ .stream,.composer{padding:12px}.welcome{justify-content:flex-start;gap:12px}.welcome h1{font-size:20px}.welcome .hero{min-height:120px;padding:16px}
+ .suggest{gap:6px}.suggest button{padding:5px 10px}.entry{gap:8px}.entry textarea{padding:8px 10px}.entry button{min-width:60px}
+ .bubble{padding:10px 13px}.reply{gap:6px}.reply .avatar{width:32px;height:32px}
+}
+@media(max-width:590px){nav button{font-size:14px}nav svg,.chatHead button svg{display:none}.chatHead .actions{gap:8px}.chatHead{gap:6px}.chatHead .pair b{font-size:17px}.chatbox .note{font-size:12px}}
 </style>
 <header><div class="bar">
 <div class="brand"><svg width="39" height="39" viewBox="0 0 44 44" fill="none" stroke="currentColor"><circle cx="22" cy="22" r="16"/><ellipse cx="22" cy="22" rx="22" ry="7" transform="rotate(-36 22 22)"/><path fill="currentColor" d="M22 6Q23 20 34 22Q23 23 22 38Q21 24 10 22Q21 21 22 6"/><circle cx="35" cy="11" r="2" fill="currentColor"/></svg>寻星<span>AI 人格审阅</span></div>
@@ -170,6 +197,7 @@ const scenes=[
  '明晚见。','快睡吧。若是月光照进窗来，也别学我，披了衣裳又往外跑。','晚安。梦里要是遇见卖月亮的，记得砍价。','晚安，手机也该休息啦。明天见！']]
 ]
 const icons={
+ chat:'M4 4h16v13H9l-5 4z M8 10h.5m3.5 0h.5m3.5 0h.5',
  edit:'M4 20l4-1 12-12-3-3L5 16z M14 7l3 3',
  copy:'M9 9h11v12H9z M15 6V3H4v12h2',
  export:'M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4',
@@ -326,9 +354,85 @@ function blind(){
  <div class="grid">${people.map((p,i)=>btn('guess-'+i,p.name,answered&&i===q.i?'picked':'',answered?'disabled':'')).join('')}</div>
  ${answered?`<div class="row section"><span>${q.guess===q.i?'猜对了！':'你选了'+people[q.guess].name+'，答案是'}${people[q.i].name}</span>${btn('next',step===7?'查看结果':'下一题','primary')}</div>`:''}</div>`
 }
+// Chats stay in this tab. Only completed turns are included in follow-up requests.
+const starters=['我刚在阳台上认出你了。','你也有不想发光的时候吗？','我发现你有点记仇。']
+const chat={turns:[],draft:'',pending:null,error:''}
+const chatErrors={
+ invalid_input:'这次内容太长或格式不正确，请精简消息或提示词。',
+ not_configured:'站点尚未配置模型密钥。',credentials:'模型鉴权失败，请检查站点密钥。',
+ balance:'DeepSeek 账户余额不足。',rate_limit:'模型请求过于频繁，请稍后再发。',
+ timeout:'模型响应超时，请稍后重试。',empty:'模型没有返回正文，请重新发送。',
+ truncated:'回答被截断，请缩小问题范围再发。',provider:'暂时无法连接 DeepSeek，请稍后重试。',
+ forbidden:'会话不可用，请刷新页面重新登录。'
+}
+function chatView(){
+ const offline=location.protocol==='file:'
+ const empty=!chat.turns.length&&!chat.pending
+ main.innerHTML=`<div class="chatbox panel">
+ <div class="chatHead row"><div class="pair">${avatar(0)}<div><b>北落师门</b><div class="muted">DeepSeek Flash · 当前模板</div></div></div>
+ <div class="actions">${btn('tune',icon('edit')+'改提示词','flat')}${btn('clear',icon('reset')+'新对话','',chat.pending||!chat.turns.length?'disabled':'')}</div></div>
+ <div class="stream" role="log" aria-live="polite" aria-label="试聊记录">${empty?`
+ <div class="welcome"><div class="hero">${sky(0)}<div class="english">FOMALHAUT</div><h1>和北落师门聊聊</h1></div>
+ ${offline?'<p>本地文件仅供审稿。请在<a href="https://xunxing-persona-review.sociableriver256.chatgpt.site/?chat=fomalhaut">私有网页</a>试聊。</p>':
+ '<div class="suggest">'+starters.map((s,i)=>btn('start-'+i,s)).join('')+'</div>'}</div>`:
+ chat.turns.map(t=>'<div class="bubble mine">'+escapeText(t.question)+'</div><div class="reply">'+avatar(0)+'<div class="bubble">'+escapeText(t.answer)+'</div></div>').join('')+
+ (chat.pending?'<div class="bubble mine">'+escapeText(chat.pending.question)+'</div><div class="reply">'+avatar(0)+'<div class="bubble muted">正在回复…</div></div>':'')}</div>
+ <form class="composer"><div role="alert" class="chatError">${escapeText(chat.error)}</div>
+ <div class="entry"><textarea id="message" aria-label="发给北落师门" rows="2" maxlength="2000" placeholder="和北落师门说点什么…" ${chat.pending||offline?'disabled':''}></textarea>
+ ${chat.pending?btn('stop','停止'):'<button class="primary" id="send" disabled>发送</button>'}</div>
+ <div class="note">${offline?'离线审阅模式':'发送时将当前提示词、消息与最近 10 轮对话交给 DeepSeek。刷新即清空聊天。此处不操作星图。'}</div>
+ </form></div>`
+ const box=$('#message')
+ box.value=chat.draft
+ box.oninput=()=>{
+  chat.draft=box.value
+  if($('#send'))$('#send').disabled=offline||!chat.draft.trim()
+ }
+ box.oninput()
+ box.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){
+   e.preventDefault()
+   submitChat()
+  }
+ }
+ $('.composer').onsubmit=e=>{e.preventDefault();submitChat()}
+ if(!empty) $('.stream').scrollTop=$('.stream').scrollHeight
+}
+async function submitChat(){
+ const question=chat.draft.trim()
+ if(chat.pending||!question||location.protocol==='file:')return
+ const controller=new AbortController()
+ const pending={question,controller}
+ chat.pending=pending
+ chat.error=chat.draft=''
+ const timer=setTimeout(()=>controller.abort('timeout'),55000)
+ chatView()
+ try{
+  const r=await fetch('/api/chat',{method:'POST',signal:controller.signal,redirect:'error',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({instructions:prompt(0),question,history:chat.turns.slice(-10)})})
+  const result=await r.json()
+  if(!r.ok||typeof result.answer!=='string'||!result.answer.trim()){
+   chat.error=chatErrors[result.error]||'没有收到回复，请刷新后重试。'
+  }else if(!controller.signal.aborted){
+   chat.turns.push({question,answer:result.answer})
+  }
+ }catch{
+  chat.error=controller.signal.reason==='stop'?'已停止等待，消息保留在输入框中。':
+   controller.signal.aborted?chatErrors.timeout:'连接失败，请检查网络或刷新页面重新登录。'
+ }finally{
+  clearTimeout(timer)
+  if(chat.error||controller.signal.aborted)chat.draft=question
+  chat.pending=null
+  if(mode===3){
+   chatView()
+   if(matchMedia('(pointer:fine)').matches)$('#message').focus({preventScroll:true})
+  }
+ }
+}
 function render(top=false){
- $('nav').innerHTML=['人格模板','场景对照','角色盲测'].map((title,i)=>toggle('mode-'+i,icon(['book','grid','mask'][i])+title,i===mode)).join('')
- ;[template,compare,blind][mode]()
+ $('nav').innerHTML=['人格模板','场景对照','角色盲测','实时试聊'].map((title,i)=>toggle('mode-'+i,icon(['book','grid','mask','chat'][i])+title,i===mode)).join('')
+ ;[template,compare,blind,chatView][mode]()
  if(top)scrollTo(0,0)
 }
 function popup(title,html,label,commit){
@@ -401,6 +505,18 @@ document.addEventListener('click',e=>{
  const [action,num]=task.split('-'),i=Number(num)
  switch(action){
   case 'mode':mode=i;editing=false;break
+  case 'tune':mode=who=part=0;editing=true;break
+  case 'start':{
+   const box=$('#message')
+   box.value=starters[i]
+   box.oninput()
+   return box.focus()
+  }
+  case 'stop':return chat.pending?.controller.abort('stop')
+  case 'clear':
+   chat.turns=[]
+   chat.error=chat.draft=''
+   break
   case 'role':who=i;editing=false;break
   case 'part':part=i;editing=false;break
   case 'scene':scene=i;break
@@ -435,8 +551,9 @@ document.addEventListener('click',e=>{
   case 'again':startQuiz();break
   case 'compare':mode=1;scene=i;break
  }
- render(['mode','role','compare','again','next'].includes(action))
+ render(['mode','role','compare','again','next','tune'].includes(action))
 })
+if(new URLSearchParams(location.search).get('chat')==='fomalhaut')mode=3
 render()
 </script>
 </html>
