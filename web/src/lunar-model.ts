@@ -1,6 +1,7 @@
 // Orthographic view of the near hemisphere. Rows run from lunar north to
 // south. The Sun vector is already projected into the observer's screen.
 import {clamp} from './sky.js'
+import {skyBytes} from './packed-data.js'
 
 const terrain=`
 uniform sampler2D heights;
@@ -78,7 +79,7 @@ void main(){
 export async function lunarModel(){
     const image=new Image()
     image.src='sky/lroc_color_2k.jpg'
-    const [grid]=await Promise.all([fetch('sky/lunar-relief.bin').then(r=>r.arrayBuffer()),image.decode()])
+    const [grid]=await Promise.all([fetch('sky/lunar-relief.bin').then(r=>r.arrayBuffer()).then(skyBytes),image.decode()])
     if(grid.byteLength!==1440*1440)throw Error('Invalid lunar relief')
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:true})
@@ -105,7 +106,7 @@ export async function lunarModel(){
         if(i){
             gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image)
             gl.generateMipmap(gl.TEXTURE_2D)
-        }else gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1440,1440,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(grid))
+        }else gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1440,1440,0,gl.RED,gl.UNSIGNED_BYTE,grid)
         gl.uniform1i(uniform(name),i)
     }
     if(gl.getError()!==gl.NO_ERROR)throw Error('Moon texture upload failed')

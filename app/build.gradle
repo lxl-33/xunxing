@@ -10,18 +10,31 @@ def findTool = { name ->
 def node = findTool('node')
 def magick = findTool('magick') ?: findTool('convert')
 def skyAssets = assetsRoot
-if (node && magick && !providers.gradleProperty('fieldskyRawAssets').isPresent()) {
-    def packed = tasks.register('packSkyThemes', Exec) {
+if (node && !providers.gradleProperty('fieldskyRawAssets').isPresent()) {
+    def tables = ['sky/faint.bin', 'sky/physics.bin', 'sky/lunar-relief.bin']
+    def data = tasks.register('packSkyData', Exec) {
+        def script = file('../scripts/pack-sky-data.mjs')
+        def output = layout.buildDirectory.dir('generated/packedData').get().asFile
+        inputs.files(script, new File(assetsRoot, 'js/packed-data.js'))
+        inputs.files(tables.collect { new File(assetsRoot, it) })
+        outputs.dir(output)
+        commandLine node, script, assetsRoot, output
+    }
+    def packed = magick ? tasks.register('packSkyThemes', Exec) {
         def script = file('../scripts/pack-sky-themes.mjs')
         def output = layout.buildDirectory.dir('generated/packedThemes').get().asFile
         inputs.files(script, magick)
         inputs.files(fileTree(assetsRoot) { include 'themes/moonlight/**', 'themes/glass/**' })
         outputs.dir(output)
         commandLine node, script, magick, assetsRoot, output
-    }
+    } : null
     skyAssets = tasks.register('prepareSkyAssets', Sync) {
-        from(assetsRoot) { exclude 'themes/moonlight/**', 'themes/glass/**' }
-        from(packed)
+        from(assetsRoot) {
+            exclude tables
+            if (packed) exclude 'themes/moonlight/**', 'themes/glass/**'
+        }
+        from(data)
+        if (packed) from(packed)
         into layout.buildDirectory.dir('generated/skyAssets')
     }
     tasks.named('preBuild').configure { dependsOn skyAssets }

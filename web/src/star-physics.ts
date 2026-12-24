@@ -1,10 +1,13 @@
+import {skyBytes} from './packed-data.js'
+
 // FSP1 is sorted by the exact numeric part of the public star ID. The packer
 // checks uniqueness across both namespaces, including stars with no HIP ID.
 export function physicsIndex(buffer:ArrayBuffer){
-    const data=new DataView(buffer)
+    const bytes=skyBytes(buffer)
+    const data=new DataView(buffer,bytes.byteOffset,bytes.byteLength)
     const offset=12+data.getUint32(4,true),count=data.getUint32(8,true)
     if(data.getUint32(0)!==0x46535031||offset+16*count!==data.byteLength)throw Error('Invalid stellar parameters')
-    const spectra=new TextDecoder().decode(new Uint8Array(buffer,12,offset-12)).split(/\r?\n/)
+    const spectra=new TextDecoder().decode(bytes.subarray(12,offset)).split(/\r?\n/)
     return (id:string)=>{
         if(!/^(HIP|Gaia) \d+$/.test(id))return
         const key=BigInt(id.split(' ')[1])

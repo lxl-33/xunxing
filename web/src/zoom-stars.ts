@@ -1,4 +1,5 @@
 import {starColor,starPointRadius} from './star-style.js'
+import {skyBytes} from './packed-data.js'
 import {clamp,rad,type Star,type screenProject} from './sky.js'
 
 export function zoomLimit(base:number,fov:number,start:number,rate=1.55){
@@ -35,7 +36,8 @@ function vector(ra:number,dec:number){
 // The 648 tile centres are cheap to project. Decode only tiles that enter
 // the field, keeping the packed bytes for the rest of the sky.
 export function faintLayer(buffer:ArrayBuffer){
-    const data=new DataView(buffer)
+    const bytes=skyBytes(buffer)
+    const data=new DataView(buffer,bytes.byteOffset,bytes.byteLength)
     const version=data.getUint32(0)
     const stride=version===0x46535a33?14:version===0x46535a32?6:5
     if(stride===5&&version!==0x46535a31)throw Error('Invalid faint star catalogue')
@@ -47,7 +49,7 @@ export function faintLayer(buffer:ArrayBuffer){
         const ra=index%36*10,dec=Math.floor(index/36)*10-90
         return {first,index,center:vector(ra+5,dec+5),ra,dec,start,count,stars:null as Float32Array|null}
     })
-    if(offset!==buffer.byteLength)throw Error('Incomplete faint star catalogue')
+    if(offset!==data.byteLength)throw Error('Incomplete faint star catalogue')
     function unpack(tile:typeof tiles[number]){
         const stars=new Float32Array(tile.count*4)
         for(let i=0,p=tile.start;i<stars.length;i+=4,p+=stride){

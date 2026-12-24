@@ -115,7 +115,9 @@ node scripts/sky-local.cjs
 
 ## 参与开发
 
-Android 外壳位于 [app](app/)，星图源码位于 [web/src](web/src/)。Gradle 直接打包 [web/assets](web/assets/) 中的资源。修改 TypeScript 后，先运行 `npx --yes --package typescript@6.0.3 tsc -p .` 重新生成 JavaScript，再预览或打包。
+Android 外壳位于 [app](app/)，星图源码位于 [web/src](web/src/)。Gradle 使用 [web/assets](web/assets/) 中的资源。修改 TypeScript 后，先运行 `npx --yes --package typescript@6.0.3 tsc -p .` 重新生成 JavaScript，再预览或打包。
+
+构建 Android 包时，如能找到 Node.js，会在构建目录里无损重排暗星表、恒星参数表和月面高程，让 APK 压缩得更小。星图在首次使用对应数据时原地还原并校验，浏览器和没有 Node.js 的构建仍读原文件。另有 ImageMagick 时，构建还会尝试将月光和玻璃主题无损转码为更小的 WebP。使用 `./gradlew :app:assembleDebug -PfieldskyRawAssets` 可跳过这两步。普通构建后用 `node scripts/test-packed-data.mjs app/build/outputs/apk/debug/app-debug.apk` 核对三份数据，用 `./dev test apk` 核对主题。
 
 使用 Node.js 22 或更高版本运行 `./dev test` 做快速检查。`./dev test list` 列出全部用例，`./dev test service` 用模拟请求检查 AI 网关和配对脚本，另需 Python 3.11+ 和支持 `node:sqlite` 的 Node.js。
 
