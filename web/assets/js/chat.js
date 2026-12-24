@@ -1,13 +1,42 @@
 import { tourCommand } from './tour-routes.js';
+import { lightReply2026 } from './fomalhaut-prompt.js';
+import { annualEvents } from './earth-history.js';
 import { ChatHistory } from './chat-history.js';
 import { renderReply } from './chat-markdown.js';
 import { customSettings, customRequest, phoneCall } from './phone-ai.js';
 import { askCustomAi } from './custom-ai.js';
-export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, prompts = 'chat-prompts.json', allowCustom = true) {
+async function lightReply(zh, historyPath) {
+    const result = await window.fieldSkyTool?.('sky_state', {});
+    if (!result?.state?.time)
+        return;
+    // The chart and the Earth timeline both use the device's local calendar.
+    const observed = new Date(result.state.time).getFullYear();
+    const year = observed - 25;
+    if (year === 2001)
+        return lightReply2026[zh ? 'zh' : 'en'];
+    if (!historyPath || !Number.isFinite(year))
+        return;
+    const response = await fetch(historyPath);
+    if (!response.ok)
+        return;
+    const event = annualEvents(await response.json(), year, zh)[0];
+    if (!event?.[1] || !event[2])
+        return;
+    const [, title, lead] = event;
+    return zh ?
+        `我们相隔约 25 光年。按星图上的 ${observed} 年算，这束光大约在 ${year} 年出发。那一年，${title}。${lead}\n\n我的光走了约 25 年，恰好赶上你抬头。` :
+        `We’re about 25 light-years apart. The light that reaches you in ${observed} set out around ${year}.\n\n**${title}**\n\n${lead}\n\nMy light traveled for about 25 years and arrived just as you looked up.`;
+}
+export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, prompts = 'chat-prompts.json', allowCustom = true, historyPath = 'encyclopedia/years.json') {
     const history = new ChatHistory(historyTurns);
     const reset = document.getElementById('chat-reset');
     const form = document.querySelector('#chat-form');
     const input = document.querySelector('#chat-input');
+    // The native single-line placeholder stays available to assistive technology.
+    const hint = document.createElement('span');
+    hint.id = 'chat-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    input.after(hint);
     const button = form.querySelector('button');
     const log = document.getElementById('chat-log');
     const openings = { chat: msg.chatHint, fox: msg.foxHint, cat: msg.catHint, dongpo: msg.dongpoHint };
@@ -22,7 +51,7 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
     function suggest() {
         const suggestions = questionsFor(key);
         index %= suggestions.length + 1;
-        input.placeholder = index === 0 ? openings[key] : suggestions[index - 1];
+        hint.textContent = input.placeholder = index === 0 ? openings[key] : suggestions[index - 1];
     }
     const valid = (s) => typeof s === 'string' && !!s.trim();
     const validList = (rows) => Array.isArray(rows) && rows.length > 0 && rows.every(valid);
@@ -68,6 +97,13 @@ export function setupChat(msg, historyTurns, savedTour, sendSuggestion = true, p
             return reply;
         }
         const initial = key === 'chat' ? turn.body : { ...turn.body, persona: key };
+        if (key === 'chat' && prompt === msg.chatHint) {
+            const reply = await lightReply(document.documentElement.lang.startsWith('zh'), historyPath).catch(() => undefined);
+            if (reply) {
+                turn.finish(reply);
+                return reply;
+            }
+        }
         const execute = async (name, args) => {
             if (document.hidden)
                 throw Error('hidden');

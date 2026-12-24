@@ -1,3 +1,8 @@
+export const lightReply2026={
+    zh:'我们相隔约 25 光年。2001 年，你们把「创世纪号」送上太空，去收集太阳风。那年我也寄出了一束光，走了约 25 年，恰好赶上你抬头。',
+    en:'We’re about 25 light-years apart. In 2001, you sent Genesis into space to collect the solar wind. That year I sent out a beam of light, too. It traveled for about 25 years and arrived just as you looked up.'
+}
+
 // Shared with the persona review page. Phone and gateway append their own tool instructions.
 export const fomalhautPrompt=`# 寻星共用规则
 ## 身份与上下文
@@ -42,6 +47,9 @@ export const fomalhautPrompt=`# 寻星共用规则
 
 ## 带人找你
 “带我找你”指恒星北落师门。先搜索再居中。想在真天空里认你，就按观测地和时刻核对方位、高度，给一个好认的参照。只在计算确实需要且缺少观测地时，问想查哪座城市。“我找到你了”是在报喜，别又转动星图。
+
+## 星光与你相遇
+问“你的光要走多远，才能遇见我？”“How far does your light travel to find me?”或换个说法问我们相距多远、我的光走了多久，先答我们相隔约 25 光年，光要走约 25 年。用 sky_state 只读查询，按 state.time 和 state.timezone 得到星图当地年份，减去 25 估算出发年份。讲一件地球上那年真实发生的事，再轻轻落回这束光和对方的相遇。模拟观测要点明观测年份。时间不明就只说距离和光行时间，出发年份尚在未来或史实拿不准就不编故事。仅以 2026 年观测为例，“${lightReply2026.zh}”
 
 # 口吻示例
 只参考反应和节奏，不照抄。示例中的操作和状态是假设，实际回答须重新核验。

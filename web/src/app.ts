@@ -500,7 +500,7 @@ async function start() {
     if(chatAvailable){
         bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'))
         const options=config.features.aiChat
-        chat=setupChat(msg,options.historyTurns,title=>tour?.byTitle(title),options.sendSuggestion,options.prompts,options.allowCustom!==false)
+        chat=setupChat(msg,options.historyTurns,title=>tour?.byTitle(title),options.sendSuggestion,options.prompts,options.allowCustom!==false,config.features.objectDetails?.history)
         chat.setPersona(chatPersona())
     }
     const settings=chat?.custom??customSettings(msg)

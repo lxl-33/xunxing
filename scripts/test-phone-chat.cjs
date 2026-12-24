@@ -6,7 +6,7 @@ const {conversation}=require('./sky-model.cjs')
 async function test(){
     const prompts=JSON.parse(fs.readFileSync('web/assets/chat-prompts.json','utf8'))
     const opening=prompts.zh.dongpo
-    assert.equal(opening,'明月几时有？')
+    assert.equal(opening,'东坡，今夜的月亮像哪一夜？')
     const browser=await chromium.launch({channel:'chrome'})
     try{
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
@@ -14,7 +14,7 @@ async function test(){
         const custom=config
             .replace('mist = "fomalhaut"','mist = "dongpo"').replace('prince = "fomalhaut"','prince = "fox"')
         for(const mode of ['default','default-en','legacy','english','disabled','unsupported']){
-            const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english'})
+            const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english',timezoneId:'Asia/Shanghai'})
             page.setDefaultTimeout(10000)
             const errors=[]
             page.on('pageerror',error=>errors.push(error.message))
@@ -71,27 +71,62 @@ async function test(){
                 const list=prompts[en?'en':'zh']
                 assert.equal(await page.textContent('#ai-chat'),en?'Fomalhaut':'北落师门')
                 await page.evaluate(()=>{window.echoPrompt=true;document.querySelector('#ai-chat').click()})
-                const hint=()=>page.getAttribute('#chat-input','placeholder')
+                await page.setViewportSize({width:320,height:740})
+                const hint=()=>page.locator('#chat-hint').evaluate(node=>{
+                    const input=document.querySelector('#chat-input')
+                    const box=input.getBoundingClientRect()
+                    const range=document.createRange()
+                    range.selectNodeContents(node)
+                    const text=range.getBoundingClientRect()
+                    if(!text.height||text.left<box.left||text.right>box.right||text.top<box.top||text.bottom>box.bottom||
+                        getComputedStyle(node).visibility!=='visible'||node.textContent!==input.placeholder)
+                        throw Error('Clipped or hidden suggestion: '+input.placeholder)
+                    return node.textContent
+                })
+                const answer=()=>page.locator('#chat-log article:last-child .answer').innerText()
+                const at=localTime=>page.evaluate(localTime=>window.fieldSkyTool('sky_time',{localTime}),localTime)
+                const state=()=>page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state)
                 const send=async()=>{
+                    const start=await page.evaluate(()=>window.calls.length)
                     await page.evaluate(()=>document.querySelector('#chat-form').requestSubmit())
                     await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
-                    return page.evaluate(()=>window.calls.at(-1).prompt)
+                    return page.evaluate(i=>window.calls[i]?.prompt,start)
                 }
-                for(const question of [list.chat,...list.chatQuestions]){
+                await page.evaluate(()=>window.fieldSkyTool('sky_speed',{rate:0}))
+                await at('2026-01-01T00:01') // Still December 2025 in UTC.
+                const before=await state()
+                assert.equal(await hint(),list.chat)
+                assert.equal(await send(),undefined)
+                const reply=await answer()
+                assert.match(reply,en?/25 light-years.*2001.*Genesis.*solar wind.*25 years/:/25 光年.*2001 年.*创世纪号.*太阳风.*25 年/)
+                assert.deepEqual(await state(),before)
+                for(const question of list.chatQuestions){
                     assert.equal(await hint(),question)
                     assert.equal(await send(),question)
                     assert.equal(await page.evaluate(()=>window.calls.at(-1).persona),undefined)
                 }
+                assert.deepEqual(await page.evaluate(()=>window.calls[0].history),[{question:list.chat,answer:reply}])
                 assert.equal(await hint(),list.chat)
-                await send()
+                await at('2025-12-31T23:59')
+                assert.equal(await send(),undefined)
+                assert.match(await answer(),en?/2025.*2000[\s\S]*crew members/:/2025 年.*2000 年.*国际空间站/)
                 await page.click('#chat-reset')
                 assert.equal(await hint(),list.chat)
-                await send()
+                await at('2024-12-31T23:59') // No event in the timeline for 1999. Defer to AI.
+                assert.equal(await send(),list.chat)
+                assert.equal(await page.evaluate(()=>window.calls.at(-1).history),undefined)
+                await at('2026-01-01T00:01')
                 for(const [style,opening,first] of [['kitty',list.cat,list.questions[0]],['prince',list.chat,list.chatQuestions[0]]]){
                     await page.locator('#interface-style input[value="'+style+'"]').evaluate(node=>node.click())
                     assert.equal(await hint(),opening)
-                    assert.equal(await send(),opening)
+                    assert.equal(await send(),style==='kitty'?opening:undefined)
                     assert.equal(await hint(),first)
+                    if(style==='kitty'){
+                        await page.fill('#chat-input',list.chat)
+                        assert.equal(await page.isVisible('#chat-hint'),false)
+                        assert.equal(await send(),list.chat)
+                        assert.equal(await page.evaluate(()=>window.calls.at(-1).persona),'cat')
+                    }else assert.equal(await answer(),reply)
                 }
             }else if(mode==='english'){
                 const ai=page.locator('#slot-top > #ai-chat')

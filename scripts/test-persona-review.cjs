@@ -32,6 +32,13 @@ async function test(){
         }
         const star=original.personas[0]
         assert.equal(star.prompt,fomalhautPrompt,'北落师门默认审阅稿与两端共用的人格模板不一致')
+        const openings=JSON.parse(await fs.readFile(join(__dirname,'../web/assets/chat-prompts.json'),'utf8'))
+        const journey=star.sections.find(s=>s.title==='星光与你相遇').text
+        for(const lang of ['zh','en'])assert.ok(journey.includes(openings[lang].chat))
+        assert.match(journey,/约 25 光年.*约 25 年/)
+        assert.match(journey,/sky_state.*state\.time.*state\.timezone.*当地年份.*减去 25/)
+        assert.match(journey,/时间不明.*未来.*不编故事/)
+        assert.match(journey,/2026 年.*2001 年.*创世纪号.*太阳风.*抬头/)
         assert.equal(star.examples[1].answer,'隔这么远，喊一声确实不太方便。')
         assert.match(star.examples[2].answer,/两倍远.*四分之一/)
         assert.match(star.examples[3].answer,/主序星/)

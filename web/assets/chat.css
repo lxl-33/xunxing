@@ -49,10 +49,18 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
 #chat-log table{display:block;overflow-x:auto;font-size:.92em;border-spacing:0}
 #chat-log :is(td,th){text-align:left;padding:.2em 1em .2em 0;min-width:4em}
 #chat-log hr{border:0;border-top:1px solid var(--rim)}
-#chat-form{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--divider);padding-right:44px;flex:none;align-items:center}
+#chat-form{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:column;gap:6px;margin-top:10px;border-top:1px solid var(--divider);padding-right:44px;flex:none;align-items:end}
 #chat-input,#chat-editor button{border:0;background:transparent;text-shadow:none;border-radius:0;padding:0 5px}
-#chat-input{min-width:0;flex:1;color:inherit;caret-color:var(--highlight)}
-#chat-input::placeholder{color:var(--muted);opacity:1}
+#chat-input,#chat-hint{grid-area:1/1;min-width:0}
+#chat-input{align-self:stretch;color:inherit;caret-color:var(--highlight)}
+#chat-input:has(+#chat-hint)::placeholder{opacity:0}
+#chat-hint{align-self:center;padding:5px;color:var(--muted);font:400 14px/1.45 var(--sans);text-wrap:balance;overflow-wrap:anywhere;pointer-events:none}
+#chat-input:not(:placeholder-shown)+#chat-hint{visibility:hidden}
+@media(max-width:440px){
+    #chat-form:has(#chat-reset:not([hidden])){grid-template-columns:1fr auto auto 44px;grid-auto-flow:row;row-gap:0;padding-right:0}
+    #chat-form:has(#chat-reset:not([hidden])) :is(#chat-input,#chat-hint){grid-column:1/-1}
+    #chat-form:has(#chat-reset:not([hidden])) button:first-of-type{grid-column:2}
+}
 #chat-input:focus{outline:none}
 #chat-editor button{min-width:44px;color:var(--highlight)}
 #chat-editor button:disabled{opacity:.55}
