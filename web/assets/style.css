@@ -168,6 +168,10 @@ button#target-name{
 #view-mode{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:7px 14px}
 #coordinates,#status{display:block;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.6}
 #coordinates{margin-top:6px}
+#below-horizon:not(:empty){
+    display:inline-block;margin-top:5px;padding:3px 9px;border-radius:12px;
+    color:#c9ddec;background:#06111dcc;font-size:12px;font-variant-numeric:tabular-nums
+}
 #status{color:#ffdea4}
 .editor{
     position:fixed;inset:auto 0 calc(var(--editor-bottom,0px) + var(--keyboard-gap,12px) + env(safe-area-inset-bottom));

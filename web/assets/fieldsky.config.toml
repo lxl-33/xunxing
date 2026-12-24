@@ -432,7 +432,7 @@ motionScale = 0.65
 terrain = "yangtze"
 # 拖动或举机俯看时，地景随俯角淡出。设为 true 可保留完整地面。
 keepGroundOnPan = false
-# 地景淡出后显示黑底星图。设为 false 仅淡化地景，保留大气和银河。
+# 只给地平线下的星空加阴影和分界线，上方保留天空光照。设为 false 可保留全天大气和银河。
 blackBelowHorizon = true
 fadeDegrees = 40
 maxTransparency = 0.8
@@ -440,7 +440,7 @@ description = "terrain 可选 yangtze（长江暮色，取意东坡笔下的江�
 
 [features.directions]
 enabled = true
-description = "地平线方位标记"
+description = "显示地平线方位标记。视野中心低于地平线时，在读数区提示地平线下及中心高度角。"
 
 [features.starNames]
 enabled = true
