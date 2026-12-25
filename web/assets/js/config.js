@@ -238,7 +238,7 @@ export async function loadConfig() {
         // The former layer sliders saved their last values, even in old Android installs.
         if (c.rememberPreferences && (stored || window.Xunxing)) {
             c.brightness.value = clamp(48, c.brightness.min, c.brightness.max);
-            c.magnitude.value = clamp(3, c.magnitude.min, c.magnitude.max);
+            c.magnitude.value = clamp(4, c.magnitude.min, c.magnitude.max);
         }
         const guide = c.guide ?? (c.guide = {});
         guide.skyDisplay = '在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认 48%，可见星数随缩放变化。';
