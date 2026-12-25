@@ -32,7 +32,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     const lang = zh ? 'zh' : 'en';
     for (const [id, entry] of Object.entries(entries)) {
         const copy = entry[lang];
-        if (entry.guide && entry.guide.ids.length < 2)
+        if (entry.guide && (entry.guide.ids.length < 2 || (entry.guide.fitFov !== undefined && !Number.isFinite(entry.guide.fitFov))))
             throw Error('Invalid guide ' + id);
         if (!copy?.intro || !Array.isArray(copy.sections) || !Array.isArray(copy.facts))
             throw Error('Invalid entry ' + id);
@@ -102,7 +102,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     const earth = add(overview, 'button', '', 'earth-link');
     earth.onclick = () => resize(2, 4);
     const guide = add(overview, 'button', '', 'guide-toggle');
-    const hint = add(overview, 'small', zh ? '有星点不在视野内，试试缩小星图或调整星等。' : 'Zoom out or adjust the magnitude limit to see all stars.');
+    const hint = add(overview, 'small', zh ? '有星点不在视野内，试试缩小星图。' : 'Zoom out to see all the stars.');
     let active;
     function highlight(next) {
         hint.hidden = true;
@@ -110,7 +110,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         guide.setAttribute('aria-pressed', String(!!active));
         const label = entries[current]?.guide?.[lang] ?? '';
         guide.textContent = (active ? (zh ? '收起标记' : 'Hide guide') : (zh ? '点亮' : 'Show')) + '  ·  ' + label;
-        redraw();
+        redraw(next);
     }
     guide.onclick = () => {
         if (level === 2)
@@ -348,7 +348,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     };
     handle.onclick = e => { if (!e.detail)
         resize((level + 1) % 3); };
-    function show(id) {
+    function show(id, withGuide = false) {
         if (!has(id)) {
             resize(-1);
             return;
@@ -380,7 +380,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         }
         intro.append(rest);
         guide.hidden = !entry.guide || options.showGuide === false;
-        highlight();
+        highlight(withGuide && !guide.hidden ? entry.guide : undefined);
         art.replaceChildren();
         art.hidden = options.showIllustration === false || !!entry.photo || id === 'Sun' || id === 'Moon';
         if (entry.image && !art.hidden) {
@@ -475,7 +475,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         ctx.stroke();
         ctx.setLineDash([]);
         const gap = Math.hypot(nodes[1].x - nodes[0].x, nodes[1].y - nodes[0].y);
-        const radius = active.closed ? 10 : Math.max(3, Math.min(9, gap * .38));
+        const radius = Math.max(3, Math.min(active.closed ? 10 : 9, gap * .38));
         for (const p of nodes) {
             ctx.beginPath();
             ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
@@ -483,6 +483,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         }
         ctx.restore();
     }
+    const guides = Object.entries(entries).flatMap(([id, { guide }]) => options.showGuide !== false && guide?.searchable ? [{ id, label: guide[lang], names: [guide.zh, guide.en] }] : []);
     let lastObservation;
     function updateHorizon() {
         if (!cards || !lastObservation)
@@ -495,7 +496,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         if (line.textContent !== value)
             line.textContent = value;
     }
-    return { show, drawGuide, has, get guiding() { return !!active; }, get current() { return current; },
+    return { show, drawGuide, guides, has, get guiding() { return !!active; }, get current() { return current; },
         read, findGuides, highlightGuide,
         storyIds: Object.keys(entries).filter(id => entries[id][lang].stories?.length),
         get inset() { return !sheet.hidden && level === 1 ? sheet.offsetHeight : 0; },

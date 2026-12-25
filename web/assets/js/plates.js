@@ -2,6 +2,17 @@ import { plateOutline } from './plate-outline.js';
 import { registration, includePoint } from './art.js';
 import { rad, screenProject } from './sky.js';
 const side = 512;
+export function triangleMatrix([a, b, c], [p, q, r]) {
+    const bx = b.x - a.x, by = b.y - a.y, cx = c.x - a.x, cy = c.y - a.y;
+    const det = bx * cy - by * cx;
+    function row(start, u, v) {
+        const x = ((u - start) * cy - (v - start) * by) / det;
+        const y = ((v - start) * bx - (u - start) * cx) / det;
+        return [x, y, start - x * a.x - y * a.y];
+    }
+    const x = row(p.x, q.x, r.x), y = row(p.y, q.y, r.y);
+    return [x[0], y[0], x[1], y[1], x[2], y[2]];
+}
 export async function loadPlates(layer, catalog, manifest, redraw) {
     const base = manifest?.slice(0, manifest.lastIndexOf('/') + 1) ?? '';
     const plates = manifest ? (await (await fetch(manifest)).json()).plates : [];
@@ -71,7 +82,7 @@ export async function loadPlates(layer, catalog, manifest, redraw) {
     }
     const pictures = plates.map(plate => {
         // A fitted frame projects the transparent padding independently of the measured joints.
-        const { ray } = registration((plate.frame ?? plate.anchors).map(([hip, x, y]) => {
+        const { ray } = registration((plate.frame ?? plate.anchors.filter(([hip]) => hip)).map(([hip, x, y]) => {
             const star = stars.get('HIP ' + hip);
             return [hip, x, y, star[1], star[2]];
         }));
@@ -81,8 +92,23 @@ export async function loadPlates(layer, catalog, manifest, redraw) {
         }
         const center = coordinate([.5, .5]);
         const corners = [coordinate([0, 0]), coordinate([1, 0]), coordinate([0, 1])];
-        const image = makeImage(base + plate.image);
-        return { id: plate.id, center, corners, image };
+        const mesh = plate.triangles?.map(indices => {
+            const source = indices.map(i => {
+                const [, x, y] = plate.anchors[i];
+                return { x: x * side, y: y * side };
+            });
+            const tile = makeImage(base + plate.image);
+            tile.clip = 'polygon(' + source.map(p => p.x + 'px ' + p.y + 'px').join(',') + ')';
+            return { tile, indices, source };
+        });
+        const nodes = plate.triangles ? plate.anchors.map(([hip, x, y]) => {
+            if (!hip)
+                return coordinate([x, y]);
+            const [, ra, dec] = stars.get('HIP ' + hip);
+            return { ra, dec };
+        }) : [];
+        const image = mesh ? null : makeImage(base + plate.image);
+        return { id: plate.id, mesh, nodes, center, corners, image };
     });
     return {
         ids: new Set(plates.map(p => p.id)),
@@ -98,7 +124,7 @@ export async function loadPlates(layer, catalog, manifest, redraw) {
                 return;
             }
             const scale = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
-            for (const { id, center, corners, image } of pictures) {
+            for (const { mesh, nodes, id, center, corners, image } of pictures) {
                 const weight = weights.get(id);
                 if (!weight)
                     continue;
@@ -116,6 +142,19 @@ export async function loadPlates(layer, catalog, manifest, redraw) {
                         includePoint(bounds, id, p.x, p.y);
                         includePoint(bounds, id, 2 * anchor.x - p.x, 2 * anchor.y - p.y);
                     }
+                if (mesh) {
+                    if (anchor.x <= -w || anchor.x >= 2 * w || anchor.y <= -h || anchor.y >= 2 * h)
+                        continue;
+                    const points = nodes.map(n => project(frame(n.ra, n.dec)));
+                    for (const { tile, indices, source } of mesh) {
+                        const dest = indices.map(i => points[i]);
+                        if (dest.some(p => p.depth <= 0) || dest.every(p => p.x < 0) || dest.every(p => p.x > w)
+                            || dest.every(p => p.y < 0) || dest.every(p => p.y > h))
+                            continue;
+                        show(tile, weight, 'matrix(' + triangleMatrix(source, dest).join(',') + ')');
+                    }
+                    continue;
+                }
                 // Project each plate in its own tangent frame. Its corners can straddle
                 // the antipode of the camera, where screen coordinates wrap abruptly.
                 const local = screenProject(origin, 0, fov, w, h, true);

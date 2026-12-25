@@ -15,10 +15,9 @@ globalThis.fetch=async file=>({json:async()=>JSON.parse(read(file)),text:async()
 const {labels}=await constellationMap('zh-Hans')
 const patterns=labels.filter(l=>entries[l.id]).map(l=>[l.id,...l.point,0,l.cn,l.en])
 const objects=[...patterns,...stars,...solarNames.map(([id,cn])=>[id,0,0,0,cn,id])]
-for(const [id,cn] of solarNames){
+for(const [id] of solarNames){
     const entry=entries[id]
     assert.ok(entry,id)
-    for(const q of [id,cn])assert.equal(search(objects,q)[0][0],id,q)
     assert.ok(entry.references?.length,id)
     for(const lang of ['zh','en']){
         assert.ok(entry[lang].sections.length>=2,id)
@@ -26,17 +25,33 @@ for(const [id,cn] of solarNames){
         assert.ok(entry[lang].poem.quote,id)
     }
 }
-for(const [q,id] of [['猎户座','Ori'],['Orion','Ori'],['Sirius','HIP 32349'],['天狼星','HIP 32349']]){
-    assert.equal(search([...patterns,...stars],q)[0][0],id)
-    const entry=entries[id]
-    assert.ok(entries[entry.related])
+const summer=['HIP 91262','HIP 97649','HIP 102098']
+for(const id of ['Ori','HIP 32349','Lyr','Aql','Cyg',...summer])assert.ok(entries[id],id)
+for(const [id,entry] of Object.entries(entries)){
+    const target=objects.find(s=>s[0]===id)
+    assert.ok(target,id)
+    for(const q of [id,target[4],target[5]].filter(Boolean))
+        assert.equal(search(objects,q)[0][0],id,q)
+    for(const link of [entry.related].flat())assert.ok(entries[link],link)
     assert.match(entry.accent,/^#[0-9a-f]{6}$/i)
-    assert.equal(new Set(entry.guide.ids).size,3)
-    for(const hip of entry.guide.ids)assert.ok(stars.some(s=>s[0]===hip))
+    if(entry.guide){
+        const ids=entry.guide.ids
+        assert.ok(ids.length>=2&&new Set(ids).size===ids.length)
+        for(const hip of ids)assert.ok(stars.some(s=>s[0]===hip),hip)
+        if(summer.includes(id)){
+            assert.deepEqual(ids,summer)
+            assert.equal(entry.guide.closed,true)
+        }
+    }
     if(entry.image)assert.ok(read(entry.image).length)
     for(const lang of ['zh','en']){
         assert.ok(entry[lang].intro)
-        for(const word of entry[lang].highlights)assert.ok(entry[lang].intro.includes(word))
+        let index=0
+        for(const word of entry[lang].highlights??[]){
+            index=entry[lang].intro.indexOf(word,index)
+            assert.ok(index>=0,word)
+            index+=word.length
+        }
         assert.equal(entry[lang].facts.length,3)
         assert.ok(entry[lang].sections.length)
         const {stories,poem}=entry[lang]
@@ -75,6 +90,22 @@ for(const event of may.nearby){
 assert.equal(travel(new Date(2027,0,31)).departure.getMonth(),5)
 assert.equal(travel(new Date(2020,1,29)).nearby.length,0)
 console.log('Sirius light travel and historical dates passed')
+
+assert.deepEqual(summer.filter(id=>entries[id].guide.searchable),['HIP 91262'])
+for(const id of summer.slice(0,2)){
+    const {events,lightMonths}=entries[id]
+    for(const month of [7,11]){
+        const journey=lightJourney(+new Date(2026,month,17),lightMonths,events)
+        assert.equal(journey.nearby.length,3)
+        for(const item of journey.nearby){
+            assert.equal(item.zh.length,2)
+            assert.equal(item.en.length,2)
+            assert.equal(new URL(item.source).protocol,'https:')
+        }
+    }
+}
+assert.equal(entries['HIP 102098'].lightMonths,undefined)
+console.log('Summer Triangle guides, related objects and dates passed')
 
 const shoulder=entries['HIP 27989']
 for(const query of ['参宿四','Betelgeuse','HIP 27989'])assert.equal(search(stars,query)[0][0],'HIP 27989')

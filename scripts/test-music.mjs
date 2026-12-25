@@ -24,9 +24,18 @@ globalThis.Audio=class{
     pause(){this.playing=false}
 }
 const button={setAttribute(k,v){this[k]=v}}
-musicControl(button,options,()=>errors++)
+assert.equal(options.initial,true)
+musicControl(button,{...options,initial:false},()=>errors++)
 assert.ok(!audio.playing)
+document.hidden=true
+musicControl(button,upgraded.features.music,()=>errors++)
+assert.ok(!audio.playing)
+document.hidden=false
+await visibility()
+assert.ok(audio.playing)
 button.onclick()
+musicControl(button,options,()=>errors++)
+assert.equal(button['aria-pressed'],'true')
 assert.ok(audio.playing&&audio.loop)
 assert.equal(audio.volume,options.volume)
 document.hidden=true

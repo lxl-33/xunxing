@@ -2,7 +2,7 @@ export function musicControl(button, options, failed, changed) {
     const audio = new Audio();
     audio.loop = true;
     audio.volume = Number.isFinite(options.volume) ? Math.max(0, Math.min(1, options.volume)) : 0.25;
-    let enabled = false, revision = 0;
+    let enabled = options.initial !== false, revision = 0;
     let loaded;
     function sync() {
         button.setAttribute('aria-pressed', String(enabled));
@@ -34,6 +34,7 @@ export function musicControl(button, options, failed, changed) {
     }
     button.onclick = () => { enabled = !enabled; void update(); };
     document.addEventListener('visibilitychange', update);
+    void update();
     return (file) => {
         enabled = file !== options.file || !enabled;
         options.file = file;

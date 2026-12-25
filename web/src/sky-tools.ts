@@ -1,3 +1,4 @@
+import {discover,customId,marker} from './discovery.js'
 import {searchTargets, type Star} from './sky.js'
 import {minRate,maxRate} from './clock.js'
 import {observe,type ObservationScene} from './sky-observations.js'
@@ -20,6 +21,8 @@ const tourFields:Record<string,Field>={
 const savedTour=parameters({id:{type:'string',maxLength:40},...tourFields})
 export function validTour(value:unknown):value is SavedTour{return matches(savedTour,value)}
 export const skyTools=[
+    tool('sky_discover','只读特殊天体资料。传最大、最远、孤独、名称或 * 列出全部。返回候选、依据和 J2000 度数。带路用 sky_center。',{query:{type:'string'}}),
+    tool('sky_locate','仅按用户提供的 J2000 赤经、赤纬（十进制度）居中并标记，不猜坐标，不改变观测地点。',{ra:{type:'number',minimum:0,maximum:360},dec:{type:'number',minimum:-90,maximum:90},label:{type:'string'}}),
     tool('sky_state','读取当前视角、视场范围、选择、观测时间和倍速。未设置地点时不可推断当地可见性。'),
     tool('sky_cities','列出可离线定位的城市。'),
     tool('sky_city','按中英文城市名更改观测地。未知地点先询问用户，不猜坐标。',{city:{type:'string'}}),
@@ -105,11 +108,22 @@ export function skyController(c:Controls){
             for(const feature of ['tour','search'])if(!c.enabled(feature))return {error:'feature_disabled',feature}
             return c.extra(name,args)
         }
-        const feature=({sky_search:'search',sky_center:'search',sky_speed:'speed',sky_live:'time',sky_night:'night',
+        const feature=({sky_discover:'discovery',sky_locate:'discovery',sky_search:'search',sky_center:'search',sky_speed:'speed',sky_live:'time',sky_night:'night',
             sky_position:'search',sky_visible:'search',sky_separation:'search',sky_plan:'search',
             sky_track:'target',sky_shift:'time',sky_guides:'search'} as Record<string,string>)[name]
         if(feature&&!c.enabled(feature))return {error:'feature_disabled',feature}
         switch(name){
+            case 'sky_discover':
+                return {matches:discover(args.query as string).map(({id,ra,dec,zh,en,sources})=>({
+                    id,ra,dec,zh,en,sources,nakedEye:false,checked:'2026-12-19'
+                }))}
+            case 'sky_locate':{
+                if(!c.enabled('search'))return {error:'feature_disabled',feature:'search'}
+                const star=marker(customId,Number(args.ra)%360,Number(args.dec),String(args.label))
+                c.targets.set(customId,star)
+                c.center(star)
+                break
+            }
             case 'sky_search':{
                 const list=searchTargets(c.targets,args.query as string,c.findGaia)
                 const result=(stars:Star[])=>({matches:stars.map(s=>{

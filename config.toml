@@ -1,0 +1,145 @@
+version = 1
+engine = "preview"
+language = "auto"
+rememberPreferences = true
+glassOpacity = 0.68
+glassBlurPx = 12
+artOpacity = 0.35
+
+[guide]
+purpose = "功能、布局和默认值由本文件定义。调试版可通过 ./dev config get 或 ./dev config put 读取或替换，无需重建。"
+features = "enabled 为 false 或删除条目即停用该功能。description 仅说明用途。已有实现可直接启用，也可在 presets 中组合已有动作。"
+layout = "top、readout、bottom 数组指定由上到下或由左到右的显示顺序。移动 ID 可换位置；移除 ID 仅隐藏入口。一个 ID 只放一次。也可以在 floating 加入 { id = \"art\", xPercent = 85, yPercent = 65 }，放在屏幕对应百分比位置。"
+presets = "可添加任意数量的命名按钮。例如添加 [presets.south] 表并设置 label、azimuth、altitude 和 fov，再将 south 加入 layout.bottom。可选 offsetMinutes 以系统时间为基准。"
+theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 manifest 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。"
+opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。"
+preferences = "rememberPreferences 控制启动时是否恢复 xunxing.state.toml。./dev state get 导出当前状态，./dev state put 从标准输入读取状态并重启应用。"
+
+[theme]
+active = "classical"
+
+[theme.entries]
+[theme.entries.classical]
+name = "古典铜版画"
+manifest = "themes/classical/theme.json"
+
+[theme.entries.line]
+name = "线描"
+
+[view]
+azimuth = 180
+altitude = 14
+fov = 64
+minFov = 8
+maxFov = 110
+
+[brightness]
+value = 48
+min = 0
+max = 100
+step = 1
+
+[magnitude]
+value = 3
+min = 1
+max = 6
+step = 0.1
+
+[time]
+hoursEachSide = 20
+stepMinutes = 1
+firstYear = 1800
+lastYear = 2050
+
+[native]
+nightBrightnessCap = 0.06
+gpsTimeoutMs = 45000
+sensorIntervalMs = 32
+
+[tracking]
+smoothingMs = 85
+deadbandDegrees = 0.3
+
+[features]
+[features.search]
+enabled = true
+description = "按名称或 HIP 编号搜索天体"
+
+[features.time]
+enabled = true
+description = "本地日期、以现在为中心的时间轴及回到现在"
+
+[features.location]
+enabled = true
+description = "手动设置观测地点；省略 observer 时首次打开地点面板"
+
+[features.gps]
+enabled = true
+description = "地点面板内的卫星定位"
+
+[features.follow]
+enabled = true
+description = "举机跟随，由用户点击开启"
+
+[features.pan]
+enabled = true
+description = "拖动转向"
+
+[features.zoom]
+enabled = true
+description = "双指或滚轮缩放"
+
+[features.night]
+enabled = true
+initial = false
+description = "红光模式"
+
+[features.lines]
+enabled = true
+initial = true
+description = "星座连线"
+
+[features.art]
+enabled = true
+initial = false
+description = "主题星座插画"
+
+[features.brightness]
+enabled = true
+description = "天空亮度百分比。0 使天幕变暗并显示符合星等阈值的白昼恒星，100 恢复自然日光；界面亮度独立。"
+
+[features.magnitude]
+enabled = true
+description = "最暗可见恒星阈值控件"
+
+[features.coordinates]
+enabled = true
+description = "方位与高度读数"
+
+[features.target]
+enabled = true
+description = "当前选中天体名称"
+
+[features.atmosphere]
+enabled = true
+description = "昼夜天空与日出日落辉光"
+
+[features.ground]
+enabled = true
+description = "山脊、地面和地平线下遮挡"
+
+[features.directions]
+enabled = true
+description = "地平线方位标记"
+
+[features.starNames]
+enabled = true
+description = "天体名称标签"
+
+[layout]
+top = [ "search" ]
+readout = [ "magnitude", "brightness", "target", "coordinates" ]
+bottom = [ "time", "location", "follow", "night", "lines", "art" ]
+floating = []
+
+[presets]

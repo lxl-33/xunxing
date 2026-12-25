@@ -59,6 +59,10 @@ export async function loadConfig():Promise<Config>{
     }
     if(c.guide?.starLight?.includes('亮于 2.5 等'))
         c.guide.starLight=c.guide.starLight.replace('亮于 2.5 等','亮于 1.5 等')
+    if(!c.guide?.discovery&&!c.features.discovery){
+        c.features.discovery={enabled:true}
+        ;(c.guide??={}).discovery='启用 features.discovery 后，sky_discover 离线查询最大、最远、孤独等专题。开启 search 后可手搜专题或名称、用 sky_center 显示观测图，或用 sky_locate 临时标记 J2000 坐标（度）。AI 工具另需 skyTools。'
+    }
     if(!c.guide?.deepSky&&!c.features.deepSky){
         c.features.deepSky={enabled:true,startFov:40}
     }

@@ -1,11 +1,11 @@
-type MusicOptions={file?:string,volume?:number,catalog?:string}
+type MusicOptions={initial?:boolean,file?:string,volume?:number,catalog?:string}
 type Track={file:string,zh:string,en:string,styleZh?:string,styleEn?:string,duration?:string}
 
 export function musicControl(button:HTMLElement,options:MusicOptions,failed:()=>void,changed?:(on:boolean)=>void){
     const audio=new Audio()
     audio.loop=true
     audio.volume=Number.isFinite(options.volume)?Math.max(0,Math.min(1,options.volume!)):0.25
-    let enabled=false, revision=0
+    let enabled=options.initial!==false, revision=0
     let loaded:string|undefined
     function sync(){
         button.setAttribute('aria-pressed',String(enabled))
@@ -31,6 +31,7 @@ export function musicControl(button:HTMLElement,options:MusicOptions,failed:()=>
     }
     button.onclick=()=>{enabled=!enabled;void update()}
     document.addEventListener('visibilitychange',update)
+    void update()
     return (file:string)=>{
         enabled=file!==options.file||!enabled
         options.file=file

@@ -63,6 +63,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         web.setBackgroundColor(android.graphics.Color.BLACK)
         web.settings.apply {
             javaScriptEnabled = true
+            mediaPlaybackRequiresUserGesture = false
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
@@ -91,7 +92,9 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                         "woff2" -> "font/woff2"
                         "svg" -> "image/svg+xml"
                         "webp" -> "image/webp"
+                        "jpg", "jpeg" -> "image/jpeg"
                         "mp3" -> "audio/mpeg"
+                        "gif" -> "image/gif"
                         "json" -> "application/json"
                         "wasm" -> "application/wasm"
                         else -> "application/octet-stream"

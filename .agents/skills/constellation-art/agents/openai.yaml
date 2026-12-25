@@ -1,0 +1,4 @@
+interface:
+  display_name: "星座切面插画"
+  short_description: "根据真实星线绘制分层玻璃切面，生成动态样张并验证星位对齐"
+  default_prompt: "用 $constellation-art 按真实星线制作一幅冰蓝色切面星座动图，先给我看预览。"

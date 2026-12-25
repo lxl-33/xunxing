@@ -4,6 +4,7 @@ import { setupChat } from './chat.js';
 import { customSettings } from './phone-ai.js';
 import { sitePicker } from './site-picker.js';
 import { skyActions } from './sky-actions.js';
+import { discoveries, discoveryPanel, marker, customId, discover } from './discovery.js';
 import { starLens } from './star-model.js';
 import { warmStarSurface } from './star-surface.js';
 import { starCards } from './star-cards.js';
@@ -406,8 +407,9 @@ async function start() {
     }
     let lineStars = lines || centerLines;
     let focusedStars;
+    const guideStars = new Set();
     let tour;
-    const highlighted = (s) => tour?.highlights.has(s[0]);
+    const highlighted = (s) => guideStars.has(s[0]) || tour?.highlights.has(s[0]);
     const included = (s, threshold) => highlighted(s) || s[3] <= threshold ||
         aimingAtTarget && selected === s && planetIds.has(s[0]);
     const lineAnchor = (s) => lineStars && (focusedStars ?? constellationStars).has(s[0]);
@@ -798,6 +800,21 @@ async function start() {
     const deepSky = enabled('deepSky') ? deepSkyCatalog(patterns) : undefined;
     const deepField = config.features.deepSky?.startFov ?? 40;
     const targets = new Map([...patterns, ...objects, ...(deepSky?.targets ?? []), ...(faint ? namedFaint : [])].map(s => [s[0], s]));
+    const explore = enabled('discovery') && enabled('search');
+    if (explore)
+        for (const d of discoveries)
+            targets.set(d.id, marker(d.id, d.ra, d.dec));
+    const showDiscovery = explore ? discoveryPanel(locale.tag.startsWith('zh'), () => {
+        stopMotion();
+        selected = undefined;
+        targets.delete(customId);
+        engine?.select('');
+        targetName.textContent = '';
+        targetName.removeAttribute('aria-label');
+        targetName.removeAttribute('title');
+        el('discovery').hidden = true;
+        dirty = true;
+    }) : null;
     const deepImages = deepSky && config.features.deepSky.showImages !== false
         ? deepSkyLayer(deepSky.targets, deepSky.entries, targets, () => { dirty = true; }, config.features.deepSky.wideTint) : undefined;
     const detailOptions = config.features.objectDetails;
@@ -822,14 +839,41 @@ async function start() {
                 centerOn(targets.get(id));
             else
                 selectTarget(targets.get(id), true);
-        }, () => { dirty = true; }, cards, deepSky?.entries).catch(error => { console.warn(error); return null; }) : null;
+        }, guide => {
+            guideStars.clear();
+            for (const id of guide?.ids ?? [])
+                guideStars.add(id);
+            updateVisibility();
+            if (!guide?.fitFov || !selected)
+                return;
+            // Average unit vectors, so groups crossing RA zero also centre correctly.
+            let x = 0, y = 0, z = 0;
+            for (const id of guide.ids) {
+                const star = targets.get(id);
+                if (!star)
+                    return;
+                const ra = star[1] * rad, dec = star[2] * rad;
+                x += Math.cos(ra) * Math.cos(dec);
+                y += Math.sin(ra) * Math.cos(dec);
+                z += Math.sin(dec);
+            }
+            centerOn(selected);
+            if (motion) {
+                motion.guideCenter = [wrap(Math.atan2(y, x) / rad), Math.atan2(z, Math.hypot(x, y)) / rad];
+                motion.fromFov = fov;
+                motion.toFov = clamp(guide.fitFov, config.view.minFov, config.view.maxFov);
+            }
+        }, cards, deepSky?.entries).catch(error => { console.warn(error); return null; }) : null;
     for (const id of details?.storyIds ?? [])
         importantStars.add(id);
     let faintSelectable = false, opaqueGround = false;
     const hits = new Map();
-    function selectTarget(s, open, keepZoom = false) {
+    function selectTarget(s, open, withGuide = false, keepZoom = false) {
         if (open !== 'tour')
             tour?.exit();
+        if (s[0] !== customId)
+            targets.delete(customId);
+        showDiscovery?.(s);
         // Reveal a faint search result without changing the user's magnitude slider.
         if (s[8] != null && enabled('zoom') && s[3] >= currentLimit()) {
             const needed = startFov / 2 ** ((s[3] + .35 - limit) / magnitudeRate);
@@ -850,7 +894,7 @@ async function start() {
             motion.toFov = clamp(s.deepSky.fitFov, config.view.minFov, config.view.maxFov);
         }
         engine?.select(s[0]);
-        details?.show(open === true ? s[0] : '');
+        details?.show(open === true ? s[0] : '', withGuide);
         if (open === true && motion && layer(s[0]) >= 2 && enabled('zoom') && config.features.discModels?.enabled !== false) {
             const available = Math.min(sky.clientWidth, sky.clientHeight - (details?.inset ?? 0));
             if (available > 0) {
@@ -926,11 +970,11 @@ async function start() {
                 };
                 results.append(b);
             }
-        for (const s of matches) {
+        function result(s, label, withGuide = false) {
             const b = document.createElement('button');
-            b.textContent = title(s) + (s[0] !== title(s) && !title(s).startsWith(s[0] + ' ') ? ' · ' + s[0] : '');
+            b.textContent = label;
             b.onclick = () => {
-                selectTarget(s, detailOptions?.openOnSearch !== false);
+                selectTarget(s, withGuide || detailOptions?.openOnSearch !== false, withGuide);
                 results.replaceChildren();
                 field('query').value = '';
                 field('query').blur();
@@ -938,6 +982,21 @@ async function start() {
             };
             results.append(b);
         }
+        const term = q.trim().toLowerCase().replace(/\s/g, '');
+        if (term.length >= 2 && detailOptions?.openOnSearch !== false)
+            for (const guide of details?.guides ?? []) {
+                const star = targets.get(guide.id);
+                if (star && guide.names.some(n => n.toLowerCase().replace(/\s/g, '').includes(term)))
+                    result(star, guide.label + ' · ' + title(star), true);
+            }
+        if (explore)
+            for (const d of discover(q)) {
+                const star = targets.get(d.id);
+                if (!matches.includes(star))
+                    matches.push(star);
+            }
+        for (const s of matches)
+            result(s, title(s) + (s[0] !== title(s) && !title(s).startsWith(s[0] + ' ') ? ' · ' + s[0] : ''));
         if (q.trim() && !results.children.length)
             results.textContent = msg.noResults;
         if (submitRevision === current && searchEditor.open)
@@ -1069,7 +1128,7 @@ async function start() {
         if (direct) {
             const star = targets.get(direct[0]) ?? direct;
             targets.set(star[0], star);
-            selectTarget(star, true, true);
+            selectTarget(star, true, false, true);
         }
         const handled = !!direct || !chatAvailable;
         if (!chatAvailable && !direct)
@@ -1365,7 +1424,7 @@ async function start() {
         const snapshot = { openMenu: menus.find(menu => menu.open)?.id ?? '', azimuth: view.az, altitude: view.alt, following, lines, centerLines,
             constellationArt: art, centerArt, boundaries, centerBoundaries, constellationNames, centerNames, night: redLight,
             fov: config.view.fov, limitingMagnitude: limit, skyBrightness: Number(dimmer.value),
-            selected: selected?.[0] ?? '', query: field('query').value,
+            selected: selected && Number.isFinite(selected[3]) ? selected[0] : '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
         const signature = JSON.stringify([snapshot, pinchGain, dragGain, pointScale, magnitudeRate, dustContrast, config.features.ecliptic?.initial, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconLayout, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
@@ -1522,7 +1581,7 @@ async function start() {
             return Math.max(-90, alt - offset);
         }
         if (motion) {
-            const target = tourCenter ?? directions.get(motion.target);
+            const target = tourCenter ?? (motion.guideCenter ? frameAt(...motion.guideCenter) : directions.get(motion.target));
             if (target) {
                 const duration = tour?.active && reducedMotion.matches ? 0 : config.features.search?.durationMs ?? 1200;
                 const t = duration > 0 ? clamp((now - motion.start) / duration, 0, 1) : 1;
@@ -2008,12 +2067,20 @@ async function start() {
         if (details?.current)
             details.update(d, hasSite, clock.now());
         let readout = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
-        if (selected && !selected.deepSky && !patterns.includes(selected) && !visible(selected))
+        const marked = selected && !Number.isFinite(selected[3]);
+        if (selected && !marked && !selected.deepSky && !patterns.includes(selected) && !visible(selected))
             readout += ' · ' + msg.filtered;
         if (coordinates.textContent !== readout)
             coordinates.textContent = readout;
-        if (!tour?.overview && selected && !patterns.includes(selected) && (!drawGround || groundOpacity < 1 || d.alt >= 0)) {
-            pen.globalAlpha = !drawGround || d.alt >= 0 ? 1 : 1 - groundOpacity;
+        if (!tour?.overview && selected && !patterns.includes(selected) && (marked || !drawGround || groundOpacity < 1 || d.alt >= 0)) {
+            pen.globalAlpha = marked || !drawGround || d.alt >= 0 ? 1 : 1 - groundOpacity;
+            if (marked) {
+                pen.setLineDash([4, 4]);
+                const note = el('discovery').querySelector('small');
+                const below = hasSite && d.alt < 0 ? msg.below : '';
+                if (note.dataset.below !== below)
+                    note.dataset.below = below;
+            }
             const p = project(d);
             pen.strokeStyle = '#c59e61';
             pen.lineWidth = 2;
@@ -2037,6 +2104,8 @@ async function start() {
                 pen.stroke();
                 pen.restore();
             }
+            if (marked)
+                pen.setLineDash([]);
             pen.globalAlpha = 1;
             pen.lineWidth = 1;
         }

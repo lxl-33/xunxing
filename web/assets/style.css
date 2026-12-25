@@ -446,7 +446,7 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
 .story-panel cite{display:block;color:var(--credit);font-size:12px;font-style:normal;line-height:1.7}
 .story-panel cite+h3{margin-top:20px;padding-top:18px;border-top:1px solid var(--rim)}
 .story-panel blockquote{white-space:pre-line;background:linear-gradient(110deg,var(--glint),transparent);color:var(--reading-verse,inherit);margin:14px 0 18px;border-left:2px solid var(--heading);padding:14px 14px;font:400 20px/1.85 var(--literary)}
-.related:not(:empty){padding-top:18px}
+.related:not(:empty){padding-top:18px;display:grid;gap:8px}
 @media(max-height:480px){
     #object-details[data-level="2"] header{display:block;padding:clamp(20px,6dvh,28px) 0 6px}
     #object-details[data-level="2"] header:before{top:9px}

@@ -3,10 +3,10 @@ import type {starCards} from './star-cards.js'
 import type {Direction} from './sky.js'
 type Story={title:string,body:string,credit:string,quote?:string}
 type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
-type Guide={ids:string[],closed?:boolean,zh:string,en:string}
+type Guide={searchable?:boolean,fitFov?:number,ids:string[],closed?:boolean,zh:string,en:string}
 type EventText=[title:string,lead:string]
 type EarthEvent={date:string,background?:boolean,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
-export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,photo?:{src:string,credit:string},related:string,source:string,zh:Copy,en:Copy}
+export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,photo?:{src:string,credit:string},related:string|string[],source:string,zh:Copy,en:Copy}
 export type DetailsOptions={history?:string,parameters?:string,basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
@@ -24,7 +24,7 @@ export function lightJourney(ms:number,months:number,events:EarthEvent[]){
     return {departure,nearby}
 }
 
-export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void,cards?:ReturnType<typeof starCards>,extra:Record<string,Entry>={}){
+export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:(guide?:Guide)=>void,cards?:ReturnType<typeof starCards>,extra:Record<string,Entry>={}){
     let entries:Record<string,Entry>={}
     try{
         if(!options.catalog)throw Error('No encyclopedia configured')
@@ -39,7 +39,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const lang=zh?'zh':'en'
     for(const [id,entry] of Object.entries(entries)){
         const copy=entry[lang]
-        if(entry.guide&&entry.guide.ids.length<2)throw Error('Invalid guide '+id)
+        if(entry.guide&&(entry.guide.ids.length<2||(entry.guide.fitFov!==undefined&&!Number.isFinite(entry.guide.fitFov))))throw Error('Invalid guide '+id)
         if(!copy?.intro||!Array.isArray(copy.sections)||!Array.isArray(copy.facts))throw Error('Invalid entry '+id)
     }
     const has=(id:string)=>Object.hasOwn(entries,id)||!!cards?.has(id)
@@ -101,7 +101,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const earth=add(overview,'button','','earth-link')
     earth.onclick=()=>resize(2,4)
     const guide=add(overview,'button','','guide-toggle')
-    const hint=add(overview,'small',zh?'有星点不在视野内，试试缩小星图或调整星等。':'Zoom out or adjust the magnitude limit to see all stars.')
+    const hint=add(overview,'small',zh?'有星点不在视野内，试试缩小星图。':'Zoom out to see all the stars.')
     let active:Guide|undefined
     function highlight(next?:Guide){
         hint.hidden=true
@@ -109,7 +109,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         guide.setAttribute('aria-pressed',String(!!active))
         const label=entries[current]?.guide?.[lang]??''
         guide.textContent=(active?(zh?'收起标记':'Hide guide'):(zh?'点亮':'Show'))+'  ·  '+label
-        redraw()
+        redraw(next)
     }
     guide.onclick=()=>{
         if(level===2)resize(1)
@@ -310,7 +310,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         else resize((level+1)%3)
     }
     handle.onclick=e=>{if(!e.detail)resize((level+1)%3)}
-    function show(id:string){
+    function show(id:string,withGuide=false){
         if(!has(id)){resize(-1);return}
         const entry=lookup(id)
         const copy=entry[lang]
@@ -338,7 +338,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         }
         intro.append(rest)
         guide.hidden=!entry.guide||options.showGuide===false
-        highlight()
+        highlight(withGuide&&!guide.hidden?entry.guide:undefined)
         art.replaceChildren()
         art.hidden=options.showIllustration===false||!!entry.photo||id==='Sun'||id==='Moon'
         if(entry.image&&!art.hidden){
@@ -426,7 +426,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         ctx.stroke()
         ctx.setLineDash([])
         const gap=Math.hypot(nodes[1].x-nodes[0].x,nodes[1].y-nodes[0].y)
-        const radius=active.closed?10:Math.max(3,Math.min(9,gap*.38))
+        const radius=Math.max(3,Math.min(active.closed?10:9,gap*.38))
         for(const p of nodes){
             ctx.beginPath()
             ctx.arc(p.x,p.y,radius,0,Math.PI*2)
@@ -434,6 +434,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         }
         ctx.restore()
     }
+    const guides=Object.entries(entries).flatMap(([id,{guide}])=>
+        options.showGuide!==false&&guide?.searchable?[{id,label:guide[lang],names:[guide.zh,guide.en]}]:[])
     let lastObservation:{ms:number,located:boolean}|undefined
     function updateHorizon(){
         if(!cards||!lastObservation)return
@@ -443,7 +445,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         const value=located?cards.horizon(current,ms):(zh?'设置观测地点后可查看升落时间':'Set a location to see rise and set times')
         if(line.textContent!==value)line.textContent=value
     }
-    return {show,drawGuide,has,get guiding(){return !!active},get current(){return current},
+    return {show,drawGuide,guides,has,get guiding(){return !!active},get current(){return current},
         read,findGuides,highlightGuide,
         storyIds:Object.keys(entries).filter(id=>entries[id][lang].stories?.length),
         get inset(){return !sheet.hidden&&level===1?sheet.offsetHeight:0},

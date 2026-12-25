@@ -1,0 +1,20 @@
+version = 1
+azimuth = 105.88430035441814
+altitude = 33.86133089295739
+fov = 64
+following = false
+lines = true
+constellationArt = true
+night = false
+limitingMagnitude = 3.1
+skyBrightness = 39
+offsetMinutes = 0
+selected = ""
+query = ""
+panel = false
+time-panel = false
+limit-panel = false
+
+[observer]
+lat = 29.69369907863438
+lon = 116.28875308670104

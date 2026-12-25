@@ -239,3 +239,11 @@ sky_state 的 display 可查询当前外观。恢复默认面板样式可要求�
 ["sky_shift",{"minutes":90}]
 ["sky_track",{"on":false}]
 ```
+
+### 特殊天体
+
+开启 features.discovery 后，手动搜索「最大」「最远」「孤独」或名称可查看三组离线资料。点照片放大，再点收起。× 移除临时标记。星图只标出方向，不增加恒星亮点。资料来源见 [观测照片与坐标](assets/discovery/CREDITS.md)。
+
+- `sky_discover` 接受 query，传专题、名称或 `*`。返回 matches，含 J2000 赤经赤纬（度）、中英文说明、核验日和来源。空数组表示未收录。查询不改视角。
+- 用户要求展示时，将返回的 id 交给 `sky_center`，可用 `sky_position` 查询地平高度。需开启 search。位置类型为 marker，星等为空。
+- `sky_locate` 需要 search 和 discovery。传 ra（0–360 度）、dec（−90 至 90 度）和 label，替换上一个自定义标记。返回 state，selected 为 J2000。越界返回 invalid_arguments。关闭功能返回 feature_disabled。请勿用模型猜测的坐标。

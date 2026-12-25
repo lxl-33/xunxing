@@ -39,6 +39,7 @@ starLight = "features.starLight 为恒星加柔和光晕，只在亮于 1.5 等�
 pointSizes = "开发者模式的可见星数滑杆也筛选行星，主动定位的行星不受限制。亮度按距离与相位估算，未计入土星环倾角等细节。features.planetModels 控制能分辨圆面后的行星模型。星座强调不改变星核大小。柔光模式下 magnitude.contrast 只调节恒星明暗，全屏星点放大增量由 features.zoomStars.pointGrowth 控制。"
 centerGrowth = "features.zoomStars.centerGrowth 控制视场小于 startFov 后中心星点的额外半径。星点出现后每放大一倍，中心处默认增加 0.65 CSS 像素，最多增加 3 像素。效果向外渐弱，距中心达到屏幕短边的四分之一时消失。可设为 0–1.5，0 关闭。"
 zoomStars = "开启 features.zoomStars 后，可见星数滑杆设置广角基准。视场小于 startFov（默认 56 度）时，每放大一倍，最暗可见星等增加 magnitudesPerDoubling（默认 1.55，范围 1–3），值越小暗星出现越晚，最深至 9 等。pointGrowth 控制星点出现后每放大一倍增加的半径（默认 0 CSS 像素，范围 0–1.5），最多增加 1 像素。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。"
+discovery = "启用 features.discovery 后，sky_discover 离线查询最大、最远、孤独等专题。开启 search 后可手搜专题或名称、用 sky_center 显示观测图，或用 sky_locate 临时标记 J2000 坐标（度）。AI 工具另需 skyTools。"
 skyNavigation = "启用 features.skyTools 后，sky_track 跟踪已选天体（需 features.target，与点击星名开关互相独立），sky_zoom 单独调视场角，sky_shift 按分钟改变星图时间（需 features.time）。sky_read 只读百科，sky_guides 按名称查辨星图形，sky_guide 点亮图形，遵循 features.objectDetails 的显示设置。"
 skyObservations = "开启 features.skyTools 和 features.search 并设置观测地后，sky_position 查方位，sky_visible 列亮星，sky_separation 测角距，sky_plan 从星图时刻起算未来 24 小时的升落和夜间窗口。features.skyTools.sunBelow 指夜间要求太阳在地平线下的度数（0–18），省略时沿用天气设置，默认 12。均为离线几何估算，不保证肉眼可见。"
 ground = "图形设置中点地景名称选场景，右侧开关可单独隐藏或显示地景，默认俯看时地景退到星点后方，越往下轮廓越暗。关闭地景可隐藏轮廓。开关仅在本次使用中有效，features.ground.initial 决定启动时是否显示，默认开启。选择场景后自动显示，rememberPreferences 开启时会记住选中的场景。"
@@ -141,7 +142,7 @@ name = "星穹刻像 · 古典鎏金"
 manifest = "themes/classical/theme.json"
 
 [theme.entries.glass]
-name = "星晶幻象 · 蓝晶玻璃"
+name = "星晶幻象 · 流光切面"
 manifest = "themes/glass/theme.json"
 
 [theme.entries.line]
@@ -165,7 +166,7 @@ step = 1
 [magnitude]
 pointScale = 1.0
 contrast = 1.4
-value = 3
+value = 4
 min = 1
 max = 6
 step = 0.1
@@ -239,7 +240,7 @@ showGuide = true
 showStories = true
 showLightTravel = true
 history = "encyclopedia/years.json"
-description = "依次控制搜索后打开、插画、实时方位、关联跳转。showGuide 控制简介中的辨星按钮，showStories 控制详情中的神话、各地星空和诗词。showLightTravel 控制星光出发时间和地球往事。lightMonths 为估算光行月数，events 按日期排列，优先展示出发月和前后各一个月的事件。没有月度记录时，按人工条目的 lightYears 或普通星表距离估算出发年份。history 指向离线年表，按同年选取中外大事，background = true 的月度记录和跨年故事单列为时代背景，留空停用补充事件。条目 accent 为六位十六进制主题色，guide.ids 按顺序填写 HIP 编号，closed 为真时闭合连线。"
+description = "依次控制搜索后打开、插画、实时方位、关联跳转。related 可写单个 ID 或多个 ID 的数组。guide.searchable=true 可按中英文图形名搜索，设在同一图形的一个入口上。guide.fitFov 为点亮时居中星群所用的视场角（度），收起标记后保留视角。showGuide 控制简介中的辨星按钮，showStories 控制详情中的神话、各地星空和诗词。showLightTravel 控制星光出发时间和地球往事。lightMonths 为估算光行月数，events 按日期排列，优先展示出发月和前后各一个月的事件。没有月度记录时，按人工条目的 lightYears 或普通星表距离估算出发年份。history 指向离线年表，按同年选取中外大事，background = true 的月度记录和跨年故事单列为时代背景，留空停用补充事件。条目 accent 为六位十六进制主题色，guide.ids 按顺序填写 HIP 编号，closed 为真时闭合连线。"
 
 [features.aiChat]
 enabled = true
@@ -250,6 +251,9 @@ sendSuggestion = true
 # 运行 python3 scripts/chat-picker.py 编辑问句库。北落师门用 chat 和 chatQuestions，苏东坡用 dongpo 和 dongpoQuestions，列那狐和哆啦美共用 questions。保存后刷新网页或重新打包。prompts 留空使用内置问句。
 prompts = "chat-prompts.json"
 description = "星图 AI 随界面风格切换。默认与北落师门聊天文，也可请 AI 操作星图。"
+
+[features.discovery]
+enabled = true
 
 [features.skyTools]
 enabled = true
@@ -385,7 +389,7 @@ description = "居中星座线从各连通部分的中心星向外分层展开�
 [features.art]
 enabled = true
 initial = false
-description = "显示全部星座插画。classical 覆盖 88 个星座，其中巨蛇座分蛇头、蛇尾两幅。glass 提供狮子座、天鹅座和天蝎座，其余使用线描。切换到 line 可使用线描。"
+description = "显示全部星座插画。classical 覆盖 88 个星座，其中巨蛇座分蛇头、蛇尾两幅。glass 提供狮子座、天鹅座和天蝎座，其余使用线描。glass 使用四秒循环 GIF，triangles 将贴图按连线恒星分片定位。用 python3 scripts/art/glass.py 从星表重建（需 NumPy、Pillow、Node.js、ImageMagick）。切换到 line 可使用线描。"
 
 [features.brightness]
 enabled = true
@@ -393,7 +397,7 @@ description = "天空亮度百分比。0 使天幕变暗并显示符合星等阈
 
 [features.magnitude]
 enabled = true
-description = "magnitude.value 设置广角星等基准，默认 3。magnitude.contrast 控制星等间的明暗差（0.5–2），越大亮星越突出，默认 1.4。"
+description = "magnitude.value 设置广角星等基准，默认 4。magnitude.contrast 控制星等间的明暗差（0.5–2），越大亮星越突出，默认 1.4。"
 
 [features.coordinates]
 enabled = true
