@@ -36,6 +36,20 @@ for(const row of entries){
 
 // Check the corrected source notes and distinguish paraphrases from quotations.
 const selectedWork=id=>entries.find(v=>v.id===id)
+const poem=selectedWork('epic-whetstone')
+assert.equal(poem.author,'燕垒生')
+assert.equal(poem.full.split('\n')[1],poem.text)
+assert.equal(poem.reviewKind,'author')
+assert.ok(poem.reviews.some(r=>r.quote==='咏张献忠也。'&&r.url===poem.source))
+assert.ok(poem.reviews.some(r=>r.credit.includes('天官书')&&r.quote.includes('荧惑')))
+for(const [id,n,offset] of [['sky-pleiades',6,2],['fieldnotes-s13',5,0]]){
+    const row=selectedWork(id)
+    assert.equal(row.reviewKind,'notes')
+    assert.equal(row.full.split('\n').length,n)
+    assert.equal(row.full.split('\n')[offset],row.text)
+    assert.ok(row.reviews.some(r=>r.quote&&r.translation&&r.url.includes('barnes/job/')))
+    assert.ok(row.reviews.some(r=>r.note&&r.credit.includes('张若一')))
+}
 // The anthology uses a different title and reading for Zhao Gu's poem.
 const autumn=selectedWork('fieldnotes-t12')
 assert.equal(autumn.work,'长安晚秋')

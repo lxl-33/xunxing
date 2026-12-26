@@ -88,6 +88,31 @@ export async function starVerse(options, locale, state, msg) {
     // Keep configured styles that temporarily have no selected works.
     const trigger = document.getElementById('verse-control');
     const dialog = document.querySelector('#verse-picker');
+    const catalog = dialog.querySelector('#verse-catalog');
+    const items = catalog.querySelector('div');
+    const count = [...styles.values()].reduce((n, s) => n + s.verses.length, 0);
+    catalog.querySelector('summary').textContent = zh ? '按篇阅读 · ' + count + ' 篇' : 'Browse all ' + count + ' works';
+    let returnTo;
+    catalog.ontoggle = () => {
+        if (!catalog.open || items.childElementCount)
+            return;
+        for (const [id, style] of styles) {
+            add(items, 'h3', style.name);
+            for (const line of style.verses) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = line.work || line.text;
+                if (line.author)
+                    add(button, 'small', line.author);
+                button.onclick = () => {
+                    returnTo = { button, scroll: dialog.scrollTop };
+                    dialog.close();
+                    open(line, id);
+                };
+                items.append(button);
+            }
+        }
+    };
     const choices = document.getElementById('verse-choices');
     const apply = document.querySelector('#verse-apply');
     const inputs = [];
@@ -111,8 +136,10 @@ export async function starVerse(options, locale, state, msg) {
             menu.open = false;
         for (const input of inputs)
             input.checked = selected.includes(input.value);
+        catalog.open = false;
         apply.disabled = false;
         dialog.showModal();
+        dialog.scrollTop = 0;
     };
     choices.onchange = () => { apply.disabled = !inputs.some(input => input.checked); };
     dialog.querySelector('button').onclick = () => dialog.close();
@@ -149,6 +176,12 @@ export async function starVerse(options, locale, state, msg) {
         }
         reader.hidden = true;
         bridge?.setReading?.(!!document.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'));
+        if (returnTo) {
+            dialog.showModal();
+            dialog.scrollTop = returnTo.scroll;
+            returnTo.button.focus({ preventScroll: true });
+            returnTo = undefined;
+        }
     }
     more.onclick = back;
     function handleBack(event) {
@@ -225,10 +258,14 @@ export async function starVerse(options, locale, state, msg) {
         const reviews = Array.isArray(line.reviews) ? line.reviews.filter(r => typeof r?.credit === 'string' && r.credit.trim() && (!r.url || typeof r.url === 'string' && /^https:\/\//.test(r.url)) &&
             [r.quote, r.note].some(v => typeof v === 'string' && v.trim())) : [];
         if (reviews.length) {
-            chapter(zh ? '名家评说' : 'Critical views', '', reviews.map(r => r.credit).join(' · '), () => {
+            const label = line.reviewKind === 'author' ? (zh ? '作者自述与典故' : 'Author and sources') :
+                line.reviewKind === 'notes' ? (zh ? '经文注释' : 'Commentary') : (zh ? '名家评说' : 'Critical views');
+            chapter(label, '', reviews.map(r => r.credit).join(' · '), () => {
                 for (const review of reviews) {
                     const quoted = typeof review.quote === 'string' && review.quote.trim();
                     add(story, quoted ? 'blockquote' : 'p', quoted || review.note);
+                    if (quoted && zh && review.translation)
+                        add(story, 'p', '试译 · ' + review.translation, 'verse-translation');
                     const credit = review.credit + (quoted ? (zh ? ' · 原文摘录' : ' · Excerpt') : (zh ? ' · 观点转述' : ' · Paraphrase'));
                     if (review.url) {
                         const source = add(story, 'details', '', 'reference');
@@ -252,7 +289,7 @@ export async function starVerse(options, locale, state, msg) {
         if (credit && typeof line.reviewText === 'string' && line.reviewText.trim()) {
             textChapter(zh ? '书中鉴赏' : 'Book commentary', line.reviewText, credit);
         }
-        else if (!reviews.length)
+        else if (!reviews.length || line.reviewKind)
             textChapter(zh ? '赏析' : 'Reading', line.comment);
         textChapter(id === 'astra' ? (zh ? '创作缘起' : 'Inspiration') : (zh ? (id === 'bible' ? '经文背景' : '作品背景') : 'Background'), line.context);
         chapters.hidden = !chapters.childElementCount;
