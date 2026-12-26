@@ -125,47 +125,145 @@ export async function starVerse(options, locale, state, msg) {
         show();
     };
     const layer = document.getElementById('star-verse');
-    const reader = document.querySelector('#verse-reader');
-    const content = reader.querySelector('article');
-    reader.querySelector('button').onclick = () => reader.close();
-    function open(line, id) {
-        reader.querySelector('h2').textContent = line.work || msg.starVerse;
-        content.replaceChildren();
-        function add(tag, value) {
-            if (typeof value !== 'string' || !value.trim())
-                return;
-            const node = document.createElement(tag);
-            node.textContent = value;
-            content.append(node);
-            return node;
+    const reader = document.getElementById('verse-reader');
+    const head = reader.querySelector('header');
+    const title = reader.querySelector('h2');
+    const body = reader.querySelector('.reading');
+    const original = reader.querySelector('.verse-original');
+    const chapters = reader.querySelector('nav');
+    const story = reader.querySelector('article');
+    const more = reader.querySelector('footer button');
+    const bridge = window.Xunxing;
+    chapters.setAttribute('aria-label', zh ? '阅读栏目' : 'Reading sections');
+    let selectedCard, contentsScroll = 0;
+    const positions = new WeakMap();
+    function back() {
+        if (selectedCard) {
+            positions.set(selectedCard, body.scrollTop);
+            story.hidden = true;
+            original.hidden = chapters.hidden = false;
+            body.scrollTop = contentsScroll;
+            selectedCard.focus({ preventScroll: true });
+            selectedCard = undefined;
+            return;
         }
-        add('small', [line.author, line.edition].filter(Boolean).join(' · '));
+        reader.hidden = true;
+        bridge?.setReading?.(!!document.querySelector('#tour:not([hidden]),#object-details[data-level="2"]:not([hidden])'));
+    }
+    more.onclick = back;
+    function handleBack(event) {
+        if (reader.hidden)
+            return;
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        back();
+    }
+    window.addEventListener('xunxingDetailsBack', handleBack, true);
+    window.addEventListener('keydown', event => { if (event.key === 'Escape')
+        handleBack(event); }, true);
+    let start = 0;
+    head.onpointerdown = event => {
+        if (!event.isPrimary || event.button !== 0)
+            return;
+        start = event.clientY;
+        head.setPointerCapture(event.pointerId);
+    };
+    head.onpointerup = event => {
+        if (head.hasPointerCapture(event.pointerId) && event.clientY - start > 32)
+            back();
+    };
+    function add(parent, tag, value, cls = '') {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        node.className = cls;
+        parent.append(node);
+        return node;
+    }
+    function chapter(label, name, summary, render) {
+        const button = document.createElement('button');
+        add(button, 'span', label, 'chapter-label');
+        if (name)
+            add(button, 'span', name, 'chapter-title');
+        add(button, 'span', summary, 'chapter-summary');
+        chapters.append(button);
+        button.onclick = () => {
+            contentsScroll = body.scrollTop;
+            selectedCard = button;
+            chapters.hidden = original.hidden = true;
+            story.replaceChildren();
+            add(story, 'h3', name || label);
+            render();
+            story.hidden = false;
+            body.scrollTop = positions.get(button) ?? 0;
+            more.focus({ preventScroll: true });
+        };
+    }
+    function paragraphs(value) {
+        for (const part of value.trim().split(/\r?\n\s*\r?\n/)) {
+            add(story, 'p', part);
+        }
+    }
+    function open(line, id) {
+        title.textContent = line.work || msg.starVerse;
+        head.querySelector('small').textContent = [line.author, line.edition].filter(Boolean).join(' · ');
+        original.replaceChildren();
+        chapters.replaceChildren();
+        story.hidden = true;
+        original.hidden = false;
         const full = typeof line.full === 'string' && line.full.trim() ? line.full : line.text;
-        const poem = add('blockquote', full);
+        const poem = add(original, 'blockquote', full);
         const at = full.indexOf(line.text);
         if (at >= 0 && full !== line.text) {
             const mark = document.createElement('mark');
             mark.textContent = line.text;
             poem.replaceChildren(full.slice(0, at), mark, full.slice(at + line.text.length));
         }
-        if (zh && line.zh) {
-            add('h3', full === line.text ? '译文' : '摘句译文');
-            add('p', line.zh)?.classList.add('verse-translation');
+        if (zh && typeof line.zh === 'string' && line.zh.trim()) {
+            add(original, 'h3', full === line.text ? '译文' : '摘句译文');
+            add(original, 'p', line.zh, 'verse-translation');
         }
-        if (line.comment) {
-            add('h3', zh ? '点评' : 'Reading');
-            add('p', line.comment);
+        const reviews = Array.isArray(line.reviews) ? line.reviews.filter(r => typeof r?.credit === 'string' && r.credit.trim() && (!r.url || typeof r.url === 'string' && /^https:\/\//.test(r.url)) &&
+            [r.quote, r.note].some(v => typeof v === 'string' && v.trim())) : [];
+        if (reviews.length) {
+            chapter(zh ? '名家评说' : 'Critical views', '', reviews.map(r => r.credit).join(' · '), () => {
+                for (const review of reviews) {
+                    const quoted = typeof review.quote === 'string' && review.quote.trim();
+                    add(story, quoted ? 'blockquote' : 'p', quoted || review.note);
+                    const credit = review.credit + (quoted ? (zh ? ' · 原文摘录' : ' · Excerpt') : (zh ? ' · 观点转述' : ' · Paraphrase'));
+                    if (review.url) {
+                        const source = add(story, 'details', '', 'reference');
+                        add(source, 'summary', credit);
+                        add(source, 'cite', review.url);
+                    }
+                    else
+                        add(story, 'cite', credit);
+                }
+            });
         }
-        if (line.context) {
-            add('h3', id === 'astra' ? (zh ? '创作缘起' : 'Inspiration') : (zh ? (id === 'bible' ? '经文背景' : '作品背景') : 'Background'));
-            add('p', line.context);
+        function textChapter(label, value, name = '') {
+            if (typeof value !== 'string' || !value.trim())
+                return;
+            const first = value.trim().split(/\r?\n/)[0];
+            const chars = Array.from(first);
+            const preview = chars.length > 55 ? chars.slice(0, 54).join('') + '…' : first;
+            chapter(label, name, preview, () => paragraphs(value));
         }
+        const credit = typeof line.reviewCredit === 'string' ? line.reviewCredit.trim() : '';
+        if (credit && typeof line.reviewText === 'string' && line.reviewText.trim()) {
+            textChapter(zh ? '书中鉴赏' : 'Book commentary', line.reviewText, credit);
+        }
+        else if (!reviews.length)
+            textChapter(zh ? '赏析' : 'Reading', line.comment);
+        textChapter(id === 'astra' ? (zh ? '创作缘起' : 'Inspiration') : (zh ? (id === 'bible' ? '经文背景' : '作品背景') : 'Background'), line.context);
+        chapters.hidden = !chapters.childElementCount;
         layer.hidden = true;
-        reader.showModal();
-        content.scrollTop = 0;
+        reader.hidden = false;
+        body.scrollTop = 0;
+        more.focus({ preventScroll: true });
+        bridge?.setReading?.(true);
     }
     function show() {
-        if (document.hidden || document.querySelector('dialog[open]'))
+        if (document.hidden || !reader.hidden || document.querySelector('dialog[open],#object-details:not([hidden]),#tour:not([hidden])'))
             return;
         const { id, line } = drawVerse(styles, selected, state);
         state.lastVerse = line.text;
@@ -173,7 +271,7 @@ export async function starVerse(options, locale, state, msg) {
         quote.textContent = line.text;
         const button = document.createElement('button');
         button.type = 'button';
-        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-controls', 'verse-reader');
         button.onclick = () => open(line, id);
         button.append(quote);
         layer.replaceChildren(button);

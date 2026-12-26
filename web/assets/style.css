@@ -332,8 +332,8 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #verse-apply{width:100%;background:var(--accent);color:#0b2628}
 #verse-apply:disabled{opacity:.4}
 
-/* Object guide */
-#object-details{
+/* Object guide and star verse reader */
+:is(#object-details,#verse-reader){
     --panel-corner:0px;
     --heading:var(--reading-heading,var(--accent));
     --highlight:var(--reading-highlight,var(--accent));
@@ -352,11 +352,11 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
     backdrop-filter:blur(var(--glass-blur));box-shadow:var(--shadow);
 }
 #object-details:not([data-level="2"]) header{--heading:var(--star,var(--reading-heading,var(--accent)))}
-#object-details header{position:relative;flex:none;padding:24px 40px 12px 0;touch-action:none;user-select:none;cursor:pointer}
+:is(#object-details,#verse-reader) header{position:relative;flex:none;padding:24px 40px 12px 0;touch-action:none;user-select:none;cursor:pointer}
 #object-details .grip{position:absolute;inset:0 0 auto;width:100%;min-height:23px;padding:0;touch-action:none}
 .grip:after{content:'';display:block;margin:auto;width:37px;height:4px;border-radius:3px;background:var(--rim)}
-#object-details h2{color:var(--heading);font:400 27px/1.4 var(--literary);letter-spacing:.04em}
-#object-details small{font-size:13px;color:var(--secondary);white-space:pre-wrap}
+:is(#object-details,#verse-reader) h2{color:var(--heading);font:400 27px/1.4 var(--literary);letter-spacing:.04em}
+:is(#object-details,#verse-reader) small{font-size:13px;color:var(--secondary);white-space:pre-wrap}
 #object-details .dismiss{position:absolute;right:-10px;top:24px;font:25px/1 var(--sans);width:44px;padding:0;color:var(--muted)}
 .portrait{float:right;width:88px;height:66px;margin:-5px 0 0;background:radial-gradient(closest-side,var(--glint),transparent)}
 #object-details.stellar[data-level="1"]{max-height:max(53dvh,min(470px,70dvh))}
@@ -381,11 +381,11 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 .facts div+div{border-left:1px solid var(--rim)}
 .facts strong{display:block;color:var(--data);font-size:15px;font-weight:500;margin-top:3px}
 .observation{font-size:13px;color:var(--credit);padding-top:12px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
-#object-details footer{display:flex;gap:12px}
+:is(#object-details,#verse-reader) footer{display:flex;gap:12px}
 #object-details[data-level="1"] footer{margin-top:8px;border-top:1px solid var(--rim)}
 #object-details[data-level="1"] footer button{padding-inline:0;border:0;text-align:left}
 #object-details[data-level="1"] footer button:last-child{text-align:right;color:var(--heading);font-weight:600}
-#object-details footer button,.reading button{flex:1;border-color:var(--rim);font-size:14px}
+:is(#object-details,#verse-reader) footer button,.reading button{flex:1;border-color:var(--rim);font-size:14px}
 #object-details .guide-toggle{
     display:flex;align-items:center;gap:9px;min-height:44px;margin:-3px 0 0;padding:6px 0;
     color:var(--heading);text-align:left;background:none;border:0;border-top:1px solid var(--rim)
@@ -405,14 +405,15 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
 main:has(>#object-details:not([hidden])){overflow:clip}
 #object-details.resizing{overflow:hidden}
 /* The reader occupies the whole viewport. Only its text column is width-limited. */
-main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-details,dialog){visibility:hidden}
-:root main #object-details[data-level="2"]:not([hidden]){
+main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-details,dialog),
+main:has(>#verse-reader:not([hidden]))>:not(#verse-reader,dialog){visibility:hidden}
+:root main :is(#object-details,#verse-reader)[data-level="2"]:not([hidden]){
     --gutter:max(20px,(100% - 660px)/2);
     inset:auto 0 0;transform:none;width:100%;height:100%;max-height:none;z-index:8;
     padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) 0 max(var(--gutter),env(safe-area-inset-left));
     border:0;border-radius:0;box-shadow:none;backdrop-filter:none;
 }
-#object-details.stellar:not([data-level="2"]),:root main #object-details[data-level="2"]:not([hidden]){
+#object-details.stellar:not([data-level="2"]),:root main :is(#object-details,#verse-reader)[data-level="2"]:not([hidden]){
     --heading:color-mix(in srgb,var(--reading-text,#eee) 90%,#999);
     --secondary:color-mix(in srgb,var(--reading-text,#eee) 65%,var(--paper));
     --muted:color-mix(in srgb,var(--reading-text,#eee) 56%,var(--paper));
@@ -421,46 +422,46 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
     --glint:color-mix(in srgb,var(--reading-text,#eee) 5%,transparent);
     --accent:var(--heading);background:color-mix(in srgb,#18191a 84%,var(--paper))
 }
-#object-details[data-level="2"] footer{
+:is(#object-details,#verse-reader)[data-level="2"] footer{
     justify-content:space-between;align-items:center;flex:none;
     border-top:1px solid var(--rim);padding:4px 0 max(6px,env(safe-area-inset-bottom))
 }
-#object-details[data-level="2"] footer button{
+:is(#object-details,#verse-reader)[data-level="2"] footer button{
     flex:none;border:0;padding-inline:0;background:none;color:var(--muted);transition:none
 }
-#object-details[data-level="2"] footer button:last-child{
+:is(#object-details,#verse-reader)[data-level="2"] footer button:last-child{
     min-width:64px;text-align:right;color:var(--heading);font-weight:600
 }
-#object-details[data-level="2"] header{
+:is(#object-details,#verse-reader)[data-level="2"] header{
     display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-content:center;
     padding:clamp(38px,6dvh,64px) 0 12px;cursor:grab;touch-action:none
 }
-#object-details[data-level="2"] header:before{
+:is(#object-details,#verse-reader)[data-level="2"] header:before{
     content:'';position:absolute;top:clamp(16px,3dvh,36px);left:50%;transform:translateX(-50%);
     width:38px;height:4px;border-radius:2px;background:var(--rim)
 }
-#object-details[data-level="2"] h2{font:400 30px/1.4 var(--literary);overflow-wrap:anywhere}
-#object-details[data-level="2"] header>small{
+:is(#object-details,#verse-reader)[data-level="2"] h2{font:400 30px/1.4 var(--literary);overflow-wrap:anywhere}
+:is(#object-details,#verse-reader)[data-level="2"] header>small{
     grid-column:1;overflow-wrap:anywhere;line-height:1.6;font-variant-numeric:tabular-nums
 }
 #object-details[data-level="2"] .portrait{grid-area:1/2/3/3;align-self:center;margin:0 5px 0 0}
 #object-details[data-level="2"] .portrait img{transform:none;filter:saturate(.35)}
 #object-details:is(.stellar,[data-level="2"]) .reading .tone-2{color:var(--heading)}
-#object-details[data-level="2"] .reading{
+:is(#object-details,#verse-reader)[data-level="2"] .reading{
     flex:1;min-height:0;padding:6px 0 18px;overflow-wrap:anywhere
 }
-#object-details[data-level="2"] .reading em{white-space:normal}
-#object-details[data-level="2"] article p{font-size:15px;line-height:1.9}
-#object-details[data-level="2"] .story-panel>h3{font:400 22px/1.5 var(--literary)}
+:is(#object-details,#verse-reader)[data-level="2"] .reading em{white-space:normal}
+:is(#object-details,#verse-reader)[data-level="2"] article p{font-size:15px;line-height:1.9}
+:is(#object-details,#verse-reader)[data-level="2"] .story-panel>h3{font:400 22px/1.5 var(--literary)}
 #object-details[data-level="2"] .earth-event{padding-block:11px}
 #object-details[data-level="2"] .earth-event p{font-size:14px;line-height:1.75}
 .chapters{display:grid;grid-template-columns:minmax(0,1fr)}
-#object-details .chapters button{
+:is(#object-details,#verse-reader) .chapters button{
     display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:7px 16px;
     padding:18px 0;text-align:left;font-weight:400;color:inherit;
     border:0;border-top:1px solid var(--rim);background:none
 }
-#object-details .chapters button:active{background:var(--glint)}
+:is(#object-details,#verse-reader) .chapters button:active{background:var(--glint)}
 .chapter-label,.chapter-title{grid-area:1/1;color:var(--heading);font:500 17px/1.5 var(--reading-body)}
 .chapter-label:has(+.chapter-title){grid-column:2;color:var(--muted);font:400 12px/1.6 var(--reading-body)}
 .chapter-summary{grid-column:1/-1;color:var(--secondary);font-size:14px;line-height:1.75;text-wrap:pretty}
@@ -480,9 +481,9 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
 .related:not(:empty){padding-top:18px;display:grid;gap:8px}
 .related button{color:var(--secondary);background:none}
 @media(max-height:480px){
-    #object-details[data-level="2"] header{display:block;padding:clamp(20px,6dvh,28px) 0 6px}
-    #object-details[data-level="2"] header:before{top:9px}
-    #object-details[data-level="2"] h2{font-size:21px;display:inline;margin-right:12px}
+    :is(#object-details,#verse-reader)[data-level="2"] header{display:block;padding:clamp(20px,6dvh,28px) 0 6px}
+    :is(#object-details,#verse-reader)[data-level="2"] header:before{top:9px}
+    :is(#object-details,#verse-reader)[data-level="2"] h2{font-size:21px;display:inline;margin-right:12px}
     #object-details[data-level="2"] .portrait{display:none}
 }
 #object-details .earth-link{margin:-7px 0 12px;padding:6px 0;text-align:left;min-height:36px;background:none;border:none;color:var(--highlight);font-size:14px}
@@ -528,18 +529,16 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
 
 #star-verse button{display:grid;justify-items:center;letter-spacing:inherit;font-weight:inherit;max-height:80dvh;max-width:min(84vw,32em);overflow:auto;padding:12px 0}
 #star-verse em{font:12px/2 var(--sans);letter-spacing:.06em;color:var(--muted);margin-top:8px}
-#verse-reader #verse-title,#verse-picker #verse-heading{font:400 24px/1.45 var(--literary);color:var(--reading-heading,var(--accent))}
+#verse-picker #verse-heading{font:400 24px/1.45 var(--literary);color:var(--reading-heading,var(--accent))}
 #verse-picker label:has(:checked){color:var(--reading-highlight,var(--accent))}
 #verse-picker input:checked,#verse-apply{background:var(--reading-highlight,var(--accent));border-color:transparent}
-#verse-reader[open]{display:flex;flex-direction:column;width:min(480px,calc(100% - 24px));max-height:85dvh}
-#verse-reader .editor-head button{flex:none}
-#verse-reader article{font-family:var(--reading-body);color:var(--reading-text,inherit);overflow:auto;overscroll-behavior:contain;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere;padding:0 5px 10px}
-#verse-reader blockquote{margin:20px 0;font:20px/1.85 var(--literary);color:var(--reading-verse,inherit)}
+#verse-reader footer button{margin-left:auto}
 #verse-reader mark{background:none;color:var(--reading-highlight,var(--accent))}
-#verse-reader h3{margin:22px 0 5px;color:var(--reading-heading,var(--accent));font:400 19px/1.5 var(--literary)}
-#verse-reader p{font-size:15px;margin:0}
-#verse-reader small{color:var(--reading-credit,var(--muted))}
 #verse-reader .verse-translation{color:var(--reading-translation,var(--muted));font:18px/1.8 var(--literary)}
+#verse-reader .reference{margin-bottom:20px}
+#verse-reader .reference summary{padding-top:2px}
+#verse-reader .verse-original blockquote{margin-top:0;padding-block:4px;text-wrap:pretty}
+#verse-reader .chapter-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* Keep the projection and its scale intact while reading a single star. */
 main.star-preview{--star-sheet:min(46dvh,430px)}

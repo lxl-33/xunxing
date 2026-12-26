@@ -25,3 +25,12 @@ console.log(entries.length,'verses validated')
 const archived=JSON.parse(read('verse-history.json'))
 assert.equal(new Set(archived).size,archived.length)
 for(const id of archived)assert.ok(ids.has(id),'Missing archived work: '+id)
+
+for(const row of entries){
+    if([row.reviewText,row.reviewCredit].some(Boolean))assert.ok(row.reviewCredit?.trim()&&row.reviewText?.trim(),row.id)
+    for(const review of row.reviews??[]){
+        assert.ok(review.credit.trim(),row.id)
+        assert.notEqual(Boolean(review.quote?.trim()),Boolean(review.note?.trim()),row.id)
+        if(review.url)assert.equal(new URL(review.url).protocol,'https:',row.id)
+    }
+}

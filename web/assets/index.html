@@ -148,10 +148,15 @@
 <div class="layer-mode" role="radiogroup" aria-labelledby="art-label"><span id="art-label" data-text="art">插画</span></div>
 <div class="layer-mode" role="radiogroup" aria-labelledby="boundaries-label"><span id="boundaries-label" data-text="boundaries">边界</span></div>
 </section>
-<dialog class="editor" id="verse-reader" aria-labelledby="verse-title">
-<div class="editor-head"><h2 id="verse-title"></h2><button type="button" data-text="close">关闭</button></div>
-<article></article>
-</dialog>
+<section id="verse-reader" data-level="2" aria-labelledby="verse-title" hidden>
+<header><h2 id="verse-title"></h2><small></small></header>
+<div class="reading" tabindex="0">
+<div class="verse-original story-panel"></div>
+<nav class="chapters"></nav>
+<article class="story-panel" hidden></article>
+</div>
+<footer><button type="button" data-text="back">返回</button></footer>
+</section>
 <section id="tour" aria-labelledby="tour-title" hidden>
 <div id="tour-progress"></div>
 <header>
