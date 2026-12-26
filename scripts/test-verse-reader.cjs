@@ -60,9 +60,17 @@ async function test(){
         cfg.language='en'
         pick='sky-river'
         await open()
+        await reader.getByText('Critical views',{exact:true}).click()
+        assert.match(await visible.innerText(),/傅思均.*Paraphrase/)
+        await visible.locator('summary').click()
+        assert.match(await visible.locator('details[open]').innerText(),/https:\/\/weread\.qq\.com\/web\/reader\//)
+        await back.click()
+        await back.click()
+        pick='sky-dreamboat'
+        await open()
         await reader.getByText('Reading',{exact:true}).click()
         assert.ok(await body.evaluate(n=>n.scrollWidth<=n.clientWidth&&n.clientHeight>0))
-        assert.match(await visible.innerText(),/桅杆/)
+        assert.match(await visible.innerText(),/银河/)
         await page.keyboard.press('Escape')
         assert.ok(await reader.locator('nav').isVisible())
         await page.keyboard.press('Escape')

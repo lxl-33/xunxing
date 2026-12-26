@@ -44,6 +44,18 @@ assert.match(autumn.reviewCredit,/唐诗鉴赏大全集.*长安秋望.*403 页/)
 assert.match(autumn.reviewText,/残星数点雁横塞/)
 assert.match(selectedWork('epic-sirius').reviewCredit,/夏于全.*49 页/)
 assert.match(selectedWork('fieldnotes-r3').reviewCredit,/谭克.*230–231 页/)
+const chapters=new Set()
+for(const [id,critic] of [['sky-river','傅思均'],['fieldnotes-t8','吴小林'],['chinese1','袁行霈'],
+    ['fieldnotes-r4','陈长明'],['epic-sail','徐培均']]){
+    const row=selectedWork(id)
+    const review=row.reviews.find(r=>r.credit.startsWith(critic)&&r.credit.includes('鉴赏辞典'))
+    assert.ok(review?.note&&review.credit.includes(row.work.split('·')[0]),id)
+    assert.match(review.url,/^https:\/\/weread\.qq\.com\/web\/reader\/[a-z0-9]+k[a-z0-9]+$/)
+    chapters.add(review.url)
+}
+assert.equal(chapters.size,5)
+assert.match(selectedWork('chinese1').full,/卧看牵牛织女星/)
+assert.match(selectedWork('chinese1').context,/袁行霈.*坐看/)
 const birds=selectedWork('fieldnotes-s8')
 assert.match(birds.edition,/第六则/)
 assert.equal(birds.full.split('\n')[0].match(/\bmiss\b/g)?.length,2)
