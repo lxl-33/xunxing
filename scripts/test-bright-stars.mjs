@@ -24,7 +24,15 @@ const check=(id,mag,related,ids)=>{
         assert.ok(copy.facts[0][1].includes(String(mag).replace('-','−')))
         assert.ok(copy.sections.length>=2&&copy.stories.length>=3&&copy.poem.quote)
         for(const text of [...copy.stories,copy.poem])assert.ok(text.credit&&text.body.split('\n\n').length>=3)
-        assert.equal(/\p{Script=Han}/u.test(JSON.stringify(copy)),lang==='zh')
+        // An English story may print a Chinese source passage above its translation.
+        const stories=copy.stories.map((story,i)=>{
+            const original=entry.zh.stories[i]?.quote
+            if(lang!=='en'||!original||!story.quote?.startsWith(original+'\n\n'))return story
+            const translation=story.quote.slice(original.length+2)
+            assert.match(translation,/[a-z]/i,id)
+            return {...story,quote:translation}
+        })
+        assert.equal(/\p{Script=Han}/u.test(JSON.stringify({...copy,stories})),lang==='zh',id)
         let start=0
         for(const text of copy.highlights){
             const index=copy.intro.indexOf(text,start)
