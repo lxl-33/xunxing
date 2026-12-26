@@ -1,8 +1,10 @@
 # 星空百科写作与接入规则
 
-适用于寻星的星座和主要恒星详情。样板是 [百科数据](assets/encyclopedia/index.json) 中的猎户座 `Ori` 和天狼星 `HIP 32349`。以下篇幅是手机阅读建议，遇到好故事可灵活调整。
+适用于寻星的星座和主要恒星详情。先读[寻星内容创作规则](CONTENT.md)，再选用下面的提示词。样板是 [百科数据](assets/encyclopedia/index.json) 中的猎户座 `Ori` 和天狼星 `HIP 32349`。以下篇幅是手机阅读建议，遇到好故事可灵活调整。
 
 ## 可以直接复制的提示词
+
+三种任务都从读者会指着天空问的第一句话开始。先想好他听完会追问什么，能自己验证哪一步，再把材料放入合适的栏目。可以参照[天狼星的阅读示例](CONTENT.md#天狼星可以怎样读)。
 
 ### 新增星座
 
@@ -44,6 +46,7 @@
 
 ## 接入与验收
 
+- 依照[交稿前的自查问题](CONTENT.md#交稿前读给自己听)，分别从简介和任一单篇开始读。用星图或实地观察核对文中指引，检查观测条件、方向和下一步是否说得清楚。
 - 先读 [配置的 guide 和 features.objectDetails](assets/xunxing.config.toml)，再核对 [渲染代码](src/details.ts) 和 [本地化说明](LOCALIZATION.md)。优先复用数据结构。资源路径相对于 `web/assets`。
 - 在 [星座标签](assets/constellation-labels.json) 或 [恒星目录](assets/catalog.json) 查找现有 ID。英文和中文使用同一 ID。设置 `accent`、`source`、`related`，可选 `image` 和 `guide`。关联项可写单个 ID 或 ID 数组，指向真实已收录对象。辨星线用至少两个真实 HIP 编号依次连接，只有闭合图形才设 `closed`。在同一图形的一个入口设 `guide.searchable=true` 以启用中英文搜索，`guide.fitFov` 指定点亮时居中整个图形的视场角。可参考夏季大三角的织女星入口。
 - `zh` 和 `en` 各含 `subtitle`、`intro`、`highlights`、`facts`、`sections`。高亮词按出现顺序逐字匹配。英文自然转述，诗词译写注明性质。避免把中文典故逐字硬译。
