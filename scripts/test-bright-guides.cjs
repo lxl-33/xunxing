@@ -62,21 +62,25 @@ async function test(){
                 assert.ok(await sheet.locator('.reading').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
                 await sheet.locator('footer button').last().click()
                 const chapters=sheet.locator('.chapters button')
-                const count=entry.lightMonths||entry.lightYears?5:4
+                const count=entry[lang].stories.length+2+Number(!!(entry.lightMonths||entry.lightYears))
                 assert.equal(await chapters.count(),count)
                 for(let i=1;i<count;i++){
+                    const kind=await chapters.nth(i).getAttribute('data-chapter')
                     await chapters.nth(i).click()
-                    if(i===4){
+                    if(kind==='earth'){
                         await sheet.locator('.earth-event').first().waitFor()
                         const n=await sheet.locator('.earth-event').count()
-                        if(entry.lightMonths)assert.equal(n,4)
+                        if(entry.lightMonths)assert.deepEqual(
+                            await sheet.locator('.earth-event time').evaluateAll(rows=>rows.map(t=>t.dateTime).sort()),
+                            ['2015-06-09','2015-06-13','2015-07-14','2015-07-14','2015-07-31'])
                         else assert.ok(n>=2&&n<=5)
                         await page.screenshot({path:file+'-earth.png'})
                     }else assert.ok(await sheet.locator('.story-panel cite').count())
-                    if(i===3)assert.equal(await sheet.locator('blockquote').textContent(),entry[lang].poem.quote)
+                    if(kind==='poem')assert.equal(await sheet.locator('blockquote').textContent(),entry[lang].poem.quote)
                     const area=sheet.locator('.reading')
                     assert.ok(await area.evaluate(n=>n.scrollWidth<=n.clientWidth+1))
                     await area.evaluate(n=>n.scrollTop=n.scrollHeight)
+                    await sheet.locator('footer button').last().click()
                 }
                 await chapters.first().click()
                 await run('sky_night',{on:true})

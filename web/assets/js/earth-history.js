@@ -3,12 +3,15 @@ export function yearLabel(year, zh) {
         return zh ? '公元前 ' + (1 - year) + ' 年' : (1 - year) + ' BCE';
     return zh ? (year < 1000 ? '公元 ' : '') + year + ' 年' : year + (year < 1000 ? ' CE' : '');
 }
+export function annualRecords(data, year) {
+    return (data.events[year] ?? []).slice(0, 5);
+}
 export function annualEvents(data, year, zh) {
-    return (data.events[year] ?? []).slice(0, 5).map(e => e[zh ? 'zh' : 'en']);
+    return annualRecords(data, year).map(e => e[zh ? 'zh' : 'en']);
 }
 // Prefer a specific undertaking over a dynasty-wide account. Never borrow a dated
 // event from a neighbouring year or present the background as a same-year record.
-export function eraStories(data, year, zh) {
+export function eraRecords(data, year) {
     const matches = (data.periods ?? []).filter(e => e.from <= year && year <= e.to)
         .sort((a, b) => (a.to - a.from) - (b.to - b.from));
     // If both are available, give a local and a global view of the same era.
@@ -16,5 +19,8 @@ export function eraStories(data, year, zh) {
     if (!first)
         return [];
     const second = matches.find(e => !!e.world !== !!first.world) ?? matches[1];
-    return (second ? [first, second] : [first]).map(e => e[zh ? 'zh' : 'en']);
+    return second ? [first, second] : [first];
+}
+export function eraStories(data, year, zh) {
+    return eraRecords(data, year).map(e => e[zh ? 'zh' : 'en']);
 }

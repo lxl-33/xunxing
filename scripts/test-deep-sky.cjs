@@ -203,6 +203,7 @@ async function test(){
         assert.doesNotMatch(await page.textContent('#coordinates'),/星等/)
         await more.click()
         await settled()
+        await sheet.locator('[data-chapter=sky]').click()
         await page.waitForFunction(()=>document.querySelector('.sky-photo img')?.naturalWidth>0)
         assert.match(await sheet.innerText(),/ESO.*CC BY 4.0/)
         await capture('m78')
@@ -212,6 +213,7 @@ async function test(){
         assert.equal(await page.textContent('#object-title'),'马头星云')
         await more.click()
         await settled()
+        await sheet.locator('[data-chapter=sky]').click()
         await page.waitForFunction(()=>document.querySelector('.sky-photo img')?.naturalWidth>0)
         await capture('horsehead')
         await sheet.locator('.related button').click()
@@ -231,6 +233,7 @@ async function test(){
         }
         await more.click()
         await settled()
+        await sheet.locator('[data-chapter=sky]').click()
         await capture('english')
         config=base.replace('showImages = true','showImages = false')
         await page.reload()

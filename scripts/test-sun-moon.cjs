@@ -35,6 +35,7 @@ async function test(){
             await sheet.locator('.chapters button').nth(1).click()
             assert.ok((await sheet.locator('.story-panel').innerText()).includes(myth))
             await sheet.locator('footer button').last().click()
+            await sheet.locator('footer button').last().click()
             await sheet.locator('.dismiss').click()
             console.log(id,'tap, zoom and myth passed')
         }

@@ -1,4 +1,4 @@
-import { annualEvents, eraStories, yearLabel } from './earth-history.js';
+import { annualRecords, eraRecords, yearLabel } from './earth-history.js';
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
 export function lightJourney(ms, months, events) {
     const date = new Date(ms);
@@ -94,13 +94,13 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     const subtitle = add(head, 'small');
     const close = add(head, 'button', '×', 'dismiss');
     close.setAttribute('aria-label', zh ? '关闭' : 'Close');
-    const chapters = add(sheet, 'nav', '', 'chapters');
-    chapters.setAttribute('aria-label', zh ? '阅读栏目' : 'Reading sections');
     const body = add(sheet, 'div', '', 'reading');
+    const chapters = add(body, 'nav', '', 'chapters');
+    chapters.setAttribute('aria-label', zh ? '阅读栏目' : 'Reading sections');
     const overview = add(body, 'div');
     const intro = add(overview, 'p');
     const earth = add(overview, 'button', '', 'earth-link');
-    earth.onclick = () => resize(2, 4);
+    earth.onclick = () => resize(2, 'earth');
     const guide = add(overview, 'button', '', 'guide-toggle');
     const hint = add(overview, 'small', zh ? '有星点不在视野内，试试缩小星图。' : 'Zoom out to see all the stars.');
     let active;
@@ -129,7 +129,39 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     const storyPanel = add(body, 'section', '', 'story-panel');
     const related = add(body, 'div', '', 'related');
     let journey;
-    let lastMonth = NaN, chapter = 0, months = 0, observed = NaN;
+    let lastMonth = NaN, months = 0, observed = NaN;
+    let chapter = 'sky', selectedCard, contentsScroll = 0;
+    const labels = zh ? { sky: '观测', myth: '神话', culture: '各地星空', poem: '诗词', earth: '那年' } :
+        { sky: 'Observing', myth: 'Myth', culture: 'Cultures', poem: 'Poetry', earth: 'On Earth' };
+    function card(section, preview, item) {
+        const button = add(chapters, 'button');
+        button.dataset.chapter = section;
+        add(button, 'span', labels[section], 'chapter-label');
+        if (item)
+            add(button, 'span', item.title, 'chapter-title');
+        const summary = add(button, 'span', preview, 'chapter-summary');
+        button.onclick = () => {
+            contentsScroll = body.scrollTop;
+            selectedCard = button;
+            choose(section, item);
+            more.focus({ preventScroll: true });
+        };
+        return summary;
+    }
+    let earthPreview;
+    function source(parent, value, credit) {
+        const label = zh ? '来源 · ' : 'Source · ';
+        if (!value.startsWith('https://')) {
+            add(parent, 'cite', label + value);
+            return;
+        }
+        // The offline WebView blocks navigation. Keep the exact address selectable.
+        const ref = add(parent, 'details', '', 'reference');
+        const short = value.replace('https://zh.wikisource.org/wiki/', '').replace(/^https:\/\/(?:www\.)?([^/]+).*/, '$1');
+        const name = credit && (zh || !/[\u3400-\u9fff]/.test(credit)) ? credit : short;
+        add(ref, 'summary', label + name);
+        add(ref, 'cite', value);
+    }
     let history, loading, failed = false;
     const historyPath = options.history ?? 'encyclopedia/years.json';
     const monthFormat = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en', { year: 'numeric', month: 'long' });
@@ -138,14 +170,11 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         if (options.showLightTravel === false || !Number.isFinite(travel) || travel <= 0 || months)
             return;
         months = travel;
-        if (!chapters.childElementCount)
-            add(chapters, 'button', zh ? '观测' : 'Sky').onclick = () => choose(0);
-        const button = add(chapters, 'button', zh ? '那年' : 'Earth');
-        button.onclick = () => choose(4);
-        button.dataset.chapter = '4';
-        button.setAttribute('aria-pressed', 'false');
-        chapters.firstElementChild.setAttribute('aria-pressed', String(chapter === 0));
-        chapters.hidden = level !== 2;
+        earthPreview = card('earth', zh ? '正在估算星光出发时间…' : 'Estimating travel time…');
+        // Keep the date next to the observing and myth cards, even for late star data.
+        const next = chapters.querySelector('[data-chapter=culture],[data-chapter=poem]');
+        if (next)
+            chapters.insertBefore(earthPreview.parentElement, next);
         if (Number.isFinite(observed))
             updateJourney(observed);
     }
@@ -177,12 +206,14 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         const key = year + '-' + String(journey.departure.getMonth() + 1).padStart(2, '0');
         const first = journey.nearby.find(e => e.date.startsWith(key)) ?? journey.nearby[0];
         const when = first ? monthFormat.format(journey.departure) : yearLabel(year, zh);
-        const headline = first?.[lang][0] ?? history?.events[year]?.[0]?.[lang][1] ??
-            (history && eraStories(history, year, zh).length ? (zh ? '时代背景' : 'Life at the time') : '');
+        const event = first?.[lang][0] ?? history?.events[year]?.[0]?.[lang][1];
+        const background = !event && history && eraRecords(history, year)[0]?.[lang][1];
+        const headline = event ?? (background ? (zh ? '时代背景 · ' : 'Historical context · ') + background : '');
         earth.hidden = false;
-        earth.textContent = (zh ? '星光出发约在 ' + when : 'Light left around ' + when) + (headline ? '  ·  ' + headline : '') + '  →';
-        if (chapter === 4)
-            choose(4);
+        earthPreview.textContent = (zh ? '星光出发约在 ' + when : 'Light left around ' + when) + (headline ? '  ·  ' + headline : '');
+        earth.textContent = earthPreview.textContent + '  →';
+        if (chapter === 'earth')
+            choose('earth');
     }
     function showYear(year) {
         const when = yearLabel(year, zh);
@@ -196,17 +227,19 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
                     (zh ? '未启用离线年表。' : 'The offline timeline is disabled.'));
             return;
         }
-        const rows = annualEvents(history, year, zh);
-        const context = rows.length < 3 ? eraStories(history, year, zh) : [];
+        const rows = annualRecords(history, year);
+        const context = rows.length < 3 ? eraRecords(history, year) : [];
         if (!rows.length && !context.length) {
             add(storyPanel, 'p', zh ? '这一年还没有收录大事记。' : 'No events are stored for this year.');
             return;
         }
-        function render([date, title, text]) {
+        function render(event) {
+            const [date, title, text] = event[lang];
             const row = add(storyPanel, 'section', '', 'earth-event');
             add(row, 'span', date, 'event-date');
             add(row, 'h3', title);
             add(row, 'p', text);
+            source(row, event.source);
         }
         rows.forEach(render);
         if (context.length) {
@@ -214,13 +247,13 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
             context.forEach(render);
         }
     }
-    function choose(index) {
-        chapter = index;
-        overview.hidden = index !== 0;
-        storyPanel.hidden = index === 0;
+    function choose(section, item) {
+        chapter = section;
+        chapters.hidden = section !== 'contents';
+        overview.hidden = section !== 'sky';
+        storyPanel.hidden = section === 'contents' || section === 'sky';
         storyPanel.replaceChildren();
-        Array.from(chapters.children).forEach((button, i) => button.setAttribute('aria-pressed', String(Number(button.getAttribute('data-chapter') ?? i) === index)));
-        if (index === 4) {
+        if (section === 'earth') {
             if (!journey)
                 return;
             if (!journey.nearby.length)
@@ -240,20 +273,18 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
                 add(row, 'time', sameYear ? dayFormat.format(date) : event.date).dateTime = event.date;
                 add(row, 'h3', title);
                 add(row, 'p', text);
+                source(row, event.source, event.credit);
             }
         }
-        else if (index) {
-            const copy = entries[current][lang];
-            const items = index === 3 ? [copy.poem] : index === 1 ? copy.stories.slice(0, 1) : copy.stories.slice(1);
-            for (const item of items) {
-                add(storyPanel, 'h3', item.title);
-                if (item.quote)
-                    add(storyPanel, 'blockquote', item.quote);
-                add(storyPanel, 'p', item.body);
-                add(storyPanel, 'cite', item.credit);
-            }
+        else if (item) {
+            add(storyPanel, 'h3', item.title);
+            if (item.quote)
+                add(storyPanel, 'blockquote', item.quote);
+            for (const paragraph of item.body.split('\n\n'))
+                add(storyPanel, 'p', paragraph);
+            source(storyPanel, item.credit);
         }
-        if (index === 0 && level === 2)
+        if (section === 'sky' && level === 2)
             updateHorizon();
         body.scrollTop = 0;
     }
@@ -262,11 +293,22 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     const more = add(actions, 'button');
     const bridge = window.Xunxing;
     let current = '', level = 1;
+    function back() {
+        if (level === 2 && selectedCard) {
+            choose('contents');
+            body.scrollTop = contentsScroll;
+            selectedCard.focus({ preventScroll: true });
+            selectedCard = undefined;
+        }
+        else
+            resize(level === 2 ? 1 : -1);
+    }
     window.addEventListener('xunxingDetailsBack', () => { if (level === 2)
-        resize(1); });
+        back(); });
     let transition, summaryScroll = 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    function resize(next, section = 0) {
+    function resize(next, section = next === 2 ? 'contents' : 'sky') {
+        selectedCard = undefined;
         const previous = level;
         const moving = next === 2 && previous === 1 || next === 1 && previous === 2;
         const from = moving && !reduced.matches ? sheet.getBoundingClientRect() : undefined;
@@ -291,7 +333,6 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         sheet.dataset.level = String(level);
         body.hidden = actions.hidden = level === 0;
         related.hidden = article.hidden = level !== 2;
-        chapters.hidden = level !== 2 || !chapters.childElementCount;
         choose(section);
         if (wasReading && level === 1)
             body.scrollTop = summaryScroll;
@@ -323,9 +364,9 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     }
     close.onclick = () => resize(-1);
     center.onclick = () => { resize(0); go(current); };
-    more.onclick = () => resize(level === 2 ? 1 : 2);
+    more.onclick = () => level === 2 ? back() : resize(2);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden)
-        resize(level === 2 ? 1 : -1); });
+        back(); });
     let start = 0;
     head.onpointerdown = e => {
         if (e.target === close || !e.isPrimary || e.button !== 0)
@@ -339,7 +380,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         const dy = e.clientY - start;
         if (level === 2) {
             if (dy > 32)
-                resize(1);
+                back();
         }
         else if (Math.abs(dy) > 24)
             resize(level - Math.sign(dy));
@@ -362,7 +403,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         earth.hidden = true;
         const stellar = /^(HIP|Gaia|FS) /.test(id);
         sheet.classList.toggle('stellar', stellar);
-        head.style.setProperty('--heading', stellar && entry.accent ? entry.accent : '');
+        head.style.setProperty('--star', stellar && entry.accent ? entry.accent : '');
         sheet.classList.toggle('basic-star', !Object.hasOwn(entries, id));
         const label = name(id);
         const longId = label === id && id.startsWith('Gaia ');
@@ -399,9 +440,13 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         observation.hidden = options.showObservation === false;
         chapters.replaceChildren();
         related.replaceChildren();
-        if (options.showStories !== false && copy.stories && copy.stories.length > 1 && copy.poem) {
-            const labels = zh ? ['观测', '神话', '各地星空', '诗词'] : ['Sky', 'Myths', 'Cultures', 'Poetry'];
-            labels.forEach((label, i) => { add(chapters, 'button', label).onclick = () => choose(i); });
+        card('sky', copy.intro);
+        if (options.showStories !== false) {
+            for (const [i, item] of (copy.stories ?? []).entries()) {
+                card(i ? 'culture' : 'myth', item.summary || item.body.split('\n')[0], item);
+            }
+            if (copy.poem)
+                card('poem', copy.poem.summary || copy.poem.quote || copy.poem.body.split('\n')[0], copy.poem);
         }
         enableJourney(entry.lightMonths ?? Math.round((entry.lightYears ?? 0) * 12));
         article.replaceChildren();
@@ -436,14 +481,12 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
             add(article, 'h3', heading);
             add(article, 'p', text);
         }
-        if (cards?.has(id)) {
-            if (options.showObservation !== false) {
-                add(article, 'h3', zh ? '未来 24 小时 · 几何估算' : 'Next 24 hours · geometric estimate');
-                add(article, 'p', '', 'star-horizon');
-            }
-            if (!Object.hasOwn(entries, id))
-                add(article, 'small', entry.source);
+        if (cards?.has(id) && options.showObservation !== false) {
+            add(article, 'h3', zh ? '未来 24 小时 · 几何估算' : 'Next 24 hours · geometric estimate');
+            add(article, 'p', '', 'star-horizon');
         }
+        if (entry.source)
+            source(article, entry.source);
         for (const target of relatedIds(entry)) {
             const link = add(related, 'button', (zh ? '继续寻星  ·  ' : 'Explore  ·  ') + name(target) + '  →');
             link.onclick = () => go(target);
@@ -506,7 +549,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
             if (observation.hidden)
                 return;
             lastObservation = { ms, located };
-            if (level === 2 && chapter === 0)
+            if (level === 2 && chapter === 'sky')
                 updateHorizon();
             observation.textContent = !located ? (zh ? '设置观测地点后可查看方位' : 'Set location for local coordinates') :
                 (d.alt < 0 ? (zh ? '地平线下' : 'Below horizon') : (zh ? '地平线上' : 'Above horizon')) +

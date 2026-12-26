@@ -35,15 +35,15 @@ async function test(){
             await page.screenshot({path:'build/betelgeuse-'+lang+'.png'})
             await sheet.locator('footer button').last().click()
             const chapters=sheet.locator('.chapters button')
-            assert.equal(await chapters.count(),4)
-            for(const i of [1,2,3,0]){
+            assert.equal(await chapters.count(),5)
+            for(const i of [1,2,3,4,0]){
                 await chapters.nth(i).click()
                 const content=sheet.locator('.reading')
                 if(i)assert.ok((await sheet.locator('.story-panel cite').count())>=1)
-                if(i===3)assert.match(await sheet.locator('blockquote').textContent(),zh?/扪参/:/Shen/)
+                if(i===4)assert.match(await sheet.locator('blockquote').textContent(),zh?/扪参/:/Shen/)
                 assert.ok(await content.evaluate(n=>n.scrollWidth<=n.clientWidth+1))
                 await content.evaluate(n=>n.scrollTop=n.scrollHeight)
-                if(i===2)assert.ok(await content.evaluate(n=>n.scrollTop>0))
+                if(i)await sheet.locator('footer button').last().click()
             }
             await run('sky_night',{on:true})
             await sheet.locator('.related button').first().click()

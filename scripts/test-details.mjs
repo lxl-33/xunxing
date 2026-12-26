@@ -58,6 +58,10 @@ for(const [id,entry] of Object.entries(entries)){
         assert.ok(stories.length>=3&&poem.quote)
         assert.equal(/\p{Script=Han}/u.test(poem.quote),lang==='zh')
         for(const story of [...stories,poem])assert.ok(story.credit&&story.title&&story.body.split('\n\n').length>=3)
+        for(const story of stories){
+            assert.ok(story.summary?.trim()&&story.summary.length<story.body.length,story.title)
+            assert.equal(/\p{Script=Han}/u.test(story.summary),lang==='zh',story.title)
+        }
     }
 }
 delete config.features.objectDetails

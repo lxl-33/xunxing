@@ -137,10 +137,11 @@ async function test(){
                 if(file==='168'){
                     assert.match(await sheet.locator('.story-panel').innerText(),/1858/)
                     assert.equal(await sheet.locator('.earth-event').count(),3)
-                    assert.ok(await sheet.locator('.reading').evaluate(n=>n.scrollHeight<=n.clientHeight+1))
+                    assert.deepEqual(await sheet.locator('.earth-event cite').allTextContents(),data.events[1858].map(e=>e.source))
                     assert.match(await sheet.locator('.earth-event').nth(2).innerText(),zh?/自然选择/:/natural selection/)
                 }
                 if(file==='80')assert.match(await sheet.locator('.story-panel').innerText(),/ENIAC/)
+                assert.equal(await sheet.locator('.earth-event .reference').count(),await sheet.locator('.earth-event').count())
                 if(file==='2000')assert.equal(await sheet.locator('.era-label').innerText(),zh?'时代背景':'Historical context')
                 assert.ok(await sheet.locator('.reading').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
                 await page.screenshot({path:'build/year-'+file+(zh?'-zh':'-en')+'.png'})
@@ -206,7 +207,7 @@ async function test(){
             await run('sky_details',{id})
             await sheet.locator('.star-data dd').first().waitFor({state:'attached'})
             assert.ok(await sheet.locator('.earth-link').isHidden())
-            assert.equal(await sheet.locator('[data-chapter="4"]').count(),0)
+            assert.equal(await sheet.locator('[data-chapter="earth"]').count(),0)
         }
         assert.deepEqual(errors,[])
         console.log('80.2, 168 and 2000 ly, dynamic sky date, both languages, unknown distance and opt-out passed')
