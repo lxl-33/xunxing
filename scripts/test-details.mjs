@@ -182,6 +182,7 @@ const qixi=entries['HIP 91262'].zh.stories.findIndex(story=>story.quote?.include
 assert.ok(qixi>0)
 const festival=entries['HIP 91262']
 assert.match(festival.zh.stories[qixi].credit,/宗懔.*荆楚岁时记/)
-assert.match(festival.zh.stories[qixi].body,/小蜘蛛/)
+assert.match(festival.zh.stories[qixi].body,/蜘蛛/)
+assert.doesNotMatch(festival.zh.stories[qixi].body,/小蜘蛛/)
 assert.ok(festival.en.stories[qixi].quote.startsWith(festival.zh.stories[qixi].quote+'\n\n'))
 assert.match(festival.en.stories[qixi].quote,/spider/)
