@@ -1,0 +1,83 @@
+/* Star verse reading uses a quiet night palette of its own. */
+:root main #verse-reader[data-level="2"]:not([hidden]){
+    --reading-inset:clamp(16px,6vw,28px);
+    --card:rgba(8,24,37,.86);
+    --card-inset:clamp(14px,4vw,20px);
+    --verse-credit:var(--reading-credit,#e7c98f);
+    --verse-note:#92b8c0;
+    --rim:rgba(162,213,211,.17);
+    --reading-body:var(--sans);
+    background:
+        radial-gradient(ellipse at 12% 12%,rgba(72,127,135,.24),transparent 38%),
+        radial-gradient(ellipse at 92% 82%,rgba(162,116,74,.15),transparent 34%),
+        linear-gradient(155deg,#071521 0%,#0c1d2a 48%,#0b1723 100%);
+}
+:root main #verse-reader[data-level="2"] header{
+    height:clamp(42px,7dvh,64px);
+}
+:root main #verse-reader[data-level="2"] header:before{
+    width:32px;height:3px;background:#c7e8e367;
+}
+:root main #verse-reader[data-level="2"] .reading{
+    padding:0 0 calc(92px + env(safe-area-inset-bottom));
+    scroll-padding-top:14px;
+}
+#verse-reader .verse-card{
+    border:1px solid rgba(158,211,208,.16);
+    border-radius:18px;
+    background:linear-gradient(140deg,rgba(15,39,53,.92),rgba(7,22,35,.9));
+    box-shadow:0 12px 28px rgba(0,5,12,.22),inset 0 1px rgba(224,244,239,.04);
+}
+#verse-reader .verse-original{padding:clamp(18px,5vw,24px) var(--card-inset) var(--card-inset)}
+#verse-reader .verse-original:before{
+    content:'✦';height:20px;color:#8fd1cc;font:14px/20px var(--sans);letter-spacing:.16em;
+}
+#verse-reader .verse-quote{padding-top:2px}
+#verse-reader .verse-original blockquote{
+    font-size:16px;line-height:1.9;letter-spacing:.025em;color:#edf3f0;
+}
+#verse-reader .verse-credit{margin-top:16px;gap:4px 9px}
+#verse-reader[data-level="2"] h2{font-size:15px;letter-spacing:.04em;color:var(--verse-credit)}
+#verse-reader .verse-credit small{font-size:12px;color:var(--verse-note)}
+#verse-reader .verse-actions{margin-top:14px;border-top-color:rgba(162,213,211,.13)}
+#verse-reader .verse-actions button{font-size:12px;color:#8fb0b6}
+#verse-reader .verse-comments:before{display:none}
+#verse-reader .verse-comments{font-size:12px;color:#789ba4}
+#verse-reader .verse-like:before{font-size:22px}
+#verse-reader .verse-like[aria-pressed=true],#verse-reader .verse-like[aria-pressed=true]:before{color:#efc982}
+#verse-reader .verse-expand{right:-8px}
+#verse-reader .verse-expand:before{width:20px;height:20px;background:#173746;border:1px solid #9bd1cc45}
+#verse-reader .verse-expand:after{border-color:#b8dcd7}
+#verse-reader .chapters{gap:12px;margin-top:12px}
+#verse-reader .chapters .verse-card{background:rgba(8,26,40,.72)}
+#verse-reader .chapters .verse-open{
+    grid-template-columns:minmax(0,1fr) fit-content(34%);
+    padding:15px var(--card-inset) 0;gap:5px 8px;
+}
+#verse-reader .verse-open:before{
+    display:none;
+}
+#verse-reader :is(.chapter-title,.chapter-label){
+    grid-column:1;font-size:14px;line-height:1.45;color:var(--verse-credit);
+}
+#verse-reader .chapter-label:has(+.chapter-title){grid-column:2;font-size:11px;color:#73979f}
+#verse-reader .chapter-summary{font-size:clamp(14px,calc(var(--verse-size) - 2px),26px);line-height:1.65;color:var(--reading-text,#d8e6e3);-webkit-line-clamp:3}
+#verse-reader[data-level="2"] .verse-original .verse-translation{color:var(--reading-text)!important}
+#verse-reader .verse-bubble{height:38px;margin-top:8px;border-top-color:rgba(162,213,211,.13)}
+#verse-reader .verse-bubble{display:none}
+#verse-reader .chapters .verse-like{min-height:38px;color:#86a9af;border-top-color:rgba(162,213,211,.13)}
+#verse-reader .chapters .verse-like:before{font-size:21px}
+#verse-reader .chapters .verse-like[aria-pressed=true],#verse-reader .chapters .verse-like[aria-pressed=true]:before{color:#efc982}
+#verse-reader[data-level="2"] .story-panel>h3{font-size:16px;color:var(--verse-credit)}
+#verse-reader[data-level="2"] .story-panel p{font-size:15px;line-height:1.85;color:#dce9e6}
+#verse-reader .story-panel blockquote{font-size:16px;line-height:1.85;color:#edf3f0}
+#verse-reader[data-level="2"] footer{bottom:calc(20px + env(safe-area-inset-bottom))}
+#verse-reader[data-level="2"] footer button:last-child{
+    width:42px;height:42px;min-width:42px;background:#07131df2;border:1px solid #9bd1cc4a;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+}
+#verse-reader:has(article:not([hidden])) footer{padding-block:10px max(10px,env(safe-area-inset-bottom))}
+@media(max-width:380px){
+    #verse-reader .verse-original blockquote{font-size:15px}
+    #verse-reader .chapter-summary{font-size:clamp(13px,calc(var(--verse-size) - 2px),26px)}
+}

@@ -78,9 +78,9 @@ async function test(){
         await page.locator('#verse-picker .editor-head button').click()
         pick='chinese19'
         await open()
-        assert.equal(await size('.verse-original blockquote'),17)
-        assert.equal(await size('.chapter-summary'),15)
-        assert.equal(await size('.chapter-label'),12)
+        assert.equal(await size('.verse-original blockquote'),16)
+        assert.equal(await size('.chapter-summary'),14)
+        assert.equal(await size('.chapter-label'),11)
         assert.ok(await body.evaluate(n=>n.scrollWidth<=n.clientWidth))
         await capture('poem')
         const excerpt=await reader.locator('blockquote').innerText()
@@ -110,7 +110,7 @@ async function test(){
         await back.click()
         await reader.getByText('书中鉴赏',{exact:true}).click()
         assert.match(await visible.locator('h3').innerText(),/谭克.*宋词鉴赏大全集.*235–236 页/)
-        assert.equal(await size('article p'),16)
+        assert.equal(await size('article p'),15)
         await capture('long-comment')
         assert.match(await visible.innerText(),/改以花写雪为写灯/)
         assert.match(await visible.locator('p').last().innerText(),/令人拍案。$/)
@@ -179,7 +179,7 @@ async function test(){
             comment:['First','  ','Second'],context:[{title:'Place',text:'A village.\n\nA river.'},
                 {text:'Invalid',url:'http://example.org'},'Late spring']}]
         await open()
-        assert.equal(await size('.chapter-summary'),27)
+        assert.equal(await size('.chapter-summary'),26)
         assert.match(await reader.locator('h2').evaluate(n=>getComputedStyle(n).fontFamily),/^"Noto Serif SC"/)
         assert.ok(await body.evaluate(n=>n.scrollWidth<=n.clientWidth))
         assert.equal(await cards.count(),4)
@@ -192,7 +192,7 @@ async function test(){
         cfg.features.starVerse.readerFont='unknown'
         cfg.features.starVerse.verses=['One line']
         await open()
-        assert.equal(await size('.verse-original blockquote'),17)
+        assert.equal(await size('.verse-original blockquote'),15)
         assert.match(await reader.locator('h2').evaluate(n=>getComputedStyle(n).fontFamily),/^"Noto Sans SC"/)
         assert.equal(await reader.locator('nav .verse-open:visible').count(),0)
         assert.equal(await reader.locator('.verse-original blockquote').innerText(),'One line')

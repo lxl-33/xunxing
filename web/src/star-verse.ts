@@ -259,7 +259,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     const story=reader.querySelector('article')!
     const more=reader.querySelector('footer button') as HTMLButtonElement
     const bridge=window.Xunxing as {setReading?:(active:boolean)=>void}|undefined
-    const commentsTitle=zh?'评论':'Comments'
+    const commentsTitle=zh?'延伸阅读':'Further reading'
     chapters.setAttribute('aria-label',commentsTitle)
     let currentLine:Verse|undefined,currentId:string|undefined
     function toggleLike(key:string,button:HTMLButtonElement,flip=true){

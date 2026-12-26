@@ -264,7 +264,7 @@ export async function starVerse(options, locale, state, msg) {
     const story = reader.querySelector('article');
     const more = reader.querySelector('footer button');
     const bridge = window.Xunxing;
-    const commentsTitle = zh ? '评论' : 'Comments';
+    const commentsTitle = zh ? '延伸阅读' : 'Further reading';
     chapters.setAttribute('aria-label', commentsTitle);
     let currentLine, currentId;
     function toggleLike(key, button, flip = true) {

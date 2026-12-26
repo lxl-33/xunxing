@@ -52,12 +52,12 @@ speedSwipe = "在时间尺上向左快划持续快进，向右快划持续后退
 dock = "工具菜单的自动重排对应 layout.iconLayout，支持 bottom（底部横排，默认）、top（顶部横排）、left（左侧竖排居中）、right（右侧竖排居中）和 free（自由排版）。从自由排版切换时，横排按当前位置从左到右排序，竖排从上到下排序。对齐后可沿排列方向拖动换位并写入 iconOrder。切回自由排版会恢复各按钮之前的自由位置。AI 或 MCP 可用 sky_layout 的 mode 修改排版。旧配置 iconRow 为 false 时迁移到 free。"
 aiChat = "Android 安装后可直接双击星图或在工具菜单里提问，需开启 features.aiChat 和 features.skyTools。首次提问时设备自动生成签名密钥，正式版通过 HTTPS 请求 xunxing.space，不需要电脑或配对。调试版 native.debugAiIp 为 true（旧配置省略时同样生效）时直连内测 IP 121.43.146.151，允许的来源网络由服务器配置，设为 false 改回域名。对话与必要的星图数据会交给模型服务。按北京时间每天每设备 50 次、同一公网 IP 合计 100 次，每设备连续 60 秒最多 8 次提问。限额由服务器 gateway.env 控制。调试脚本仅接受 features.aiChat.remoteHost 为 xunxing.space。./dev ai 使用电脑，./dev ai tunnel 通过寻星 SSH 隧道连接，./dev ai remote 清除调试配对并切回内置云服务。模型密钥留在服务端。features.aiChat.historyTurns 设置连续对话轮数（0–20，默认 10，0 关闭），长对话优先保留近期问答。快速双击星图也能打开星图 AI。对话框打开时靠上显示，键盘弹出时保持顶部位置，空间不足时缩小聊天区并留出输入栏。聊天内容超出显示区时，单指上下滑动可阅读完整回复和历史消息。内容未超出时可拖动星图，双指可缩放星图。点新对话清空。features.aiChat.sendSuggestion 默认开启，留空发送当前推荐，发送后轮换，关闭后必须手动输入。"
 discScale = "features.discModels 默认开启三维日月，关闭后使用简化圆面。开启缩放和百科后，点日月或搜索太阳、月球、月亮会放大并跟随天体，拖动星图可解除跟随。点「查看详情」可读神话和诗词。view.discScale 控制日月显示大小（0.5–2，默认 1）。视野 64° 时太阳和月亮直径分别为 42 和 38 CSS 像素，随视野缩小而放大。仅供辨认，不代表真实角直径。"
-starVerse = "运行 python3 scripts/verse-picker.py 在本机浏览器选稿。features.starVerse.library 指向完整句库，selection 指向入选 ID 数组，null 预览全部。应用后刷新星图或重新打包。句库读取失败仅保留自定义内容。工具 → 星语 → 按篇阅读可直接打开当期所有入选作品和自定义内容，不改变随机风格和已读记录。星语详情用 readerFont（默认 sans 黑体，另选 serif 宋体或 wenkai 文楷），readerSizePx 设置正文字号（16–28，默认 20），摘要和引文随之缩放。点击星语进入全屏详情，先读原文，点摘要读单篇，下拉标题或点返回逐级退出。自定义条目可加 full。原文下逐条显示评论。赏析 comment、背景 context 可填一段文字，也可填数组，数组项可用文字或带 text 的表格，另可填 title、credit、HTTPS 地址 url。reviews 数组每项用 credit 标明评者、书名和页码，原文摘录填 quote，转述填 note，网络来源可填 HTTPS 地址 url。引文试译可填 translation。条目 reviewKind 可填 author（作者自述与典故）或 notes（经文注释），可与赏析并列。长篇书评可在 reviews 中用 credit 和 text 逐篇收录，兼容单篇 reviewText 和 reviewCredit。分段留一空行。"
+starVerse = "运行 python3 scripts/verse-picker.py 在本机浏览器选稿。features.starVerse.library 指向完整句库，selection 指向入选 ID 数组，null 预览全部。应用后刷新星图或重新打包。句库读取失败仅保留自定义内容。工具 → 星语 → 按篇阅读可直接打开当期所有入选作品和自定义内容，不改变随机风格和已读记录。星语详情用 readerFont（默认 sans 黑体，另选 serif 宋体或 wenkai 文楷），readerSizePx 设置正文字号（16–28，默认 16），摘要和引文随之缩放。点星语打开摘句卡，点箭头收放原文，点评论数跳到评论。点摘要或气泡读单篇，下拉顶部或点底部圆钮逐级返回。自定义条目可加 full。原文下逐条显示评论。赏析 comment、背景 context 可填一段文字，也可填数组，数组项可用文字或带 text 的表格，另可填 title、credit、HTTPS 地址 url。reviews 数组每项用 credit 标明评者、书名和页码，原文摘录填 quote，转述填 note，网络来源可填 HTTPS 地址 url。引文试译可填 translation。条目 reviewKind 可填 author（作者自述与典故）或 notes（经文注释），可与赏析并列。长篇书评可在 reviews 中用 credit 和 text 逐篇收录，兼容单篇 reviewText 和 reviewCredit。分段留一空行。"
 speed = "features.speed.enabled 启用观测时间倍速。首页倍速图标可见时，工具菜单中的 time 自动并入该面板。隐藏图标或停用倍速后，time 仍在工具菜单中。layout.icons.speed 设置主屏入口位置和可见性。点时钟选日期时间，两侧按钮前后移动一小时。展开自定义后选择方向和四位倍速，后退最多 1101 倍，前进最多 2003 倍。features.speed.defaultRate 设置启动倍速（−1101 至 2003，默认 1），负数后退，0 暂停，1 正常走时。"
 pan = "features.pan 的 startPx 控制单指或鼠标起拖距离（0–16 CSS 像素），jitterPx 过滤拖动时各轴的小幅往返（0–4 CSS 像素）。两项设为 0 可关闭防抖。maxYawGain 限制高仰角水平转速倍率（1–5，越小越稳）。"
 readout = "底部默认只显示所选天体的名称。如需方位和高度，在 layout.readout 中加入 coordinates。"
 targetLabel = "星名默认是纯文字。将 features.target.trackOnTap 设为 true 可恢复点击星名居中并跟踪天体，再点一次或拖动星图退出。底栏的跟随控制手机朝向。"
-objectDetails = "点击星座名称、恒星或其名称打开百科，轻点或滑动卡片标题可收放简介。点「查看详情」或上滑标题浏览素色摘要目录，点整行读正文和来源，点网址来源可查看完整地址。底栏「返回」或下拉标题逐级返回。简介中的星光出发时间可直达「那年」。catalog 为包内 JSON，以星座缩写或 HIP 编号关联中英文条目。加载失败时保留原有星图和搜索。"
+objectDetails = "点击星座名称、恒星或其名称打开百科，轻点或滑动卡片标题可收放简介。点「查看详情」或上滑标题浏览素色摘要目录，点整行读正文和来源，点网址来源可查看完整地址。底栏「返回」或下拉标题逐级返回。简介中的星光出发时间可直达「那年」。天狼星 → 查看详情 → 一起看，可任选问题、点实拍找伴星、算下周星位。features.objectDetails.showQuestions = false 隐藏整组问答。catalog 为包内 JSON，以星座缩写或 HIP 编号关联中英文条目。加载失败时保留原有星图和搜索。"
 music = "工具菜单的 music 控制离线循环播放。initial 控制启动时是否播放，默认开启，退到后台暂停。features.music.file 为包内音频路径，volume 为 0–1。播放失败时关闭并提示。"
 musicTracks = "工具 → 背景音乐，点曲名切换并循环播放，再点同一首暂停。右侧开关可直接暂停或继续。开启 rememberPreferences 会把选中的路径记入 features.music.file。catalog 指向离线 JSON 曲单，可按现有条目填写 file、zh、en、styleZh、styleEn 和时长 duration，路径均相对于 web/assets。曲单缺失或无效时仍可播放 file。"
 purpose = "功能、布局和默认值由本文件定义。调试版可通过 ./dev config get 或 ./dev config put 读取或替换，无需重建。"
@@ -205,13 +205,14 @@ description = "工具、图形设置、举机跟随、时间和星图 AI 可独�
 
 [features.starVerse]
 readerFont = "sans"
-readerSizePx = 20
+readerSizePx = 16
+likes = true
 library = "verses.json"
 selection = "verse-selection.json"
 enabled = true
 styles = ["chinese", "fiction", "bible", "prose", "astra"]
 verses = []
-description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，静置时持续显示，触碰星语以外区域、点击控件、滚动、按键或输入立即关闭，原操作照常生效。返回前台时保留未关闭的句子，否则换一句。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、fiction（小说选段）、bible（圣经）、prose（散文与名句）、western（兼容旧外国诗库）、astra（寻星 AI 原创）或 custom（自定义 verses），作者与作品名显示在下方。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
+description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，静置时持续显示，触碰星语以外区域、点击控件、滚动、按键或输入立即关闭，原操作照常生效。返回前台时保留未关闭的句子，否则换一句。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、fiction（小说选段）、bible（圣经）、prose（散文与名句）、western（兼容旧外国诗库）、astra（寻星 AI 原创）或 custom（自定义 verses），作者与作品名显示在下方。点原文或评论底部的心形加入喜好，工具 → 星语 → 我喜欢的可回看，state.verseLikes 随 rememberPreferences 保存。likes = false 隐藏入口和按钮。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
 
 # 外语条目可在 text 旁添加 zh = "中文译文"，仅中文界面显示。
 # 新增风格示例：取消下方三行注释，在工具 → 星语中勾选，或将 moon 加入 styles。
