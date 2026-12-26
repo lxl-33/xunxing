@@ -125,7 +125,10 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
             // light. Fade the rest in as the field narrows, before loading detail.
             const brightness = 1 - ramp(mag, 3, 5.5);
             const zoom = 1 - ramp(fov, 8, 40);
-            const visibility = pleiades ? 1 : night * Math.max(brightness * .16, zoom * .52, ramp(size, 8, 60) * zoom);
+            // The Pleiades are easy to overstate at phone scale. Keep the
+            // cluster discoverable, while leaving room for the individual
+            // blue-white halos below to carry the shape.
+            const visibility = pleiades ? .72 * night : night * Math.max(brightness * .16, zoom * .52, ramp(size, 8, 60) * zoom);
             if (visibility < .01)
                 continue;
             const direction = frameAt(target[1], target[2]);
@@ -167,20 +170,25 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
                     q.x = p.x + (q.x - p.x) * scale;
                     q.y = p.y + (q.y - p.y) * scale;
                     const strength = clamp((6.5 - s[3]) / 3.63, 0, 1);
-                    const r = .58 + .32 * strength;
-                    const spread = r * 5;
+                    // A small soft core reads as starlight. A broad, faint
+                    // shoulder keeps the members from looking like solid dots.
+                    const r = .42 + .24 * strength;
+                    const spread = r * 7;
                     const halo = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, spread);
-                    halo.addColorStop(0, 'rgba(176,219,255,.76)');
-                    halo.addColorStop(.3, 'rgba(109,169,255,.25)');
+                    halo.addColorStop(0, 'rgba(196,229,255,.52)');
+                    halo.addColorStop(.22, 'rgba(137,193,255,.22)');
+                    halo.addColorStop(.48, 'rgba(89,145,255,.07)');
                     halo.addColorStop(1, 'rgba(71,116,255,0)');
-                    ctx.globalAlpha = opacity * strength * .5;
+                    ctx.globalAlpha = opacity * visibility * strength * .58;
                     ctx.fillStyle = halo;
                     ctx.fillRect(q.x - spread, q.y - spread, spread * 2, spread * 2);
-                    ctx.globalAlpha = opacity * (.3 + .35 * strength);
-                    ctx.fillStyle = '#e5f6ff';
-                    ctx.beginPath();
-                    ctx.arc(q.x, q.y, r, 0, 2 * Math.PI);
-                    ctx.fill();
+                    const core = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+                    core.addColorStop(0, 'rgba(245,251,255,.58)');
+                    core.addColorStop(.5, 'rgba(218,242,255,.22)');
+                    core.addColorStop(1, 'rgba(181,222,255,0)');
+                    ctx.globalAlpha = opacity * visibility * (.16 + .18 * strength);
+                    ctx.fillStyle = core;
+                    ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2);
                 }
             }
             if (preview || tile && reveal) {
@@ -193,12 +201,12 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
                 ctx.rotate(angle * rad);
                 ctx.scale(scale, scale);
                 if (preview && reveal < 1) {
-                    ctx.globalAlpha = opacity * (1 - reveal) * (pleiades ? .32 * night : visibility);
+                    ctx.globalAlpha = opacity * (1 - reveal) * (pleiades ? .20 * night : visibility);
                     ctx.drawImage(preview, -x * width, -y * height, width, height);
                 }
                 if (tile && reveal) {
                     const oversample = size / Math.max(tile.width, tile.height);
-                    ctx.globalAlpha = opacity * reveal * .94 * (pleiades ? night : visibility) * (1 - ramp(oversample, 2, 7));
+                    ctx.globalAlpha = opacity * reveal * .72 * (pleiades ? .72 * night : visibility) * (1 - ramp(oversample, 2, 7));
                     ctx.drawImage(tile, -x * width, -y * height, width, height);
                 }
                 ctx.restore();
