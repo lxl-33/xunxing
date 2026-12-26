@@ -20,7 +20,6 @@ for(const v of entries){
     if(v.style==='western')assert.ok(v.zh)
 }
 assert.ok(picks===null||picks.length&&picks.every(id=>ids.has(id)))
-console.log(entries.length,'verses validated')
 
 const archived=JSON.parse(read('verse-history.json'))
 assert.equal(new Set(archived).size,archived.length)
@@ -34,3 +33,15 @@ for(const row of entries){
         if(review.url)assert.equal(new URL(review.url).protocol,'https:',row.id)
     }
 }
+
+// Check the corrected source notes and distinguish paraphrases from quotations.
+const selectedWork=id=>entries.find(v=>v.id===id)
+const birds=selectedWork('fieldnotes-s8')
+assert.match(birds.edition,/第六则/)
+assert.doesNotMatch(birds.context,/索回露珠/)
+assert.doesNotMatch(selectedWork('fieldnotes-r9').context,/隔着一整天/)
+for(const [id,source] of [['fieldnotes-t10','漫斋诗话'],['fieldnotes-t8','杜诗详注'],['fieldnotes-r8','文选']]){
+    const notes=selectedWork(id).reviews
+    assert.ok(notes?.some(r=>r.note&&r.credit.includes(source)),id)
+}
+console.log(entries.length,'verses validated')
