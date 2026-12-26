@@ -20,6 +20,7 @@ async function test(){
         const reader=page.locator('#verse-reader')
         const visible=reader.locator('article')
         const body=reader.locator('.reading')
+        const size=selector=>reader.locator(selector).first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize))
         const back=reader.locator('footer button')
         const open=async()=>{
             await page.reload()
@@ -73,6 +74,10 @@ async function test(){
         await page.locator('#verse-picker .editor-head button').click()
         pick='chinese19'
         await open()
+        assert.equal(await size('.verse-original blockquote'),22)
+        assert.equal(await size('.chapter-summary'),18)
+        assert.equal(await size('.chapter-label'),16)
+        assert.ok(await body.evaluate(n=>n.scrollWidth<=n.clientWidth))
         await capture('poem')
         const cards=reader.locator('nav button')
         const reviews=cards.filter({hasText:'名家评说'})
@@ -92,6 +97,8 @@ async function test(){
         await back.click()
         await reader.getByText('书中鉴赏',{exact:true}).click()
         assert.match(await visible.locator('h3').innerText(),/谭克.*宋词鉴赏大全集.*235–236 页/)
+        assert.equal(await size('article p'),20)
+        await capture('long-comment')
         assert.match(await visible.innerText(),/改以花写雪为写灯/)
         assert.match(await visible.locator('p').last().innerText(),/令人拍案。$/)
         await back.click()
@@ -153,18 +160,27 @@ async function test(){
         assert.equal(await body.evaluate(n=>n.scrollTop),560)
         await back.click()
         await back.click()
+        cfg.features.starVerse.readerSizePx=40
+        cfg.features.starVerse.readerFont='serif'
         cfg.features.starVerse.verses=[{text:'Line',work:'Title',author:'Poet',
             comment:['First','  ','Second'],context:[{title:'Place',text:'A village.\n\nA river.'},
                 {text:'Invalid',url:'http://example.org'},'Late spring']}]
         await open()
+        assert.equal(await size('.chapter-summary'),26)
+        assert.match(await reader.locator('h2').evaluate(n=>getComputedStyle(n).fontFamily),/^"Noto Serif SC"/)
+        assert.ok(await body.evaluate(n=>n.scrollWidth<=n.clientWidth))
         assert.equal(await cards.count(),4)
         assert.equal(await cards.filter({hasText:'Background'}).count(),2)
         await cards.filter({hasText:'Place'}).click()
         assert.equal(await visible.locator('p').count(),2)
         await back.click()
         await back.click()
+        delete cfg.features.starVerse.readerSizePx
+        cfg.features.starVerse.readerFont='unknown'
         cfg.features.starVerse.verses=['One line']
         await open()
+        assert.equal(await size('.verse-original blockquote'),22)
+        assert.match(await reader.locator('h2').evaluate(n=>getComputedStyle(n).fontFamily),/^"Noto Sans SC"/)
         assert.equal(await reader.locator('nav button:visible').count(),0)
         assert.equal(await reader.locator('.verse-original blockquote').innerText(),'One line')
         await back.click()

@@ -203,6 +203,10 @@ export async function starVerse(options, locale, state, msg) {
     };
     const layer = document.getElementById('star-verse');
     const reader = document.getElementById('verse-reader');
+    const font = options.readerFont;
+    const size = options.readerSizePx;
+    reader.style.setProperty('--reading-body', font === 'serif' || font === 'wenkai' ? 'var(--' + font + ')' : 'var(--sans)');
+    reader.style.setProperty('--verse-size', (typeof size === 'number' && Number.isFinite(size) ? Math.min(28, Math.max(16, size)) : 20) + 'px');
     const head = reader.querySelector('header');
     const title = reader.querySelector('h2');
     const body = reader.querySelector('.reading');

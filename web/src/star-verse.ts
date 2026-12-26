@@ -52,6 +52,7 @@ export function verseComments(line:Verse,id:string,zh:boolean){
 type Collection={name:string,verses:(Verse|string)[]}
 export type VerseOptions={
     enabled:boolean,library?:string,selection?:string,style?:string,styles?:string[],durationMs?:number,
+    readerFont?:'sans'|'serif'|'wenkai',readerSizePx?:number,
     verses?:(Verse|string)[],collections?:Record<string,Collection>
 }
 
@@ -200,6 +201,10 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     }
     const layer=document.getElementById('star-verse')!
     const reader=document.getElementById('verse-reader')!
+    const font=options.readerFont
+    const size=options.readerSizePx
+    reader.style.setProperty('--reading-body',font==='serif'||font==='wenkai'?'var(--'+font+')':'var(--sans)')
+    reader.style.setProperty('--verse-size',(typeof size==='number'&&Number.isFinite(size)?Math.min(28,Math.max(16,size)):20)+'px')
     const head=reader.querySelector('header')!
     const title=reader.querySelector('h2')!
     const body=reader.querySelector<HTMLElement>('.reading')!

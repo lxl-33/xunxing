@@ -327,12 +327,12 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #music-error{display:block;color:var(--accent);margin-top:8px}
 #music-error:empty{display:none}
 #verse-picker small{color:var(--muted)}
-#verse-catalog{margin-bottom:12px}
+#verse-catalog{margin-bottom:12px;font-size:18px}
 #verse-catalog summary{padding:11px 12px;color:var(--reading-highlight,var(--accent));background:var(--tint)}
 #verse-catalog[open]~*{display:none}
-#verse-catalog h3{font:inherit;color:var(--muted);font-size:13px;margin:16px 12px 4px}
+#verse-catalog h3{font:inherit;color:var(--muted);font-size:16px;margin:16px 12px 4px}
 #verse-catalog button{display:block;width:100%;text-align:start;border-bottom:1px solid var(--divider);overflow-wrap:anywhere}
-#verse-catalog small{display:block;margin-top:3px;font-weight:400}
+#verse-catalog small{display:block;font-size:16px;margin-top:3px;font-weight:400}
 #verse-choices{display:grid;gap:5px;margin:14px 0}
 #verse-choices label{display:flex;align-items:center;gap:12px;font-size:15px;color:inherit;min-height:48px;padding:8px 12px;cursor:pointer;overflow-wrap:anywhere}
 #verse-choices label:has(:checked){color:var(--accent)}
@@ -418,7 +418,7 @@ main:has(>#object-details:not([hidden])){overflow:clip}
 main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-details,dialog),
 main:has(>#verse-reader:not([hidden]))>:not(#verse-reader,dialog){visibility:hidden}
 :root main :is(#object-details,#verse-reader)[data-level="2"]:not([hidden]){
-    --gutter:max(20px,(100% - 660px)/2);
+    --gutter:max(var(--reading-inset,20px),(100% - 660px)/2);
     inset:auto 0 0;transform:none;width:100%;height:100%;max-height:none;z-index:8;
     padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) 0 max(var(--gutter),env(safe-area-inset-left));
     border:0;border-radius:0;box-shadow:none;backdrop-filter:none;
@@ -542,13 +542,33 @@ main:has(>#verse-reader:not([hidden]))>:not(#verse-reader,dialog){visibility:hid
 #verse-picker #verse-heading{font:400 24px/1.45 var(--literary);color:var(--reading-heading,var(--accent))}
 #verse-picker label:has(:checked){color:var(--reading-highlight,var(--accent))}
 #verse-picker input:checked,#verse-apply{background:var(--reading-highlight,var(--accent));border-color:transparent}
-#verse-reader footer button{margin-left:auto}
-#verse-reader mark{background:none;color:var(--reading-highlight,var(--accent))}
-#verse-reader .verse-translation{color:var(--reading-translation,var(--muted));font:18px/1.8 var(--literary)}
+/* Use the same face for the poem, its translation and the comments. */
+#verse-reader{
+    --reading-inset:18px;
+    --literary:var(--reading-body);
+    --verse-note:color-mix(in srgb,var(--reading-text,#eee) 78%,var(--paper));
+    --verse-small:max(16px,calc(var(--verse-size) * .8))
+}
+#verse-reader[data-level="2"] header>small,#verse-reader :is(cite,.reference summary){
+    font-size:var(--verse-small);color:var(--verse-note)
+}
+#verse-reader[data-level="2"] footer button{margin-left:auto;font-size:18px}
+#verse-reader mark{background:none;color:inherit;font-weight:600}
+#verse-reader[data-level="2"] .story-panel p{font-size:var(--verse-size);line-height:1.9;margin-bottom:1em}
+#verse-reader .story-panel blockquote{
+    font-size:calc(var(--verse-size) + 2px);line-height:1.85;padding-inline:0;border:0
+}
+#verse-reader .verse-original blockquote{margin-top:0;padding-block:4px;text-wrap:balance}
 #verse-reader .reference{margin-bottom:20px}
 #verse-reader .reference summary{padding-top:2px}
-#verse-reader .verse-original blockquote{margin-top:0;padding-block:4px;text-wrap:pretty}
-#verse-reader .chapter-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#verse-reader .chapters h3{font-size:calc(var(--verse-size) + 1px);font-weight:500;margin:16px 0 10px}
+#verse-reader .chapters button{grid-template-columns:minmax(0,1fr) fit-content(40%);column-gap:9px}
+#verse-reader .chapter-title,#verse-reader .chapter-label{font-size:var(--verse-size);text-wrap:balance}
+#verse-reader .chapter-label:has(+.chapter-title){font-size:var(--verse-small);color:var(--verse-note)}
+#verse-reader .chapter-summary{
+    font-size:max(16px,calc(var(--verse-size) - 2px));line-height:1.8;color:inherit;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+}
 
 /* Keep the projection and its scale intact while reading a single star. */
 main.star-preview{--star-sheet:min(46dvh,430px)}
