@@ -34,6 +34,12 @@ export async function loadConfig():Promise<Config>{
     const stored=!window.Xunxing&&localStorage.getItem('xunxing.config.source')===defaults?localStorage.getItem('xunxing.config.toml'):null
     if(!window.Xunxing&&!stored){localStorage.removeItem('xunxing.config.toml');localStorage.setItem('xunxing.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    // Match the previous reader default only in configurations from that release.
+    const oldSize='readerSizePx 设置正文字号（16–28，默认 20）'
+    if(c.guide?.starVerse?.includes(oldSize)){
+        if(c.features.starVerse?.readerSizePx===20)c.features.starVerse.readerSizePx=16
+        c.guide.starVerse=c.guide.starVerse.replace(oldSize,'readerSizePx 设置正文字号（16–28，默认 16）')
+    }
     // Android retains the old TOML. Migrate the shipped opacity only once.
     for(const [suffix,previous] of [['。',.24],['，默认 0.18。',.18]] as const){
         const old='artOpacity 是插画层不透明度'+suffix

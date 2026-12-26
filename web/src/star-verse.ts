@@ -51,12 +51,14 @@ export function verseComments(line:Verse,id:string,zh:boolean){
 
 type Collection={name:string,verses:(Verse|string)[]}
 export type VerseOptions={
-    enabled:boolean,library?:string,selection?:string,style?:string,styles?:string[],durationMs?:number,
+    enabled:boolean,likes?:boolean,library?:string,selection?:string,style?:string,styles?:string[],durationMs?:number,
     readerFont?:'sans'|'serif'|'wenkai',readerSizePx?:number,
     verses?:(Verse|string)[],collections?:Record<string,Collection>
 }
 
 type Entry=Verse & {id:string,style:string}
+const verseKey=(id:string,line:Verse)=>[id,line.work,line.text].join('|')
+const commentKey=(id:string,line:Verse,comment:Comment)=>[verseKey(id,line),'comment',comment.title,comment.text].join('|')
 
 async function library(options:VerseOptions){
     const read=async(path:string)=>{
@@ -128,6 +130,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
         const verses=readVerses(collection.verses)
         if(collection.name.trim()&&verses.length)styles.set(id,{name:collection.name,verses})
     }
+    const indexedRows:Entry[]=[...rows,...custom.map((line,index)=>({...line,id:'custom:'+index,style:'custom'}))]
     if(!styles.size){
         document.getElementById('verse-control')!.hidden=true
         return
@@ -141,7 +144,42 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     const trigger=document.getElementById('verse-control')!
     const dialog=document.querySelector<HTMLDialogElement>('#verse-picker')!
     const catalog=dialog.querySelector<HTMLDetailsElement>('#verse-catalog')!
+    const likesPanel=dialog.querySelector<HTMLDetailsElement>('#verse-likes')!
+    const likesItems=likesPanel.querySelector('div')!
     const items=catalog.querySelector('div')!
+    const likesEnabled=options.likes!==false
+    const liked=new Set(Array.isArray(state.verseLikes)?state.verseLikes.filter((key):key is string=>typeof key==='string'):[])
+    const saveLikes=()=>{
+        state.verseLikes=[...liked]
+        window.dispatchEvent(new Event('xunxingVersePreferenceChanged'))
+        reader?.querySelectorAll<HTMLButtonElement>('.verse-like[data-like]').forEach(node=>{
+            node.setAttribute('aria-pressed',String(liked.has(node.dataset.like!)))
+        })
+        drawLikes()
+    }
+    function drawLikes(){
+        likesPanel.hidden=!likesEnabled
+        likesItems.replaceChildren()
+        const matches: {line:Verse,id:string,comment?:Comment}[]=[]
+        for(const row of indexedRows){
+            if(liked.has(verseKey(row.id,row)))matches.push({line:row,id:row.id})
+            for(const comment of verseComments(row,row.style,zh))
+                if(liked.has(commentKey(row.id,row,comment)))matches.push({line:row,id:row.id,comment})
+        }
+        likesPanel.querySelector('summary')!.textContent=zh?'我喜欢的 · '+matches.length:'Liked · '+matches.length
+        for(const match of matches){
+            const button=document.createElement('button')
+            button.type='button'
+            button.textContent=match.comment?.title||match.line.work||match.line.text
+            add(button,'small',match.comment?.text||match.line.author||'')
+            button.onclick=()=>{
+                returnTo={button,scroll:dialog.scrollTop}
+                dialog.close()
+                open(match.line,match.id,match.comment)
+            }
+            likesItems.append(button)
+        }
+    }
     const count=[...styles.values()].reduce((n,s)=>n+s.verses.length,0)
     catalog.querySelector('summary')!.textContent=zh?'按篇阅读 · '+count+' 篇':'Browse all '+count+' works'
     let returnTo:{button:HTMLButtonElement,scroll:number}|undefined
@@ -179,12 +217,14 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
         document.getElementById('verse-summary')!.textContent=selected.length===1?
             styles.get(selected[0])!.name:msg.verseCount.replace('{count}',String(selected.length))
     }
+    drawLikes()
     summary()
     trigger.onclick=()=>{
         const menu=trigger.closest('details')
         if(menu)menu.open=false
         for(const input of inputs)input.checked=selected.includes(input.value)
         catalog.open=false
+        likesPanel.open=false
         apply.disabled=false
         dialog.showModal()
         dialog.scrollTop=0
@@ -204,23 +244,44 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     const font=options.readerFont
     const size=options.readerSizePx
     reader.style.setProperty('--reading-body',font==='serif'||font==='wenkai'?'var(--'+font+')':'var(--sans)')
-    reader.style.setProperty('--verse-size',(typeof size==='number'&&Number.isFinite(size)?Math.min(28,Math.max(16,size)):20)+'px')
+    if(font==='wenkai')reader.style.setProperty('--verse-poem','var(--wenkai)')
+    reader.style.setProperty('--verse-size',(typeof size==='number'&&Number.isFinite(size)?Math.min(28,Math.max(16,size)):16)+'px')
     const head=reader.querySelector('header')!
     const title=reader.querySelector('h2')!
     const body=reader.querySelector<HTMLElement>('.reading')!
     const original=reader.querySelector<HTMLElement>('.verse-original')!
+    const poem=original.querySelector('blockquote')!
+    const expand=original.querySelector<HTMLButtonElement>('.verse-expand')!
+    const translation=original.querySelector<HTMLElement>('.verse-translation')!
+    const jump=original.querySelector<HTMLButtonElement>('.verse-comments')!
+    const originalLike=original.querySelector<HTMLButtonElement>('.verse-like')!
     const chapters=reader.querySelector('nav')!
     const story=reader.querySelector('article')!
     const more=reader.querySelector('footer button') as HTMLButtonElement
     const bridge=window.Xunxing as {setReading?:(active:boolean)=>void}|undefined
     const commentsTitle=zh?'评论':'Comments'
     chapters.setAttribute('aria-label',commentsTitle)
+    let currentLine:Verse|undefined,currentId:string|undefined
+    function toggleLike(key:string,button:HTMLButtonElement,flip=true){
+        if(flip){
+            if(liked.has(key))liked.delete(key)
+            else liked.add(key)
+            saveLikes()
+        }
+        button.setAttribute('aria-pressed',String(liked.has(key)))
+        button.setAttribute('aria-label',liked.has(key)?(zh?'取消喜欢':'Remove like'):(zh?'喜欢':'Like'))
+    }
+    jump.onclick=()=>{
+        chapters.scrollIntoView({block:'start'})
+        chapters.querySelector('button')?.focus({preventScroll:true})
+    }
     let selectedCard:HTMLButtonElement|undefined,contentsScroll=0
     const positions=new WeakMap<HTMLButtonElement,number>()
     function back(){
         if(selectedCard){
             positions.set(selectedCard,body.scrollTop)
             story.hidden=true
+            reader.setAttribute('aria-labelledby','verse-title')
             original.hidden=chapters.hidden=false
             body.scrollTop=contentsScroll
             selectedCard.focus({preventScroll:true})
@@ -262,18 +323,31 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
         return node
     }
     function chapter({label,title:name,text,quoted,translation,credit,url}:Comment){
+        const card=add(chapters,'div','','verse-card')
         const button=document.createElement('button')
+        button.className='verse-open'
         add(button,'span',label,'chapter-label')
         if(name)add(button,'span',name,'chapter-title')
         const first=Array.from(text.split(/\r?\n/,1)[0])
         add(button,'span',first.length>90?first.slice(0,89).join('')+'…':first.join(''),'chapter-summary')
-        chapters.append(button)
+        add(button,'span','','verse-bubble').setAttribute('aria-hidden','true')
+        card.append(button)
+        const likeButton=document.createElement('button')
+        likeButton.type='button'
+        likeButton.className='verse-like'
+        likeButton.hidden=!likesEnabled
+        const likeKey=commentKey(currentId!,currentLine!,{label,title:name,text,quoted,translation,credit,url})
+        likeButton.dataset.like=likeKey
+        card.append(likeButton)
+        toggleLike(likeKey,likeButton,false)
+        likeButton.onclick=()=>toggleLike(likeKey,likeButton)
         button.onclick=()=>{
             contentsScroll=body.scrollTop
             selectedCard=button
             chapters.hidden=original.hidden=true
             story.replaceChildren()
-            add(story,'h3',name||label)
+            add(story,'h3',name||label).id='verse-comment-title'
+            reader.setAttribute('aria-labelledby','verse-comment-title')
             if(quoted)add(story,'blockquote',text)
             else paragraphs(text)
             if(translation)add(story,'p','试译 · '+translation,'verse-translation')
@@ -282,6 +356,14 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
                 add(source,'summary',credit|| (zh?'查看出处':'Source'))
                 add(source,'cite',url)
             }else if(credit)add(story,'cite',credit)
+            const detailLike=document.createElement('button')
+            detailLike.type='button'
+            detailLike.className='verse-like'
+            detailLike.hidden=!likesEnabled
+            detailLike.dataset.like=likeKey
+            detailLike.onclick=()=>toggleLike(likeKey,detailLike)
+            story.append(detailLike)
+            toggleLike(likeKey,detailLike,false)
             story.hidden=false
             body.scrollTop=positions.get(button)??0
             more.focus({preventScroll:true})
@@ -292,29 +374,45 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
             add(story,'p',part)
         }
     }
-    function open(line:Verse,id:string){
+    function open(line:Verse,id:string,comment?:Comment){
+        id=indexedRows.find(row=>row.text===line.text&&row.author===line.author&&row.work===line.work)?.id??id
+        currentLine=line
+        currentId=id
         title.textContent=line.work||msg.starVerse
-        head.querySelector('small')!.textContent=[line.author,line.edition].filter(Boolean).join(' · ')
-        original.replaceChildren()
+        original.querySelector('small')!.textContent=[line.author,line.edition].filter(Boolean).join(' · ')
         chapters.replaceChildren()
         story.hidden=true
         original.hidden=false
-        const full=typeof line.full==='string'&&line.full.trim()?line.full:line.text
-        const poem=add(original,'blockquote',full)
-        const at=full.indexOf(line.text)
-        if(at>=0&&full!==line.text){
-            const mark=document.createElement('mark')
-            mark.textContent=line.text
-            poem.replaceChildren(full.slice(0,at),mark,full.slice(at+line.text.length))
+        const full=clean(line.full)||line.text
+        expand.hidden=full===line.text
+        function showPoem(expanded:boolean){
+            expand.setAttribute('aria-expanded',String(expanded))
+            expand.setAttribute('aria-label',expanded?(zh?'收起原文':'Collapse text'):(zh?'展开原文':'Read full text'))
+            poem.textContent=expanded?full:line.text
+            const at=full.indexOf(line.text)
+            if(expanded&&at>=0){
+                const mark=document.createElement('mark')
+                mark.textContent=line.text
+                poem.replaceChildren(full.slice(0,at),mark,full.slice(at+line.text.length))
+            }
+            translation.textContent=zh&&clean(line.zh)?(expanded?'摘句译文 · ':'')+line.zh:''
+            translation.hidden=!translation.textContent
         }
-        if(zh&&typeof line.zh==='string'&&line.zh.trim()){
-            add(original,'h3',full===line.text?'译文':'摘句译文')
-            add(original,'p',line.zh,'verse-translation')
-        }
+        showPoem(false)
+        expand.onclick=()=>showPoem(expand.getAttribute('aria-expanded')!=='true')
         const comments=verseComments(line,id,zh)
-        chapters.hidden=!comments.length
-        if(comments.length)add(chapters,'h3',commentsTitle+' · '+comments.length)
+        originalLike.onclick=()=>toggleLike(verseKey(id,line),originalLike)
+        originalLike.dataset.like=verseKey(id,line)
+        originalLike.hidden=!likesEnabled
+        jump.hidden=chapters.hidden=!comments.length
+        jump.textContent=commentsTitle+' '+comments.length
         for(const comment of comments)chapter(comment)
+        toggleLike(verseKey(id,line),original.querySelector<HTMLButtonElement>('.verse-like')!,false)
+        if(comment){
+            const commentButton=Array.from(chapters.querySelectorAll<HTMLButtonElement>('.verse-open'))
+                .find(button=>button.parentElement?.querySelector('.verse-like')?.getAttribute('data-like')===commentKey(id,line,comment))
+            commentButton?.click()
+        }
         layer.hidden=true
         reader.hidden=false
         body.scrollTop=0

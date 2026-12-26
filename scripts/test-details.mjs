@@ -4,7 +4,7 @@ import {parse,stringify} from '../web/assets/js/vendor/smol-toml/index.js'
 import {loadConfig} from '../web/assets/js/config.js'
 import {constellationMap} from '../web/assets/js/boundaries.js'
 import {solarNames} from '../web/assets/js/engine.js'
-import {search} from '../web/assets/js/sky.js'
+import {localFrame,search} from '../web/assets/js/sky.js'
 
 const read=file=>readFileSync(new URL('../web/assets/'+file,import.meta.url),'utf8')
 const config=parse(read('xunxing.config.toml'))
@@ -112,6 +112,40 @@ for(const event of may.nearby){
 assert.equal(travel(new Date(2027,0,31)).departure.getMonth(),5)
 assert.equal(travel(new Date(2020,1,29)).nearby.length,0)
 console.log('Sirius light travel and historical dates passed')
+
+const {questions}=sirius
+assert.ok(Array.isArray(questions))
+for(const question of questions){
+    for(const lang of ['zh','en']){
+        const {title,body,credit}=question[lang]
+        assert.ok(title.trim()&&body.trim()&&credit.trim(),title)
+        for(const text of [title,body])assert.equal(/\p{Script=Han}/u.test(text),lang==='zh',title)
+    }
+    if(question.source!==undefined)assert.equal(new URL(question.source).protocol,'https:')
+    if(question.activity!==undefined)assert.ok(['earth','week'].includes(question.activity),question.activity)
+    if(question.photo){
+        const {src,credit,x,y}=question.photo
+        assert.ok(credit.trim()&&readFileSync(new URL('../web/assets/'+src,import.meta.url)).length,src)
+        for(const pos of [x,y])assert.ok(Number.isFinite(pos)&&pos>=0&&pos<=100,src)
+    }
+}
+assert.ok(questions.some(q=>q.photo?.x===28.2&&q.photo.y===74.3),'Sirius B marker in the bundled photograph')
+for(const activity of ['earth','week'])assert.ok(questions.some(q=>q.activity===activity),activity)
+
+// From the same spot in Chengdu, compare seven sidereal days with the rounded
+// instruction a child can follow on a clock, and with an unadjusted week.
+const [,ra,dec]=stars.find(s=>s[0]==='HIP 32349')
+const tonight=Date.parse('2026-12-19T22:00:00+08:00')
+const position=ms=>localFrame({lat:30.67,lon:104.07},tonight+ms)(ra,dec)
+const start=position(0)
+assert.ok(start.alt>10)
+const siderealWeek=7*86164.09*1000,week=7*86400000
+for(const key of ['az','alt']){
+    assert.ok(Math.abs(position(siderealWeek)[key]-start[key])<0.001,key)
+    assert.ok(Math.abs(position(week-28*60000)[key]-start[key])<0.15,key)
+    assert.ok(Math.abs(position(week)[key]-start[key])>4,key)
+}
+console.log('Sirius questions, companion marker and one-week prediction passed')
 
 assert.deepEqual(summer.filter(id=>entries[id].guide.searchable),['HIP 91262'])
 for(const id of summer.slice(0,2)){

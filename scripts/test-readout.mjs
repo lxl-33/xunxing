@@ -13,6 +13,20 @@ const upgraded=await loadConfig()
 assert.deepEqual(upgraded.layout.readout,['target'])
 assert.ok(upgraded.features.directions.enabled)
 
+const verseGuide=config.guide.starVerse
+assert.equal(config.features.starVerse.readerSizePx,16)
+config.guide.starVerse=verseGuide.replace('16–28，默认 16','16–28，默认 20')
+for(const [saved,expected] of [[20,16],[23,23]]){
+    config.features.starVerse.readerSizePx=saved
+    const updated=await loadConfig()
+    assert.equal(updated.features.starVerse.readerSizePx,expected)
+    assert.equal(updated.guide.starVerse,verseGuide)
+}
+config.guide.starVerse=verseGuide
+config.features.starVerse.readerSizePx=20
+assert.equal((await loadConfig()).features.starVerse.readerSizePx,20)
+config.features.starVerse.readerSizePx=16
+
 const accent=config.interface.accent
 assert.equal(accent,'#e4c592')
 config.interface.accent='#93d9d0'

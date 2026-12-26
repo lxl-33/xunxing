@@ -1,14 +1,17 @@
 import {annualRecords,eraRecords,yearLabel,type History} from './earth-history.js'
 import type {starCards} from './star-cards.js'
 import type {Direction} from './sky.js'
-type Chapter='contents'|'sky'|'myth'|'culture'|'poem'|'earth'
+type Chapter='contents'|'sky'|'myth'|'culture'|'poem'|'earth'|'explore'
 type Story={title:string,summary?:string,body:string,credit:string,quote?:string}
+type Question={zh:Story,en:Story,source?:string,activity?:'earth'|'week',
+    photo?:{src:string,credit:string,zh:string,en:string,x:number,y:number}}
 type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
 type Guide={searchable?:boolean,fitFov?:number,ids:string[],closed?:boolean,zh:string,en:string}
 type EventText=[title:string,lead:string]
-type EarthEvent={date:string,background?:boolean,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
-export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,photo?:{src:string,credit:string},related:string|string[],source:string,zh:Copy,en:Copy}
-export type DetailsOptions={history?:string,parameters?:string,basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
+type EarthEvent={date:string,background?:boolean,credit:string,source:string,references?:string[],zh:EventText,en:EventText,
+    followUp?:{zh:Story,en:Story,source:string}}
+export type Entry={lightYears?:number,lightMonths?:number,events?:EarthEvent[],questions?:Question[],accent?:string,guide?:Guide,image?:string,photo?:{src:string,credit:string},related:string|string[],source:string,zh:Copy,en:Copy}
+export type DetailsOptions={history?:string,parameters?:string,basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showQuestions?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
 export function lightJourney(ms:number,months:number,events:EarthEvent[]){
@@ -132,8 +135,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     let journey:ReturnType<typeof lightJourney>|undefined
     let lastMonth=NaN,months=0,observed=NaN
     let chapter:Chapter='sky',selectedCard:HTMLButtonElement|undefined,contentsScroll=0
-    const labels=zh?{sky:'观测',myth:'神话',culture:'各地星空',poem:'诗词',earth:'那年'}:
-        {sky:'Observing',myth:'Myth',culture:'Cultures',poem:'Poetry',earth:'On Earth'}
+    const labels=zh?{sky:'观测',myth:'神话',culture:'各地星空',poem:'诗词',earth:'那年',explore:'一起看'}:
+        {sky:'Observing',myth:'Myth',culture:'Cultures',poem:'Poetry',earth:'On Earth',explore:'Explore'}
     function card(section:Exclude<Chapter,'contents'>,preview:string,item?:Story){
         const button=add(chapters,'button')
         button.dataset.chapter=section
@@ -205,15 +208,19 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         earthPreview.textContent=(zh?'星光出发约在 '+when:'Light left around '+when)+(headline?'  ·  '+headline:'')
         if(Object.hasOwn(entries,current))earth.textContent=earthPreview.textContent+'  →'
         if(chapter==='earth')choose('earth')
+        if(chapter==='explore'){
+            const inline=storyPanel.querySelector<HTMLElement>('.question-events')
+            if(inline)showHistoryQuestion(inline)
+        }
     }
-    function showYear(year:number){
+    function showYear(panel:HTMLElement,year:number){
         const when=yearLabel(year,zh)
-        add(storyPanel,'h3',zh?'约 '+when+' · 星光出发时':'Around '+when+' · On Earth')
+        add(panel,'h3',zh?'约 '+when+' · 星光出发时':'Around '+when+' · On Earth')
         const distance=Number((months/12).toFixed(1))
-        add(storyPanel,'p',zh?'星光走了约 '+distance+' 年，推算的年份可能有偏差。':
+        add(panel,'p',zh?'星光走了约 '+distance+' 年，推算的年份可能有偏差。':
             'Light travelled for about '+distance+' years. The estimated year depends on the distance measurement.')
         if(!history){
-            add(storyPanel,'p',failed?(zh?'离线年表加载失败。':'The offline timeline could not be loaded.'):
+            add(panel,'p',failed?(zh?'离线年表加载失败。':'The offline timeline could not be loaded.'):
                 historyPath?(zh?'正在读取年表…':'Loading timeline…'):
                 (zh?'未启用离线年表。':'The offline timeline is disabled.'))
             return
@@ -221,12 +228,12 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         const rows=annualRecords(history,year)
         const context=rows.length<3?eraRecords(history,year):[]
         if(!rows.length&&!context.length){
-            add(storyPanel,'p',zh?'这一年还没有收录大事记。':'No events are stored for this year.')
+            add(panel,'p',zh?'这一年还没有收录大事记。':'No events are stored for this year.')
             return
         }
         function render(event:History['events'][number][number]){
             const [date,title,text]=event[lang]
-            const row=add(storyPanel,'section','','earth-event')
+            const row=add(panel,'section','','earth-event')
             add(row,'span',date,'event-date')
             add(row,'h3',title)
             add(row,'p',text)
@@ -234,8 +241,101 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         }
         rows.forEach(render)
         if(context.length){
-            add(storyPanel,'small',zh?'时代背景':'Historical context','era-label')
+            add(panel,'small',zh?'时代背景':'Historical context','era-label')
             context.forEach(render)
+        }
+    }
+    function showEarth(panel:HTMLElement){
+        panel.replaceChildren()
+        if(!journey)return
+        if(!journey.nearby.length)return showYear(panel,journey.departure.getFullYear())
+        const when=monthFormat.format(journey.departure)
+        add(panel,'h3',zh?'约 '+when+' · 星光出发前后':'Around '+when+' · On Earth')
+        const background=journey.nearby.find(e=>e.background)
+        for(const event of journey.nearby){
+            if(event===background)add(panel,'small',zh?'时代背景':'Historical context','era-label')
+            const row=add(panel,'section','','earth-event')
+            const [title,text]=event[lang]
+            const date=new Date(event.date)
+            const sameYear=date.getUTCFullYear()===journey.departure.getFullYear()
+            add(row,'time',sameYear?dayFormat.format(date):event.date).dateTime=event.date
+            add(row,'h3',title)
+            add(row,'p',text)
+            source(row,event.source,event.credit)
+        }
+    }
+    function showHistoryQuestion(parent:HTMLElement){
+        showEarth(parent)
+        // Later discoveries belong to the question, outside the departure timeline.
+        for(const {followUp} of journey?.nearby??[]){
+            if(!followUp)continue
+            const item=followUp[lang]
+            const more=add(parent,'details','','question-timeline')
+            add(more,'summary',item.title)
+            for(const paragraph of item.body.split('\n\n'))add(more,'p',paragraph)
+            source(more,followUp.source,item.credit)
+        }
+    }
+    function findInPhoto(parent:HTMLElement,photo:NonNullable<Question['photo']>){
+        const figure=add(parent,'figure','','sky-photo')
+        add(figure,'p',photo[lang])
+        const toggle=add(figure,'button','','photo-clue')
+        const frame=add(toggle,'span')
+        const image=add(frame,'img')
+        image.alt=''
+        image.onerror=()=>figure.remove()
+        image.loading='lazy'
+        image.src=photo.src
+        const ring=add(frame,'span','','photo-ring')
+        ring.style.left=photo.x+'%'
+        ring.style.top=photo.y+'%'
+        const caption=add(toggle,'span')
+        function mark(on:boolean){
+            ring.hidden=!on
+            toggle.setAttribute('aria-pressed',String(on))
+            caption.textContent=on?(zh?'收起标记，再找一次':'Hide the circle and try again'):
+                (zh?'点照片，看看找对了吗？':'Tap the photo to check your guess')
+        }
+        mark(false)
+        toggle.onclick=()=>mark(ring.hidden===true)
+        add(figure,'figcaption',photo.credit)
+    }
+    function weekExperiment(parent:HTMLElement){
+        const button=add(parent,'button',zh?'用星图时间算一次':'Try it with the sky chart time')
+        const result=add(parent,'output','','week-result')
+        button.onclick=()=>{
+            if(!Number.isFinite(observed)){
+                result.textContent=zh?'请等星图时间就绪后再试。':'Try again when the sky chart clock is ready.'
+                return
+            }
+            // Seven sidereal rotations. Format both instants locally, even across clock changes.
+            const clock=new Intl.DateTimeFormat(zh?'zh-CN':'en',{year:'numeric',month:'short',day:'numeric',
+                hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+            result.textContent=(zh?'星图时间  ':'Chart time  ')+clock.format(observed)+'\n'+
+                (zh?'回到原位约在  ':'Back here around  ')+clock.format(observed+7*86_164_090)
+            result.scrollIntoView({block:'nearest'})
+        }
+    }
+    function showQuestions(){
+        for(const [i,q] of (entries[current].questions??[]).entries()){
+            const item=q[lang]
+            const row=add(storyPanel,'details','','sky-question')
+            add(row,'summary',item.title)
+            const paragraphs=item.body.split('\n\n')
+            add(row,'p',paragraphs[0])
+            if(q.photo&&options.showIllustration!==false)findInPhoto(row,q.photo)
+            for(const paragraph of paragraphs.slice(1))add(row,'p',paragraph)
+            if(q.activity==='earth'&&months){
+                const timeline=add(row,'details','','question-timeline')
+                add(timeline,'summary',zh?'那年，地球上发生了什么？':'What happened on Earth that year?')
+                showHistoryQuestion(add(timeline,'div','','question-events'))
+            }
+            if(q.activity==='week')weekExperiment(row)
+            source(row,q.source??item.credit,item.credit)
+            if(!i)row.open=true
+            else row.ontoggle=()=>{
+                if(row.open&&row.isConnected)row.scrollIntoView({block:'start'})
+            }
         }
     }
     function choose(section:Chapter,item?:Story){
@@ -244,26 +344,9 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         overview.hidden=section!=='sky'
         storyPanel.hidden=section==='contents'||section==='sky'
         storyPanel.replaceChildren()
-        if(section==='earth'){
-            if(!journey)return
-            if(!journey.nearby.length)showYear(journey.departure.getFullYear())
-            else{
-                const when=monthFormat.format(journey.departure)
-                add(storyPanel,'h3',zh?'约 '+when+' · 星光出发前后':'Around '+when+' · On Earth')
-            }
-            const background=journey.nearby.find(e=>e.background)
-            for(const event of journey.nearby){
-                if(event===background)add(storyPanel,'small',zh?'时代背景':'Historical context','era-label')
-                const row=add(storyPanel,'section','','earth-event')
-                const [title,text]=event[lang]
-                const date=new Date(event.date)
-                const sameYear=date.getUTCFullYear()===journey.departure.getFullYear()
-                add(row,'time',sameYear?dayFormat.format(date):event.date).dateTime=event.date
-                add(row,'h3',title)
-                add(row,'p',text)
-                source(row,event.source,event.credit)
-            }
-        }else if(item){
+        if(section==='earth')showEarth(storyPanel)
+        else if(section==='explore')showQuestions()
+        else if(item){
             add(storyPanel,'h3',item.title)
             if(item.quote)add(storyPanel,'blockquote',item.quote)
             for(const paragraph of item.body.split('\n\n'))add(storyPanel,'p',paragraph)
@@ -404,6 +487,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         observation.hidden=options.showObservation===false
         chapters.replaceChildren()
         related.replaceChildren()
+        const first=entry.questions?.[0]?.[lang]
+        if(first&&options.showQuestions!==false)card('explore',first.summary||first.body.split('\n')[0],first)
         card('sky',copy.intro)
         if(options.showStories!==false){
             for(const [i,item] of (copy.stories??[]).entries()){

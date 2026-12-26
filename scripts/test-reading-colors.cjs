@@ -40,10 +40,11 @@ async function test(){
             assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(f=>f.family.includes('WenKai')&&f.status==='loaded')))
             await button.click()
             await page.locator('#verse-reader').waitFor()
+            await page.locator('.verse-expand').click()
             assert.equal(await color('#verse-reader mark'),await color('#verse-reader blockquote'))
             assert.equal(await color('#verse-reader .chapter-summary'),rgb(colors.text))
             assert.match(await page.locator('#verse-title').evaluate(n=>getComputedStyle(n).fontFamily),/^"Noto Sans SC"/)
-            assert.equal(await color('#verse-reader .chapter-title'),await color('#verse-title'))
+            assert.equal(await color('#verse-reader .chapter-title'),rgb(colors.credit))
             await capture(theme+'-reader')
             await page.keyboard.press('Escape')
             await page.evaluate(async()=>{

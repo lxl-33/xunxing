@@ -68,6 +68,7 @@
 <dialog class="editor" id="verse-picker" aria-labelledby="verse-heading">
 <div class="editor-head"><h2 id="verse-heading" data-text="starVerse">星语</h2><button type="button" data-text="close">关闭</button></div>
 <details id="verse-catalog"><summary></summary><div></div></details>
+<details id="verse-likes"><summary>我喜欢的</summary><div></div></details>
 <small data-text="verseHint"></small>
 <div id="verse-choices"></div>
 <button id="verse-apply" data-text="applyVerse">确定并预览</button>
@@ -150,11 +151,19 @@
 <div class="layer-mode" role="radiogroup" aria-labelledby="boundaries-label"><span id="boundaries-label" data-text="boundaries">边界</span></div>
 </section>
 <section id="verse-reader" data-level="2" aria-labelledby="verse-title" hidden>
-<header><h2 id="verse-title"></h2><small></small></header>
+<header></header>
 <div class="reading" tabindex="0">
-<div class="verse-original story-panel"></div>
+<div class="verse-original verse-card story-panel">
+<div class="verse-quote">
+<blockquote id="verse-poem"></blockquote>
+<button type="button" class="verse-expand" aria-controls="verse-poem"></button>
+</div>
+<p class="verse-translation" hidden></p>
+<div class="verse-credit"><h2 id="verse-title"></h2><small></small></div>
+<div class="verse-actions"><button type="button" class="verse-like" aria-pressed="false"></button><button type="button" class="verse-comments"></button></div>
+</div>
 <nav class="chapters"></nav>
-<article class="story-panel" hidden></article>
+<article class="verse-card story-panel" hidden></article>
 </div>
 <footer><button type="button" data-text="back">返回</button></footer>
 </section>

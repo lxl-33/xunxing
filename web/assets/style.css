@@ -273,7 +273,7 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
     padding:0 10vw 10dvh;pointer-events:none;text-align:center;text-wrap:balance;
     color:var(--reading-verse,inherit);
     isolation:isolate;
-    font:400 clamp(21px,6vw,30px)/1.8 var(--literary);
+    font:400 clamp(18px,5vw,24px)/1.75 var(--literary);
     letter-spacing:.045em;
     animation:verse-fade .55s ease-out both;
 }
@@ -292,7 +292,7 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
     color:var(--reading-credit,var(--accent))
 }
 #star-verse .verse-translation{margin-top:10px;font-size:.88em;line-height:1.65;color:var(--reading-translation,var(--muted))}
-#star-verse small{margin-top:17px;font:400 16px/1.6 var(--literary);letter-spacing:.06em;color:var(--reading-credit,var(--accent))}
+#star-verse small{margin-top:14px;font:400 14px/1.6 var(--literary);letter-spacing:.06em;color:var(--reading-credit,var(--accent))}
 #verse-control{display:flex;align-items:center;gap:13px;padding-block:2px;pointer-events:auto;color:inherit;font-size:15px}
 #verse-control::before{
     content:"";flex:none;width:20px;height:20px;background:var(--accent);
@@ -327,12 +327,17 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #music-error{display:block;color:var(--accent);margin-top:8px}
 #music-error:empty{display:none}
 #verse-picker small{color:var(--muted)}
-#verse-catalog{margin-bottom:12px;font-size:18px}
+#verse-catalog{margin-bottom:12px;font-size:15px}
 #verse-catalog summary{padding:11px 12px;color:var(--reading-highlight,var(--accent));background:var(--tint)}
 #verse-catalog[open]~*{display:none}
+#verse-likes{margin-bottom:12px;font-size:15px}
+#verse-likes summary{padding:11px 12px;color:var(--reading-highlight,var(--accent));background:var(--tint)}
+#verse-likes[open]~*{display:none}
+#verse-likes button{display:block;width:100%;padding:11px 12px;text-align:start;border-bottom:1px solid var(--divider);overflow-wrap:anywhere}
+#verse-likes small{display:block;margin-top:3px;color:var(--muted);font-size:13px}
 #verse-catalog h3{font:inherit;color:var(--muted);font-size:16px;margin:16px 12px 4px}
 #verse-catalog button{display:block;width:100%;text-align:start;border-bottom:1px solid var(--divider);overflow-wrap:anywhere}
-#verse-catalog small{display:block;font-size:16px;margin-top:3px;font-weight:400}
+#verse-catalog small{display:block;font-size:13px;margin-top:3px;font-weight:400}
 #verse-choices{display:grid;gap:5px;margin:14px 0}
 #verse-choices label{display:flex;align-items:center;gap:12px;font-size:15px;color:inherit;min-height:48px;padding:8px 12px;cursor:pointer;overflow-wrap:anywhere}
 #verse-choices label:has(:checked){color:var(--accent)}
@@ -539,35 +544,131 @@ main:has(>#verse-reader:not([hidden]))>:not(#verse-reader,dialog){visibility:hid
 
 #star-verse button{display:grid;justify-items:center;letter-spacing:inherit;font-weight:inherit;max-height:80dvh;max-width:min(84vw,32em);overflow:auto;padding:12px 0}
 #star-verse em{font:12px/2 var(--sans);letter-spacing:.06em;color:var(--muted);margin-top:8px}
-#verse-picker #verse-heading{font:400 24px/1.45 var(--literary);color:var(--reading-heading,var(--accent))}
+#verse-picker #verse-heading{font:400 20px/1.45 var(--literary);color:var(--reading-heading,var(--accent))}
 #verse-picker label:has(:checked){color:var(--reading-highlight,var(--accent))}
 #verse-picker input:checked,#verse-apply{background:var(--reading-highlight,var(--accent));border-color:transparent}
-/* Use the same face for the poem, its translation and the comments. */
-#verse-reader{
-    --reading-inset:18px;
+/* Keep the verse cards and the floating back control within the safe area. */
+:root main #verse-reader[data-level="2"]:not([hidden]){
+    --reading-inset:clamp(14px,5.6vw,24px);
     --literary:var(--reading-body);
-    --verse-note:color-mix(in srgb,var(--reading-text,#eee) 78%,var(--paper));
-    --verse-small:max(16px,calc(var(--verse-size) * .8))
+    --verse-note:color-mix(in srgb,var(--reading-text,#eee) 71%,var(--paper));
+    --verse-small:calc(var(--verse-size) * .8125);
+    --verse-credit:var(--reading-credit,#efcf9d);
+    --card:color-mix(in srgb,#404040 91%,var(--paper));
+    --card-inset:clamp(14px,4.3vw,20px);
+    --bubble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' d='M3 4h18v13h-9l-5 4v-4H3z'/%3E%3C/svg%3E");
+    background:radial-gradient(ellipse at 84% 80%,#323d3b52,transparent 60%),
+        radial-gradient(ellipse at 15% 42%,#a8b5a737,transparent 55%),color-mix(in srgb,#77837a 88%,var(--paper))
 }
-#verse-reader[data-level="2"] header>small,#verse-reader :is(cite,.reference summary){
+#verse-reader[data-level="2"] header{height:clamp(30px,6.2dvh,56px);padding:0}
+#verse-reader[data-level="2"] header:before{top:57%;background:#ffffff52}
+#verse-reader[data-level="2"] .reading{
+    padding:0 0 calc(88px + env(safe-area-inset-bottom));scrollbar-width:none;
+    scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))
+}
+#verse-reader .verse-card{
+    position:relative;border-radius:16px;background:var(--card);
+    box-shadow:0 5px 16px #1826211c;overflow:hidden
+}
+#verse-reader .verse-original,#verse-reader article{padding:var(--card-inset)}
+#verse-reader .verse-original:before{
+    content:"“";display:block;height:24px;color:#ffffff4a;font:54px/.91 Georgia,serif;letter-spacing:-.08em
+}
+.verse-quote{position:relative}
+#verse-reader .verse-expand{
+    position:absolute;right:-11px;top:calc(50% - 22px);width:44px;padding:0;border:0;background:none
+}
+#verse-reader .verse-expand[aria-expanded=true]{top:-11px}
+.verse-expand:before,.verse-expand:after{content:'';position:absolute;inset:0;margin:auto}
+.verse-expand:before{width:19px;height:19px;border-radius:50%;background:#ffffff2c}
+.verse-expand:after{
+    width:6px;height:6px;border:solid #eee;border-width:0 1.6px 1.6px 0;
+    transform:translateY(-2px) rotate(45deg)
+}
+.verse-expand[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#verse-reader .verse-credit{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;margin-top:12px}
+#verse-reader[data-level="2"] h2{font:500 calc(var(--verse-size) - 1px)/1.55 var(--reading-body);margin:0;letter-spacing:0}
+#verse-reader .verse-credit small,#verse-reader :is(cite,.reference summary){
     font-size:var(--verse-small);color:var(--verse-note)
 }
-#verse-reader[data-level="2"] footer button{margin-left:auto;font-size:18px}
-#verse-reader mark{background:none;color:inherit;font-weight:600}
-#verse-reader[data-level="2"] .story-panel p{font-size:var(--verse-size);line-height:1.9;margin-bottom:1em}
-#verse-reader .story-panel blockquote{
-    font-size:calc(var(--verse-size) + 2px);line-height:1.85;padding-inline:0;border:0
+#verse-reader .verse-actions:not(:has(>button:not([hidden]))){display:none}
+#verse-reader .verse-actions{
+    display:flex;border-top:1px solid var(--rim);margin:12px 0 calc(-1 * var(--card-inset))
 }
-#verse-reader .verse-original blockquote{margin-top:0;padding-block:4px;text-wrap:balance}
-#verse-reader .reference{margin-bottom:20px}
-#verse-reader .reference summary{padding-top:2px}
-#verse-reader .chapters h3{font-size:calc(var(--verse-size) + 1px);font-weight:500;margin:16px 0 10px}
-#verse-reader .chapters button{grid-template-columns:minmax(0,1fr) fit-content(40%);column-gap:9px}
-#verse-reader .chapter-title,#verse-reader .chapter-label{font-size:var(--verse-size);text-wrap:balance}
-#verse-reader .chapter-label:has(+.chapter-title){font-size:var(--verse-small);color:var(--verse-note)}
+#verse-reader .verse-actions button{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    color:inherit;background:none;border:0;padding:0;font:500 13px var(--sans)
+}
+#verse-reader .verse-like{flex:0 0 50%;color:var(--verse-credit)}
+#verse-reader .verse-like:before{content:'♡';font:26px/1 var(--sans)}
+#verse-reader .verse-like[aria-pressed=true]:before{content:'♥';color:#f5d0a0}
+#verse-reader .verse-like[aria-pressed=true]{color:#f5d0a0}
+#verse-reader .chapters .verse-like{
+    display:block;width:100%;min-height:42px;padding:0;border:0;border-top:1px solid var(--rim);
+    background:none;color:var(--verse-credit);font-size:0
+}
+#verse-reader .chapters .verse-like:before{content:'♡';font-size:25px}
+#verse-reader .chapters .verse-like[aria-pressed=true]:before{content:'♥'}
+#verse-reader .verse-comments:before,.verse-bubble:before{
+    content:'';width:19px;height:19px;background:currentColor;mask:var(--bubble) center/contain no-repeat
+}
+#verse-reader .chapters{gap:14px;margin-top:14px}
+#verse-reader .chapters .verse-open{
+    grid-template-columns:20px minmax(0,1fr) fit-content(36%);align-items:center;gap:7px 8px;
+    padding:var(--card-inset) var(--card-inset) 0;border:0;overflow-wrap:anywhere
+}
+.verse-open:before{
+    content:'';grid-area:1/1;width:20px;height:20px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#edfaff,transparent 32%),
+        linear-gradient(145deg,#91c5e4 26%,#325a91 48%,#99c7dc 55%,#173060 70%);
+    box-shadow:inset -3px -3px 5px #06122999,0 0 0 1px #151b2366
+}
+.verse-card:nth-child(3n+2) .verse-open:before{
+    background:linear-gradient(30deg,#9e6062,#edc6a0 38%,#a8715c 40%,#ffe0b3 56%,#c68765 60%,#f4d4b3 76%)
+}
+.verse-card:nth-child(3n) .verse-open:before{background:radial-gradient(circle at 33% 25%,#fdf5e7,#ae9ec8 38%,#5e6090 65%,#21223c)}
+#verse-reader :is(.chapter-title,.chapter-label){
+    grid-area:1/2;color:var(--verse-credit);font:400 calc(var(--verse-size) - 2px)/1.45 var(--reading-body)
+}
+#verse-reader .chapter-label:has(+.chapter-title){grid-column:3;color:var(--verse-note);font-size:calc(var(--verse-size) * .75)}
 #verse-reader .chapter-summary{
-    font-size:max(16px,calc(var(--verse-size) - 2px));line-height:1.8;color:inherit;
-    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+    font:400 calc(var(--verse-size) - 1px)/1.55 var(--reading-body);color:inherit;text-wrap:wrap;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden
+}
+.verse-bubble{
+    grid-column:1/-1;display:flex;justify-content:center;align-items:center;
+    height:44px;margin-top:5px;border-top:1px solid var(--rim)
+}
+#verse-reader mark{background:none;color:inherit;font-weight:600}
+#verse-reader[data-level="2"] .story-panel>h3{color:var(--verse-credit);font:500 var(--verse-size)/1.6 var(--reading-body)}
+#verse-reader[data-level="2"] .story-panel p{font-size:var(--verse-size);line-height:1.8;margin-bottom:1em}
+#verse-reader .story-panel blockquote{
+    font-size:calc(var(--verse-size) + 1px);line-height:1.7;padding:0;border:0
+}
+#verse-reader .verse-original blockquote{font-family:var(--verse-poem,var(--serif));margin:0;text-wrap:pretty}
+#verse-reader .verse-quote:has(button:not([hidden])) blockquote{padding-right:27px}
+#verse-reader[data-level="2"] .verse-translation{margin:10px 0 0;font-size:calc(var(--verse-size) - 1px)}
+#verse-reader .reference summary{padding-top:2px}
+#verse-reader[data-level="2"] footer{
+    position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));align-self:center;border:0;padding:0
+}
+#verse-reader[data-level="2"] footer button:last-child{
+    position:relative;min-width:44px;width:44px;height:44px;border-radius:50%;padding:0;
+    font-size:0;background:#080908f5;color:white;box-shadow:0 2px 12px #0002
+}
+#verse-reader footer button:before,#verse-reader footer button:after{
+    content:'';position:absolute;inset:0;margin:auto;width:15px;height:1.6px;
+    border-radius:2px;background:currentColor;transform:rotate(45deg)
+}
+#verse-reader footer button:after{transform:rotate(-45deg)}
+#verse-reader:has(article:not([hidden])) .reading{padding-bottom:0}
+#verse-reader:has(article:not([hidden])) footer{
+    position:static;padding-block:8px max(8px,env(safe-area-inset-bottom))
+}
+#verse-reader:has(article:not([hidden])) footer button:before{width:10px;transform:translate(-1px,3px) rotate(45deg)}
+#verse-reader:has(article:not([hidden])) footer button:after{width:10px;transform:translate(-1px,-3px) rotate(-45deg)}
+@media(max-height:480px){
+    #verse-reader[data-level="2"] footer{bottom:calc(8px + env(safe-area-inset-bottom))}
 }
 
 /* Keep the projection and its scale intact while reading a single star. */

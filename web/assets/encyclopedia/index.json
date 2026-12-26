@@ -1556,9 +1556,110 @@
   },
   "HIP 32349": {
     "accent": "#86dcff",
+    "questions": [
+      {
+        "source": "https://chandra.si.edu/resources/faq/astrophysics/astrophysics-27.html",
+        "zh": {
+          "title": "一会儿红，一会儿蓝，是飞机吗？",
+          "summary": "找个屋角，慢慢数到十。要是今晚有云，先去哈勃拍的照片里找找那颗藏起来的星。",
+          "body": "找个屋角当记号，慢慢数到十。那点光跑远了吗？过几分钟再看，它和猎户腰带的三颗星，还隔着那么远吗？\n\n飞机通常很快就会离开那几颗星。天狼星会和它们一起慢慢挪过屋顶，彼此的距离看起来几乎没变。\n\n刚升起时，天狼星的光斜穿过厚厚的空气。空气在流动，把不同颜色的光往稍微不同的方向折，你有时会看见红一下、蓝一下。等它升高再看，通常就稳多了。\n\n你看见了几种颜色？哪怕只看见白色，也把这一回算上。星图算得出它在哪儿，你才知道今晚它怎么闪。",
+          "credit": "钱德拉 X 射线中心 · 天狼星为什么变色"
+        },
+        "en": {
+          "title": "Red, blue, white… is that a plane?",
+          "summary": "Pick a corner of a roof and count to ten. Cloudy tonight? Try spotting a hidden star in a Hubble photo instead.",
+          "body": "Pick a corner of a roof and count slowly to ten. Has the light gone far? Now watch the gap between it and the three stars of Orion’s Belt. Does the gap change?\n\nA plane will usually move away from those stars quite soon. Sirius and the Belt drift across the roof together, keeping almost exactly the same distance apart.\n\nWhen Sirius is low, its light takes a long, slanting path through the air. Moving air bends the colours by slightly different amounts. You might see flashes of red and blue. Look again when the star is higher. It will often be steadier.\n\nHow many colours did you see? White alone counts too. A chart can tell you where to look. Only you can say how Sirius twinkled from your spot tonight.",
+          "credit": "Chandra X-ray Center · Why Sirius changes colour"
+        }
+      },
+      {
+        "photo": {"src":"encyclopedia/heic0516a.jpg","credit":"NASA, ESA, H. Bond (STScI), and M. Barstow (University of Leicester) · CC BY 4.0","zh":"用手指挡住哈勃照片里最亮的一团，找找一粒带着小光圈的白点。","en":"Cover the glare in this Hubble photo with a finger and look for a tiny white dot with a ring around it.","x":28.2,"y":74.3},
+        "source": "https://esahubble.org/images/heic0516a/",
+        "zh": {
+          "title": "明明只有一个亮点，另一颗藏在哪儿？",
+          "body": "天狼星有个小伙伴。刚才的红和蓝，可不是它俩在轮流闪。\n\n亮的叫天狼星 A，暗的叫天狼星 B。B 是一颗白矮星，个头和地球差不多，质量却接近整个太阳。它俩绕着彼此转一圈，差不多要 50 年。\n\n肉眼分不开它们，A 的光把 B 淹没了。为了拍到 B，天文学家让哈勃望远镜多收了一会儿光，A 就亮成了一大团。那几道长长的光芒也是望远镜留下的。\n\n还有人没看见 B，就猜到了它的存在。贝塞尔发现，A 走过的路有些弯，像是被什么东西拽着。你刚才找的那粒小白点，就是拉它的那颗星。",
+          "credit": "ESA / 哈勃空间望远镜 · 天狼星与伴星"
+        },
+        "en": {
+          "title": "I see one light. Where’s the other star?",
+          "body": "Sirius has a companion. The two stars don’t take turns flashing red and blue.\n\nThe bright one is Sirius A. The dot is Sirius B, a white dwarf about the size of Earth with nearly the mass of the Sun. They take about 50 years to circle each other.\n\nTo your eyes, A’s glare overwhelms B. To catch the faint dot, astronomers let A turn into a white blaze in this Hubble exposure. The long spikes come from the telescope too.\n\nBefore anyone saw B, Friedrich Bessel noticed a wobble in the path of A. Something unseen seemed to be tugging on it. That tiny dot you were looking for is the star that does the tugging.",
+          "credit": "ESA/Hubble · The Dog Star and its tiny companion"
+        }
+      },
+      {
+        "activity": "earth",
+        "source": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/",
+        "zh": {
+          "title": "这束光出发时，我多大？",
+          "body": "假如今晚你正好满九岁，抬头看见了天狼星。这束光出发时，你只有五个月左右。\n\n光走一年那么远，叫一光年。天狼星离我们约 8.6 光年，光要走约 8 年 7 个月。拿自己的年纪减一减，算出负数也没关系。那束光比你先出发。\n\n翻翻那一年的照片，或问问家里人，那时候从这里望出去，屋顶旁边已经有这棵树了吗？",
+          "credit": "NASA · 天狼星的距离"
+        },
+        "en": {
+          "title": "How old was I when this light set out?",
+          "body": "Imagine it’s your ninth birthday. The light reaching your eyes tonight left Sirius when you were about five months old.\n\nA light-year is the distance light travels in a year. Sirius is about 8.6 light-years away. Its light takes about eight years and seven months to get here. Subtract that from your age. Got a negative number? The light got a head start on you.\n\nFind an old photo or ask someone who remembers that year. If you’d stood here then, would that tree already have been peeking over the roof?",
+          "credit": "NASA · The distance to Sirius"
+        }
+      },
+      {
+        "source": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/",
+        "zh": {
+          "title": "我闪一下灯，回信得等多久？",
+          "body": "想象天狼星旁边有个朋友。你们各有一盏神奇的灯，隔这么远也能看见对方的信号。\n\n你闪一下，约 8 年 7 个月后，朋友才看见。对方立刻回闪一下。你猜，等你收到回信，过了几个生日？\n\n一来一回，约 17 年零 2 个月。九岁那天发出的问候，收到时你已经二十六岁了。\n\n灯和朋友是想象出来的。光要走这么久，倒是真的。你愿意把这一下闪光约定成什么意思？",
+          "credit": "据 NASA 公布的距离估算 · 假想的灯光通信"
+        },
+        "en": {
+          "title": "If I flashed a light, when would I get a reply?",
+          "body": "Imagine a friend near Sirius. Each of you has a magic lamp bright enough to be seen across that distance.\n\nYou flash yours once. About eight years and seven months later, your friend sees it and flashes straight back. How many birthdays will you have before you see the reply?\n\nThe round trip takes about 17 years and two months. Send a greeting on your ninth birthday and you’ll be 26 when the answer arrives.\n\nThe friend and the lamps are imaginary. The travel time is real. If you could agree on the meaning of one flash, what would you choose?",
+          "credit": "A thought experiment using NASA’s distance to Sirius"
+        }
+      },
+      {
+        "zh": {
+          "title": "苏轼要射的狼，怎么跑到大狗身上了？",
+          "body": "苏轼写“西北望，射天狼”。在中国古人的星图上，狼的东南方真有九颗星，连成一张朝它瞄准的弓。\n\n换到古希腊诗人荷马的故事里，这颗亮星又有了一个名字，叫“俄里翁的猎犬”。俄里翁就是猎户座里的猎人，排成一溜的三颗亮星正是他的腰带。\n\n找张纸，点出天狼星和附近几颗星。把纸转个方向，你能连出什么？先别说名字，请别人猜猜。也问问他们，小时候管这几颗星叫什么。",
+          "credit": "苏轼《江城子·密州出猎》·《晋书·天文志上》· 荷马《伊利亚特》第二十二卷"
+        },
+        "en": {
+          "title": "How did a wolf end up in the Great Dog?",
+          "body": "In a poem, Su Shi imagines drawing his bow to shoot the Wolf Star. On an old Chinese star chart, nine stars southeast of the Wolf really do form a bow aimed at it.\n\nIn Homer’s Iliad the same bright star is Orion’s Dog. You may already know the hunter Orion by the three stars on his belt.\n\nMark Sirius and a few nearby stars as dots on paper. Turn the paper around. What can you draw by joining the dots? Let someone guess before you tell them its name. What did they call those stars growing up?",
+          "credit": "Su Shi, Hunting at Mizhou · Book of Jin, Astronomy I · Homer, Iliad, book 22"
+        }
+      },
+      {
+        "activity": "week",
+        "source": "https://sites.uni.edu/morgans/astro/course/Notes/section1/new2.html",
+        "zh": {
+          "title": "下星期，它几点回到这个屋角？",
+          "body": "天黑后先找到天狼星。在院子里的平地上挪几步，让远处的一个屋角刚好对在它下方。记下时间，也记下脚踩在哪儿。\n\n如果今晚是八点整，下星期同一天，七点半就可以来等了。站回原地，眼睛也放在差不多的高度。猜猜它会早到还是晚到？\n\n钟没调过的话，七点三十二分左右，它就该到屋角了。比上星期早了约 28 分钟。\n\n对着远处的星星，地球转一圈只要约 23 小时 56 分。可在这段时间里，地球还沿着绕太阳的路往前跑了一小截。要让原先正对太阳的地方再对准太阳，地球还得多转一点。我们平常用的钟跟着太阳走，星星每天就早到了约 4 分钟。\n\n要是没对上，先看看自己有没有换位置。星图里没有你家那个屋角。这一次，得由你来报时。",
+          "credit": "北爱荷华大学 · 恒星日和太阳日"
+        },
+        "en": {
+          "title": "When will it be over this roof next week?",
+          "body": "Find Sirius after dark. On level ground, move a few steps until a distant corner of a roof lines up directly below it. Note the time and where your feet are.\n\nIf that happens at eight tonight, come back at half past seven a week from now. Stand in the same spot with your eyes at the same height. Will the star be early or late?\n\nEarth spins once against the distant stars in about 23 hours and 56 minutes. As Earth also travels around the Sun, it has to turn a little farther to face the Sun again. Stars come back about four minutes earlier each day, about 28 minutes in a week. If the clocks haven’t changed, look around 7:32 pm.\n\nIf you miss it, check where you’re standing. Your roof isn’t on the chart. This time you get to tell everyone when to look.",
+          "credit": "University of Northern Iowa · Sidereal and solar days"
+        }
+      }
+    ],
+    "references": [
+      "https://science.nasa.gov/solar-system/skywatching/whats-up-december-2024-skywatching-tips-from-nasa/",
+      "https://chandra.si.edu/chronicle/0400/sirius.html",
+      "https://zh.wikisource.org/wiki/%E6%B1%9F%E5%9F%8E%E5%AD%90%EF%BC%88%E7%8D%B5%E8%A9%9E%EF%BC%89",
+      "https://zh.wikisource.org/wiki/晉書/卷011",
+      "https://esahubble.org/copyright/",
+      "https://topostext.org/work/207",
+      "https://www.poetryintranslation.com/PITBR/Latin/Metamorph7.php",
+      "https://www.metmuseum.org/essays/telling-time-in-ancient-egypt",
+      "https://classics.mit.edu/Homer/iliad.22.xxii.html"
+    ],
     "lightMonths": 103,
     "events": [
-      {"date": "2018-05-05", "credit": "NASA · JPL", "source": "https://science.nasa.gov/mission/insight/", "zh": ["「洞察号」飞向火星", "无人着陆器带着地震仪升空，要从火星的震动听出内部的结构。"], "en": ["InSight sets off for Mars", "The lander carried a seismometer to probe the interior of Mars."], "references": ["https://www.jpl.nasa.gov/news/press_kits/insight/launch/facts/"]},
+      {"date": "2018-05-05", "credit": "NASA · JPL", "source": "https://science.nasa.gov/mission/insight/", "zh": ["「洞察号」飞向火星", "无人着陆器带着地震仪升空，要从火星的震动听出内部的结构。"], "en": ["InSight sets off for Mars", "The lander carried a seismometer to probe the interior of Mars."], "references": ["https://www.jpl.nasa.gov/news/press_kits/insight/launch/facts/"],
+        "followUp": {
+          "source": "https://www.jpl.nasa.gov/images/pia23176-insights-sol-128-seismic-event/",
+          "zh": {"title":"后来，洞察号真的听见火星在震吗？","body":"2019 年 4 月 6 日，地震仪记下了一阵很轻的震动。研究人员认为，这很可能是洞察号第一次记录到火震。\n\n同一段记录里，风吹过火星地面、机械臂抬起来拍照，也都留下了动静。研究人员把震动信号加快 60 倍，才让人耳听得见。","credit":"NASA 喷气推进实验室 · 洞察号的第 128 个火星日"},
+          "en": {"title":"Did InSight ever hear Mars shake?","body":"On April 6, 2019, the seismometer picked up a faint tremor. The team thinks this was probably the first marsquake InSight recorded.\n\nThe same record also caught vibrations from the wind and from the lander’s arm moving to take pictures. Scientists sped up the signals 60 times so we could hear them.","credit":"NASA JPL · InSight’s Sol 128 Seismic Event"}
+        }
+      },
       {"date": "2018-05-29", "credit": "美国白宫档案 · 美国贸易代表办公室", "source": "https://trumpwhitehouse.archives.gov/briefings-statements/statement-steps-protect-domestic-technology-intellectual-property-chinas-discriminatory-burdensome-trade-practices/", "zh": ["中美贸易摩擦升级", "美国宣布拟对约五百亿美元中国商品加征关税，首批关税在七月生效。"], "en": ["US–China trade tensions rise", "The US announced tariff plans. The first round took effect in July."], "references": ["https://www.ustr.gov/about-us/policy-offices/press-office/press-releases/2018/june/ustr-issues-tariffs-chinese-products"], "background": true},
       {"date": "2018-06-07", "credit": "NASA · 戈达德太空飞行中心", "source": "https://www.nasa.gov/news-release/nasa-finds-ancient-organic-material-mysterious-methane-on-mars/", "zh": ["火星古湖床中发现有机分子", "「好奇号」钻取的泥岩中含有有机分子。它们从何而来，仍没有答案。"], "en": ["Organic molecules in a Martian lake bed", "NASA reported organics in mudstone drilled by Curiosity."], "references": ["https://science.gsfc.nasa.gov/600/nuggets/files/OrganicCompounds-nugget20180625.pdf"]},
       {"date": "2018-06-18", "credit": "美国白宫档案 · 国家太空委员会", "source": "https://trumpwhitehouse.archives.gov/briefings-statements/president-donald-j-trump-building-united-states-space-force-21st-century-military/", "zh": ["美国着手筹建太空军", "美国总统指示国防部启动筹建工作，计划把太空军列为第六个军种。"], "en": ["Plans for a US Space Force", "The Pentagon was directed to begin planning a sixth military branch."], "references": ["https://www.spaceforce.mil/about-us/about-space-force/history/"], "background": true}
@@ -1566,16 +1667,10 @@
     "guide": {"ids":["HIP 32349","HIP 37279","HIP 27989"],"closed":true,"zh":"冬季大三角","en":"Winter Triangle"},
     "related": "Ori",
     "source": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/",
-    "references": [
-      "https://topostext.org/work/207",
-      "https://www.poetryintranslation.com/PITBR/Latin/Metamorph7.php",
-      "https://www.metmuseum.org/essays/telling-time-in-ancient-egypt",
-      "https://classics.mit.edu/Homer/iliad.22.xxii.html"
-    ],
     "zh": {
       "subtitle": "Sirius   ·   大犬座 α",
-      "highlights": ["最亮的恒星","8 年 7 个月"],
-      "intro": "天狼星是夜空中最亮的恒星。此刻落进你眼睛的星光，已经在太空中走了约 8 年 7 个月。",
+      "highlights": ["腰带三星","最亮的恒星","8 年 7 个月"],
+      "intro": "北半球的冬夜，顺着猎户座的腰带三星往东南找。夜空中最亮的恒星就是天狼星。它的光走了约 8 年 7 个月才到你眼前。",
       "facts": [["视星等","−1.46"],["距离","8.6 光年"],["系统","双星"]],
       "stories": [
         {"title": "猎狗和狐狸，谁也不能输", "summary": "一只什么都追得上的猎狗，遇上了一只谁都追不上的狐狸。要是请你收尾呢？", "body": "猎狗张嘴一咬，咬到一口空气。\n\n古人给大犬座讲过好几个故事。许癸努斯记下的这一则，像道难题。有一条猎狗叫莱拉普斯，什么野兽都逃不过它。偏偏到了底比斯，有一只狐狸，跑得过世上所有的狗。\n\n罗马诗人奥维德让狗的主人来讲这场追逐。他登上山顶，看见狐狸跑到开阔地，忽然兜起了圈子。狗扑上去，扑了个空。又追上去，又差一口。\n\n主人想帮忙了。他低头把手指往投矛的皮带里一套。就在这一眨眼的工夫，怎样才能让它们俩都不输？\n\n等他抬起头来，平原上多了两尊大理石像。一尊还在逃，一尊正要扑过去。\n\n下次顺着猎户的腰带找到天狼星，试着把故事讲给一个人听。讲到主人低头的地方，先停一停。", "credit": "许癸努斯《天文学》卷二第 35 节。奥维德《变形记》卷七 759–795 行"},
@@ -1583,7 +1678,7 @@
         {"title": "特洛伊 · 回城只要几步", "summary": "父亲在城墙上喊他回家。赫克托耳明明就在城门口，为什么不肯进来？", "body": "敌人还远，老国王普里阿摩斯先看见一片亮光。阿喀琉斯正朝特洛伊奔来，青铜铠甲闪闪发亮。城外只剩国王的儿子赫克托耳。\n\n荷马说，那光像“俄里翁的猎犬”。这就是天狼星。在诗里，最亮的星也预告着酷暑和热病。城头的父亲伸出双手，喊儿子快进来。\n\n赫克托耳想起昨晚有人劝他把人马撤回城里。他没听。如今死了这么多人，回去怎么面对城里的人？他拿定主意，留下来迎战。\n\n可阿喀琉斯真的冲到眼前，他害怕了，转身就跑。两个人绕着城墙跑了三圈，跑过一棵野无花果树，跑过两眼泉水。赫克托耳最终还是死在了城外。\n\n追得这样紧，荷马却腾出几行，写泉边洗衣服的石槽。仗还没打起来的时候，城里的妇女常到这里来。", "credit": "荷马《伊利亚特》第二十二卷，城门前的独白与追逐"},
         {"title": "十九世纪 · 先看见的是它留下的弯路", "summary": "望远镜里只有一个亮点，天狼星走过的弯路却泄露了另一颗星的行踪。", "body": "假如一颗星旁边还有一颗星，望远镜里却只有一个亮点，怎么证明另一颗也在？\n\n天文学家贝塞尔把天狼星多年的位置放在一起比较。它走过的轨迹有些不对劲，仿佛有个看不见的伴侣，一直牵着它绕行。他从这条弯曲的路上，推断出了那位伴侣的存在。\n\n直到 1862 年，克拉克在测试一架新制的大型折射望远镜时，才终于在耀眼的主星旁分辨出一点微光。今天我们叫它天狼星 B。\n\n你现在看到的一个亮点里，藏着两颗绕着彼此转动的星。其中一颗，曾经只以另一颗走过的弯路为人所知。", "credit": "哈佛大学钱德拉 X 射线中心 · Sirius Matters: Fiction & Facts"}
       ],
-      "poem": {"title": "天狼在南，苏轼为何西北望？", "body": "站在密州看星，天狼星升到最高处时，正在南方。可要读懂苏轼这句词，不妨先把目光从天狼星挪开，往它的东南方看。\n\n那里还藏着一张弓。\n\n中国古人把九颗星连成一张天弓，叫作“弧”，也称“弧矢”。《晋书·天文志》说它“常向于狼”。想象自己站在这张弓的位置，回望天狼，恰好就是向西北望。\n\n这幅图景早已入诗。《楚辞·九歌·东君》里有一句“举长矢兮射天狼”。古人又把天狼看作侵掠的象征。到了苏轼笔下，天上的星名也指向了地上侵扰北宋西北边境的西夏军队。\n\n再听上一句：“持节云中，何日遣冯唐？”汉文帝曾派冯唐去云中，赦免被罢官的魏尚，让他重回边地任职。苏轼也在等，什么时候，朝廷才会派人来召我？\n\n苏轼在信里说，出猎归来，他曾让当地壮士拍手踏脚，和着笛鼓唱词。唱到最后，那个还在问“何日”的人，已经把弓拉满了。\n\n东坡小记 · 隔了两百多年的知己\n\n苏轼读韩愈的诗，读到韩愈说自己出生时月亮在斗宿，竟顺手替两个人对起了星盘。按当时的星命说法，韩愈的身宫在“磨蝎”，苏轼自己的命宫也在“磨蝎”。他想起两人一生都没少挨骂，也没少受人称赞，便笑说：“殆是同病也。”\n\n“磨蝎”就是今天说的摩羯宫。这里讲的是黄道十二宫里的身宫、命宫，和今天按生日常说的太阳星座是两种算法。", "credit": "苏轼《江城子·密州出猎》《与鲜于子骏三首》其二 ·《晋书·天文志上》·《楚辞·九歌·东君》·《史记·张释之冯唐列传》 ·《东坡志林》卷一", "quote": "会挽雕弓如满月，\n西北望，射天狼。"},
+      "poem": {"title": "天狼在南，苏轼为何西北望？", "body": "站在密州看星，天狼星升到最高处时，正在南方。可要读懂苏轼这句词，不妨先把目光从天狼星挪开，往它的东南方看。\n\n那里还藏着一张弓。\n\n中国古人把九颗星连成一张天弓，叫作“弧”，也称“弧矢”。《晋书·天文志》说它“常向于狼”。从星图上这张弓的位置回望天狼，恰好朝着西北。苏轼写词时有没有想到这一层，我们并不知道。\n\n这幅图景早已入诗。《楚辞·九歌·东君》里有一句“举长矢兮射天狼”。古人又把天狼看作侵掠的象征。到了苏轼笔下，天上的星名也指向了地上侵扰北宋西北边境的西夏军队。\n\n再听上一句：“持节云中，何日遣冯唐？”汉文帝曾派冯唐去云中，赦免被罢官的魏尚，让他重回边地任职。苏轼也在等，什么时候，朝廷才会派人来召我？\n\n苏轼在信里说，出猎归来，他曾让当地壮士拍手踏脚，和着笛鼓唱词。唱到最后，那个还在问“何日”的人，已经把弓拉满了。\n\n东坡小记 · 隔了两百多年的知己\n\n苏轼读韩愈的诗，读到韩愈说自己出生时月亮在斗宿，竟顺手替两个人对起了星盘。按当时的星命说法，韩愈的身宫在“磨蝎”，苏轼自己的命宫也在“磨蝎”。他想起两人一生都没少挨骂，也没少受人称赞，便笑说：“殆是同病也。”\n\n“磨蝎”就是今天说的摩羯宫。这里讲的是黄道十二宫里的身宫、命宫，和今天按生日常说的太阳星座是两种算法。", "credit": "苏轼《江城子·密州出猎》《与鲜于子骏三首》其二 ·《晋书·天文志上》·《楚辞·九歌·东君》·《史记·张释之冯唐列传》 ·《东坡志林》卷一", "quote": "会挽雕弓如满月，\n西北望，射天狼。"},
       "sections": [
         ["一颗亮星，两个世界","肉眼看见的光几乎都来自天狼星 A。它身旁还有一颗地球大小的白矮星天狼星 B，那是一颗恒星耗尽核燃料后留下的致密星核。主星的强光让它很难被看见。"],
         ["为什么会闪出彩色？","靠近地平线时，星光要穿过更厚的大气。不断流动的空气使不同颜色的光发生细微偏折，天狼星看起来便会忽红忽蓝。等它升高后再看，闪烁通常会减弱。"],
@@ -1592,8 +1687,8 @@
     },
     "en": {
       "subtitle": "α Canis Majoris   ·   Star",
-      "highlights": ["brightest star","eight years and seven months"],
-      "intro": "Sirius is the brightest star in the night sky. Its light took about eight years and seven months to reach your eyes.",
+      "highlights": ["Orion’s Belt","brightest star","eight years and seven months"],
+      "intro": "On northern winter nights, follow Orion’s Belt southeast to Sirius, the brightest star in the night sky. Its light travelled for about eight years and seven months to reach you.",
       "facts": [["Magnitude","−1.46"],["Distance","8.6 ly"],["System","Binary"]],
       "stories": [
         {"title": "A race neither animal can lose", "summary": "A dog that catches everything meets a fox that no dog can catch. How would you end the story?", "body": "The dog snapped his jaws shut on a mouthful of air.\n\nOf all the tales about the Great Dog, Hyginus records one with a puzzle at its heart. No animal could escape the hound Laelaps. Yet in Thebes there lived a fox that could outrun every dog in the world.\n\nThe Roman poet Ovid lets the owner tell the story. From a hilltop he watched the fox reach open ground and double back in a circle. The dog lunged and missed. He caught up again, just a snap away.\n\nThe owner decided to help. He glanced down to slip his fingers through the throwing strap of his spear. In the blink of an eye, how could both animals keep their unbeaten records?\n\nWhen he looked up, two marble statues stood on the plain. One was still in flight. The other was about to pounce.\n\nNext time you follow Orion’s Belt to Sirius, try telling someone the story. Stop just where the man looks down.", "credit": "Hyginus, Astronomica II.35 · Ovid, Metamorphoses VII.759–795"},
@@ -1601,7 +1696,7 @@
         {"title": "Troy · A few steps from safety", "summary": "His father calls him in. Hector stands right by the city gate. What keeps him outside?", "body": "Old King Priam saw the light first. Far off, Achilles was running towards Troy, his bronze armour flashing. The king’s son Hector stood alone outside the gates.\n\nHomer compares that light to Orion’s Dog, the star we call Sirius. In the poem the brightest star also foretells heat and fever. The father reached out from the wall and begged his son to come inside.\n\nHector remembered the advice he had ignored the night before. He could have brought his army back inside the walls. So many had died. How could he face the people of Troy now? He decided to stand and fight.\n\nThen Achilles was upon him. Terrified, Hector ran. Three times they circled the city, past a wild fig tree and two springs. In the end Hector died outside the walls.\n\nIn the middle of that headlong chase Homer takes time to describe the stone washing troughs by the springs. Before the war, the women of Troy used to wash their clothes there.", "credit": "Homer, Iliad XXII, Hector at the gates and the chase around Troy"},
         {"title": "A companion betrayed by a curve", "summary": "The telescope showed a single point of light. A bend in Sirius’s path betrayed a hidden companion.", "body": "How do you find a second star when the telescope shows only one?\n\nComparing years of positions, Friedrich Bessel noticed an irregular curve in the path of Sirius. An invisible companion tugging at it would explain the motion.\n\nIn 1862, while testing a new refracting telescope, Clark finally resolved a faint point beside the brilliant star. We call it Sirius B. For years the only trace of it was a bend in another star’s path.", "credit": "Chandra X-ray Center · Sirius Matters: Fiction & Facts"}
       ],
-      "poem": {"title": "Why look northwest when Sirius is in the south?", "body": "From Mizhou, Sirius reaches its highest point due south. To follow the last line of Su Shi’s poem, look a little southeast of Sirius itself.\n\nThere is another bow in the sky.\n\nIn traditional Chinese astronomy nine stars formed a celestial bow called Hu, or Hushi. The Book of Jin describes it as always facing the Wolf Star. Imagine standing at that bow and looking back at Sirius. You would be looking northwest.\n\nLong before Su Shi, the hymn Dong Jun in the Songs of Chu pictured a long arrow aimed at the Wolf Star. The star also signified raiders. In Su Shi’s poem the name evokes the Western Xia forces on the Song dynasty’s northwestern frontier.\n\nA line earlier, the poet asks when Feng Tang will be sent. A Han emperor once sent that envoy to pardon Wei Shang and restore him to his frontier post. Su Shi is waiting for a summons of his own.\n\nIn a letter he recalls local men singing his hunting song, clapping and stamping to flute and drum. By the last beat, the man who was asking when he might be called has already drawn his bow.\n\nA note from Su Shi · A kindred spirit across two centuries\n\nReading that the Moon was in the Dipper mansion when Han Yu was born, Su Shi compared their horoscopes. By the conventions he used, Han Yu’s body house and his own life house both fell in Capricorn. Both writers had attracted generous praise and sharp criticism. Perhaps, he joked, they suffered from the same complaint.\n\nThose two houses belong to historical astrology. Neither is the modern birthday Sun sign.", "credit": "Su Shi, Hunting at Mizhou and Letter to Xianyu Zijun II · Book of Jin, Astronomy I · Songs of Chu, Dong Jun · Records of the Grand Historian, ch. 102 · Dongpo Zhilin, vol. 1", "quote": "My bow curves like the full moon.\nI look northwest, towards the Wolf Star."},
+      "poem": {"title": "Why look northwest when Sirius is in the south?", "body": "From Mizhou, Sirius reaches its highest point due south. To follow the last line of Su Shi’s poem, look a little southeast of Sirius itself.\n\nThere is another bow in the sky.\n\nIn traditional Chinese astronomy nine stars formed a celestial bow called Hu, or Hushi. The Book of Jin describes it as always facing the Wolf Star. Imagine standing at that bow and looking back at Sirius. You would be looking northwest. We don’t know whether Su Shi had that alignment in mind.\n\nLong before Su Shi, the hymn Dong Jun in the Songs of Chu pictured a long arrow aimed at the Wolf Star. The star also signified raiders. In Su Shi’s poem the name evokes the Western Xia forces on the Song dynasty’s northwestern frontier.\n\nA line earlier, the poet asks when Feng Tang will be sent. A Han emperor once sent that envoy to pardon Wei Shang and restore him to his frontier post. Su Shi is waiting for a summons of his own.\n\nIn a letter he recalls local men singing his hunting song, clapping and stamping to flute and drum. By the last beat, the man who was asking when he might be called has already drawn his bow.\n\nA note from Su Shi · A kindred spirit across two centuries\n\nReading that the Moon was in the Dipper mansion when Han Yu was born, Su Shi compared their horoscopes. By the conventions he used, Han Yu’s body house and his own life house both fell in Capricorn. Both writers had attracted generous praise and sharp criticism. Perhaps, he joked, they suffered from the same complaint.\n\nThose two houses belong to historical astrology. Neither is the modern birthday Sun sign.", "credit": "Su Shi, Hunting at Mizhou and Letter to Xianyu Zijun II · Book of Jin, Astronomy I · Songs of Chu, Dong Jun · Records of the Grand Historian, ch. 102 · Dongpo Zhilin, vol. 1", "quote": "My bow curves like the full moon.\nI look northwest, towards the Wolf Star."},
       "sections": [["A hidden companion","Almost all the light you see comes from Sirius A. Its glare hides Sirius B, an Earth-sized white dwarf left behind when a star exhausted its nuclear fuel."],["Flashes of colour","Low on the horizon, starlight travels through more air. Turbulence bends the colours slightly differently. Look again when Sirius is higher and steadier."],["Start at Orion","Follow Orion’s belt southeast to Sirius. Together with Betelgeuse and Procyon it forms the Winter Triangle."]]
     }
   },
