@@ -367,28 +367,13 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
         const likeKey=commentKey(currentId!,currentLine!,{label,title:name,text,quoted,translation,credit,url})
         button.dataset.comment=likeKey
         card.append(button)
-        const reactions=document.createElement('div')
-        reactions.className='verse-reactions'
-        const cardLike=document.createElement('button')
-        cardLike.type='button'
-        cardLike.className='verse-like'
-        cardLike.hidden=!likesEnabled
-        cardLike.dataset.like=likeKey
-        const cardDislike=document.createElement('button')
-        cardDislike.type='button'
-        cardDislike.className='verse-dislike'
-        cardDislike.hidden=!likesEnabled
-        cardDislike.dataset.like=likeKey
-        cardLike.onclick=()=>toggleReaction(likeKey,cardLike,'like')
-        cardDislike.onclick=()=>toggleReaction(likeKey,cardDislike,'dislike')
-        reactions.append(cardLike,cardDislike)
-        card.append(reactions)
         button.onclick=()=>{
             contentsScroll=body.scrollTop
             selectedCard=button
             body.insertBefore(story,chapters)
             original.hidden=true
-            chapters.hidden=false
+            chapters.hidden=true
+            chapters.removeAttribute('data-continue')
             story.hidden=false
             story.dataset.story='full'
             story.replaceChildren()
@@ -419,19 +404,6 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
             detailLike.onclick=()=>toggleReaction(likeKey,detailLike,'like')
             detailDislike.onclick=()=>toggleReaction(likeKey,detailDislike,'dislike')
             story.append(detailReactions)
-            updateReactionButton(detailLike)
-            updateReactionButton(detailDislike)
-            updateReactionButton(cardLike)
-            updateReactionButton(cardDislike)
-            const remaining=chapters.querySelectorAll('.verse-open:not([hidden])').length-1
-            if(remaining>0){
-                chapters.dataset.continue=zh?'下面还有延伸阅读':'More to read below'
-                chapters.setAttribute('aria-label',commentsTitle+' · '+(zh?'下面还有延伸阅读':'More to read below'))
-            }else{
-                chapters.removeAttribute('data-continue')
-                chapters.setAttribute('aria-label',commentsTitle)
-            }
-            selectedCard.parentElement?.setAttribute('hidden','')
             body.scrollTop=positions.get(button)??0
             more.focus({preventScroll:true})
         }
@@ -481,7 +453,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
         originalDislike.hidden=!likesEnabled
         jump.hidden=true
         jump.removeAttribute('aria-label')
-        originalActions.hidden=false
+        originalActions.hidden=true
         for(const comment of comments)chapter(comment)
         updateReactionButton(originalLike)
         updateReactionButton(originalDislike)

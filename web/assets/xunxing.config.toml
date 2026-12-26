@@ -214,7 +214,7 @@ selection = "verse-selection.json"
 enabled = true
 styles = ["chinese", "fiction", "bible", "prose", "astra"]
 verses = []
-description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，静置时持续显示，触碰星语以外区域、点击控件、滚动、按键或输入立即关闭，原操作照常生效。返回前台时保留未关闭的句子，否则换一句。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、fiction（小说选段）、bible（圣经）、prose（散文与名句）、western（兼容旧外国诗库）、astra（寻星 AI 原创）或 custom（自定义 verses），作者与作品名显示在下方。点开星语或延伸阅读单篇后的星星加入喜好，点下方箭头提交不喜欢，全文下列出延伸阅读但不显示数量。点开某条后只显示该篇全文，底部才能点星或差评，底栏返回后再选其它条目。工具 → 星语 → 我喜欢的可回看，state.verseLikes 和 state.verseDislikes 随 rememberPreferences 保存。feedbackUrl 指向可选的反馈收集接口，服务器收到的 reaction 为 like、dislike 或 clear。likes = false 隐藏入口和按钮。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
+description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，静置时持续显示，触碰星语以外区域、点击控件、滚动、按键或输入立即关闭，原操作照常生效。返回前台时保留未关闭的句子，否则换一句。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、fiction（小说选段）、bible（圣经）、prose（散文与名句）、western（兼容旧外国诗库）、astra（寻星 AI 原创）或 custom（自定义 verses），作者与作品名显示在下方。星语入口直接显示当期全文，主文不提供评分。全文下列出延伸阅读但不显示数量，点开某条后只显示该篇全文，底部才能点星或差评并加入喜好，底栏返回后再选其它条目。工具 → 星语 → 我喜欢的可回看，state.verseLikes 和 state.verseDislikes 随 rememberPreferences 保存。feedbackUrl 指向可选的反馈收集接口，服务器收到的 reaction 为 like、dislike 或 clear。likes = false 隐藏入口和按钮。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
 
 # 外语条目可在 text 旁添加 zh = "中文译文"，仅中文界面显示。
 # 新增风格示例：取消下方三行注释，在工具 → 星语中勾选，或将 moon 加入 styles。
