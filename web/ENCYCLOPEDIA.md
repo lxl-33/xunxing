@@ -50,7 +50,7 @@
 - 先读 [配置的 guide 和 features.objectDetails](assets/xunxing.config.toml)，再核对 [渲染代码](src/details.ts) 和 [本地化说明](LOCALIZATION.md)。优先复用数据结构。资源路径相对于 `web/assets`。
 - 在 [星座标签](assets/constellation-labels.json) 或 [恒星目录](assets/catalog.json) 查找现有 ID。英文和中文使用同一 ID。设置 `accent`、`source`、`related`，可选 `image` 和 `guide`。关联项可写单个 ID 或 ID 数组，指向真实已收录对象。辨星线用至少两个真实 HIP 编号依次连接，只有闭合图形才设 `closed`。在同一图形的一个入口设 `guide.searchable=true` 以启用中英文搜索，`guide.fitFov` 指定点亮时居中整个图形的视场角。可参考夏季大三角的织女星入口。
 - `zh` 和 `en` 各含 `subtitle`、`intro`、`highlights`、`facts`、`sections`。高亮词按出现顺序逐字匹配。英文自然转述，诗词译写注明性质。避免把中文典故逐字硬译。
-- 当前 `stories[0]` 展示在神话，其余展示在各地星空。`poem` 包含 `quote`。每则有 `title`、`body`、`credit`，段落用 JSON 的 `\n\n` 分开。每则故事单独成卡，填写中英文 `summary`，用一句话交代人物与悬念。缺省时故事取首段，诗词取引句，观测取 `intro`。点开后显示正文及 `credit`，观测使用条目 `source`。缺少的栏目自动略过。
+- 当前 `stories[0]` 展示在神话，其余展示在各地星空。`poem` 只用于有作者、篇名或原典背景的诗词，`observation` 用于项目原创的观测短章。两者都可含 `quote`，每则有 `title`、`body`、`credit`，段落用 JSON 的 `\n\n` 分开。每则故事单独成卡，填写中英文 `summary`，用一句话交代人物与悬念。缺省时故事取首段，诗词或观测短章取引句，观测取 `intro`。点开后显示正文及 `credit`，观测使用条目 `source`。缺少的栏目自动略过。
 - **「一起看」按需收录。** 在条目顶层写 `questions` 数组，每一问的 `zh`、`en` 各有 `title`、`body`、`credit`，共用可选的 HTTPS `source`。第一问用 `summary` 邀请读者尝试，默认展开，其他问题可跳读。用 `features.objectDetails.showQuestions = false` 关掉入口。天狼星的六问从辨认、实拍、光行时间走到家乡的叫法和屋角实验，篇数与顺序随对象而定。
 - 找星实拍可用 `photo`，含本地 `src`、完整署名与许可 `credit`、中英文提示 `zh` 和 `en`。标记中心 `x`、`y` 为相对图像左上角的横纵百分数。天狼星 B 用[哈勃原图 heic0516a](https://esahubble.org/images/heic0516a/)（[署名许可](https://esahubble.org/copyright/)），横竖屏都要核对标记。关闭插画或加载失败时，正文仍须能独立读懂。
 - 单个问题可用 `activity = "earth"` 展开同一份「那年」。月度事件可加 `followUp`，含 `source` 和中英文的 `title`、`body`、`credit`，仅在该事件入选时于问答中另列后续，独立年表仍只列短讯。用 `activity = "week"` 时，仅选适合固定方位观测的远处恒星。按星图时刻推算七个恒星日后的地方钟表时间，注明同一站位、视线高度和观测条件，不把几何位置当成肉眼可见的保证。

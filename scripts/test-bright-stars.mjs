@@ -22,8 +22,9 @@ const check=(id,mag,related,ids)=>{
         const copy=entry[lang]
         assert.equal(copy.facts.length,3)
         assert.ok(copy.facts[0][1].includes(String(mag).replace('-','−')))
-        assert.ok(copy.sections.length>=2&&copy.stories.length>=3&&copy.poem.quote)
-        for(const text of [...copy.stories,copy.poem])assert.ok(text.credit&&text.body.split('\n\n').length>=3)
+        const reading=copy.poem??copy.observation
+        assert.ok(copy.sections.length>=2&&copy.stories.length>=3&&reading?.quote)
+        for(const text of [...copy.stories,reading])assert.ok(text.credit&&text.body.split('\n\n').length>=3)
         // An English story may print a Chinese source passage above its translation.
         const stories=copy.stories.map((story,i)=>{
             const original=entry.zh.stories[i]?.quote

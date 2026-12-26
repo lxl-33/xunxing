@@ -76,7 +76,7 @@ async function test(){
                         else assert.ok(n>=2&&n<=5)
                         await page.screenshot({path:file+'-earth.png'})
                     }else assert.ok(await sheet.locator('.story-panel cite').count())
-                    if(kind==='poem')assert.equal(await sheet.locator('blockquote').textContent(),entry[lang].poem.quote)
+                    if(kind==='poem'||kind==='observation')assert.equal(await sheet.locator('blockquote').textContent(),entry[lang][kind].quote)
                     const area=sheet.locator('.reading')
                     assert.ok(await area.evaluate(n=>n.scrollWidth<=n.clientWidth+1))
                     await area.evaluate(n=>n.scrollTop=n.scrollHeight)

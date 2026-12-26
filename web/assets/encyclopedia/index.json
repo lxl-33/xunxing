@@ -388,9 +388,9 @@
           "body": "地面的雷达向水星两极发去信号，一些环形山里传回了格外明亮的回波。冰也会这样反射雷达波。\n\n可水星离太阳这么近，冰能藏在哪里？信使号从轨道上测量地形，又在北极探测到丰富的氢。\n\n把线索叠在一起，冰就在阳光始终照不到的深坑里。水星的自转轴几乎直立，那里的坑壁连正午的阳光也能挡住。"
         }
       ],
-      "poem": {
+      "observation": {
         "title": "屋脊",
-        "credit": "寻星 · 原创观测短诗",
+        "credit": "寻星 · 原创观测短章",
         "body": "刚看见水星时，瓦片还分得出颜色。\n\n等到背景暗了，亮点容易找了，屋脊也快追上它了。\n\n下次早一点到，往西边多走几步，找一段更低的屋顶。",
         "quote": "天还没黑，屋顶先收走了一颗星。"
       }
@@ -446,9 +446,9 @@
           "body": "Radar signals sent from Earth came back unusually bright from craters near Mercury’s poles. Ice could give such an echo.\n\nWhere could ice survive so close to the Sun? From orbit, MESSENGER mapped the terrain and found abundant hydrogen near the north pole.\n\nThe clues converged on permanently shaded hollows. Mercury stands so nearly upright that even at noon the crater walls keep sunlight off parts of the floor."
         }
       ],
-      "poem": {
+      "observation": {
         "title": "Roofline",
-        "credit": "Xunxing · Original observing poem",
+        "credit": "Xunxing · Original observing note",
         "body": "At first sight of Mercury you can still tell the colours of the tiles apart.\n\nBy the time the sky is dark enough for the planet to stand out, the roof is catching up.\n\nNext time, come early and walk a little farther west to find a lower roof.",
         "quote": "Before night falls, the roof takes in a star."
       }
@@ -658,9 +658,9 @@
           "body": "有一小块布，1903 年跟着莱特兄弟的飞机飞了 12 秒。一个多世纪后，工程师用胶带把它裹在一根电缆上，藏在火星直升机“机智号”的太阳能板下面。\n\n2021 年 4 月 19 日，这块机翼上的布又飞了起来。这回它升到火星地面上方约三米，停了半分钟，落回原地。前后一共 39 秒。\n\n如果机身偏航，地面也无法即时操纵。那天，信号从火星传到地球单程要十五分多钟。等人看见它起飞，它早就落地了。\n\n飞行中掌舵的是机上的电脑。机腹下有一只帮它认路的“眼睛”，一路盯着地面拍照。悬停时，这只眼睛拍到了机智号自己落在火星上的影子。"
         }
       ],
-      "poem": {
+      "observation": {
         "title": "折返",
-        "credit": "寻星 · 原创观测短诗",
+        "credit": "寻星 · 原创观测短章",
         "body": "在纸上先画两颗恒星，再给火星留一点红色。\n\n一周补一点。红点越挤越近，终于有一颗落在了来路上。\n\n把纸转过来，想象自己也坐在一颗疾驰的行星上。",
         "quote": "红线在纸上回头。握笔的人，正赶过它。"
       }
@@ -716,9 +716,9 @@
           "body": "In 1903 a scrap of cloth flew for twelve seconds on a wing of the Wright Flyer. Over a century later engineers taped it around a cable under the solar panel of a small Mars helicopter called Ingenuity.\n\nOn 19 April 2021 the cloth flew again. It rose about three metres above Mars, hovered for half a minute and settled back down. The whole flight took 39 seconds.\n\nIf the helicopter tipped, could anyone on Earth correct it in time? That day even a radio signal travelling straight from Mars to Earth would have taken over fifteen minutes. By the time anyone could see the takeoff, the aircraft was already on the ground.\n\nThe onboard computer did the flying. A camera underneath helped it navigate by watching the ground. While Ingenuity hovered, that camera caught its own shadow on Mars."
         }
       ],
-      "poem": {
+      "observation": {
         "title": "The turn",
-        "credit": "Xunxing · Original observing poem",
+        "credit": "Xunxing · Original observing note",
         "body": "Draw two stars in pencil. Save a little red for Mars.\n\nAdd a dot each week. The dots crowd closer until one falls back along the path.\n\nThe diagram can then be read as a fast-moving planet.",
         "quote": "A red line turns back on the page. The hand holding the pen is overtaking it."
       }
@@ -789,9 +789,9 @@
           "body": "1610 年 1 月 7 日，伽利略在纸上画了一排小点。木星两边的三颗“小星”又亮又齐，他以为是恒星，没怎么留心它们离木星有多远。\n\n第二晚，三颗全挤在木星西边，间隔几乎相等。难道木星走错了方向？他急着再看一晚。到了 9 日，满天都是云。\n\n10 日云开，只剩两点，都在东边。伽利略开始怀疑，来回换位置的是那些小星。13 日，他第一次同时看见四颗，西边三颗，东边一颗。\n\n把这几幅小图按日子排开，就能看出他后来认准的那件事。木星在星空中走，四颗卫星绕着它运行。"
         }
       ],
-      "poem": {
+      "observation": {
         "title": "一夜的算术",
-        "credit": "寻星 · 原创观测短诗",
+        "credit": "寻星 · 原创观测短章",
         "body": "先用手遮住昨晚那张图。\n\n画好今晚的木星和小点，再把两页纸并排放下。\n\n同一个小点，也许已经从圆的左边跑到了右边。",
         "quote": "昨夜三加一，今夜二加二。中间那盏灯，一直亮着。"
       }
@@ -847,9 +847,9 @@
           "body": "On 7 January 1610 Galileo sketched three bright points in a neat line with Jupiter. Assuming they were fixed stars, he paid little attention to the gaps between them and the planet.\n\nThe next evening all three stood to the west, almost evenly spaced. Had Jupiter moved the wrong way? On the 9th he could hardly wait to look. Clouds covered the sky.\n\nOn the 10th only two points showed, both to the east. Perhaps the faint points themselves were moving. On the 13th he saw four at once for the first time, three west and one east.\n\nHis growing stack of sketches would reveal two journeys at once. Jupiter travelled across the sky, and four moons travelled around Jupiter."
         }
       ],
-      "poem": {
+      "observation": {
         "title": "Night arithmetic",
-        "credit": "Xunxing · Original observing poem",
+        "credit": "Xunxing · Original observing note",
         "body": "Cover yesterday’s drawing with your hand.\n\nSketch the planet and dots afresh. Now lay the pages side by side.\n\nA dot to the left of the circle may have crossed to the right.",
         "quote": "Three plus one last night, two plus two tonight. The lamp between them burns on."
       }
@@ -924,9 +924,9 @@
           "body": "燃料快用完了，为什么不让卡西尼号一直绕着土星飞？\n\n土星有一颗卫星叫土卫二，冰壳下藏着海洋。万一飞船失去控制，有一天撞上去，可能把还活着的地球微生物也带过去。团队趁着还能操纵飞船，给它选了另一条路。\n\n2017 年，卡西尼号从光环与土星之间穿过了 22 次。9 月 15 日，它一头扎进土星大气，一边测量周围的气体，一边把数据发回地球。\n\n迎面而来的气流把飞船往一旁推。小推进器使出全力，想让天线一直对准地球。最后，天线还是偏了。\n\n地球上的屏幕要再过 83 分钟才会失去信号。那天，最后一条消息从土星赶到地球，就要走这么久。"
         }
       ],
-      "poem": {
+      "observation": {
         "title": "薄处",
-        "credit": "寻星 · 原创观测短诗",
+        "credit": "寻星 · 原创观测短章",
         "body": "从抽屉里找一张旧明信片。\n\n把它的一条边朝向眼睛，远处的景物几乎全回来了。\n\n把写着地址的那一面慢慢转回来。土星要用许多年，才能做完这个动作。",
         "quote": "一侧身，整片雪原只剩一根银线。"
       }
@@ -983,9 +983,9 @@
           "body": "When Cassini began running low on fuel, why not just let it keep circling Saturn?\n\nOne of Saturn’s moons, Enceladus, hides an ocean beneath its ice. If the spacecraft ever struck that moon after the team lost control, it might carry living microbes from Earth with it. While they could still steer, the team chose a different route.\n\nIn 2017 Cassini made 22 dives between Saturn and its rings. On 15 September it plunged into the atmosphere, measuring the gases around it and sending the readings home.\n\nThe rush of gas pushed the spacecraft off balance. Little thrusters fired at full power to keep the antenna aimed at Earth. At last it swung away.\n\nFor another 83 minutes the signal kept coming in at mission control. That day it took the last message that long to travel from Saturn to Earth."
         }
       ],
-      "poem": {
+      "observation": {
         "title": "Edge on",
-        "credit": "Xunxing · Original observing poem",
+        "credit": "Xunxing · Original observing note",
         "body": "Find an old postcard in a drawer.\n\nAim one edge at your eye. Almost the whole view beyond it comes back.\n\nSlowly turn the address towards you again. Saturn takes years to make that gesture.",
         "quote": "A turn to the side, and a snowfield dwindles to a silver thread."
       }
@@ -1058,9 +1058,9 @@
           "body": "1977 年 3 月 10 日，一架载着望远镜的飞机飞在印度洋上空。埃利奥特和同伴等着天王星从一颗远星前面经过。他们想看看，星光穿过天王星的大气时，是怎样一点点暗下去的。\n\n可还没等到天王星遮住那颗星，记录纸上已经有了五个小缺口。星光短暂地暗了五次。等恒星从天王星另一边露出来，又暗了五次，先后次序正好倒过来。\n\n纸面模拟天王星及其环系。沿直线穿过圆心，记录环带造成的遮挡顺序。\n\n纸面模型中，直线两次穿过每道环。外环在进入时最先出现，在离开时最后出现。飞机上的人也这样把十次变暗两两配对，认出了至少五道环。"
         }
       ],
-      "poem": {
+      "observation": {
         "title": "极昼",
-        "credit": "寻星 · 原创观测短诗",
+        "credit": "寻星 · 原创观测短章",
         "body": "设想在天王星北极上空放一架相机。\n\n第一次按快门时，太阳刚贴着地平线升起。此后它兜着圈子，年复一年地升高，又慢慢降下来。\n\n给第二张照片留出四十二年的时间。",
         "quote": "日出时我还小。日落时，孩子已高过我。"
       }
@@ -1116,9 +1116,9 @@
           "body": "On 10 March 1977 a telescope was flying over the Indian Ocean. James Elliot and his colleagues were waiting for Uranus to pass in front of a distant star. They wanted to see how the starlight faded as it passed through the planet’s atmosphere.\n\nBefore the planet covered the star, five brief dips appeared on the chart. The light had briefly dimmed five times. Once the star came out on the far side, the dips came again, in reverse order.\n\nA disc for Uranus and two coloured rings can model the observation. A straight path through the centre crosses each ring twice, once on the way in and once on the way out.\n\nTwo rings produce four crossings. The outer ring is met first on the way in and last on the way out. Pairing up the ten dips, the team found evidence for at least five rings."
         }
       ],
-      "poem": {
+      "observation": {
         "title": "Polar day",
-        "credit": "Xunxing · Original observing poem",
+        "credit": "Xunxing · Original observing note",
         "body": "Consider a camera suspended above the north pole of Uranus.\n\nAt the first click the Sun is just clearing the horizon. It circles higher year by year and slowly descends again.\n\nAllow forty-two years for the second exposure.",
         "quote": "At sunrise I was small. At sunset my child stands taller than I do."
       }
@@ -1189,9 +1189,9 @@
           "body": "1989 年，旅行者 2 号飞过海王星最大的卫星海卫一。照片上，浅色冰面拖着一道道深色长痕。\n\n研究人员在不同角度拍下的影像中辨出，有一股暗色物质竟然高悬在地表上方。\n\n喷流先向上冲，升到约八千米高，才被风吹向一旁。冰原上那些长痕，有些可能就是喷出物落下时留下的。"
         }
       ],
-      "poem": {
+      "observation": {
         "title": "等一圈",
-        "credit": "寻星 · 原创观测短诗",
+        "credit": "寻星 · 原创观测短章",
         "body": "把发现海王星的年份写在左边。\n\n在右边写下它绕完一圈的年份，中间留出一行。\n\n试着把家里几代人的出生年份，依次放进这一行。",
         "quote": "一八四六与二〇一一之间，谁替谁看完了这一年？"
       }
@@ -1247,9 +1247,9 @@
           "body": "In 1989 Voyager 2 passed Triton, Neptune’s largest moon. Dark streaks trailed across pale ice in the pictures.\n\nComparing views from different angles, researchers could make out dark material suspended high above the surface.\n\nA plume rose about eight kilometres before winds bent it sideways. Some of the long streaks on the ice may mark where material fell back down."
         }
       ],
-      "poem": {
+      "observation": {
         "title": "One orbit",
-        "credit": "Xunxing · Original observing poem",
+        "credit": "Xunxing · Original observing note",
         "body": "Put the year of discovery on the left.\n\nWrite the year Neptune completed its circuit on the right. Leave a line between them.\n\nThe interval can be compared with the lifetimes of successive generations.",
         "quote": "Between 1846 and 2011, who stayed to finish watching whose year?"
       }

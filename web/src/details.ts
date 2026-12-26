@@ -1,11 +1,11 @@
 import {annualRecords,eraRecords,yearLabel,type History} from './earth-history.js'
 import type {starCards} from './star-cards.js'
 import type {Direction} from './sky.js'
-type Chapter='contents'|'sky'|'myth'|'culture'|'poem'|'earth'|'explore'
+type Chapter='contents'|'sky'|'myth'|'culture'|'poem'|'observation'|'earth'|'explore'
 type Story={title:string,summary?:string,body:string,credit:string,quote?:string}
 type Question={zh:Story,en:Story,source?:string,activity?:'earth'|'week',
     photo?:{src:string,credit:string,zh:string,en:string,x:number,y:number}}
-type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
+type Copy={stories?:Story[],poem?:Story,observation?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
 type Guide={searchable?:boolean,fitFov?:number,ids:string[],closed?:boolean,zh:string,en:string}
 type EventText=[title:string,lead:string]
 type EarthEvent={date:string,background?:boolean,credit:string,source:string,references?:string[],zh:EventText,en:EventText,
@@ -135,8 +135,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     let journey:ReturnType<typeof lightJourney>|undefined
     let lastMonth=NaN,months=0,observed=NaN
     let chapter:Chapter='sky',selectedCard:HTMLButtonElement|undefined,contentsScroll=0
-    const labels=zh?{sky:'观测',myth:'神话',culture:'各地星空',poem:'诗词',earth:'那年',explore:'一起看'}:
-        {sky:'Observing',myth:'Myth',culture:'Cultures',poem:'Poetry',earth:'On Earth',explore:'Explore'}
+    const labels=zh?{sky:'观测',myth:'神话',culture:'各地星空',poem:'诗词',observation:'观测短章',earth:'那年',explore:'一起看'}:
+        {sky:'Observing',myth:'Myth',culture:'Cultures',poem:'Poetry',observation:'Observing note',earth:'On Earth',explore:'Explore'}
     function card(section:Exclude<Chapter,'contents'>,preview:string,item?:Story){
         const button=add(chapters,'button')
         button.dataset.chapter=section
@@ -174,7 +174,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         months=travel
         earthPreview=card('earth',zh?'正在估算星光出发时间…':'Estimating travel time…')
         // Keep the date next to the observing and myth cards, even for late star data.
-        const next=chapters.querySelector('[data-chapter=culture],[data-chapter=poem]')
+        const next=chapters.querySelector('[data-chapter=culture],[data-chapter=poem],[data-chapter=observation]')
         if(next)chapters.insertBefore(earthPreview.parentElement!,next)
         if(Number.isFinite(observed))updateJourney(observed)
     }
@@ -495,6 +495,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
                 card(i?'culture':'myth',item.summary||item.body.split('\n')[0],item)
             }
             if(copy.poem)card('poem',copy.poem.summary||copy.poem.quote||copy.poem.body.split('\n')[0],copy.poem)
+            if(copy.observation)card('observation',copy.observation.summary||copy.observation.quote||copy.observation.body.split('\n')[0],copy.observation)
         }
         enableJourney(entry.lightMonths??Math.round((entry.lightYears??0)*12))
         article.replaceChildren()

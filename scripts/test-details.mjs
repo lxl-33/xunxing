@@ -15,6 +15,7 @@ globalThis.fetch=async file=>({json:async()=>JSON.parse(read(file)),text:async()
 const {labels}=await constellationMap('zh-Hans')
 const patterns=labels.filter(l=>entries[l.id]).map(l=>[l.id,...l.point,0,l.cn,l.en])
 const objects=[...patterns,...stars,...solarNames.map(([id,cn])=>[id,0,0,0,cn,id])]
+const observationIds=['Mercury','Mars','Jupiter','Saturn','Uranus','Neptune']
 for(const [id] of solarNames){
     const entry=entries[id]
     assert.ok(entry,id)
@@ -22,7 +23,12 @@ for(const [id] of solarNames){
     for(const lang of ['zh','en']){
         assert.ok(entry[lang].sections.length>=2,id)
         assert.ok(entry[lang].stories.length>=(['Sun','Moon'].includes(id)?4:3),id)
-        assert.ok(entry[lang].poem.quote,id)
+        const reading=entry[lang].poem??entry[lang].observation
+        assert.ok(reading?.quote,id)
+        if(observationIds.includes(id)){
+            assert.equal(entry[lang].poem,undefined,id)
+            assert.match(entry[lang].observation.credit,lang==='zh'?/原创观测短章$/:/Original observing note$/)
+        }else assert.ok(entry[lang].poem,id)
     }
 }
 const summer=['HIP 91262','HIP 97649','HIP 102098']
@@ -72,10 +78,11 @@ for(const [id,entry] of Object.entries(entries)){
         }
         assert.equal(entry[lang].facts.length,3)
         assert.ok(entry[lang].sections.length)
-        const {stories,poem}=entry[lang]
-        assert.ok(stories.length>=3&&poem.quote)
-        assert.equal(/\p{Script=Han}/u.test(poem.quote),lang==='zh')
-        for(const story of [...stories,poem])assert.ok(story.credit&&story.title&&story.body.split('\n\n').length>=3)
+        const {stories}=entry[lang]
+        const reading=entry[lang].poem??entry[lang].observation
+        assert.ok(stories.length>=3&&reading?.quote)
+        assert.equal(/\p{Script=Han}/u.test(reading.quote),lang==='zh')
+        for(const story of [...stories,reading])assert.ok(story.credit&&story.title&&story.body.split('\n\n').length>=3)
         for(const story of stories){
             assert.ok(story.summary?.trim()&&story.summary.length<story.body.length,story.title)
             assert.equal(/\p{Script=Han}/u.test(story.summary),lang==='zh',story.title)
