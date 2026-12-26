@@ -587,12 +587,50 @@ async function start() {
     window.addEventListener('gpsStatus', e => el('gpsStatus').textContent = msg[e.detail.key] ?? msg.manual);
     const mode = el('view-mode');
     mode.disabled = !enabled('follow');
+    const followOptions = config.features.follow;
+    const followFov = setting(followOptions?.followFov, 48, config.view.minFov, config.view.maxFov);
+    const followSunBelow = setting(followOptions?.sunBelow, 12, 0, 18);
+    function nextNight(start) {
+        const threshold = -followSunBelow;
+        const sunAltitude = (ms) => solarDirections(site, ms, 'Sun').get('Sun')?.alt ?? 90;
+        if (sunAltitude(start) <= threshold)
+            return start;
+        const step = 30 * 60000;
+        const end = start + 48 * 3600000;
+        let previous = start;
+        for (let next = start + step; next <= end; next += step) {
+            if (sunAltitude(next) > threshold) {
+                previous = next;
+                continue;
+            }
+            let lo = previous, hi = next;
+            for (let i = 0; i < 14; i++) {
+                const middle = (lo + hi) / 2;
+                if (sunAltitude(middle) <= threshold)
+                    hi = middle;
+                else
+                    lo = middle;
+            }
+            return hi;
+        }
+    }
+    function prepareFollowView() {
+        if (enabled('zoom') && fov > followFov)
+            setZoom(followFov);
+        if (!enabled('time') || !hasSite)
+            return;
+        const start = clock.now(), night = nextNight(start);
+        if (night !== undefined && night > start + 60000)
+            clock.setOffset((night - Date.now()) / 60000);
+    }
     let previousPoseTime = 0, pose;
     const track = (enabled) => {
         if (enabled)
             tour?.exit();
         stopMotion();
         following = enabled && !!window.Xunxing;
+        if (following)
+            prepareFollowView();
         window.Xunxing?.follow(following);
         el('follow').setAttribute('aria-pressed', String(following));
         mode.textContent = following ? msg.follow : msg.freeView;

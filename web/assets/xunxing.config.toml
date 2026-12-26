@@ -74,6 +74,7 @@ preferences = "xunxing.config.toml 同时保存配置和观测状态。rememberP
 ai = "features.skyTools.enabled 开启当前页面的 xunxingTool(name, args)，支持星图、图层、外观、主题、面板、观测地、GPS 和天气。各动作遵守对应功能开关。sky_home 临时隐藏普通控件，轻触星空恢复。天气向 Open-Meteo 发送两位小数坐标。运行 node scripts/sky-mcp.cjs --android 提供 MCP 工具。电脑端运行 node scripts/xunxing-gpt.cjs，可用 SKY_SERVER 连接自托管服务。服务端用 SKY_PROVIDER 切换模型，详见 web/GPT.md。密钥和令牌禁止写入本文件。"
 projection = "view.projection 默认 fixed 使用球极平面投影，视场角按屏幕短边计算。广角拖动时星群在边缘会等比放大，局部形状保持自然。perspective 为透视模式。"
 icons = "layout.icons 下的 tools、graphics、follow、speed 分别控制工具、图形设置、举机跟随和时间。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
+follow = "features.follow 开启举机跟随。followFov 设置首次开启时的视场角（度，默认 48，已更近的视野会保留）；sunBelow 设置自动进入夜间的太阳高度阈值（0–18 度，默认 12）。当前不是夜间时，观测时间跳到下一次太阳低于该阈值。"
 
 
 [interface]
@@ -302,7 +303,9 @@ description = "地点面板内的卫星定位"
 
 [features.follow]
 enabled = true
-description = "举机跟随，由用户点击开启"
+followFov = 48
+sunBelow = 12
+description = "举机跟随，由用户点击开启。开启时视场收窄到 followFov 度；若当前不是夜间，观测时间跳到太阳低于 sunBelow 度的下一时刻。"
 
 [features.diagnostics]
 enabled = true

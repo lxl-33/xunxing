@@ -71,6 +71,20 @@ async function test(browser){
     await at('2026-12-22T00:00')
     const view=(await sirius()).state
     await staticLabel(/天狼星/)
+    await at('2026-12-22T12:00')
+    const dayBeforeFollow=(await run('sky_state')).state
+    assert.equal(dayBeforeFollow.fov,80)
+    await page.tap('#follow')
+    const nightAfterFollow=(await run('sky_state')).state
+    assert.equal(nightAfterFollow.following,true)
+    assert.equal(nightAfterFollow.fov,48)
+    assert.ok(Date.parse(nightAfterFollow.time)>Date.parse(dayBeforeFollow.time))
+    const sunAltitude=await page.evaluate(async time=>{
+        const {solarDirections}=await import('/js/solar.js')
+        return solarDirections({lat:30,lon:0},Date.parse(time),'Sun').get('Sun').alt
+    },nightAfterFollow.time)
+    assert.ok(sunAltitude<=-12)
+    await page.tap('#follow')
     await at('2026-12-22T03:00')
     await centered(view)
     await page.tap('#follow')
