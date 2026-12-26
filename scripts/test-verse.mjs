@@ -42,14 +42,29 @@ assert.equal(autumn.work,'长安晚秋')
 assert.match(autumn.full,/残星几点雁横塞/)
 assert.match(autumn.reviewCredit,/唐诗鉴赏大全集.*长安秋望.*403 页/)
 assert.match(autumn.reviewText,/残星数点雁横塞/)
-assert.match(selectedWork('epic-sirius').reviewCredit,/夏于全.*49 页/)
+assert.match(selectedWork('epic-sirius').reviewCredit,/夏于全.*49–50 页/)
 assert.match(selectedWork('fieldnotes-r3').reviewCredit,/谭克.*230–231 页/)
+// The full essays must survive imports that previously kept only selected sentences.
+for(const [id,paragraphs,ending] of [
+    ['epic-sirius',8,'又含蓄恰切。'],['sky-tower',4,'返璞归真之妙。'],
+    ['sky-river',4,'互藏其宅的一个范例。'],['chinese1',4,'妇女的悲惨命运。'],
+    ['chinese19',6,'令人拍案。'],['epic-sail',7,'此词豪放的特色。'],
+    ['fieldnotes-t6',5,'蔑视之情。'],['fieldnotes-t12',6,'妙不可言。'],
+    ['fieldnotes-r4',5,'等语之下？'],['fieldnotes-t10',7,'人们的共鸣。'],
+    ['fieldnotes-r3',7,'不可多得的佳品。'],['fieldnotes-t8',3,'明达又蕴藉的特点。']
+]){
+    const {reviewCredit,reviewText}=selectedWork(id)
+    assert.match(reviewCredit,/· 全文$/,id)
+    assert.equal(reviewText.split('\n\n').length,paragraphs,id)
+    assert.ok(reviewText.endsWith(ending),id)
+}
 const chapters=new Set()
 for(const [id,critic] of [['sky-river','傅思均'],['fieldnotes-t8','吴小林'],['chinese1','袁行霈'],
     ['fieldnotes-r4','陈长明'],['epic-sail','徐培均']]){
     const row=selectedWork(id)
     const review=row.reviews.find(r=>r.credit.startsWith(critic)&&r.credit.includes('鉴赏辞典'))
     assert.ok(review?.note&&review.credit.includes(row.work.split('·')[0]),id)
+    assert.ok(row.reviewCredit.startsWith(review.credit)&&row.reviewText.length>1000,id)
     assert.match(review.url,/^https:\/\/weread\.qq\.com\/web\/reader\/[a-z0-9]+k[a-z0-9]+$/)
     chapters.add(review.url)
 }

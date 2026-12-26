@@ -29,9 +29,9 @@ def coverage(name):
 
 if __name__ == '__main__':
     required = characters()
-    symbols = coverage('symbols')
+    fallback = coverage('symbols') | coverage('noto-cjk-supplement')
     for family in ('noto-sans-sc', 'noto-serif-sc', 'wenkai'):
-        missing = required - coverage(family) - symbols
+        missing = required - coverage(family) - fallback
         if missing:
             raise SystemExit(f"{family} missing: {''.join(map(chr, sorted(missing)))}")
-        print(f'{family} + symbols: all {len(required)} characters covered')
+        print(f'{family} + fallback: all {len(required)} characters covered')
