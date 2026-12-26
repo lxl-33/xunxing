@@ -361,12 +361,10 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 .portrait{float:right;width:88px;height:66px;margin:-5px 0 0;background:radial-gradient(closest-side,var(--glint),transparent)}
 #object-details.stellar[data-level="1"]{max-height:max(53dvh,min(470px,70dvh))}
 #object-details.basic-star h2{overflow-wrap:anywhere;font-size:21px;font-variant-numeric:tabular-nums}
-#object-details.stellar .portrait:empty{width:62px}
 #object-details.basic-star small{overflow-wrap:anywhere}
 #object-details.basic-star .facts strong{overflow-wrap:anywhere}
+.portrait:empty{display:none}
 .portrait img{width:100%;height:100%;object-fit:contain;transform:scale(1.33);pointer-events:none}
-.portrait:empty{background:radial-gradient(circle,var(--reading-text,currentColor) 2px,var(--heading) 3px,color-mix(in srgb,var(--heading) 13%,transparent) 18px,transparent 34px);display:grid;place-items:center}
-.portrait:empty:after{content:'';width:60px;height:60px;background:var(--heading);clip-path:polygon(50% 0,53% 46%,100% 50%,53% 54%,50% 100%,47% 54%,0 50%,47% 46%)}
 .sky-photo{margin:12px 0}
 .sky-photo img{display:block;width:100%;max-height:55dvh;object-fit:contain;background:#030609;border-radius:8px}
 .sky-photo figcaption{margin-top:6px;color:var(--credit);font:12px/1.5 var(--sans)}
@@ -413,6 +411,8 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
     inset:auto 0 0;transform:none;width:100%;height:100%;max-height:none;z-index:8;
     padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) 0 max(var(--gutter),env(safe-area-inset-left));
     border:0;border-radius:0;box-shadow:none;backdrop-filter:none;
+}
+#object-details.stellar:not([data-level="2"]),:root main #object-details[data-level="2"]:not([hidden]){
     --heading:color-mix(in srgb,var(--reading-text,#eee) 90%,#999);
     --secondary:color-mix(in srgb,var(--reading-text,#eee) 65%,var(--paper));
     --muted:color-mix(in srgb,var(--reading-text,#eee) 56%,var(--paper));
@@ -444,9 +444,8 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
     grid-column:1;overflow-wrap:anywhere;line-height:1.6;font-variant-numeric:tabular-nums
 }
 #object-details[data-level="2"] .portrait{grid-area:1/2/3/3;align-self:center;margin:0 5px 0 0}
-#object-details[data-level="2"] .portrait:empty{display:none}
 #object-details[data-level="2"] .portrait img{transform:none;filter:saturate(.35)}
-#object-details[data-level="2"] .reading .tone-2{color:var(--heading)}
+#object-details:is(.stellar,[data-level="2"]) .reading .tone-2{color:var(--heading)}
 #object-details[data-level="2"] .reading{
     flex:1;min-height:0;padding:6px 0 18px;overflow-wrap:anywhere
 }
@@ -487,6 +486,16 @@ main:has(>#object-details[data-level="2"]:not([hidden],.resizing))>:not(#object-
     #object-details[data-level="2"] .portrait{display:none}
 }
 #object-details .earth-link{margin:-7px 0 12px;padding:6px 0;text-align:left;min-height:36px;background:none;border:none;color:var(--highlight);font-size:14px}
+#object-details.basic-star[data-level="1"] .facts,
+#object-details.basic-star[data-level="2"] .star-summary{display:none}
+#object-details.basic-star .star-summary{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 24px;border-top:1px solid var(--rim);
+    font-size:15px;font-variant-numeric:tabular-nums;line-height:44px;color:var(--data)
+}
+#object-details.basic-star .star-summary .earth-link{
+    flex:none;width:auto;margin:0;padding:0;font:inherit;color:inherit
+}
+#object-details.basic-star[data-level="1"] .observation{padding:0 0 8px;line-height:1.6}
 #object-details .era-label{display:block;margin:18px 0 8px;color:var(--heading);letter-spacing:.06em}
 .earth-event{display:grid;grid-template-columns:max-content 1fr;gap:3px 8px;padding:11px 0;border-top:1px solid var(--rim)}
 .earth-event :is(time,.event-date){white-space:nowrap;min-width:4.6em;font-size:12px;color:var(--data);line-height:22px;font-variant-numeric:tabular-nums}
@@ -542,6 +551,10 @@ main.star-preview #object-details.stellar[data-level="1"]{
 }
 main.star-preview #object-details[data-level="1"] .reading{flex:1}
 main.star-preview #object-details[data-level="1"] :is(.portrait,footer button:first-child){display:none}
+@media (orientation:portrait){
+    main.star-preview:has(#object-details.basic-star){--star-sheet:min(40dvh,260px)}
+    main.star-preview #object-details.basic-star[data-level="1"]{height:auto}
+}
 @media (orientation:landscape){
     main.star-preview{--star-sheet:min(42vw,410px)}
     main.star-preview:has(#object-details[data-level="1"]:not([hidden]))>:is(canvas,#plates){

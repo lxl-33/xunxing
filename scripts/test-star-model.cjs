@@ -256,7 +256,9 @@ async function test(){
         const sheet=page.locator('#object-details')
         assert.ok(await sheet.isVisible())
         assert.ok((await sheet.innerText()).includes(gaia))
-        assert.ok((await sheet.locator('.reading p').first().innerText()).length>8)
+        assert.match(await sheet.innerText(),/视星等/)
+        assert.ok(await sheet.locator('.portrait').isHidden())
+        assert.ok(await sheet.locator('.reading p').first().isHidden())
         const skyBox=await page.locator('#sky').boundingBox()
         const starY=skyBox.y+skyBox.height/2
         assert.ok(starY-82>0&&starY+82<(await sheet.boundingBox()).y)

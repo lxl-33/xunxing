@@ -20,12 +20,11 @@ async function test(){
         const settled=()=>page.waitForFunction(()=>!document.querySelector('#object-details').classList.contains('resizing'))
         async function checkStar(id){
             const {accent}=require('../web/assets/encyclopedia/index.json')[id]??{}
-            const [title,star,theme]=await sheet.evaluate(n=>[
+            const [title,theme]=await sheet.evaluate(n=>[
                 getComputedStyle(n.querySelector('h2')).color,
-                getComputedStyle(n.querySelector('.portrait'),'::after').backgroundColor,
                 getComputedStyle(document.querySelector('#verse-title')).color
             ])
-            assert.equal(star,title)
+            assert.ok(await sheet.locator('.portrait').isHidden())
             assert.notEqual(title,theme)
             if(accent)assert.equal(title,'rgb('+accent.slice(1).match(/../g).map(n=>parseInt(n,16)).join(', ')+')')
         }
@@ -34,13 +33,11 @@ async function test(){
             const readings=await sheet.evaluate(n=>{
                 const style=selector=>getComputedStyle(n.querySelector(selector))
                 const expected=selector=>getComputedStyle(document.querySelector(selector))
-                const translation=getComputedStyle(n).getPropertyValue('--reading-translation').trim()
-                const rgb='rgb('+translation.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')'
                 return [
                     ...n.dataset.level==='2'?[
                         [style('h2').color,style('.chapter-title').color],
                         [style('header small').color,style('.chapter-summary').color]
-                    ]:[[style('header small').color,rgb]],
+                    ]:[[style('header small').color,style('.observation').color]],
                     [style('h2').fontFamily,expected('#chat-title').fontFamily],
                     [style('.reading p').fontFamily,expected('#chat-log').fontFamily],
                     [style('.reading p').color,expected('#chat-editor').color]

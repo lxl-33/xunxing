@@ -99,7 +99,10 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
     chapters.setAttribute('aria-label', zh ? '阅读栏目' : 'Reading sections');
     const overview = add(body, 'div');
     const intro = add(overview, 'p');
-    const earth = add(overview, 'button', '', 'earth-link');
+    const summary = add(overview, 'div', '', 'star-summary');
+    const magnitude = add(summary, 'span');
+    const distance = add(summary, 'span');
+    const earth = add(summary, 'button', '', 'earth-link');
     earth.onclick = () => resize(2, 'earth');
     const guide = add(overview, 'button', '', 'guide-toggle');
     const hint = add(overview, 'small', zh ? '有星点不在视野内，试试缩小星图。' : 'Zoom out to see all the stars.');
@@ -211,7 +214,8 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         const headline = event ?? (background ? (zh ? '时代背景 · ' : 'Historical context · ') + background : '');
         earth.hidden = false;
         earthPreview.textContent = (zh ? '星光出发约在 ' + when : 'Light left around ' + when) + (headline ? '  ·  ' + headline : '');
-        earth.textContent = earthPreview.textContent + '  →';
+        if (Object.hasOwn(entries, current))
+            earth.textContent = earthPreview.textContent + '  →';
         if (chapter === 'earth')
             choose('earth');
     }
@@ -404,13 +408,20 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         const stellar = /^(HIP|Gaia|FS) /.test(id);
         sheet.classList.toggle('stellar', stellar);
         head.style.setProperty('--star', stellar && entry.accent ? entry.accent : '');
-        sheet.classList.toggle('basic-star', !Object.hasOwn(entries, id));
+        const curated = Object.hasOwn(entries, id);
+        sheet.classList.toggle('basic-star', !curated);
+        magnitude.hidden = curated;
+        if (!curated)
+            magnitude.textContent = copy.facts[0].join('  ');
+        distance.hidden = true;
+        earth.removeAttribute('aria-label');
+        intro.hidden = !curated;
         const label = name(id);
         const longId = label === id && id.startsWith('Gaia ');
         title.textContent = longId ? (copy.subtitle || (zh ? '恒星' : 'Star')) : label;
         subtitle.textContent = longId ? id : copy.subtitle;
         intro.replaceChildren();
-        let rest = copy.intro;
+        let rest = curated ? copy.intro : '';
         for (const [i, word] of (copy.highlights ?? []).entries()) {
             const index = rest.indexOf(word);
             if (index < 0)
@@ -423,7 +434,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         guide.hidden = !entry.guide || options.showGuide === false;
         highlight(withGuide && !guide.hidden ? entry.guide : undefined);
         art.replaceChildren();
-        art.hidden = options.showIllustration === false || !!entry.photo || id === 'Sun' || id === 'Moon';
+        art.hidden = !entry.image || options.showIllustration === false || !!entry.photo || id === 'Sun' || id === 'Moon';
         if (entry.image && !art.hidden) {
             const img = add(art, 'img');
             img.alt = '';
@@ -460,13 +471,22 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         }
         if (cards?.has(id)) {
             const group = add(article, 'section', '', 'star-data');
-            const curated = Object.hasOwn(entries, id);
             // Append to this card's own node so a late fetch cannot populate a different star.
             cards.measurements(id, curated).then(({ rows, note, lightYears }) => {
                 if (!group.isConnected || !rows.length)
                     return;
-                if (lightYears && current === id)
-                    enableJourney(Math.round(lightYears * 12));
+                if (lightYears && current === id) {
+                    const label = zh ? '距离约 ' + lightYears + ' 光年' : 'Distance ≈ ' + lightYears + ' ly';
+                    if (options.showLightTravel === false) {
+                        distance.textContent = label;
+                        distance.hidden = false;
+                    }
+                    else {
+                        earth.textContent = label + '  ›';
+                        earth.setAttribute('aria-label', label + ' · ' + labels.earth);
+                        enableJourney(Math.round(lightYears * 12));
+                    }
+                }
                 add(group, 'h3', zh ? '星表参数' : 'Stellar parameters');
                 const list = add(group, 'dl');
                 for (const [label, value] of rows) {
@@ -527,6 +547,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
         ctx.restore();
     }
     const guides = Object.entries(entries).flatMap(([id, { guide }]) => options.showGuide !== false && guide?.searchable ? [{ id, label: guide[lang], names: [guide.zh, guide.en] }] : []);
+    const bearings = zh ? ['北方', '东北', '东方', '东南', '南方', '西南', '西方', '西北'] : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     let lastObservation;
     function updateHorizon() {
         if (!cards || !lastObservation)
@@ -552,7 +573,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, extra 
             if (level === 2 && chapter === 'sky')
                 updateHorizon();
             observation.textContent = !located ? (zh ? '设置观测地点后可查看方位' : 'Set location for local coordinates') :
-                (d.alt < 0 ? (zh ? '地平线下' : 'Below horizon') : (zh ? '地平线上' : 'Above horizon')) +
+                (d.alt < 0 ? (zh ? '地平线下' : 'Below horizon') : bearings[Math.round(d.az / 45) % 8]) +
                     (zh ? '   ·   高度 ' : '   ·   Alt ') + d.alt.toFixed(1) + '°' + (zh ? '   方位 ' : '   Az ') + d.az.toFixed(1) + '°';
         } };
 }

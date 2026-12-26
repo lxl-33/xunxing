@@ -208,6 +208,7 @@ async function test(){
             await sheet.locator('.star-data dd').first().waitFor({state:'attached'})
             assert.ok(await sheet.locator('.earth-link').isHidden())
             assert.equal(await sheet.locator('[data-chapter="earth"]').count(),0)
+            if(id==='HIP 77645')assert.match(await sheet.innerText(),/距离约 2000 光年/)
         }
         assert.deepEqual(errors,[])
         console.log('80.2, 168 and 2000 ly, dynamic sky date, both languages, unknown distance and opt-out passed')

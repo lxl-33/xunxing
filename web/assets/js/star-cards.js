@@ -24,13 +24,7 @@ export function starCards(targets, region, site, zh, file) {
                 ['B−V', bv == null ? '—' : bv.toFixed(2)]
             ];
             const subtitle = [constellation, (chinese ? cn : en) ? id : ''].filter(Boolean).join('  ·  ');
-            const intro = chinese ?
-                (bv == null ? '这颗星缺少可靠的色指数，星图以白色显示。' :
-                    '这颗星的星光偏' + colour + '色。' + (mag > 6 ? '适合用双筒望远镜观察，放大星图可辨认周围的暗星。' :
-                        '可与附近亮度相近的星比较颜色，暗处肉眼看到的色彩通常更淡。')) :
-                (bv == null ? 'A reliable colour index is unavailable. This star is shown in white.' :
-                    'Its light appears ' + colour.toLowerCase() + '. ' + (mag > 6 ? 'Try binoculars and zoom in to match the surrounding pattern.' :
-                        'Compare nearby stars of similar brightness. Colours often look subtler to the eye.'));
+            const intro = facts.filter(([, value]) => value !== '—').map(pair => pair.join(' ')).join(' · ');
             const sections = [
                 [chinese ? '星表坐标' : 'Equatorial coordinates',
                     (chinese ? '赤经 ' : 'RA ') + ra.toFixed(4) + '°  ·  ' + (chinese ? '赤纬 ' : 'Dec ') + dec.toFixed(4) + '°'],
