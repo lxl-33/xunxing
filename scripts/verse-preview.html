@@ -105,6 +105,7 @@ dialog::backdrop{background:#030b19b8;backdrop-filter:blur(4px)}
 <div id="list"></div>
 </dialog>
 <script type="module">
+import {verseComments} from '/js/star-verse.js'
 const $=s=>document.querySelector(s)
 const main=$('main'), panel=$('dialog'), list=$('#list'), cover=$('#cover'), article=$('article')
 const key='xunxing.reader.preview.v1'
@@ -153,11 +154,12 @@ function show(i){
         }
         const notes=$('#notes')
         notes.replaceChildren()
-        for(const [title,body] of [['译文',v.zh],['点评',v.comment],[v.style==='astra'?'创作缘起':v.style==='bible'?'经文背景':'作品背景',v.context]]){
-            if(!body)continue
+        if(v.zh)notes.append(Object.assign(document.createElement('h2'),{textContent:'译文'}),
+            Object.assign(document.createElement('p'),{textContent:v.zh}))
+        for(const item of verseComments(v,v.style,true)){
             const heading=document.createElement('h2'),p=document.createElement('p')
-            heading.textContent=title
-            p.textContent=body
+            heading.textContent=[item.label,item.title].filter(Boolean).join(' · ')
+            p.textContent=[item.text,item.translation&&'试译 · '+item.translation,item.credit].filter(Boolean).join('\n\n')
             notes.append(heading,p)
         }
     }

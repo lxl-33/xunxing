@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 here = Path(__file__).resolve()
 files = {
     '/': (here.with_suffix('.html'), 'text/html'),
+    '/js/star-verse.js': (here.parents[1] / 'web/assets/js/star-verse.js', 'text/javascript'),
     '/verses.json': (here.parents[1] / 'web/assets/verses.json', 'application/json'),
 }
 

@@ -1,8 +1,54 @@
 import type {MessageKey} from './i18n.js'
 
 
-type Review={credit:string,url?:string,quote?:string,translation?:string,note?:string}
-export type Verse={reviewText?:string,reviewCredit?:string,reviewKind?:'author'|'notes',reviews?:Review[],text:string,zh?:string,author:string,work:string,full?:string,comment?:string,context?:string,edition?:string}
+type Review={credit:string,url?:string,quote?:string,translation?:string,note?:string,text?:string}
+type Article={text:string,title?:string,credit?:string,url?:string}
+type Articles=string|(string|Article)[]
+export type Verse={
+    text:string,zh?:string,author:string,work:string,full?:string,edition?:string,
+    reviewText?:string,reviewCredit?:string,reviewKind?:'author'|'notes',reviews?:Review[],
+    comment?:Articles,context?:Articles
+}
+type Comment=Article & {label:string,quoted?:boolean,translation?:string}
+
+const clean=(value:unknown)=>typeof value==='string'?value.trim():''
+
+// Keep a blank line inside one article. Only explicit array entries start new comments.
+export function verseComments(line:Verse,id:string,zh:boolean){
+    const comments:Comment[]=[]
+    const book=zh?'书中鉴赏':'Book commentary'
+    const label=line.reviewKind==='author'?(zh?'作者自述与典故':'Author and sources'):
+        line.reviewKind==='notes'?(zh?'经文注释':'Commentary'):(zh?'名家评说':'Critical views')
+    const background=id==='astra'?(zh?'创作缘起':'Inspiration'):(zh?(id==='bible'?'经文背景':'作品背景'):'Background')
+    function append(item:Comment){
+        if(!item.text)return
+        if(item.url){
+            try{if(new URL(item.url).protocol!=='https:')return}catch{return}
+        }
+        comments.push(item)
+    }
+    for(const review of Array.isArray(line.reviews)?line.reviews:[]){
+        const credit=clean(review?.credit)
+        if(!credit)continue
+        const quote=clean(review.quote),note=clean(review.note),text=clean(review.text)
+        if([quote,note,text].filter(Boolean).length!==1)continue
+        if(text)append({label:book,title:credit,text,url:review.url})
+        else append({label,title:credit,text:quote||note,quoted:!!quote,url:review.url,
+            translation:zh&&quote?clean(review.translation):'',
+            credit:quote?(zh?'原文摘录':'Excerpt'):(zh?'观点转述':'Paraphrase')})
+    }
+    if(clean(line.reviewCredit))append({label:book,title:clean(line.reviewCredit),text:clean(line.reviewText)})
+    function articles(label:string,value?:Articles){
+        for(const item of Array.isArray(value)?value:[value]){
+            if(typeof item==='string')append({label,text:clean(item)})
+            else if(item)append({label,title:clean(item.title),text:clean(item.text),credit:clean(item.credit),url:item.url})
+        }
+    }
+    articles(zh?'赏析':'Reading',line.comment)
+    articles(background,line.context)
+    return comments
+}
+
 type Collection={name:string,verses:(Verse|string)[]}
 export type VerseOptions={
     enabled:boolean,library?:string,selection?:string,style?:string,styles?:string[],durationMs?:number,
@@ -162,7 +208,8 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     const story=reader.querySelector('article')!
     const more=reader.querySelector('footer button') as HTMLButtonElement
     const bridge=window.Xunxing as {setReading?:(active:boolean)=>void}|undefined
-    chapters.setAttribute('aria-label',zh?'阅读栏目':'Reading sections')
+    const commentsTitle=zh?'评论':'Comments'
+    chapters.setAttribute('aria-label',commentsTitle)
     let selectedCard:HTMLButtonElement|undefined,contentsScroll=0
     const positions=new WeakMap<HTMLButtonElement,number>()
     function back(){
@@ -209,11 +256,12 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
         parent.append(node)
         return node
     }
-    function chapter(label:string,name:string,summary:string,render:()=>void){
+    function chapter({label,title:name,text,quoted,translation,credit,url}:Comment){
         const button=document.createElement('button')
         add(button,'span',label,'chapter-label')
         if(name)add(button,'span',name,'chapter-title')
-        add(button,'span',summary,'chapter-summary')
+        const first=Array.from(text.split(/\r?\n/,1)[0])
+        add(button,'span',first.length>90?first.slice(0,89).join('')+'…':first.join(''),'chapter-summary')
         chapters.append(button)
         button.onclick=()=>{
             contentsScroll=body.scrollTop
@@ -221,7 +269,14 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
             chapters.hidden=original.hidden=true
             story.replaceChildren()
             add(story,'h3',name||label)
-            render()
+            if(quoted)add(story,'blockquote',text)
+            else paragraphs(text)
+            if(translation)add(story,'p','试译 · '+translation,'verse-translation')
+            if(url){
+                const source=add(story,'details','','reference')
+                add(source,'summary',credit|| (zh?'查看出处':'Source'))
+                add(source,'cite',url)
+            }else if(credit)add(story,'cite',credit)
             story.hidden=false
             body.scrollTop=positions.get(button)??0
             more.focus({preventScroll:true})
@@ -251,39 +306,10 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
             add(original,'h3',full===line.text?'译文':'摘句译文')
             add(original,'p',line.zh,'verse-translation')
         }
-        const reviews=Array.isArray(line.reviews)?line.reviews.filter(r=>
-            typeof r?.credit==='string'&&r.credit.trim()&&(!r.url||typeof r.url==='string'&&/^https:\/\//.test(r.url))&&
-            [r.quote,r.note].some(v=>typeof v==='string'&&v.trim())):[]
-        if(reviews.length){
-            const label=line.reviewKind==='author'?(zh?'作者自述与典故':'Author and sources'):
-                line.reviewKind==='notes'?(zh?'经文注释':'Commentary'):(zh?'名家评说':'Critical views')
-            chapter(label,'',reviews.map(r=>r.credit).join(' · '),()=>{
-                for(const review of reviews){
-                    const quoted=typeof review.quote==='string'&&review.quote.trim()
-                    add(story,quoted?'blockquote':'p',quoted||review.note!)
-                    if(quoted&&zh&&review.translation)add(story,'p','试译 · '+review.translation,'verse-translation')
-                    const credit=review.credit+(quoted?(zh?' · 原文摘录':' · Excerpt'):(zh?' · 观点转述':' · Paraphrase'))
-                    if(review.url){
-                        const source=add(story,'details','','reference')
-                        add(source,'summary',credit)
-                        add(source,'cite',review.url)
-                    }else add(story,'cite',credit)
-                }
-            })
-        }
-        function textChapter(label:string,value?:string,name=''){
-            if(typeof value!=='string'||!value.trim())return
-            const first=value.trim().split(/\r?\n/)[0]
-            const chars=Array.from(first)
-            const preview=chars.length>55?chars.slice(0,54).join('')+'…':first
-            chapter(label,name,preview,()=>paragraphs(value))
-        }
-        const credit=typeof line.reviewCredit==='string'?line.reviewCredit.trim():''
-        if(credit&&typeof line.reviewText==='string'&&line.reviewText.trim()){
-            textChapter(zh?'书中鉴赏':'Book commentary',line.reviewText,credit)
-        }else if(!reviews.length||line.reviewKind)textChapter(zh?'赏析':'Reading',line.comment)
-        textChapter(id==='astra'?(zh?'创作缘起':'Inspiration'):(zh?(id==='bible'?'经文背景':'作品背景'):'Background'),line.context)
-        chapters.hidden=!chapters.childElementCount
+        const comments=verseComments(line,id,zh)
+        chapters.hidden=!comments.length
+        if(comments.length)add(chapters,'h3',commentsTitle+' · '+comments.length)
+        for(const comment of comments)chapter(comment)
         layer.hidden=true
         reader.hidden=false
         body.scrollTop=0

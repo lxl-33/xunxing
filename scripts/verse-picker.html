@@ -54,6 +54,7 @@ nav select{flex:1 1 40%;min-width:0}input{flex-basis:100%}nav{margin:12px 0}arti
 <small>历史待选存档保留归档时未应用的作品，改选后仍可查找。草稿保存在本浏览器。应用时合并所有批次的入选作品。应用后，星图只从入选作品中按已开启的风格抽取。手机端需重新打包。</small>
 </main>
 <script type="module">
+import {verseComments} from '/js/star-verse.js'
 const $=s=>document.querySelector(s), list=$('aside'), article=$('article'), status=$('output')
 const buttons=[...document.querySelectorAll('[data-vote]')]
 const key='xunxing.verse.draft.1'
@@ -121,10 +122,12 @@ function render(id){
     poem.append(v.full.slice(at+v.text.length))
     if(v.zh)add(article,'p',v.zh)
     add(article,'small','青色文字为星图展示的摘句')
-    add(article,'h3','点评')
-    add(article,'p',v.comment)
-    add(article,'h3',v.style==='astra'?'创作缘起':v.style==='bible'?'经文背景':'作品背景')
-    add(article,'p',v.context)
+    for(const item of verseComments(v,v.style,true)){
+        add(article,'h3',[item.label,item.title].filter(Boolean).join(' · '))
+        add(article,'p',item.text)
+        if(item.translation)add(article,'p','试译 · '+item.translation)
+        if(item.credit)add(article,'small',item.credit)
+    }
     article.scrollTop=0
 }
 for(const el of document.querySelectorAll('nav>*'))el.oninput=()=>render()

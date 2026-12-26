@@ -41,7 +41,7 @@ async function test(){
             await button.click()
             await page.locator('#verse-reader').waitFor()
             assert.equal(await color('#verse-reader mark'),rgb(colors.highlight))
-            assert.equal(await color('#verse-reader .chapter-label'),await color('#verse-title'))
+            assert.equal(await color('#verse-reader .chapter-title'),await color('#verse-title'))
             await capture(theme+'-reader')
             await page.keyboard.press('Escape')
             await page.evaluate(async()=>{

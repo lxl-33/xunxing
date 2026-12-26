@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {verseComments} from '../web/assets/js/star-verse.js'
 import {parse} from '../web/assets/js/vendor/smol-toml/index.js'
 const read=name=>readFileSync(new URL('../web/assets/'+name,import.meta.url),'utf8')
 const options=parse(read('xunxing.config.toml')).features.starVerse
@@ -27,12 +28,23 @@ for(const id of archived)assert.ok(ids.has(id),'Missing archived work: '+id)
 
 for(const row of entries){
     if([row.reviewText,row.reviewCredit].some(Boolean))assert.ok(row.reviewCredit?.trim()&&row.reviewText?.trim(),row.id)
+    const count=value=>Array.isArray(value)?value.length:1
+    assert.equal(verseComments(row,row.style,true).length,
+        (row.reviews?.length??0)+Number(!!row.reviewText)+count(row.comment)+count(row.context),row.id)
     for(const review of row.reviews??[]){
         assert.ok(review.credit.trim(),row.id)
-        assert.notEqual(Boolean(review.quote?.trim()),Boolean(review.note?.trim()),row.id)
+        assert.equal([review.quote,review.note,review.text].filter(v=>v?.trim()).length,1,row.id)
         if(review.url)assert.equal(new URL(review.url).protocol,'https:',row.id)
     }
 }
+
+const notes=verseComments({reviews:[
+    {credit:'A',text:'One'}, {credit:'B',text:'Two'}, {credit:'C',quote:'Quote',note:'Ambiguous'},
+    {credit:'D',quote:'Quote',url:'https://'},null
+],context:'First paragraph.\n\nSecond paragraph.'},'custom',false)
+assert.deepEqual(notes.map(item=>[item.label,item.text]),[
+    ['Book commentary','One'],['Book commentary','Two'],['Background','First paragraph.\n\nSecond paragraph.']
+])
 
 // Check the corrected source notes and distinguish paraphrases from quotations.
 const selectedWork=id=>entries.find(v=>v.id===id)
