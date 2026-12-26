@@ -38,6 +38,8 @@ for(const row of entries){
 const selectedWork=id=>entries.find(v=>v.id===id)
 const birds=selectedWork('fieldnotes-s8')
 assert.match(birds.edition,/第六则/)
+assert.equal(birds.full.split('\n')[0].match(/\bmiss\b/g)?.length,2)
+assert.ok(birds.reviews.some(r=>r.note&&r.credit.includes('杨建民')))
 assert.doesNotMatch(birds.context,/索回露珠/)
 assert.doesNotMatch(selectedWork('fieldnotes-r9').context,/隔着一整天/)
 for(const [id,source] of [['fieldnotes-t10','漫斋诗话'],['fieldnotes-t8','杜诗详注'],['fieldnotes-r8','文选']]){
