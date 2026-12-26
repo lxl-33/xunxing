@@ -14,7 +14,10 @@
       "https://zh.wikisource.org/wiki/登鸛雀樓_(王之渙)",
       "https://science.nasa.gov/eclipses/types/",
       "https://teara.govt.nz/en/1966/maui-legends-of/page-3",
-      "https://spdf.gsfc.nasa.gov/pub/documents/archived_websites/pwg.gsfc.nasa.gov/stargaze/Sundial.htm"
+      "https://spdf.gsfc.nasa.gov/pub/documents/archived_websites/pwg.gsfc.nasa.gov/stargaze/Sundial.htm",
+      "https://zh.wikisource.org/wiki/山海經/海外東經",
+      "https://zh.wikisource.org/wiki/山海經/大荒東經",
+      "https://sacred-texts.com/book/polynesian-mythology-and-ancient-traditional-history-of-the-new-zealanders/the-legend-of-maui"
     ],
     "zh": {
       "subtitle": "Sun   ·   恒星",
@@ -60,11 +63,11 @@
           "quote": "夸父与日逐走，入日。渴，欲得饮，饮于河、渭。河、渭不足，北饮大泽。未至，道渴而死。弃其杖，化为邓林。"
         },
         {
-          "title": "中国 · 甘渊里洗太阳的人",
-          "summary": "《山海经》写羲和在甘渊给太阳洗澡。她一共有十个这样的孩子。",
-          "credit": "《山海经·大荒南经》",
-          "body": "东南海之外，甘水流过的地方，有一个羲和之国。\n\n书里写到一位女子，正给太阳洗澡。水潭有名字，叫甘渊。\n\n女子就是羲和。读到最后才知道，她是十个太阳的母亲。",
-          "quote": "东南海之外，甘水之间，有羲和之国。有女子名曰羲和，方日浴于甘渊。羲和者，帝俊之妻，生十日。"
+          "title": "中国 · 另外九个太阳在哪儿？",
+          "summary": "羲和生了十个太阳。要照《山海经》把它们画下来，得先画一棵树。",
+          "credit": "《山海经·大荒南经》《海外东经》《大荒东经》",
+          "body": "在甘渊的水边，羲和正给太阳洗澡。她一共生了十个太阳。剩下的九个上哪儿去了？\n\n翻到《海外东经》，书里有个叫汤谷的地方。水中长着一棵大树，名叫扶桑。要画下这里的十个太阳，得给下头的树枝多留点地方。\n\n书上只用十个字就把它们安顿好了。“九日居下枝，一日居上枝。”\n\n树上的太阳又怎么上天呢？《大荒东经》里还能找到一幅画。一轮太阳刚回来，一轮正出发，驮着它们的都是乌鸦。",
+          "quote": "东南海之外，甘水之间，有羲和之国。有女子名曰羲和，方浴日于甘渊。羲和者，帝俊之妻，生十日。"
         },
         {
           "title": "中国 · 鲁阳公把落日唤了回来",
@@ -73,10 +76,10 @@
           "body": "鲁阳公与韩交战，双方打得正激烈，天色却已近黄昏。\n\n他举起长戈，朝太阳一挥。传说中，已经西沉的太阳竟往回走了三舍。\n\n夸父得一路追赶太阳。到了这则故事里，站在原地的鲁阳公，挥戈便让白昼多留了一会儿。"
         },
         {
-          "title": "新西兰 · 毛伊给太阳打了个结",
-          "summary": "白天短得干不完活，毛伊和兄弟们带着绳索，去日出的地方等太阳。",
-          "credit": "毛利传说 · 新西兰百科全书《套住太阳》",
-          "body": "一天的活儿还没干完，太阳已经跑到了天边。在这则毛利传说里，毛伊决定去太阳出发的地方等它。\n\n他和兄弟们搓好粗绳，结成绳套，往东走了很远。太阳刚探出头，绳圈就收紧了。\n\n毛伊挥起神奇的颚骨。等兄弟们终于松开绳索，太阳只能慢慢走了。人们这才有了足够长的白天。"
+          "title": "新西兰 · 怎样瞒着太阳赶路？",
+          "summary": "毛伊和兄弟们扛着绳子去套太阳。只要天一亮，他们就得藏起来。",
+          "credit": "毛利传说 · 乔治·格雷《波利尼西亚神话》毛伊篇",
+          "body": "太阳才升起来没多久，天又黑了。人们连找吃的工夫都不够。毛伊想用绳子套住太阳，叫它走慢些。哥哥们一听就犯难了，太阳那么烫，谁能走近它？\n\n兄弟几个搓好粗绳，趁夜往东走。天一亮，他们就躲起来，免得叫太阳看见。走了好多夜，才到了太阳钻出来的地方。\n\n他们在两边筑起高高的土墙，躲在墙边的树枝棚里。太阳的脑袋钻进绳圈了。还得等。等什么？\n\n在这则毛利传说里，太阳还有两只前爪！等前爪也伸了进来，兄弟们才拉紧绳索。毛伊冲出去，挥起祖先传下来的神奇颚骨，打伤了太阳。\n\n等绳子一松，太阳只能慢慢走了。人们终于有了长长的白天。"
         }
       ],
       "poem": {
@@ -130,11 +133,11 @@
           "quote": "夸父与日逐走，入日。渴，欲得饮，饮于河、渭。河、渭不足，北饮大泽。未至，道渴而死。弃其杖，化为邓林。\n\nKuafu raced the Sun and caught up with it. Thirsty, he drank from the Yellow and Wei rivers. They were not enough. He headed north to drink from the Great Marsh but died of thirst on the way. The staff he left behind became Deng Forest."
         },
         {
-          "title": "China · A bath for the Sun",
-          "summary": "In the Classic of Mountains and Seas, Xihe bathes the Sun, one of her ten children.",
-          "credit": "Classic of Mountains and Seas · Great Wilderness of the South · English rendering by Xunxing",
-          "body": "Beyond the southeastern sea lies the country of Xihe.\n\nA woman is bathing the Sun in a pool called Ganyuan.\n\nOnly then does the account name her. She is Xihe, mother of ten suns.",
-          "quote": "东南海之外，甘水之间，有羲和之国。有女子名曰羲和，方日浴于甘渊。羲和者，帝俊之妻，生十日。\n\nBeyond the southeastern sea, among the waters of the Gan, lies the land of Xihe. There a woman named Xihe is bathing the Sun in the Sweet Pool. Xihe, wife of Di Jun, gave birth to ten suns."
+          "title": "China · Where are the other nine suns?",
+          "summary": "Xihe has ten children, all of them suns. To draw them as they appear in one old story, start with a tree.",
+          "credit": "Classic of Mountains and Seas · Great Wilderness of the South, Eastern Lands Beyond the Seas and Great Wilderness of the East · English rendering by Xunxing",
+          "body": "At a pool called Ganyuan, Xihe is giving the Sun a bath. She has ten suns in all. Where are the other nine?\n\nAnother chapter takes us to a valley called Tanggu. A great tree called Fusang grows out of the water. If you draw the ten suns here, leave plenty of room on the lower branches.\n\nThe book fits them all into ten Chinese characters. Nine suns live on the lower branches, one on the upper branches.\n\nHow does a sun get up into the sky? A third chapter gives us another scene. One sun is just coming home as another sets out, each riding on the back of a crow.",
+          "quote": "东南海之外，甘水之间，有羲和之国。有女子名曰羲和，方浴日于甘渊。羲和者，帝俊之妻，生十日。\n\nBeyond the southeastern sea, among the waters of the Gan, lies the land of Xihe. There a woman named Xihe is bathing the Sun in the Sweet Pool. Xihe, wife of Di Jun, gave birth to ten suns."
         },
         {
           "title": "China · A warrior calls back daylight",
@@ -143,10 +146,10 @@
           "body": "Lord Luyang is deep in battle with Han when evening falls.\n\nHe raises his halberd and waves it at the Sun. In the tale, the Sun turns back three stages of its journey.\n\nKua Fu had to run after the Sun. Luyang wins a little more daylight with a single gesture."
         },
         {
-          "title": "New Zealand · A snare for the Sun",
-          "summary": "Māui and his brothers take ropes to the place of sunrise to win a longer working day.",
-          "credit": "Māori tradition · Te Ara, Snaring the Sun",
-          "body": "The Sun was already out of sight with work still to do. In this Māori telling, Māui decided to meet it at the start of its journey. \n\nHe and his brothers twisted stout ropes into a noose and travelled far to the east. As the Sun emerged, they pulled the ropes tight.\n\nMāui struck with his enchanted jawbone. By the time the brothers let go, the Sun could only creep along. At last there was time to finish the work."
+          "title": "New Zealand · Hiding from the Sun",
+          "summary": "Māui and his brothers set out to catch the Sun. How do you get all the way to sunrise without being seen?",
+          "credit": "Māori tradition · George Grey, Polynesian Mythology, The Legend of Māui",
+          "body": "Hardly had the Sun risen when it was dark again. People barely had time to find food. Māui wanted to catch the Sun in a noose and make it slow down. His older brothers had an objection. Who could get anywhere near that heat?\n\nThey twisted stout ropes and set off east after dark. At daybreak they hid so the Sun wouldn’t spot them. It took many nights to reach the place where the Sun came up.\n\nOn either side they built a tall clay wall and hid in shelters made of branches. Up came the Sun. Its head was through the loop. What were they still waiting for?\n\nIn this Māori story the Sun has front paws! Only when both paws were through did the brothers pull tight. Māui rushed out and struck the Sun with the enchanted jawbone of an ancestor.\n\nWhen they let it go, the wounded Sun could only hobble across the sky. At last people had long days to work in."
         }
       ],
       "poem": {
@@ -173,7 +176,10 @@
       "https://www.nasa.gov/mission/apollo-11/",
       "https://science.nasa.gov/moon/moon-phases/",
       "https://science.nasa.gov/earth/earth-observatory/earthshine-83782/",
-      "https://science.nasa.gov/earth/earth-observatory/earthrise-revisited-82693/"
+      "https://science.nasa.gov/earth/earth-observatory/earthrise-revisited-82693/",
+      "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11transcript_pao.html",
+      "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/as11psr.pdf#page=91",
+      "https://science.nasa.gov/resource/the-story-behind-apollo-8s-famous-earthrise-photo/"
     ],
     "zh": {
       "subtitle": "Moon   ·   地球的天然卫星",
@@ -213,10 +219,11 @@
       ],
       "stories": [
         {
-          "title": "嫦娥奔月，地上少了一味药",
-          "summary": "羿向西王母求来的不死药被嫦娥带走了。《淮南子》接着讲的，却是地上的人怎样取火。",
+          "title": "嫦娥飞走了，怎么忽然讲起借火？",
+          "summary": "嫦娥带走了不死药。羿知道找谁能求到药，怎么就弄不到第二份了？",
           "credit": "《淮南子·览冥训》",
-          "body": "羿到西王母那里求来不死药。《淮南子》里，拿走药的人叫姮娥，也就是我们熟悉的嫦娥。\n\n她悄悄取了药，奔向月亮。书中没有交代她为何要走，也没有接着描写月上的宫殿。\n\n故事把人留在地上。药没了，又不知道它从哪里来，怎样才能再得一份呢？接下来，书里把求药比作向人借火，转而讲起了自己取火的办法。"
+          "body": "羿向西王母求来不死药。姮娥，也就是嫦娥，偷偷拿了药，奔向月亮。她为什么走？《淮南子》在这里没说。\n\n书里倒是出了道难题。羿明明知道药是西王母给的，怎么又说他不知道药从哪儿来？\n\n想想你从邻居家借来的一点火。半路上，一阵风把它吹灭了。你知道该回去敲哪扇门。可要是有了书里说的“燧”，能自己取火呢？\n\n再读一遍那句“不知不死之药所由生也”。羿知道谁手里有一份药，可他不知道，头一份药是怎么来的。",
+          "quote": "譬若羿请不死之药于西王母，姮娥窃以奔月，怅然有丧，无以续之。何则？不知不死之药所由生也。是故乞火不若取燧，寄汲不若凿井。"
         },
         {
           "title": "中国 · 常羲和十二个月亮",
@@ -226,16 +233,16 @@
           "quote": "有女子方浴月。帝俊妻常羲，生月十有二，此始浴之。"
         },
         {
-          "title": "美国 · 从静海迈出的第一步",
-          "summary": "从地球望去像海的那片暗影，成了阿姆斯特朗走下舷梯时脚下的土地。",
-          "credit": "美国国家航空航天局 · 阿波罗 11 号任务记录",
-          "body": "在月面朝向地球的这一侧，有一片暗色平原，名叫静海。\n\n1969 年 7 月，阿姆斯特朗和奥尔德林驾驶“鹰”号登月舱降落在这里。柯林斯留在绕月飞行的“哥伦比亚”号指令舱里。\n\n阿姆斯特朗走下舷梯，把第一枚人类脚印留在月面。脚下这片干燥的土地，从地球望去，曾让人想到一片海。"
+          "title": "登月第一步，先往上跳",
+          "summary": "阿姆斯特朗下到了登月舱的脚垫上。穿着宇航服，还能跳回梯子上吗？",
+          "credit": "NASA · 阿波罗 11 号通话记录，任务第 109 小时 ·《初步科学报告》第 4 章",
+          "body": "1969 年 7 月，“鹰”号登月舱落在月亮上一片叫静海的暗色平原。柯林斯独自绕月飞行，阿姆斯特朗和奥尔德林准备下去走走。\n\n阿姆斯特朗顺着梯子爬下来，站到登月舱的圆脚垫上。往下，只差一步就能踩到月亮了。他却先往上跳了一下。\n\n原来，梯子最底下一级离脚垫有将近一米。下得去，待会儿怎么上来？他试过，向舱里的奥尔德林报了个信，得使劲跳一下，够得着。\n\n这才轮到那一小步。靴子只往下陷了一点儿。阿姆斯特朗抬脚一看，细得像粉一样的月土里，连鞋底的花纹都印出来了。"
         },
         {
-          "title": "绕月途中 · 窗外升起了地球",
-          "summary": "阿波罗 8 号绕月飞行时，宇航员换了一扇舷窗，才拍下彩色的《地出》。",
-          "credit": "NASA · 阿波罗 8 号《重访地出》",
-          "body": "1968 年 12 月 24 日，阿波罗 8 号第四圈绕月。飞船转身时，灰色的月面上方忽然露出一小块蓝白色。\n\n比尔·安德斯手边的相机装着黑白胶卷。他先按下快门，又赶紧向同伴要彩色胶卷。飞船还在转，地球已经移出了舷窗。\n\n换一扇窗，地球又出现了。那张著名的彩色《地出》里，家乡也有一道弯弯的明暗交界线。"
+          "title": "绕月途中 · 前三圈，地球没升起来吗？",
+          "summary": "阿波罗 8 号绕到第四圈才拍下《地出》。另一架一直对着月面的相机，留下了前三圈都错过它的线索。",
+          "credit": "NASA ·《重访地出》与阿波罗 8 号舱内录音",
+          "body": "1968 年 12 月 24 日，阿波罗 8 号正在绕月飞第四圈。飞船一转，比尔·安德斯从右边舷窗看见，灰白的月面上升起了蓝白相间的地球。\n\n他赶紧拍了一张。偏偏相机里装的是黑白胶卷。等同伴递来彩色胶卷，地球已经转出了窗口。幸好，换一扇窗还赶得上！\n\n可前三圈呢？几十年后，研究人员找来另一架相机拍的照片。那架相机固定在前窗，每隔二十秒，自动拍一张月面。\n\n把照片里的一个个月坑和后来的精细月面地图对上，就能倒推出飞船当时在哪里，窗户朝着哪边。\n\n原来前三圈，地球每回都升起来了。只是每一回，竟没有一扇窗朝着它。"
         }
       ],
       "poem": {
@@ -282,10 +289,11 @@
       ],
       "stories": [
         {
-          "title": "Chang’e takes flight",
-          "summary": "Chang’e takes Yi’s elixir to the Moon. The Huainanzi then turns to the problem of making fire on Earth.",
-          "credit": "Huainanzi · Lanming Xun",
-          "body": "Yi obtains a drug of immortality from the Queen Mother of the West. In this early telling, Chang’e goes by the name Heng’e.\n\nShe takes the drug in secret and flies to the Moon. The text leaves her motives and her new home undescribed.\n\nBack on Earth, how can anyone replace the lost drug without knowing its source? The writer turns to a homely comparison. Instead of borrowing a flame, learn to make fire."
+          "title": "Why does a trip to the Moon end with a borrowed flame?",
+          "summary": "Yi knows who gave him the elixir of life. So why does the story say he has no idea where it came from?",
+          "credit": "Huainanzi · Lanming Xun · English rendering by Xunxing",
+          "body": "Yi gets an elixir of immortality from the Queen Mother of the West. Heng’e, better known to us as Chang’e, secretly takes it and flies to the Moon. Why does she leave? The Huainanzi never tells us here.\n\nIt does leave us a puzzle. We have just learned who gave Yi the elixir. How can the writer say he doesn’t know where it came from?\n\nImagine borrowing a flame from a neighbour. Halfway home, a gust of wind blows it out. You know which door to knock on again. But what if you knew how to make fire yourself?\n\nNow look again at what Yi didn’t know. He knew who had a dose to give him. How did that first dose come to be?",
+          "quote": "譬若羿请不死之药于西王母，姮娥窃以奔月，怅然有丧，无以续之。何则？不知不死之药所由生也。是故乞火不若取燧，寄汲不若凿井。\n\nYi asked the Queen Mother of the West for the elixir of immortality. Heng’e stole it and fled to the Moon. Grieved at the loss, he had no way to replenish it. Why? He did not know how the elixir came into being. Better to make fire than beg for a flame, better to dig a well than depend on another for water."
         },
         {
           "title": "China · Twelve moons at bath time",
@@ -295,16 +303,16 @@
           "quote": "有女子方浴月。帝俊妻常羲，生月十有二，此始浴之。\n\nA woman is bathing the Moon. Changxi, wife of Di Jun, bore twelve moons and here began to bathe them."
         },
         {
-          "title": "United States · Footprints in a sea",
-          "summary": "Armstrong stepped off the ladder onto dry ground in what looks from Earth like a sea.",
-          "credit": "NASA · Apollo 11 mission record",
-          "body": "A dark plain on the near side of the Moon bears the name Sea of Tranquility.\n\nIn July 1969 Neil Armstrong and Buzz Aldrin landed Eagle there. Michael Collins remained in lunar orbit aboard Columbia.\n\nArmstrong climbed down the ladder and left the first human footprint on the Moon. The dry ground beneath him had once suggested an ocean to observers on Earth."
+          "title": "Sea of Tranquility · A jump before the first step",
+          "summary": "From the landing pad of Eagle, could Neil Armstrong get back onto the ladder in a spacesuit?",
+          "credit": "NASA · Apollo 11 spacecraft commentary, mission hour 109 · Apollo 11 Preliminary Science Report, chapter 4",
+          "body": "In July 1969 the lunar module Eagle landed on a dark plain called the Sea of Tranquility. Michael Collins was circling the Moon alone while Neil Armstrong and Buzz Aldrin got ready for a walk.\n\nArmstrong climbed down the ladder onto the round pad at the foot of Eagle’s landing leg. One step down and he’d be on the Moon. First he jumped up.\n\nThe lowest rung was nearly a metre above the pad. Getting down was one thing. How would they get back up? Armstrong tried it and reported to Aldrin in the cabin that it took a good jump, but he could reach it.\n\nThen came that small step. His boot barely sank in. When he lifted it, he could see even the pattern of the sole pressed into the powdery dust."
         },
         {
-          "title": "Lunar orbit · Earth in the next window",
-          "summary": "The Apollo 8 crew had to switch windows to catch Earth rising in colour.",
-          "credit": "NASA · Earthrise Revisited, Apollo 8",
-          "body": "On 24 December 1968, Apollo 8 was on its fourth lap of the Moon. As the spacecraft rolled, a patch of blue and white appeared above the grey horizon.\n\nBill Anders had black-and-white film in his camera. He took a picture and called for colour film. The roll carried Earth out of the window.\n\nThere it was again in another window. In the famous colour photograph Earthrise, a curved line divides day from night on our own world."
+          "title": "Lunar orbit · What happened on the first three laps?",
+          "summary": "The Apollo 8 crew saw Earthrise on orbit four. A camera pointed at the Moon helped explain why they missed it three times.",
+          "credit": "NASA · Earthrise Revisited and the Apollo 8 onboard recording",
+          "body": "On 24 December 1968, Apollo 8 was on its fourth orbit of the Moon. As the spacecraft rolled, Bill Anders spotted a blue and white Earth rising over the grey lunar horizon through his right-hand window.\n\nHe took a picture. The camera was loaded with black-and-white film. By the time a crewmate handed him colour film, Earth had slipped out of view. Luckily there was another window.\n\nWhat about the first three orbits? Decades later, researchers turned to pictures from a second camera. Fixed to a forward window, it had taken a photograph of the Moon every twenty seconds.\n\nBy matching craters in those frames to detailed maps made much later, the team could work out where the spacecraft had been and which way its windows faced.\n\nEarth had risen on all three earlier orbits. Each time, every single window had been pointing the wrong way."
         }
       ],
       "poem": {
@@ -325,7 +333,9 @@
     "references": [
       "https://www.theoi.com/Text/HomericHymns2.html",
       "https://science.nasa.gov/universe/exoplanets/a-teachable-moment-you-can-see-the-transit-of-mercury/",
-      "https://science.nasa.gov/mission/messenger/"
+      "https://science.nasa.gov/mission/messenger/",
+      "https://www.lrfredericks.com/wp-content/uploads/2011/05/Homeric-Hymn-to-Hermes.pdf",
+      "https://science.nasa.gov/photojournal/mercurys-wings/"
     ],
     "zh": {
       "subtitle": "Mercury   ·   类地行星",
@@ -360,10 +370,10 @@
       ],
       "stories": [
         {
-          "title": "偷牛的孩子送出一把琴",
-          "summary": "赫尔墨斯出生当天就偷了牛。失主阿波罗找上门，却被一把龟甲琴吸引了。",
-          "credit": "《荷马颂歌》第四首《致赫尔墨斯》",
-          "body": "清晨出生，中午弹琴，傍晚已偷走阿波罗的牛。希腊神话里的赫尔墨斯，第一天就忙成这样。\n\n他用龟甲做了琴。等失主追来，听见琴声，阿波罗也想试一试。\n\n琴交到了阿波罗手里，赫尔墨斯接过牧鞭。罗马人把这位机敏的信使与墨丘利相对应。水星的英文名 Mercury 就来自后者。"
+          "title": "牛丢了，蹄印怎么全往家走？",
+          "summary": "阿波罗丢了五十头牛。沙地上的蹄印全指向原来的草场，偏有个老人看见了赶牛的孩子。",
+          "credit": "《荷马颂歌》第四首《致赫尔墨斯》 · NASA《水星的翅膀》",
+          "body": "清早出生，中午就会弹琴，到了傍晚，赫尔墨斯已经偷走了哥哥阿波罗的五十头牛。\n\n阿波罗一路找来，沙地上的牛蹄印清清楚楚。可要是顺着蹄印走，竟会走回丢牛的草场。你猜他弟弟使了什么花招？\n\n葡萄园里有位老人，天黑前瞧见个小娃娃，拿着棍子赶牛。奇就奇在，每头牛的脸都朝着赶牛的人。原来它们是倒退着走的！\n\n哥哥找上门，弟弟早已缩回襁褓里。兄弟俩闹到父亲宙斯面前，宙斯听得哈哈大笑，叫赫尔墨斯亲自带路。等找到了牛群，弟弟弹起龟甲琴，哥哥听得入了迷。\n\n阿波罗接过琴，把牧鞭递给弟弟。这下，偷牛的孩子真当上了牧人。希腊故事里的赫尔墨斯，在罗马人那里叫墨丘利，水星的英文名 Mercury 就来自这位信使。"
         },
         {
           "title": "巴黎 · 太阳脸上的小黑点",
@@ -418,10 +428,10 @@
       ],
       "stories": [
         {
-          "title": "A cattle thief offers a lyre",
-          "summary": "On his first day of life Hermes steals Apollo’s cattle, then charms him with a tortoiseshell lyre.",
-          "credit": "Homeric Hymn 4 · To Hermes",
-          "body": "Born at dawn, playing music at noon and stealing Apollo’s cattle by evening. So ends the first day of the Greek god Hermes.\n\nHis lyre had a tortoise shell for a sounding box. When the owner of the cattle caught up, he heard the music and wanted a turn.\n\nApollo took the lyre and handed over his herding whip. The Romans identified the quick-witted messenger with Mercury, who gave the planet its English name."
+          "title": "The hoofprints all point home",
+          "summary": "Apollo has lost fifty cows. Every hoofprint leads back to the pasture, but an old man has seen the child driving them.",
+          "credit": "Homeric Hymn 4 · To Hermes · NASA, Mercury’s Wings",
+          "body": "Born at dawn, playing the lyre at noon, and by evening Hermes had stolen fifty cows from his older brother Apollo.\n\nThe hoofprints in the sand were perfectly clear. But if Apollo followed them, he’d end up right back in the meadow where the cows had gone missing. Can you work out the trick?\n\nAn old man in a vineyard had spotted a baby with a stick driving the cattle before dark. Every cow was facing the child. He’d made them walk backwards!\n\nBy the time Apollo arrived, Hermes was tucked up in his baby blankets. Their father Zeus laughed when he heard the case and made Hermes lead the way. When they found the herd, Hermes played his tortoiseshell lyre. Apollo was enchanted.\n\nApollo took the lyre and handed his brother the whip. The cattle thief had just been put in charge of the herd. The Romans knew the Greek messenger Hermes as Mercury. His name lives on in the planet."
         },
         {
           "title": "Paris · A speck on the Sun",
@@ -456,7 +466,11 @@
       "https://www.theoi.com/Text/HomericHymns3.html",
       "https://zh.wikisource.org/wiki/詩經/大東",
       "https://galileo.library.rice.edu/lib/student_work/astronomy95/venus.html",
-      "https://science.nasa.gov/earth/earth-observatory/cooks-view-of-the-transit-of-venus-78158/"
+      "https://science.nasa.gov/earth/earth-observatory/cooks-view-of-the-transit-of-venus-78158/",
+      "https://resources.warburg.sas.ac.uk/pdf/FAH2900b2343951.pdf",
+      "https://eaae-astronomy.org/images/workshops/galileoandthephasesofvenus.pdf",
+      "https://paulturnbull.org/project/southseas/journals/cook/17690603.html",
+      "https://pictures.royalsociety.org/image-rs-9603"
     ],
     "zh": {
       "subtitle": "Venus   ·   类地行星",
@@ -497,16 +511,16 @@
           "body": "西风吹过海面，把一位女神送往塞浦路斯。一路托住她的是白色的浪花。\n\n岸边等候的时序女神给她穿上衣裳，戴上金冠，把花形耳饰挂在她耳边，这才领她去见众神。\n\n这位从海上来的客人叫阿佛洛狄忒。她在罗马神话中对应的维纳斯，给了金星英文名 Venus。"
         },
         {
-          "title": "意大利 · 一弯越来越大的金星",
-          "summary": "伽利略看见金星有时圆，有时弯。这些盈亏改变了人们对金星轨道的认识。",
-          "credit": "莱斯大学 · 伽利略项目《金星》",
-          "body": "1610 年，伽利略把望远镜对准金星。起初，它像一枚小小的圆片。\n\n往后看，圆片渐渐缺了一边。等到只剩一弯亮边，两个尖角之间的距离却大了许多。\n\n要看见近乎全亮的一面，金星得能转到太阳远侧。这个细节排除了托勒密体系中金星始终位于地球和太阳之间的安排。"
+          "title": "意大利 · 伽利略把望远镜掉了个头",
+          "summary": "金星也会弯成月牙，为什么我们只看见一个亮点？伽利略在信里讲了个办法，先把月牙变成一个点。",
+          "credit": "伽利略致保罗·萨尔皮，1611 年 2 月 12 日 ·《伽利略书信与文献选》第 111–112 页",
+          "body": "1610 年秋天，伽利略开始用望远镜看傍晚的金星。起初是个小圆片，后来缺成半圆，再后来只剩一弯。奇怪的是，亮的部分越变越窄，两只尖角却越离越远。\n\n金星靠近我们，整个圆面看起来就大了。可这时它把大半个白天转向太阳，留给我们看的，倒多半是黑夜。\n\n那枚小圆片也很要紧。照托勒密的排法，金星总在太阳靠我们这一边，怎么也亮不到大半个圆。要让我们看见近乎全亮的一面，金星得能绕到太阳那头去。\n\n可只凭眼睛，谁见过金星的两个尖角？伽利略在信里说，不妨把望远镜掉个头，让东西看起来又小又远。用它去看一弯才三天大的月牙，连月牙也成了圆圆的亮点，活像平时眼里的金星。"
         },
         {
-          "title": "塔希提 · 给黑点掐时间",
-          "summary": "库克想记下金星进入日面的时刻，偏偏两道边缘像墨滴一样粘在了一起。",
-          "credit": "NASA 地球观测站 · 库克笔下的金星凌日",
-          "body": "1769 年 6 月 3 日，库克和天文学家格林在塔希提岛等一个小黑点走进太阳。世界各地也有人在等。\n\n相隔很远的人看过去，金星在日面上走的路线会略有不同。比较通过所用的时间，就有机会推算地球到太阳的距离。\n\n偏偏在最该记下时刻的地方，黑点和太阳边缘像被一滴墨连住。库克画下了这难分难舍的一瞬。"
+          "title": "塔希提 · 晴空下的三份记录",
+          "summary": "一整天没一朵云，库克和同伴还在同一处看金星。等他们把记下的时刻一对，麻烦来了。",
+          "credit": "詹姆斯·库克航海日记，1769 年 6 月 3 日 · NASA《库克笔下的金星凌日》 · 英国皇家学会藏霍斯利手稿",
+          "body": "伸出拇指，对准远处的一棵树。闭上左眼，再换右眼。手没动，拇指却从树的一边跳到了另一边。\n\n1769 年 6 月 3 日，库克一行在塔希提岛等金星从太阳前面经过。相隔遥远的观测站，就像两只分得特别开的眼睛。\n\n从各地看去，金星这个小黑点划过太阳的路有长有短。把各地量出的用时放在一起，就有机会算出太阳离我们有多远。\n\n可哪一刻才算黑点整个儿进了太阳？库克看见它周围有一圈暗影。远在英国牛津，霍斯利还画下了他看到的怪样子。黑点像一滴墨，拖着一条细尾巴，连着太阳的边。\n\n库克在日记里写，这一天连一朵云也没有。他和格林的望远镜连放大倍数都一样。可他俩跟索兰德一对记录，三人记下的时刻竟比预想的差得远得多。"
         }
       ],
       "poem": {
@@ -555,16 +569,16 @@
           "body": "The west wind swept over the sea and carried a goddess towards Cyprus. White foam bore her all the way.\n\nOn shore the goddesses of the seasons dressed her, crowned her in gold and hung flowers of metal from her ears before leading her to the gods.\n\nThe visitor was Aphrodite. Her Roman counterpart Venus gave the planet its English name."
         },
         {
-          "title": "Italy · A crescent that grew",
-          "summary": "The changing phases Galileo saw through his telescope revealed where Venus could travel around the Sun.",
-          "credit": "Rice University · The Galileo Project, Venus",
-          "body": "In 1610 Galileo trained his telescope on Venus. At first he saw a little round disc.\n\nA bite went missing from one side. By the time only a crescent remained, the distance between its tips had grown considerably.\n\nTo show an almost full face, Venus must sometimes travel beyond the Sun. That ruled out the arrangement in Ptolemy’s model that kept Venus between Earth and the Sun."
+          "title": "Italy · Galileo turns the telescope around",
+          "summary": "If Venus can be a crescent, why does it look like a dot? Galileo explained how to make a crescent Moon look like one too.",
+          "credit": "Galileo to Paolo Sarpi, 12 February 1611 · Dal carteggio e dai documenti, pagine di vita di Galileo, pp. 111–112",
+          "body": "In the autumn of 1610 Galileo began watching the evening star through his telescope. Venus went from a tiny round disc to a semicircle and then a crescent. As the crescent got thinner, its tips grew farther apart.\n\nVenus was getting closer, so the whole disc looked bigger. But now much of its sunlit side faced away from us. We were looking mostly at night.\n\nThat tiny round disc mattered too. In Ptolemy’s arrangement Venus always stayed on our side of the Sun. It could never look more than half lit. For us to see nearly all its day side, Venus had to travel around to the far side of the Sun.\n\nSo why can’t we see those crescent tips with our own eyes? In a letter, Galileo described turning the telescope around to make things look small and far away. Even a three-day-old crescent Moon became a round, shining dot, just like Venus seen with the naked eye."
         },
         {
-          "title": "Tahiti · Timing a black dot",
-          "summary": "Cook tried to time Venus crossing the Sun’s rim. A dark smear joined the two edges.",
-          "credit": "NASA Earth Observatory · Cook’s View of the Transit of Venus",
-          "body": "On 3 June 1769 James Cook and astronomer Charles Green waited in Tahiti for a black dot to enter the Sun. Observers far away were waiting too.\n\nFrom distant stations Venus would trace slightly different tracks. Comparing transit times offered a way to measure the distance to the Sun.\n\nJust when the timing mattered most, a bead of darkness seemed to join the dot to the rim. Cook sketched that stubborn connection."
+          "title": "Tahiti · Three records of a cloudless day",
+          "summary": "Cook and his companions watched Venus from the same spot under a perfect sky. Trouble came when they compared notes.",
+          "credit": "James Cook’s journal, 3 June 1769 · NASA, Cook’s View of the Transit of Venus · Royal Society, Samuel Horsley’s sketch",
+          "body": "Hold up a thumb in line with a distant tree. Close one eye, then switch eyes. Keep your hand still and watch your thumb jump sideways against the tree.\n\nOn 3 June 1769 James Cook and his companions waited in Tahiti for Venus to cross the face of the Sun. Observers far apart on Earth were like two eyes set very wide apart.\n\nFrom each place, the little black dot would take a slightly different path across the Sun. Some paths were longer than others. Comparing the crossing times could help reveal the distance to the Sun.\n\nBut exactly when was the dot fully inside the rim? Cook saw a dusky shadow around it. In Oxford, England, Samuel Horsley drew what he saw. The dot looked like a drop of ink with a thin tail still attached to the Sun’s edge.\n\nCook recorded a whole day without a cloud. His telescope and Charles Green’s even had the same magnification. Yet when the two compared notes with Daniel Solander, the three sets of times differed far more than they had expected."
         }
       ],
       "poem": {
@@ -587,7 +601,11 @@
       "https://www.theoi.com/Text/HomerIliad5.html",
       "https://science.nasa.gov/earth/earth-observatory/planetary-motion/",
       "https://www.jpl.nasa.gov/missions/ingenuity/",
-      "https://www.nasa.gov/history/120-years-ago-the-first-powered-flight-at-kitty-hawk/"
+      "https://www.nasa.gov/history/120-years-ago-the-first-powered-flight-at-kitty-hawk/",
+      "https://www.nasa.gov/news-release/nasa-ingenuity-mars-helicopter-prepares-for-first-flight/",
+      "https://www.nasa.gov/news-release/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/",
+      "https://www.jpl.nasa.gov/images/pia24521-perseverances-mastcam-z-video-of-ingenuitys-first-full-flight/",
+      "https://www.nasa.gov/image-article/ingenuitys-first-black-white-image-from-air/"
     ],
     "zh": {
       "subtitle": "Mars   ·   类地行星",
@@ -622,10 +640,10 @@
       ],
       "stories": [
         {
-          "title": "铜瓮里的战神",
-          "summary": "战神阿瑞斯被关了十三个月。直到有人报信，赫尔墨斯才找到他。",
-          "credit": "荷马《伊利亚特》第五卷",
-          "body": "女神狄俄涅安慰受伤的女儿时，举了一个出人意料的例子。连战神阿瑞斯也曾等人来救。\n\n奥托斯和厄菲阿尔忒斯兄弟把他捆住，关进铜瓮。整整十三个月，战神都没能挣脱。\n\n兄弟俩的继母把消息告诉赫尔墨斯，他才把奄奄一息的战神偷救出来。阿瑞斯对应罗马的玛尔斯，火星英文名 Mars 就来自这位战神。"
+          "title": "战神也得等人来救",
+          "summary": "爱神负伤回到母亲身边，听到了战神被关进铜瓮的故事。",
+          "credit": "荷马《伊利亚特》卷五，第 311–417 行",
+          "body": "爱神阿佛洛狄忒刚才还在战场上抱着儿子。一个凡人一矛刺伤了她的手腕。儿子从她手里滑下去，幸好阿波罗接住了他。\n\n这下，轮到做母亲的去找自己的妈妈了。她扑到狄俄涅膝前。狄俄涅把女儿搂进怀里，讲起了战神阿瑞斯受过的苦。\n\n奥托斯和厄菲阿尔忒斯两兄弟捆住战神，把他关进一口大铜瓮。一个月，两个月，足足十三个月，他都没能挣脱。多亏兄弟俩的继母去报信，赫尔墨斯才把快没命的战神偷偷救了出来。\n\n讲完这几桩神仙受伤的事，狄俄涅用双手擦去女儿臂上的神血，伤口好了，疼痛也消了。\n\n在罗马神话里，和阿瑞斯相对应的战神叫玛尔斯。火星的英文名 Mars 就来自他。"
         },
         {
           "title": "布拉格 · 八角分，能不能算了？",
@@ -634,10 +652,10 @@
           "body": "抬手比一比满月的宽度。把这段宽度分成四份，其中一份差不多就是八角分。\n\n开普勒替火星算位置时，有一套算法已经能把偏差压在这么小的范围里。他后来回忆，倘若肯放过这八角分，他对原来那套算法的修补就已经够用了。\n\n偏偏这些记录出自第谷。开普勒深知这位观测者下过多少功夫，决定回头查自己的算法。又试了许多条曲线，他才找到那条椭圆，太阳在一个焦点上。\n\n下次看见火星，想想那四分之一个月亮。为了给它一个交代，开普勒改了人们画行星轨道的办法。"
         },
         {
-          "title": "火星 · 机翼上的一小块布",
-          "summary": "莱特兄弟飞机上的一小片布，跟随机智号直升机在火星上再次起飞。",
-          "credit": "NASA 与 JPL · 机智号、莱特兄弟首飞史",
-          "body": "1903 年，莱特兄弟的飞行器在地球上离开地面。一个多世纪后，它机翼上的一小块布又要起飞了。\n\n这一次，布片固定在火星直升机“机智号”的太阳能板下方。火星空气稀薄，旋翼得转得飞快。\n\n2021 年 4 月 19 日，机智号升起约三米，悬停，落回原地。那块布第一次在另一个世界飞了起来。"
+          "title": "火星 · 谁在开这架直升机？",
+          "summary": "机智号从起飞到落地只用了 39 秒。从火星发个信号回来，时间够吗？",
+          "credit": "NASA 与喷气推进实验室 · 机智号首飞记录及导航相机照片，2021 年 4 月 19 日",
+          "body": "有一小块布，1903 年跟着莱特兄弟的飞机飞了 12 秒。一个多世纪后，工程师用胶带把它裹在一根电缆上，藏在火星直升机“机智号”的太阳能板下面。\n\n2021 年 4 月 19 日，这块机翼上的布又飞了起来。这回它升到火星地面上方约三米，停了半分钟，落回原地。前后一共 39 秒。\n\n要是机身一歪，地球上的人能赶紧扳一下操纵杆吗？那天，哪怕信号从火星一路直奔地球，单程也要十五分多钟。等人看见它起飞，它早就落地了。\n\n飞行中掌舵的是机上的电脑。机腹下有一只帮它认路的“眼睛”，一路盯着地面拍照。悬停时，这只眼睛拍到了机智号自己落在火星上的影子。"
         }
       ],
       "poem": {
@@ -680,10 +698,10 @@
       ],
       "stories": [
         {
-          "title": "The war god in a bronze jar",
-          "summary": "Ares spends thirteen months trapped in a bronze jar before word reaches Hermes.",
-          "credit": "Homer · Iliad, book 5",
-          "body": "Comforting her wounded daughter, Dione offers an unexpected example. Even Ares, god of war, once needed rescuing.\n\nThe brothers Otus and Ephialtes bound him and shut him in a bronze jar. For thirteen months he could not break free.\n\nTheir stepmother tipped off Hermes, who stole the exhausted captive away. The Roman counterpart of Ares gave the planet its English name, Mars."
+          "title": "Even the war god needed rescuing",
+          "summary": "A goddess comes home with a wounded wrist. Her mother tells her about the time the god of war was trapped in a jar.",
+          "credit": "Homer · Iliad 5.311–417",
+          "body": "Aphrodite was carrying her son off the battlefield when a mortal caught her on the wrist with his spear. Her son slipped from her grasp. Apollo caught him.\n\nNow it was the mother’s turn to run to her own mother. Aphrodite fell at Dione’s knees. Dione took her in her arms and told her what had happened to Ares, the god of war.\n\nTwo brothers, Otus and Ephialtes, had tied him up and shut him in a great bronze jar. One month went by, then two. After thirteen months he was still bound. He was near death when the brothers’ stepmother got word to Hermes, who stole him away.\n\nWhen Dione had finished telling her stories of wounded gods, she took both hands and wiped the divine blood from her daughter’s arm. The wound healed and the pain eased.\n\nThe Roman counterpart of Ares gave the red planet its name, Mars."
         },
         {
           "title": "Prague · Eight minutes of arc",
@@ -692,10 +710,10 @@
           "body": "Picture the full Moon divided into four equal strips. One strip is roughly eight minutes of arc across.\n\nAt one point Kepler had a model that put Mars within that small margin of its observed position. He later wrote that he could have settled the matter much earlier if he had been willing to ignore those eight minutes.\n\nBut the measurements were Tycho Brahe’s. Kepler knew how carefully Tycho had worked. He went back to his calculations and tried curve after curve before finding an ellipse with the Sun at one focus.\n\nThe next time you see Mars, hold that quarter of a Moon in mind. Accounting for it changed the way we draw the paths of planets."
         },
         {
-          "title": "Mars · A scrap of wing fabric",
-          "summary": "A scrap of the Wright brothers’ aircraft flew again on Mars aboard Ingenuity.",
-          "credit": "NASA and JPL · Ingenuity and the Wright flights",
-          "body": "In 1903 the Wright Flyer left the ground on Earth. More than a century later a scrap of its wing fabric was about to fly again.\n\nThis time it was tucked beneath the solar panel of Ingenuity. In the thin Martian air the little helicopter had to spin its blades very fast.\n\nOn 19 April 2021 it climbed about three metres, hovered and settled back down. The cloth had flown on another world."
+          "title": "Mars · Who was flying the helicopter?",
+          "summary": "Ingenuity spent just 39 seconds in the air. Could a message from Mars even reach Earth in that time?",
+          "credit": "NASA and JPL · Ingenuity first flight and navigation camera image, 19 April 2021",
+          "body": "In 1903 a scrap of cloth flew for twelve seconds on a wing of the Wright Flyer. Over a century later engineers taped it around a cable under the solar panel of a little Mars helicopter called Ingenuity.\n\nOn 19 April 2021 the cloth flew again. It rose about three metres above Mars, hovered for half a minute and settled back down. The whole flight took 39 seconds.\n\nIf the helicopter tipped, could someone on Earth give the joystick a quick nudge? That day even a radio signal travelling straight from Mars to Earth would have taken over fifteen minutes. By the time anyone could see the takeoff, the aircraft was already on the ground.\n\nThe onboard computer did the flying. A camera underneath helped it navigate by watching the ground. While Ingenuity hovered, that camera caught its own shadow on Mars."
         }
       ],
       "poem": {
@@ -753,10 +771,10 @@
       ],
       "stories": [
         {
-          "title": "山洞外为什么敲盾牌？",
-          "summary": "为了让小宙斯躲过父亲，母亲用石头扮作婴儿，守卫则想办法盖住哭声。",
-          "credit": "伪阿波罗多洛斯《书库》卷一",
-          "body": "克洛诺斯害怕孩子夺走王位，孩子一出生就把他们吞下。轮到小宙斯，母亲瑞亚把一块石头裹进襁褓，交给了他。\n\n真正的婴儿躲在克里特岛的山洞里。守卫用长矛敲击盾牌，让金属的撞击声盖过孩子的哭声。\n\n宙斯长大后，克洛诺斯吐出了石头和孩子们。这个靠一阵喧响活下来的婴儿成了雷霆之神。他在罗马的对应神朱庇特，正是木星英文名 Jupiter 的由来。"
+          "title": "雷神还得藏起哭声的时候",
+          "summary": "守卫要把小宙斯藏好，怎么反倒拿长矛把盾牌敲得震天响？",
+          "credit": "伪阿波罗多洛斯《书库》卷一，1.1.5–7、1.2.1",
+          "body": "克里特岛的一处山洞里，守卫们正用长矛敲打盾牌。要是小宙斯哭起来，金属的撞击声就能盖过他的哭声，免得父亲听见。\n\n父亲克洛诺斯听过一条预言，自己的儿子会夺走王位。他已经接连吞下五个刚出生的孩子。轮到宙斯，母亲瑞亚递过去一个襁褓，里面裹的是一块石头。\n\n那五个孩子呢？宙斯长大后，请墨提斯帮忙。她让克洛诺斯服下药。最后吞下去的石头最先吐了出来，接着是宙斯的五个哥哥姐姐。\n\n他们一起向父亲开战。宙斯又救出了被囚禁的独眼巨人。巨人送给他雷声和闪电。那个连哭声都得藏起来的婴儿，后来掌管了整片天空。\n\n宙斯在罗马神话里对应朱庇特。木星的英文名 Jupiter 就是他的名字。"
         },
         {
           "title": "中国 · 把一年记在星空里",
@@ -811,10 +829,10 @@
       ],
       "stories": [
         {
-          "title": "Why clash shields outside a cave?",
-          "summary": "Rhea gives her husband a stone in swaddling clothes while guards drown out the real baby’s cries.",
-          "credit": "Pseudo-Apollodorus · Library, book 1",
-          "body": "Fearing he would lose his throne to a child, Cronus swallowed each newborn. When Zeus was born, Rhea handed his father a stone in swaddling clothes.\n\nThe baby was in a cave on Crete. Outside, guards beat spears against shields to drown out his cries.\n\nWhen Zeus grew up, Cronus disgorged the stone and the children. The infant saved by the din became the god of thunder. His Roman counterpart Jupiter gave the planet its name."
+          "title": "When thunder had to keep quiet",
+          "summary": "To hide baby Zeus, his guards made all the noise they could. What were they trying to drown out?",
+          "credit": "Pseudo-Apollodorus · Library 1.1.5–7 and 1.2.1",
+          "body": "In a cave on Crete, guards beat spears against their shields. If baby Zeus cried, the clatter would keep his father from hearing him.\n\nHis father Cronus had been warned that a son would take his throne. He had already swallowed five children at birth. When Zeus was born, his mother Rhea handed Cronus a bundle of baby clothes wrapped around a stone.\n\nWhat became of the other five? Once Zeus was grown, he asked Metis for help. She gave Cronus a drug. Up came the stone, the last thing he had swallowed. Then came all five of Zeus’s older brothers and sisters.\n\nTogether they went to war against their father. Zeus freed the captive one-eyed giants, the Cyclopes. Their gift to him was thunder and lightning. The baby whose cries had to be hidden grew up to rule the sky.\n\nHis Roman counterpart gave the planet its name, Jupiter."
         },
         {
           "title": "China · A year written in the sky",
@@ -847,7 +865,12 @@
     "references": [
       "https://www.poetryintranslation.com/PITBR/Latin/Metamorph.php",
       "https://science.nasa.gov/missions/hubble/hubble-views-saturn-ring-plane-crossing/",
-      "https://science.nasa.gov/mission/cassini/about-the-mission/"
+      "https://science.nasa.gov/mission/cassini/about-the-mission/",
+      "https://it.wikisource.org/wiki/Lettere_(Galileo)/VIII/c",
+      "https://edu.inaf.it/rubriche/il-cielo-del-mese/novembre-titani-del-cielo/",
+      "https://science.nasa.gov/mission/cassini/faq/",
+      "https://www.jpl.nasa.gov/news/reconstructing-cassinis-plunge-into-saturn/",
+      "https://science.nasa.gov/saturn/moons/enceladus/"
     ],
     "zh": {
       "subtitle": "Saturn   ·   气态巨行星",
@@ -888,16 +911,17 @@
           "body": "罗马诗人奥维德写萨图尔努斯治下的黄金时代，先写人们出门就能捡到的食物。树下有橡实，山间有草莓，土地不用犁也有收成。\n\n那时只有春天。等萨图尔努斯失去王权，朱庇特把漫长的春天裁短，分出了四季。\n\n第一次尝到严寒和酷热，人们开始找地方盖屋。如今英文里，父子俩的名字还挨在一起，木星 Jupiter 的外面就是土星 Saturn。"
         },
         {
-          "title": "欧洲 · 消失的两只耳朵",
-          "summary": "伽利略看见土星的两只“耳朵”消失了。试着把一张纸转到只剩一条边。",
-          "credit": "NASA · 哈勃观测土星环面穿越",
-          "body": "1610 年，伽利略看见土星两边各挤着一个小圆球，像是长了耳朵。两年后再看，两边竟然空了。\n\n后来它们又回来了，还变了形状。几十年后，惠更斯提出，围着土星的是一圈倾斜的薄环，和星球并不相连。\n\n拿一张纸片，慢慢转到只剩一条边。1612 年，地球恰好走到了近乎这样看环的位置。"
+          "title": "欧洲 · 土星把孩子吞了？",
+          "summary": "土星两边的小圆球一齐消失，伽利略想起了一个古老的神话，还怀疑起自己的镜片。",
+          "credit": "伽利略《论太阳黑子的第三封信》，1612 年 12 月 1 日，节选试译。NASA · 哈勃观测土星环面穿越",
+          "body": "1610 年，伽利略看见土星两边各挨着一个小圆球，像两只耳朵。木星身边的几颗小星天天换位置，土星这两位邻居却一动不动。两年后，他隔了两个多月再看，土星只剩孤零零的一个圆。\n\n他在信里拿神话打了个比方。土星的英文名 Saturn 来自罗马神萨图尔努斯，这位父亲曾把自己的孩子吞下去。紧接着，他又问，会不会是镜片骗了大家？\n\n伽利略相信它们还会回来。他猜对了，却一直没弄明白那两只耳朵是什么。几十年后，惠更斯用更好的望远镜认出了一圈薄环。\n\n把一张纸平放在桌上，眼睛慢慢降到桌面那么高。纸面越来越窄，最后只剩一道边。1612 年，从地球望去，土星环也几乎只露出薄薄的一条边。",
+          "quote": "forse Saturno si ha divorato i proprii figli?\n\n莫非萨图尔努斯把自己的孩子吞了？"
         },
         {
-          "title": "土星 · 卡西尼号最后一次报平安",
-          "summary": "为了避开可能受污染的卫星，卡西尼号最后一次把天线对准地球，飞进土星大气。",
-          "credit": "NASA · 卡西尼号任务回顾",
-          "body": "燃料快用完了，卡西尼号还能绕土星飞很久。麻烦在于，一旦失去控制，谁也无法保证它永远避开土卫二这样的卫星。\n\n为了保护可能适合生命的环境，任务团队把终点选在土星大气里。2017 年，飞船从光环与云顶之间一次次穿过。\n\n9 月 15 日，卡西尼号一边下落，一边努力把天线对准地球。最后传回来的数据，采自它正在坠入的大气。"
+          "title": "土星 · 飞船消失后，信号还在路上",
+          "summary": "卡西尼号的天线已经偏离地球，地面的人却还能收到它发来的消息。",
+          "credit": "NASA · 卡西尼号任务问答。喷气推进实验室《还原卡西尼号坠入土星的经过》",
+          "body": "燃料快用完了，为什么不让卡西尼号一直绕着土星飞？\n\n土星有一颗卫星叫土卫二，冰壳下藏着海洋。万一飞船失去控制，有一天撞上去，可能把还活着的地球微生物也带过去。团队趁着还能操纵飞船，给它选了另一条路。\n\n2017 年，卡西尼号从光环与土星之间穿过了 22 次。9 月 15 日，它一头扎进土星大气，一边测量周围的气体，一边把数据发回地球。\n\n迎面而来的气流把飞船往一旁推。小推进器使出全力，想让天线一直对准地球。最后，天线还是偏了。\n\n地球上的屏幕要再过 83 分钟才会失去信号。那天，最后一条消息从土星赶到地球，就要走这么久。"
         }
       ],
       "poem": {
@@ -946,16 +970,17 @@
           "body": "In Ovid’s Golden Age under Saturn, people could walk out and gather a meal. Acorns lay under trees, strawberries grew in the hills and the soil yielded crops without a plough.\n\nThere was only spring. When Saturn lost his throne, Jupiter shortened that long spring and made four seasons.\n\nFeeling heat and cold for the first time, people sought shelter. Father and son are still neighbours in the sky’s family album. Saturn is the next planet out from Jupiter."
         },
         {
-          "title": "Europe · The missing ears",
-          "summary": "Saturn’s two “ears” vanished from Galileo’s view. A sheet of paper turned edge-on offers a clue.",
-          "credit": "NASA · Hubble Views Saturn Ring-Plane Crossing",
-          "body": "In 1610 Galileo saw a little globe tucked against either side of Saturn like a pair of ears. Two years later both were gone.\n\nThey came back in a different shape. Decades later Christiaan Huygens proposed a thin, tilted ring that never touched the planet.\n\nTurn a sheet of paper until only the edge shows. In 1612 Earth had been almost exactly in that position to see the rings."
+          "title": "Europe · Had Saturn eaten his children?",
+          "summary": "Two little globes vanished from either side of Saturn. Galileo wondered about an old myth and the glass in his telescope.",
+          "credit": "Galileo · Third Letter on Sunspots, 1 December 1612, excerpt translated here. NASA · Hubble Views Saturn Ring-Plane Crossing",
+          "body": "In 1610 Galileo saw a little globe tucked against each side of Saturn, like a pair of ears. The little lights near Jupiter changed places night after night. These two stayed put. Two years later, after a break of over two months, he looked again. One round globe sat there all alone.\n\nIn a letter he reached for an old story. The Roman god Saturn, who gave the planet his name, had swallowed his own children. Galileo’s very next question was whether the lenses had fooled everyone.\n\nHe was sure the companions would come back. They did, but he never worked out what the ears were. Decades later, with a better telescope, Christiaan Huygens made out a thin ring.\n\nLay a sheet of paper on a table and slowly lower your eyes to the level of the tabletop. The sheet narrows to a single edge. In 1612 that was almost exactly the view Earth had of Saturn’s rings.",
+          "quote": "forse Saturno si ha divorato i proprii figli?\n\nCould Saturn have swallowed his own children?"
         },
         {
-          "title": "Saturn · Cassini’s last call",
-          "summary": "To protect Saturn’s moons, Cassini plunged into the atmosphere with its antenna trained on Earth.",
-          "credit": "NASA · Cassini, About the Mission",
-          "body": "With little fuel left, Cassini could have kept circling Saturn. Once control was lost, though, nobody could guarantee it would always miss moons such as Enceladus.\n\nTo protect possible habitats the team chose to end the flight in Saturn’s atmosphere. In 2017 the spacecraft repeatedly threaded the gap between the rings and the clouds.\n\nOn 15 September Cassini fought to keep its antenna aimed at Earth as it fell. Its last measurements came from the air that was bringing it down."
+          "title": "Saturn · A signal outlives its spacecraft",
+          "summary": "Cassini’s antenna had swung away from Earth. Why was mission control still picking up its signal?",
+          "credit": "NASA · Cassini FAQ. JPL · Reconstructing Cassini’s Plunge into Saturn",
+          "body": "When Cassini began running low on fuel, why not just let it keep circling Saturn?\n\nOne of Saturn’s moons, Enceladus, hides an ocean beneath its ice. If the spacecraft ever struck that moon after the team lost control, it might carry living microbes from Earth with it. While they could still steer, the team chose a different route.\n\nIn 2017 Cassini made 22 dives between Saturn and its rings. On 15 September it plunged into the atmosphere, measuring the gases around it and sending the readings home.\n\nThe rush of gas pushed the spacecraft off balance. Little thrusters fired at full power to keep the antenna aimed at Earth. At last it swung away.\n\nFor another 83 minutes the signal kept coming in at mission control. That day it took the last message that long to travel from Saturn to Earth."
         }
       ],
       "poem": {
@@ -977,7 +1002,10 @@
       "https://www.theoi.com/Text/HesiodTheogony.html",
       "https://www.theoi.com/Text/Apollodorus1.html",
       "https://history.arc.nasa.gov/Astrogram/astrogram_1977_2.pdf",
-      "https://ntrs.nasa.gov/citations/19810037609"
+      "https://ntrs.nasa.gov/citations/19810037609",
+      "https://www.nature.com/articles/267328a0",
+      "https://ntrs.nasa.gov/citations/19770052553",
+      "https://history.arc.nasa.gov/Astrogram/astrogram_1977_1.pdf"
     ],
     "zh": {
       "subtitle": "Uranus   ·   冰巨行星",
@@ -1024,10 +1052,10 @@
           "body": "1781 年，威廉·赫歇尔用望远镜巡天，碰到一颗看起来有点模糊的星。换上更高倍率的目镜，小圆面跟着变大了。\n\n几天后，那一点相对旁边的恒星挪了位置。赫歇尔最初把它当作一颗彗星报告。\n\n更多观测让轨道渐渐清楚。它沿着土星以外的轨道绕太阳走，成了第一颗用望远镜发现的行星。"
         },
         {
-          "title": "印度洋上空 · 恒星提前眨了五次眼",
-          "summary": "恒星还没被天王星挡住就暗了五次。是谁先挡住了光？",
-          "credit": "NASA 艾姆斯研究中心 · 1977 年天王星掩星记录",
-          "body": "1977 年 3 月 10 日，天文学家乘飞机追踪一颗即将被天王星挡住的恒星。他们想从星光怎样变暗，读出行星大气的情况。\n\n天王星还没到，记录笔已经接连落下五次。等行星让开，另一侧又出现了次序相反的一组暗下去的信号。\n\n一圈环会先以一侧遮住星光，再以另一侧遮住它。那天，他们靠一颗远星的光，数出了天王星的五道环。"
+          "title": "印度洋上空 · 十次眨眼，几道环？",
+          "summary": "天王星还没挡住远处的恒星，星光就暗了五次。等恒星重新露面，天文学家又数到五次。",
+          "credit": "埃利奥特、邓纳姆、明克《天王星环》，《自然》1977 年。NASA 艾姆斯研究中心观测报道",
+          "body": "1977 年 3 月 10 日，一架载着望远镜的飞机飞在印度洋上空。埃利奥特和同伴等着天王星从一颗远星前面经过。他们想看看，星光穿过天王星的大气时，是怎样一点点暗下去的。\n\n可还没等到天王星遮住那颗星，记录纸上已经有了五个小缺口。星光短暂地暗了五次。等恒星从天王星另一边露出来，又暗了五次，先后次序正好倒过来。\n\n拿张纸画个实心圆，当作天王星。外面再套两道圈，一道红，一道蓝。用手指沿直线划过圆心，从纸的这头走到那头，念出碰到的颜色。\n\n两道圈，手指碰了四回。进来时先碰外圈，出去时最后才碰它。飞机上的人也这样把十次变暗两两配对，认出了至少五道环。"
         }
       ],
       "poem": {
@@ -1082,10 +1110,10 @@
           "body": "In 1781 William Herschel came upon a fuzzy star in a telescope survey. With a stronger eyepiece its little disc grew larger.\n\nA few nights later it had shifted against the stars. Herschel initially reported a comet.\n\nMore observations brought the orbit into focus. This object circled the Sun beyond Saturn. It was the first planet discovered with a telescope."
         },
         {
-          "title": "Over the Indian Ocean · Five early blinks",
-          "summary": "A star dimmed five times before Uranus reached it. What had crossed its light?",
-          "credit": "NASA Ames · Uranus occultation, 10 March 1977",
-          "body": "On 10 March 1977 astronomers aboard an aircraft followed a star that Uranus was about to hide. They hoped its fading light would tell them about the atmosphere.\n\nBefore the planet arrived the recording pen dipped five times. After the star emerged, the dips came again in reverse order.\n\nA ring would block the light once on the way in and again on the way out. By the light of a distant star they had counted five rings."
+          "title": "Over the Indian Ocean · Ten blinks, how many rings?",
+          "summary": "A star dimmed five times before Uranus covered it. When it emerged on the other side, the astronomers counted five more dips.",
+          "credit": "J. L. Elliot, E. Dunham and D. Mink · The Rings of Uranus, Nature, 1977. NASA Ames · Astrogram",
+          "body": "On 10 March 1977 a telescope was flying over the Indian Ocean. James Elliot and his colleagues were waiting for Uranus to pass in front of a distant star. They wanted to see how the starlight faded as it passed through the planet’s atmosphere.\n\nBefore the planet covered the star, five little dips appeared on the chart. The light had briefly dimmed five times. Once the star came out on the far side, the dips came again, in reverse order.\n\nDraw a solid disc for Uranus. Draw two rings around it, one red and one blue. Run a finger in a straight line across the page through the centre of the disc. Say each colour aloud as you cross it.\n\nTwo rings, four crossings. You meet the outer ring first on the way in and last on the way out. Pairing up the ten dips, the team found evidence for at least five rings."
         }
       ],
       "poem": {
@@ -1106,7 +1134,9 @@
     "references": [
       "https://www.nasa.gov/history/175-years-ago-astronomers-discover-neptune-the-eighth-planet/",
       "https://www.theoi.com/Text/HomerOdyssey5.html",
-      "https://www.jpl.nasa.gov/news/voyager-2-discovers-eruption-on-triton/"
+      "https://www.jpl.nasa.gov/news/voyager-2-discovers-eruption-on-triton/",
+      "https://www.theoi.com/Text/HomerOdyssey1.html",
+      "https://www.gutenberg.org/files/1727/1727-h/1727-h.htm#chap09"
     ],
     "zh": {
       "subtitle": "Neptune   ·   冰巨行星",
@@ -1141,10 +1171,10 @@
       ],
       "stories": [
         {
-          "title": "海神掀翻了木筏",
-          "summary": "陆地已经在望，波塞冬却掀起巨浪。奥德修斯要不要相信女神，弃筏游过去？",
-          "credit": "荷马《奥德赛》第五卷",
-          "body": "奥德修斯在海上漂了许多天，山脊终于露出海面。偏在这时，海神波塞冬看见了他，举起三叉戟，四面来风。\n\n海中女神伊诺递给他一条面纱，要他裹住胸口，弃筏游泳。他不敢轻信，还想再守着木筏。\n\n下一阵巨浪拆散了木头。他这才系好面纱，奋力游向陆地。掀起风浪的波塞冬，在罗马神话中对应尼普顿，海王星英文名 Neptune 便来自这里。"
+          "title": "借来的面纱，怎么还给大海？",
+          "summary": "海神要掀翻木筏，女神却劝奥德修斯自己跳下去，他敢照办吗？",
+          "credit": "荷马《奥德赛》卷一、卷五、卷九",
+          "body": "奥德修斯在海上漂了许多天，终于望见了山。偏在这时，海神波塞冬举起三叉戟，四面来风。奥德修斯曾为逃出山洞刺瞎了一个独眼巨人。那是海神的儿子。\n\n海中女神伊诺像海鸟一样落在筏上，借给他一条面纱，叫他系在胸前，丢下筏子游过去。等双手够着陆地，记得把面纱扔回海里。\n\n岸还那么远，万一这又是神设的圈套呢？奥德修斯决定，只要木头还绑在一起，就守着筏子。一个大浪打散了木筏。他跨坐在一根木头上，系好面纱，纵身入水。\n\n他终于游到一处避风的河口。缓过气来，他解下面纱，放进河里。河水流向大海，一道浪把面纱送回了伊诺手中。\n\n掀起风浪的波塞冬，在罗马神话里对应尼普顿。海王星的英文名 Neptune 就来自这位海神。"
         },
         {
           "title": "柏林 · 星图上少了一个点",
@@ -1199,10 +1229,10 @@
       ],
       "stories": [
         {
-          "title": "The sea god breaks a raft",
-          "summary": "Land is in sight when Poseidon raises a storm. Can Odysseus trust a goddess and abandon his raft?",
-          "credit": "Homer · Odyssey, book 5",
-          "body": "After days at sea Odysseus could finally see hills. Just then Poseidon spotted him, raised his trident and summoned winds from every side.\n\nThe sea goddess Ino offered a veil to wrap around his chest and urged him to swim. Wary of a trick, he clung to the raft.\n\nA great wave tore the timbers apart. He tied on the veil and struck out for land. The god who raised the storm had a Roman counterpart, Neptune, for whom the planet is named."
+          "title": "How do you give a veil back to the sea?",
+          "summary": "The sea god wants to wreck his raft. Another deity urges Odysseus to jump. Does he dare take her advice?",
+          "credit": "Homer · Odyssey, books 1, 5 and 9",
+          "body": "After days at sea Odysseus could finally see hills. Then Poseidon raised his trident and winds rushed in from every side. To escape from a cave, Odysseus had blinded a one-eyed giant. That giant was the sea god’s son.\n\nThe goddess Ino landed on the raft like a seabird. She lent him a veil to wrap around his chest and told him to leave the raft and swim. Once his hands touched land, he was to throw the veil back into the sea.\n\nLand was still so far away. What if this was another trick of the gods? Odysseus decided to stay as long as the timbers held together. A great wave scattered them. Astride a single plank, he tied on the veil and plunged in.\n\nAt last he reached a sheltered river mouth. When he had caught his breath, he slipped off the veil and let it fall into the river. The water flowed out to sea. A wave carried the veil right back into Ino’s hands.\n\nThe Roman counterpart of the god who stirred up that storm gave the planet its name, Neptune."
         },
         {
           "title": "Berlin · The dot missing from the map",
@@ -1231,14 +1261,18 @@
     "image": "themes/classical/figures/Ori.webp",
     "related": "HIP 32349",
     "source": "https://science.nasa.gov/asset/hubble/orion-constellation/",
+    "references": [
+      "https://topostext.org/work/207",
+      "https://ctext.org/chun-qiu-zuo-zhuan/zhao-gong-yuan-nian/zhs"
+    ],
     "zh": {
       "subtitle": "Orion   ·   星座",
       "highlights": ["腰带","参宿四","参宿七"],
       "intro": "三颗亮星排成猎人的腰带。看向腰带两侧，橙红的参宿四在肩头，蓝白的参宿七在脚边。",
       "facts": [["缩写","Ori"],["所在天区","天赤道附近"],["北半球观赏季","冬季"]],
       "stories": [
-        {"title": "蝎子一露头，猎人就走了", "summary": "俄里翁夸口能猎尽地上的野兽。大地女神只派来一只蝎子，追逐便从地上延续到了天上。", "body": "冬夜里，猎人腰间的三颗星很容易找。可要在他身旁找到那只要了他性命的蝎子，就难了。\n\n希腊神话里，俄里翁曾当着狩猎女神阿耳忒弥斯和她母亲的面夸口，大地上凡是活着的野兽，他都能猎尽。大地女神盖亚听见了。她只派来一只蝎子。\n\n猎人倒下以后，故事还没完。诸神把猎人和蝎子都送上了天，却把他们安放在相隔很远的地方。于是，蝎子每晚从东方探头，猎人便从西边退场。那句夸口，他年年都得收回一次。\n\n换个季节再看这片天空。冬夜里，猎人肩头亮着橙红的参宿四。到了夏夜，南天又有一颗红星格外醒目。那是心宿二，恰好落在蝎子的心口。", "credit": "希腊神话的一种版本 · 许癸努斯《天文学》卷二，天蝎座与猎户座条"},
-        {"title": "中国 · 一场问病，问出了参商", "summary": "晋侯病了。叔向打听一位神的来历，子产却讲起一对被分到两片星空的兄弟。", "body": "晋侯病了。占卜的人说，作祟的神里有一位叫实沈。大夫叔向四处打听，连史官也说不清实沈是谁。恰巧郑国的子产来探病，叔向便把难题交给了他。\n\n子产讲起一对兄弟。哥哥阏伯，弟弟实沈，住在一处就争斗不休。后来一个远迁商丘，主管商星，另一个去了大夏，主管参星。晋人所说的那位神，原来就是弟弟。\n\n这对兄弟被分得有多远？看看猎户座的腰带，再去夏夜的天蝎座找心宿二。前者在参宿，后者就是古人说的商星。一个当空，另一个往往还在地平线下。\n\n后来人说“参商”，意思竟慢慢变了。故事里的两个人，见面就要争斗。到了杜甫笔下，两个人想见一面，却要等上二十年。", "credit": "《左传·昭公元年》子产论实沈、台骀 · 杜甫《赠卫八处士》"},
+        {"title": "蝎子上了天，谁替猎人求的情？", "summary": "俄里翁夸口能猎尽野兽，却死在一只蝎子手里。听见他夸口的女神，后来替他求了情。", "body": "猎人俄里翁当着狩猎女神和她母亲的面，夸口说地上的野兽他都能杀尽。大地听了大怒，派来一只蝎子。蝎尾一刺，猎人倒下了。\n\n在许癸努斯记下的故事里，先得到天上那个位置的是蝎子。朱庇特要人们抬头就能看见它，记得别把话说得太满。\n\n那猎人怎么也上了天？当初听见他夸口的狩猎女神舍不得这位同伴。大地有了她的蝎子，女神便请求朱庇特也给她的猎人留个位置。\n\n位置给了，偏偏隔得那么远。在北半球中纬度，冬夜认一认猎人肩头橙红的参宿四。到了夏夜，再到南天找一颗红星，那是蝎子心口的心宿二。", "credit": "许癸努斯《天文学》卷二第 26、34 节"},
+        {"title": "中国 · 晋侯病了，该怪星星吗？", "summary": "占卜的人说星神惹了祸。子产把这位神的家事讲得清清楚楚，偏偏不同意怪他。", "body": "晋侯病了。占卜的人说，作祟的神里有一位叫实沈。连晋国的史官都说不清他是谁。郑国的子产来探病，大夫叔向赶紧请教。\n\n子产从一对兄弟讲起。哥哥阏伯，弟弟实沈，住在一起就天天打仗。后来哥哥被迁到商丘，管商星，弟弟去了大夏，管参星。叔向要找的正是弟弟。\n\n那就该去求这位星神了吧？子产却说，风霜雨雪来得不合时令，人们才去祭日月星辰。问到国君自己的病，倒该问问他平日吃得怎样，什么时候歇息，有什么烦心事。\n\n找找猎户腰间的三星，那是弟弟管的参宿的一部分。哥哥管的商星，就是天蝎座的心宿二。一个高挂，另一个往往还没升起。后来杜甫也用“参商”写两个人。他们足足二十年没见，见了却舍不得分开。", "credit": "《左传·昭公元年》子产答叔向，节引，标点今加。杜甫《赠卫八处士》", "quote": "若君身，则亦出入饮食哀乐之事也。山川星辰之神，又何为焉？"},
         {"title": "新西兰 · 沿着三星，找回一个新年", "summary": "沿猎户腰带找到昴星团。它在黎明重现时，毛利人迎接新年，也追念故人。", "body": "先把猎人的轮廓忘掉，只留下腰间的三颗星。毛利人称它们为 Tautoru。从这里朝橙红色的毕宿五望去，把这条线再延长一些，尽头有一小团细碎的光。\n\n那是昴星团，毛利语里叫 Matariki。新西兰迎来冬天时，它会在消失一段时间后重新出现在黎明前的天空。对许多毛利社群来说，这一眼，意味着新年将至。\n\n人们会在这时追念过去一年离世的亲友。想想看，同一簇微光，昨晚你或许还在数它有几颗星，今天清晨，有人正对着它念出一个人的名字。", "credit": "Te Ara《新西兰百科全书》· Matariki – Te Tau Hou Māori"}
       ],
       "poem": {"title": "上次分别时，你还没成家", "body": "门开了。来问杜甫从哪里一路走来的，是一群叫他伯父的孩子。上一次分别时，他们的父亲卫八还没成亲。\n\n二十年就这样站在了门口。\n\n两人坐下，打听从前的朋友。问一个，少一个，竟有一半已经不在人世。话还没说完，主人就催孩子们去摆酒。外面下着夜雨，刚剪的春韭端上桌，热饭里掺着黄米。\n\n再读开头两句。“参”读 shēn，是猎户腰带所在的参宿。“商”在遥远的天蝎座。头两句把两个人放在了天的两端。接下来，杜甫只用一盏灯，就把他们照在了一起。\n\n天亮以后，客人又要翻山了。杜甫没写下一次约在何时。", "credit": "唐 · 杜甫《赠卫八处士》", "quote": "人生不相见，动如参与商。\n今夕复何夕，共此灯烛光。"},
@@ -1254,8 +1288,8 @@
       "intro": "Find the three bright stars in a row on Orion’s belt. Red Betelgeuse marks a shoulder and blue-white Rigel a foot.",
       "facts": [["Code","Ori"],["Region","Equatorial"],["N. season","Winter"]],
       "stories": [
-        {"title": "As the scorpion rises, the hunter leaves", "summary": "Orion boasts he can hunt down every beast. Gaia sends a single scorpion, and the chase moves into the sky.", "body": "To see the great hunter, wait until his rival is out of sight.\n\nIn one Greek telling, Orion boasted to Artemis and her mother that he could hunt down every beast on earth. Gaia heard him. She sent a single scorpion.\n\nThe gods gave both a place in the sky, very far apart. As the scorpion climbs in the east, the hunter slips away in the west.\n\nFrom northern latitudes, compare the red light on Orion’s shoulder in winter with the red star in the summer scorpion’s heart. One is Betelgeuse, the other Antares.", "credit": "Hyginus, Astronomica II · Scorpius and Orion"},
-        {"title": "China · A question at a sickbed", "summary": "An inquiry at the ruler’s sickbed leads Zichan to tell of two brothers sent to opposite skies.", "body": "The ruler of Jin was ill. Diviners named a spirit called Shichen, but even the court historians could not say who he was. A visitor named Zichan answered with a story.\n\nTwo brothers, Ebo and Shichen, quarrelled so fiercely that they were sent far apart. Ebo watched over Shang, the star Antares. Shichen, the mysterious spirit, watched over Shen in Orion.\n\nThe two names came to mean people who seldom meet. In the old tale the brothers could scarcely bear to share a room. In Du Fu’s poem two friends would give anything to do so again.", "credit": "Zuo Zhuan · Duke Zhao, year one · Du Fu, To Wei the Recluse"},
+        {"title": "Who spoke up for the hunter?", "summary": "Orion boasted he could kill every beast on earth. The goddess who heard him say it would later plead his case.", "body": "Orion told the goddess of the hunt and her mother that he could kill every beast on earth. Earth took offence. She sent a single scorpion, and its sting killed the hunter.\n\nIn the story Hyginus tells, the scorpion got a place in the sky first. Jupiter wanted people to look up and remember the danger of boasting.\n\nHow did Orion get there too? Diana, the goddess who had heard the boast, was fond of her hunting companion. Earth had her scorpion. Could Jupiter spare a place for Diana’s hunter too?\n\nHe could, but far away. From mid-northern latitudes, look for reddish Betelgeuse on the hunter’s shoulder on a winter evening. On a summer evening look south for another red star, Antares, at the scorpion’s heart.", "credit": "Hyginus, Astronomica II.26 and II.34"},
+        {"title": "China · Was a star to blame?", "summary": "The diviners blamed a spirit. Zichan knew all about the spirit’s family and still disagreed with them.", "body": "The ruler of Jin was ill. The diviners named a spirit called Shichen as one of the culprits. Even the court historians could not say who he was. When Zichan came from Zheng to visit the patient, a minister asked him.\n\nZichan told of two brothers who took up weapons against each other every day. The elder, Ebo, was sent to look after the star Shang. The younger, Shichen, went far away to watch over Shen. There was the missing spirit.\n\nTime to make an offering? Zichan said people appealed to the stars when frost or rain came out of season. For this particular patient, he would ask about meals, rest and worries.\n\nOrion’s three belt stars belong to Shen. Shang is Antares in Scorpius. When one is high, the other is often below the horizon. Centuries later Du Fu wrote of another pair as far apart as Shen and Shang. After twenty years apart, these two friends could hardly bear to part again.", "credit": "Zuo Zhuan, first year of Duke Zhao, excerpt in translation. Du Fu, To Wei the Recluse", "quote": "若君身，则亦出入饮食哀乐之事也。山川星辰之神，又何为焉？\n\nAs for your lord’s health, consider his daily habits, his food and drink, his joys and sorrows. What have the spirits of mountains, rivers and stars to do with it?"},
         {"title": "Aotearoa · Three stars point to a new year", "summary": "Follow Orion’s Belt to the Pleiades. Their return at dawn marks a Māori new year and a time of remembrance.", "body": "Keep only the three stars of the belt, Tautoru. Draw a line through orange Aldebaran and beyond it to a faint knot of light. This is Matariki, the Pleiades.\n\nIn the New Zealand winter, the cluster returns to the sky before dawn. For many Māori communities it heralds a new year and a time to remember those who have died.\n\nWhere one observer might count stars, another might recall a name.", "credit": "Te Ara · Matariki – Te Tau Hou Māori"}
       ],
       "poem": {"title": "By the same lamp after twenty years", "body": "Children gather to ask Du Fu where he has come from. When he last saw their father, his friend Wei had yet to marry.\n\nTwenty years stand in the doorway.\n\nHalf the friends they ask about have died. Before the questions are over, Wei calls for wine. Fresh chives are cut in the night rain. The rice arrives flecked with yellow millet.\n\nShen in Orion and Shang in Scorpius lie far apart. The opening line puts that whole distance between two friends. In the next, a single lamp lights both faces. By morning there will be mountains between them again.", "credit": "Du Fu · To Wei the Recluse, Tang dynasty · adapted translation", "quote": "How rarely we meet, like Shen and Shang.\nWhat night is this, that we share one lamp?"},
@@ -1288,7 +1322,7 @@
       ],
       "stories":[
         {"title":"藏起宙斯的两位乳母", "summary": "两位乳母在山洞里照料小宙斯。后来，她们成了北天的两只熊。","body":"在阿拉托斯的长诗里，克里特岛有一场隐秘的看护。小宙斯被安置在山洞里，洞外的库瑞忒斯设法瞒过他的父亲克洛诺斯。\n\n赫利刻和库诺苏拉留在身边，照料了孩子一年。后来宙斯把她们带上天空，成了大熊和小熊。\n\n许癸努斯把这一安排写成报恩。故事里的库诺苏拉是整只小熊。你沿着尾巴数到尽头，才是今天用来指北的这一颗星。","credit":"阿拉托斯《物象》26–44 行 · 许癸努斯《天文学》II.2"},
-        {"title":"水手为什么偏爱小熊", "summary": "大熊更醒目，腓尼基水手却靠较暗的小熊掌舵。秘密在它绕天极画出的圆里。","body":"天刚黑，大熊先显出轮廓。阿拉托斯说，希腊水手借它掌舵，腓尼基的航海者却把目光投向小熊。\n\n小熊暗些，初学者找起来更费力。可若从甲板上看上几个钟头，就能发现它绕天极画的圈更小。\n\n诗人用这点解释西顿船员为何能把航线走得那么直。他写的是当时辨认的一组星。今天，我们已经有一颗格外靠近天极的星可用。","credit":"古希腊 · 阿拉托斯《物象》37–44 行"},
+        {"title":"水手为什么偏爱小熊？", "summary": "大熊亮，天刚黑就好找。腓尼基水手却靠暗些的小熊掌舵。一张纸就能试出其中的道理。","body":"要是船上只能带一张星图，你会挑星星最亮的那张吗？古希腊诗人阿拉托斯说，希腊水手认大熊，腓尼基水手出海却认小熊。\n\n在纸上点一个圆心，当作北天极。挨着圆心画一颗星，在纸边再画一颗。用指尖按住圆心，把纸转上四分之一圈。哪颗星跑得远？\n\n两颗星转过的角度一样，纸边那颗却划过了好长一段弧。诗人说，小熊的星绕的圈子小，西顿的水手靠它们就能把船开得很直。\n\n今天在北半球，挑个能看清北斗的夜晚，面朝北，记下北极星和北斗斗柄末端各在屋脊上方哪里。两小时后站回原地，看看哪一颗还守在老地方附近。","credit":"阿拉托斯《物象》26–44 行。转纸是演示北天星星视运动的办法"},
         {"title": "孔子所说的北辰", "summary": "孔子借北辰讲为政。两千多年前，那里和今天的北极星有什么不同？", "body": "孔子谈为政，先让人看北天。“共”在这里读作“拱”。人朝着一个方向拱手，天上的星星也仿佛环拱着一个地方。\n\n把树梢当作记号，看北斗在夜里转过一段弧。众星都在走，北天中央却像留了一个静止的位置。这就是比喻最直观的地方。\n\n地轴的指向会因岁差慢慢改变。两千多年前，北天极在星群中的位置与今天有别。读到“北辰”，可以先想那片枢纽，别急着套上今天的星表编号。", "credit": "《论语·为政》第一章 · NASA 北极星观测指南", "quote": "子曰：“为政以德，譬如北辰，居其所而众星共之。”"}
       ],
       "poem":{"title":"恺撒最后的比喻","quote":"可我像北极星一样坚定。","body":"莎士比亚让几位罗马人围住恺撒。他们先后替被放逐的辛伯求情，想请恺撒收回成命。\n\n恺撒望向比喻里的天空。无数星火之中，只有一颗守着自己的位置。他也要这样坚定，于是拒绝了请求。紧接着，围在身边的人拔出了短剑。\n\n台词刚说完，眼前的局势就变了。再抬头看那颗几乎不动的星，便能听出这一幕的反讽。这是剧作家的诗行。","credit":"英国 · 莎士比亚《裘力斯·恺撒》第三幕第一场，诗行意译"}
@@ -1305,7 +1339,7 @@
       ],
       "stories":[
         {"title":"Two nurses in a cave", "summary": "Two nurses shelter the infant Zeus in a cave. Their reward is a place in the northern sky as bears.","body":"In a poem by Aratus, a child is hidden in a cave on Crete. Outside, the Curetes keep his father Cronus from discovering him. The child is Zeus.\n\nHelice and Cynosura tend him for a year. Zeus later brings them up into the sky as the two Bears.\n\nHyginus describes the gift as an act of gratitude. Cynosura is the whole Little Bear in this story. Trace her tail to its tip to reach the particular star we use today.","credit":"Aratus, Phaenomena 26–44 · Hyginus, Astronomica II.2"},
-        {"title":"Why steer by the fainter Bear?", "summary": "The Great Bear is easier to spot. The smaller circle traced by the Little Bear helped Phoenician sailors steer.","body":"At dusk the Great Bear is easy to pick out. Aratus tells us that Greek sailors steered by her, while Phoenicians trusted the smaller figure.\n\nThe Little Bear is harder to find, but watch for a few hours from the deck. Its stars trace tighter circles around the pole.\n\nThe poet credits that tighter turn with helping the sailors of Sidon keep a straight course. He describes a group of stars. Today one of them lies particularly close to the pole.","credit":"Aratus, Phaenomena 37–44"},
+        {"title":"Why steer by the fainter bear?", "summary": "Greek sailors could pick out the Great Bear at dusk. Phoenician sailors preferred the Little Bear. Try their choice on paper.","body":"If you had to steer a ship by the stars, would you pick the brightest pattern? The Greek poet Aratus says Greek sailors used the Great Bear, while Phoenician crews watched the Little Bear.\n\nMark the north celestial pole in the middle of a sheet of paper. Draw one star close to it and another near the edge. Hold the centre down with a fingertip and give the sheet a quarter turn. Which star went farther?\n\nBoth turned through the same angle, but the outer star traced a much longer arc. Aratus credited the small circles made by the Little Bear’s stars for the straight courses sailed by the crews of Sidon.\n\nToday, from the Northern Hemisphere, find a clear view north when the Big Dipper is up. Note where Polaris and the tip of the Dipper’s handle sit above a rooftop. Come back to the same spot two hours later. Which star has barely moved?","credit":"Aratus, Phaenomena 26–44. The paper model illustrates the apparent motion of the northern sky."},
         {"title": "The still point in a lesson on government", "summary": "Confucius used the northern pivot to explain good government. How has that part of the sky changed?", "body": "Asked to consider government by virtue, readers of the Analects are invited to look north. Confucius pictures a central place around which the other stars gather.\n\nMark the Dipper against a tree and watch it move through an arc. The sky seems to turn about a still point. That is the force of the image.\n\nPrecession slowly changes the direction of Earth’s axis. More than two millennia ago the pole lay among different stars. The ancient image does not give us a modern catalogue number.", "credit": "Analects 2.1 · NASA, What Is the North Star? · English rendering by Xunxing", "quote": "子曰：“为政以德，譬如北辰，居其所而众星共之。”\n\nThe Master said, “To govern by virtue is like the northern pivot. It stays in its place and the stars gather round it.”"}
       ],
       "poem":{"title":"Caesar stands his ground","quote":"But I am constant as the Northern Star,","body":"In Shakespeare’s play the petitioners crowd around Caesar. One after another they plead for the return of the banished Cimber.\n\nCaesar names a single steady light among the countless fires of heaven. He will hold his position too. The sentence of banishment stands. Moments later the men around him draw their knives.\n\nLook up at that nearly motionless star. The irony lies in how quickly the scene changes around the man who claims its constancy.","credit":"William Shakespeare, Julius Caesar, Act III, scene 1 · Folger text"}
@@ -1322,7 +1356,9 @@
       "https://topostext.org/work/207",
       "https://zh.wikisource.org/zh-hans/史記/卷027",
       "https://www.lib.uchicago.edu/collex/exhibits/capturing-the-stars-the-untold-history-of-women-at-yerkes-observatory/a-century-of-progress/",
-      "https://www.theoi.com/Text/HesiodWorksDays.html"
+      "https://www.theoi.com/Text/HesiodWorksDays.html",
+      "https://www.poetryintranslation.com/PITBR/Latin/Metamorph2.php",
+      "https://www.lib.uchicago.edu/collex/collections/yerkes-plates/women-at-yerkes/capturing-the-stars-digital-cases/yerkes-observatory-at-the-century-of-progress-1933-worlds-fair/"
     ],
     "zh":{
       "subtitle":"Arcturus   ·   牧夫座 α",
@@ -1335,9 +1371,9 @@
         ["颜色与距离","大角星是 K 型巨星，表面比太阳凉。依巴谷视差给出的距离约 36.7 光年，误差折成光行时间有几个月，适合估算年代，很难指定出发月份。"]
       ],
       "stories":[
-        {"title":"追熊的人为何成了守熊人", "summary": "阿尔卡斯把一头熊追进禁地，不知道自己追的是变了模样的母亲。","body":"阿尔卡斯在林中遇到一头熊。他紧追不舍，没认出眼前的熊是变了模样的母亲卡利斯托。\n\n熊躲进朱庇特的圣所，儿子也追了进去。按许癸努斯记下的当地规矩，擅入者要偿命。母子同时陷入绝境。\n\n朱庇特把他们举到天上。从此，追在大熊身后的猎人有了守熊人的名字。这个版本讲的是牧夫座，顺着斗柄遇到的大角星是辨认牧夫的路标。","credit":"许癸努斯《天文学》II.4.1 · 守熊人"},
+        {"title":"熊认出了儿子，为什么不喊他？", "summary": "林中那头熊越走越近。少年举起长矛，认不出面前的熊就是自己的母亲。","body":"林子里，少年阿尔卡斯撞见一头熊。熊停下脚步，直直地望着他。他往后退，熊倒快步迎了上来。\n\n读奥维德的诗，我们比少年多知道一件事。母亲卡利斯托被女神朱诺变成了熊。她还记得从前的事，可一开口，喉咙里只剩下吓人的低吼。\n\n儿子举起长矛。就在矛尖要刺进母亲胸口时，朱庇特把他们一起带上了天。\n\n许癸努斯还记下另一种讲法。儿子追着熊闯进禁地，母子才被救上天。再看北斗，沿斗柄的弧线找到大角星。它所在的牧夫座跟在大熊身后。追熊的少年，在这个故事里有了个新名字，守熊人。","credit":"奥维德《变形记》卷二 466–507 行。许癸努斯《天文学》卷二第 4 节另载守熊人的故事"},
         {"title":"斗柄指向谁的朝廷", "summary": "从北斗斗柄望向大角，再看两旁的六颗星，读一读司马迁笔下的天上朝廷。","body":"顺着弧线找到大角，先别把手放下。司马迁在《天官书》中写到大角两旁各有三颗星，合称摄提。\n\n在这幅天上的朝廷图里，大角居中，两侧的星像分列而立的随从。古人还留心北斗的柄朝向哪里，借它辨认时节。\n\n隔一个月，在相同钟点再画一次这条弧。星与星之间的队形大致没变，整把勺子却已经转了方向。","credit":"西汉 · 司马迁《史记》卷二十七《天官书》"},
-        {"title":"一颗星点亮芝加哥", "summary": "芝加哥想用四十年前出发的星光为世博会开灯。后来人们发现，这束光比预计的年轻。","body":"1933 年，芝加哥又要办世界博览会。上一次是 1893 年。人们想把相隔四十年的两次盛会连起来，选中了当时估计在四十光年外的大角星。\n\n耶基斯天文台用 40 英寸折射望远镜接住星光，把它变成电信号送往芝加哥。信号经放大，触发了会场的灯光。\n\n今天量得的距离约为 36.7 光年。那束光其实晚出发了几年。星光给出了开灯的信号，供电还得靠芝加哥。","credit":"芝加哥大学图书馆 · A Century of Progress"}
+        {"title":"芝加哥 · 要是开灯那晚阴天呢？", "summary": "世博会要请大角星来开灯。为了防一片云，筹办的人又请了三座天文台。","body":"1893 年，芝加哥办过一届世博会。四十年后又要开幕，天文学家弗罗斯特想请一束四十年前的星光来开灯。\n\n他挑中了大角星。当时人们以为它离我们四十光年。照这么算，上一次世博会亮灯时从大角星出发的光，正好赶上这一次。\n\n万一那晚耶基斯天文台上空飘来一片云呢？筹办的人请了另外三座天文台，分头等同一颗星。\n\n1933 年 5 月 27 日，望远镜收集星光，光电管把光变成微弱的电信号。信号传到芝加哥，触发开关。就像你伸手按一下墙上的开关，点亮会场的电还是由地面供应的。\n\n今天量得的距离约是 36.7 光年。再算一次，赶来开灯的那束光出发时，上一届世博会已经散场好几年了。","credit":"芝加哥大学图书馆特藏 · 耶基斯天文台与 1933 年芝加哥世博会"}
       ],
       "poem":{"title":"黎明看见大角，就去剪葡萄","quote":"当曙光看见大角星，\n佩尔塞斯啊，把成串的葡萄剪回家。","body":"赫西俄德写给弟弟佩尔塞斯的长诗里，有一段忙碌的清晨。猎户和天狼已到中天，天边开始发亮，大角星刚露面。\n\n接下来是很具体的活计。把葡萄剪下，晒上十昼夜，再搁到阴处五天。第六天，轮到把酒装进容器。\n\n我们春夜沿斗柄去找它，诗人守候的是古希腊葡萄成熟时的黎明。换一个季节、换一个钟点，同一颗星成了农人的日历。","credit":"古希腊 · 赫西俄德《工作与时日》609–614 行，节译"}
     },
@@ -1352,9 +1388,9 @@
         ["A cooler surface","This K giant has a cooler surface than the Sun. Its Hipparcos distance of about 36.7 light-years is uncertain by several months of light travel. A departure month would be misleading."]
       ],
       "stories":[
-        {"title":"The hunter who became a guardian", "summary": "Arcas pursues a bear into forbidden ground, unaware that she is his own mother.","body":"Arcas spotted a bear in the woods and gave chase. He had no idea that the bear was his own mother Callisto, transformed.\n\nShe took refuge in a sanctuary of Zeus. Arcas followed. In the tradition recorded by Hyginus, entering the sacred place carried a penalty of death for both.\n\nJupiter lifted them into the sky. The hunter who follows the Great Bear became her keeper. This is one story of Boötes, and Arcturus is the beacon that helps us find him.","credit":"Hyginus, Astronomica II.4.1, The Bear-Watcher"},
+        {"title":"Why couldn’t the bear call to her son?", "summary": "A bear stops to stare at a young hunter. He backs away. She hurries towards him.","body":"In a clearing, young Arcas met a bear. She stopped and gazed at him. He backed away. She hurried towards him.\n\nOvid lets us in on something Arcas doesn’t know. Juno changed his mother, Callisto, into a bear. She still had her memories, but when she tried to speak, all that came out was a frightening growl.\n\nThe boy raised his spear. Just before he could drive it into his mother’s chest, Jupiter swept them both up into the sky.\n\nIn another telling, recorded by Hyginus, the boy chased the bear into forbidden ground before Jupiter rescued them. Follow the curve of the Big Dipper’s handle to Arcturus. Its constellation, Boötes, follows the Great Bear. Here the boy who hunted a bear has a new name, the Bear Watcher.","credit":"Ovid, Metamorphoses II.466–507. A different telling in Hyginus, Astronomica II.4"},
         {"title":"A court at the end of the handle", "summary": "Follow the Dipper’s handle to Arcturus and the six stars of the celestial court described by Sima Qian.","body":"Keep your finger at the end of the arc. The Han historian Sima Qian described three stars on each side of Dajiao, the star we call Arcturus. He called the flanking groups Sheti.\n\nHis image is a royal court, with attendants on either side. The direction of the Dipper’s handle also helped observers mark the seasons.\n\nTrace the curve a month from now at the same hour. The stars have kept their formation, yet the whole ladle has turned.","credit":"Sima Qian, Records of the Grand Historian, chapter 27"},
-        {"title":"The star that switched on Chicago", "summary": "Chicago chose starlight thought to be forty years old to open its fair. Later measurements shortened the journey.","body":"Chicago hosted a world’s fair in 1893 and another in 1933. To bridge the forty years, organisers chose a star then thought to be forty light-years away.\n\nAt Yerkes Observatory a 40-inch refractor collected light from Arcturus. An electrical signal went to Chicago, where amplification helped trigger the lights.\n\nToday we put the distance at about 36.7 light-years. The light left a few years later than the organisers imagined. The star supplied the cue and Chicago supplied the power.","credit":"University of Chicago Library · A Century of Progress"}
+        {"title":"Chicago · What if a cloud got in the way?", "summary": "Chicago chose Arcturus to switch on the lights at the World’s Fair. One passing cloud could have spoiled the plan.","body":"Chicago held a world’s fair in 1893. Forty years later, astronomer Edwin Frost had an idea for opening the next one. Invite a beam of light from the year of the first fair.\n\nAstronomers thought Arcturus was forty light-years away. That would put light that left the star in 1893 right on time for opening night.\n\nBut what if a cloud drifted over Yerkes Observatory? The organisers enlisted three more observatories to watch the same star.\n\nOn 27 May 1933, telescopes collected the light. Photoelectric cells turned it into a faint electrical signal that travelled to Chicago. Think of your finger on a light switch. The star gave the signal. The power came from here on Earth.\n\nTry the subtraction again with today’s distance of about 36.7 light-years. By the time that beam set off, the first fair had been over for years.","credit":"University of Chicago Library, Special Collections · Yerkes Observatory at the 1933 World’s Fair"}
       ],
       "poem":{"title":"When dawn sees Arcturus, cut the grapes","quote":"When dawn catches sight of Arcturus,\ncut the bunches, Perses, and bring them home.","body":"In his long poem addressed to his brother Perses, Hesiod describes a busy morning. Orion and Sirius are high in the sky. Arcturus appears as the eastern sky grows light.\n\nNow come the instructions. Cut the grapes, leave them in the sun for ten days and nights and keep them in shade for five. On the sixth day the wine goes into vessels.\n\nWe followed the Dipper on a spring evening. Hesiod watched at dawn in the grape harvest season of ancient Greece. At a different hour and season the same star served as a calendar.","credit":"Hesiod, Works and Days 609–614 · free translation"}
     }
@@ -1371,7 +1407,8 @@
       "https://www.nasa.gov/image-article/witch-head-nebula/",
       "https://topostext.org/work/7",
       "https://zh.wikisource.org/zh-hans/晉書/卷011",
-      "https://zh.wikisource.org/zh-hans/詩經/小星"
+      "https://zh.wikisource.org/zh-hans/詩經/小星",
+      "https://topostext.org/work/207"
     ],
     "zh":{
       "subtitle":"Rigel   ·   猎户座 β",
@@ -1384,7 +1421,7 @@
         ["八个多世纪以前","我们看到的光大约走了 860 年。距离估计的误差足以跨过许多年，很难把这束光的出发时间定在某个具体年份。"]
       ],
       "stories":[
-        {"title":"踏得过海，躲不过蝎尾", "summary": "海神之子俄里翁能在海面行走。到了克里特岛，一句夸口却招来了一只巨蝎。","body":"传为赫西俄德所作的《天文学》残篇里，海神波塞冬的儿子俄里翁有一双奇妙的脚。他踏上起伏的波浪，走起来就像踩在陆地上。\n\n后来他在克里特岛和阿耳忒弥斯、勒托一同打猎，竟扬言要杀尽地上的野兽。大地动怒，送来一只巨蝎。猎人倒在了蝎刺之下。\n\n阿耳忒弥斯请求宙斯把猎人升上天空。如今沿着猎户的腿找到这颗亮星，还能想起那双曾经踏过海浪的脚。","credit":"伪埃拉托色尼《列星纪》32 所引赫西俄德《天文学》残篇 4"},
+        {"title":"猎人脚边，怎么跑出一只兔子？", "summary": "猎人有了猎犬，还缺一只猎物。有人把野兔放在他脚边，有人嫌这猎物太小。","body":"俄里翁是海神的儿子，传说他那双脚能踩着海浪走。给他画一幅星图，脚底下该画什么？\n\n有人替他画了只兔子。许癸努斯说，既然要让人一眼认出这是个猎人，总得画出他在打什么猎。于是猎犬在后面追，野兔就从猎人脚边跑过。\n\n古时候就有人不服气。这么了不起的猎人，竟只配追只兔子？他们让俄里翁去迎战一头公牛。\n\n北半球的冬夜，等腰带三星升高，先找脚边蓝白色的参宿七。往南有个较暗的天兔座。再从腰带顺着三星的斜线往西北找，橙红的毕宿五就在金牛座。两张画，天上都摆得下。","credit":"许癸努斯《天文学》卷二第 33、34 节，天兔座与猎户座"},
         {"title":"脚下站着一位偏将军", "summary": "《晋书》把参宿七星排成军阵，腰带三星和猎人脚边的亮星各有职守。","body":"把猎户的三颗腰星暂且当作横排站定的三位将军。《晋书》的天文志这样安排了参宿中央的三颗星。\n\n还有四人站在哪里？记载从两肩数到两足，把西南的一角叫作右足，交给一位偏将军。\n\n从三星往天球西南方找，参宿七就守在这个角上。星图旋转以后，屏幕上的左右会变，七星的队形依旧。","credit":"《晋书》卷十一《天文志上》· 参"},
         {"title":"借来一张蓝色侧脸", "summary": "参宿七的蓝光照亮附近的尘埃，在长曝光照片里勾出一张女巫的侧脸。","body":"长曝光照片里，参宿七附近浮出一个尖鼻子。顺着轮廓还能找到嘴唇和翘起的下巴。摄影者给这片尘埃起了个外号，叫女巫头星云。\n\n把照片里的亮星放到画面外，侧脸还是亮的。照到尘埃上的星光有一部分被散射到地球，主要的光源正是参宿七。\n\n尘埃更容易散射蓝光。回到肉眼的夜空，最容易找到的是照亮那张脸的灯。","credit":"NASA · Witch Head Nebula，IC 2118"}
       ],
@@ -1401,7 +1438,7 @@
         ["Eight centuries in flight","The light took roughly 860 years to reach us. Uncertainty in the distance spans many years, so we cannot pin its departure to a particular year."]
       ],
       "stories":[
-        {"title":"Feet that could walk on waves", "summary": "Orion can walk on waves, but a boast on Crete brings a giant scorpion to his feet.","body":"In a fragment attributed to Hesiod, Orion, son of the sea god Poseidon, can step onto a rolling wave and walk as easily as he would on land.\n\nOn Crete he hunts with Artemis and Leto. When he threatens to kill every animal on Earth, Earth herself sends a giant scorpion. Its sting kills him.\n\nAt the request of Artemis, Zeus sets the hunter in the sky. Follow his leg to Rigel and picture those extraordinary feet crossing the sea.","credit":"Hesiod, Astronomy, fragment 4, preserved in Catasterisms 32"},
+        {"title":"A hare at the hunter’s feet", "summary": "What should a mighty hunter hunt? Some ancient storytellers thought the hare at Orion’s feet was much too small.","body":"Orion, son of the sea god, could walk on waves as easily as on dry land. If you drew him in the sky, what would you put beneath those feet?\n\nA hare, some said. Hyginus explains the choice. If people were to recognise a hunter, they ought to be able to see what he was hunting. So a hare runs from his dog right under his feet.\n\nOther storytellers objected. All that skill for a hare? They drew Orion facing a bull instead.\n\nOn a northern winter evening, wait until the Belt is high. Find blue-white Rigel at Orion’s foot. Faint Lepus, the Hare, lies to the south. Now follow the slope of the Belt northwest to orange Aldebaran in Taurus, the Bull. There’s room in the sky for both pictures.","credit":"Hyginus, Astronomica II.33–34, Lepus and Orion"},
         {"title":"A general at the foot", "summary": "The Book of Jin assigns military posts to Orion’s belt and the bright star at his foot.","body":"In the celestial ranks recorded in the Book of Jin, three generals stand shoulder to shoulder where we see a belt.\n\nFour more take their places at the shoulders and feet. The Jin account assigns a deputy general to the southwestern corner, the right foot of the figure it describes.\n\nThat post belongs to Rigel. Turn the chart any way you like and the seven stars keep their formation.","credit":"Book of Jin, vol. 11, Treatise on Astronomy, Shen"},
         {"title":"A face lit from outside the frame", "summary": "Blue light from Rigel reveals a witch’s profile in nearby dust on long exposures.","body":"In a long exposure near Rigel, a pointed nose emerges from the dark. Trace the outline to a mouth and an upturned chin. This is the Witch Head Nebula.\n\nA photograph can leave the star outside the frame and still show the face. Dust scatters some of the light from Rigel towards us.\n\nThe grains scatter blue light particularly well. With the naked eye it is much easier to spot the lamp than the face it lights.","credit":"NASA · Witch Head Nebula, IC 2118"}
       ],
@@ -1422,8 +1459,8 @@
     "lightMonths":138,
     "events":[
       {"date": "2015-06-09", "credit": "联合国难民署", "source": "https://www.unhcr.org/557703c06.html", "zh": ["渡过地中海的人已逾十万", "联合国难民署通报，年内已有十多万难民和移民乘船抵达欧洲。"], "en": ["More than 100,000 cross the Mediterranean", "UNHCR reported over 100,000 arrivals in Europe by sea that year so far."], "background": true},
-      {"date": "2015-06-13", "credit": "ESA", "source": "https://blogs.esa.int/rosetta/2015/06/14/rosettas-lander-philae-wakes-up-from-hibernation/", "zh": ["彗星上传来信号", "欧洲航天局收到「菲莱」着陆器休眠后发来的信号。"], "en": ["Philae woke up", "ESA received a signal from the silent comet lander."]},
-      {"date": "2015-07-14", "credit": "NASA", "source": "https://science.nasa.gov/mission/new-horizons/", "zh": ["飞过冥王星", "「新视野」号完成人类首次冥王星近距离飞掠。"], "en": ["Pluto up close", "New Horizons made the first flyby of Pluto."]},
+      {"date": "2015-06-13", "credit": "ESA", "source": "https://blogs.esa.int/rosetta/2015/06/14/rosettas-lander-philae-wakes-up-from-hibernation/", "zh": ["彗星上的菲莱醒了", "沉默近七个月后，「菲莱」通过环绕彗星的「罗塞塔」号与地球联系了 85 秒。"], "en": ["Philae wakes up on a comet", "After nearly seven months of silence, Philae called home for 85 seconds."]},
+      {"date": "2015-07-14", "credit": "NASA", "source": "https://science.nasa.gov/mission/new-horizons/", "zh": ["飞过冥王星", "飞了九年多，「新视野」号终于飞过冥王星，地面又等了约 13 个小时才收到平安的消息。"], "en": ["Pluto at last", "New Horizons flew by. It took 13 hours to hear it was safe."]},
       {"date": "2015-07-14", "credit": "联合国安理会", "source": "https://main.un.org/securitycouncil/en/content/2231/background", "zh": ["伊朗核协议在维也纳达成", "伊朗与六国及欧盟谈妥了限制核活动和解除相关制裁的安排。"], "en": ["Iran nuclear deal reached in Vienna", "The agreement linked limits on nuclear activities to sanctions relief."], "background": true},
       {"date": "2015-07-31", "credit": "国际奥委会", "source": "https://www.olympics.com/ioc/news/beijing-named-host-city-of-olympic-winter-games-2022", "zh": ["北京获得冬奥会举办权", "北京与张家口携手申办，赢得了 2022 年冬奥会举办权。"], "en": ["Beijing wins the Winter Games", "Beijing won the 2022 bid with Zhangjiakou."]},
       {"date": "2015-09-03", "credit": "新华社 · 国家航天局", "source": "https://www.cnsa.gov.cn/n6758823/n6758838/c6770363/content.html", "zh": ["北京纪念抗战胜利七十周年", "多国军人和中国军人一道走过天安门广场。"], "en": ["Seventy years since the end of the war", "Troops from several countries joined the parade in Beijing."]},
@@ -1444,9 +1481,9 @@
         ["这束光何时出发","按依巴谷星表约 284.6 毫角秒的视差换算，光走了约 11.46 年。取整到月约为 138 个月，点开「那年」看看前后的地球。"]
       ],
       "stories":[
-        {"title":"咬住衣角的狗", "summary": "父亲失踪后，家里的狗独自回来，咬住姑娘的衣角，把她带到一棵树下。","body":"伊卡里俄斯很久没有回来。女儿厄里戈涅正要出门寻找，家里的狗迈拉先回来了。它一直在哀号。\n\n姑娘跟了上去。迈拉咬住她的衣服，把她带到父亲遇害后被埋葬的树下。姑娘悲痛而死，狗也没能活下来。\n\n许癸努斯收录的一种说法里，朱庇特把他们安置在星空，狗和小犬的形象联系在一起。书中还记下另一种说法，小犬跟随的是猎人俄里翁。","credit":"许癸努斯《天文学》II.4.4、II.36"},
+        {"title":"回来报信的只有一只狗", "summary": "牧人醒来，想好好谢谢请他们喝酒的人。那个人却再也回不了家了。","body":"父亲出门好久了。厄里戈涅正要出去找他，家里的狗迈拉回来了。它一声声哀号，咬住姑娘的衣裳，把她往外带。\n\n父亲伊卡里俄斯出门时，车上装满了一袋袋葡萄酒。他把酒分给牧人尝。有几个人喝得太多，东倒西歪，躺在地上一动不动。同伴们没见过这种饮料，以为他下了毒，竟把他杀了。\n\n睡着的人醒了，说从没睡过这么舒服的一觉，还到处打听请客的人在哪儿，想要谢他。\n\n迈拉知道他在哪儿。它一直把姑娘带到埋葬父亲的那棵树下。姑娘悲痛而死，狗也死了。\n\n许癸努斯记下的这则传说，最后给他们三个都留了位置。父亲成了牧夫座，女儿成了室女座。找到南河三，就找到了给姑娘带路的那只小犬。","credit":"许癸努斯《天文学》卷二第 4 节、第 36 节，小犬来历的一种说法"},
         {"title":"两道关口之间", "summary": "南河与北河守着一条天路。隔几晚看看月亮，就知道谁会从这里经过。","body":"先找南河三，再向北看双子座的北河三。记住这两个名字，就能在天空中拉开一道宽阔的门。\n\n《晋书》记载，南河、北河各有三星，夹着东井。古人又把它们想成分守南北的戍所。\n\n谁会从两处岗哨之间经过？书中列的是太阳、月亮和五颗行星。隔些日子看月亮换了位置，就能体会这条路的意思。","credit":"《晋书》卷十一《天文志上》· 东井"},
-        {"title":"等了五十二年才看见的伴星", "summary": "贝塞尔从南河三走过的曲线猜到它有个伙伴。半个多世纪后，人们才看见它。","body":"1844 年，贝塞尔发现南河三在天上走得有些不规矩。他提出，有一颗还看不见的伴星在牵动它。\n\n困难在于把一粒微光从主星的光芒里分出来。直到 1896 年，舍伯勒用利克天文台的 36 英寸折射望远镜，才辨出了这颗伴星。\n\n后来，天文学家把地面观测和哈勃的照片放在一起，沿着一串位置量出这对星的轨道。贝塞尔当年看见的那点偏移，如今有了一条完整的曲线。","credit":"Bond 等，2015 年《南河三系统的哈勃空间望远镜天体测量》"}
+        {"title":"南河三 · 有人看见了，又改了口", "summary": "天文学家算出了南河三的伴星大概在哪儿。斯特鲁维报告说看见了，后来却承认自己看错了。","body":"1844 年，贝塞尔在两颗亮星的旧记录里看出同一个怪处。天狼星和南河三各自往前走，又各自有点摇摆。他推想，两颗星身边各有一个看不见的伙伴在拉它。\n\n1862 年，天狼星的伙伴被找到了。南河三这边，人们甚至已经算出伴星绕一圈约需四十年，连该往哪里看都有了眉目。\n\n1874 年，斯特鲁维报告看见了一个很暗的小点。后来他撤回了报告，承认自己看错了。美国海军天文台在 1874 年和 1876 年两次寻找，还是没找到。\n\n难处在于，南河三身旁那一点光，亮度还不到主星的万分之一。直到 1896 年，舍伯勒才用利克天文台的 36 英寸望远镜把它分辨出来。\n\n从贝塞尔提出猜想到这一眼，过了五十二年。那个躲在亮光里的小伙伴，已经绕过一整圈了。","credit":"邦德等《哈勃空间望远镜对南河三系统的天体测量》，2015 年，第 1 节"}
       ],
       "poem":{"title":"罗马城外，酒已经备好","quote":"南河三已发起狂来。","body":"罗马诗人贺拉斯写信一般招呼朋友梅塞纳斯来喝酒。酒坛还没开封，玫瑰也备下了。他劝朋友暂且离开罗马的烟尘和喧闹。\n\n写到夏天，他让南河三“发狂”。牧人赶着倦怠的羊群去找树荫和溪水，风也停了。一个星名把整首诗带进酷暑。\n\n我们常在冬夜认它，诗里的热从哪里来？同一颗星会随季节换到不同钟点出现。冬天傍晚熟悉的星，到了夏末可以在黎明前找。","credit":"古罗马 · 贺拉斯《歌集》卷三第 29 首，第 17–20 行节译"}
     },
@@ -1461,9 +1498,9 @@
         ["Light on the road","The Hipparcos parallax of about 284.6 milliarcseconds gives 11.46 light-years, or roughly 138 months in flight. Open Earth to see what was happening around the time the light left."]
       ],
       "stories":[
-        {"title":"A tug at her dress", "summary": "A missing man’s dog returns alone, tugs at his daughter’s clothes and leads her to a tree.","body":"Icarius had been gone for a long time. His daughter Erigone was about to go looking for him when his dog Maera came home howling.\n\nErigone followed. The dog took her dress in its teeth and led her to the tree where her murdered father lay buried. Overcome by grief, Erigone died. The dog too lost its life.\n\nIn one account preserved by Hyginus, Jupiter gave them places in the sky. Maera is associated with the Little Dog. Hyginus also knew a version in which the dog followed Orion.","credit":"Hyginus, Astronomica II.4.4 and II.36"},
+        {"title":"Only the dog came home", "summary": "The shepherds woke up eager to thank the man who had given them a drink. They couldn’t find him anywhere.","body":"Erigone’s father had been away for months. Just as she was setting out to look for him, their dog Maera came home howling. She took Erigone’s dress in her teeth and led her away.\n\nHer father, Icarius, had set out with a wagon full of wineskins. He offered some wine to a group of shepherds. Several drank so much that they toppled over and lay still. Their companions had never seen this drink before. Thinking it was poison, they killed Icarius.\n\nThe sleepers woke up saying they had never rested so well. Where was the man who had treated them? They wanted to thank him.\n\nMaera knew where he was. She led Erigone all the way to the tree where he lay buried. Erigone died in her grief, and Maera died too.\n\nIn this telling recorded by Hyginus, all three have places in the sky. The father is Boötes, the daughter Virgo. Find Procyon and you’ve found the Little Dog who showed her the way.","credit":"Hyginus, Astronomica II.4 and II.36, one account of the Little Dog"},
         {"title":"The road between two sentries", "summary": "Watch the Moon change position to see who passes between the two celestial river crossings.","body":"From Procyon look north to Pollux in Gemini. Chinese star names put one in the Southern River and the other in the Northern River.\n\nIn the Book of Jin, three stars on each side stand guard on either side of the Eastern Well. Imagine two outposts on a wide road.\n\nWho travelled that road? The text lists the Sun, the Moon and five planets. Watch the Moon change position over successive nights to see what such a path means.","credit":"Book of Jin, vol. 11, Treatise on Astronomy, Eastern Well"},
-        {"title":"A fifty-two-year wait", "summary": "A wobble in Procyon’s path hinted at a companion more than half a century before anyone saw it.","body":"In 1844 Friedrich Bessel noticed a kink in Procyon’s motion. He proposed that a companion too faint to see was pulling on the star.\n\nPicking out a spark beside that glare took until 1896. At Lick Observatory, John Schaeberle finally saw the companion through the 36-inch refractor.\n\nAstronomers later combined ground observations with Hubble images. A trail of measured positions now traces the orbit behind Bessel’s tiny discrepancy.","credit":"Bond et al. (2015), Hubble Space Telescope Astrometry of the Procyon System"}
+        {"title":"Procyon · A sighting withdrawn", "summary": "Observers had worked out roughly where to look. Then one reported a faint speck beside Procyon and later took it back.","body":"In 1844 Friedrich Bessel noticed something odd in old records of two bright stars. Sirius and Procyon each seemed to wobble on their separate ways across the sky. He suspected an unseen companion was tugging on each one.\n\nIn 1862 someone spotted the companion of Sirius. For Procyon, astronomers even worked out a period of about forty years and roughly where to look.\n\nIn 1874 Otto Struve reported a very faint point of light. He later withdrew the claim, acknowledging a mistake. Searches at the US Naval Observatory in 1874 and 1876 also came up empty.\n\nImagine trying to pick out a speck next to a light more than ten thousand times as bright. In 1896 John Schaeberle finally did it with the 36-inch telescope at Lick Observatory.\n\nFifty-two years had passed since Bessel’s prediction. Hidden in the glare, the companion had completed more than a whole orbit.","credit":"Bond et al., Hubble Space Telescope Astrometry of the Procyon System (2015), section 1"}
       ],
       "poem":{"title":"An invitation out of Rome","quote":"Already Procyon rages.","body":"Horace has an unopened jar of wine and roses ready for his friend Maecenas. Come away, he urges, from the smoke and clamour of Rome.\n\nThen Procyon begins to rage. A shepherd steers his tired flock towards shade and water. The wind has dropped. A star has brought the heat of summer into the poem.\n\nHow did a winter favourite get into this scene? The hour at which a star appears changes with the seasons. Look before dawn in late northern summer for a familiar companion of winter evenings.","credit":"Horace, Odes III.29, lines 17–20 · free translation"}
     }
@@ -1478,7 +1515,9 @@
       "https://science.nasa.gov/solar-system/skywatching/night-sky-network/betelgeuse-and-the-crab-nebula/",
       "https://ftp.theoi.com/Olympios/HephaistosFavour.html",
       "https://zh.wikisource.org/zh-hans/晉書/卷011",
-      "https://zh.wikisource.org/zh-hans/蜀道難_(李白)"
+      "https://zh.wikisource.org/zh-hans/蜀道難_(李白)",
+      "https://science.nasa.gov/universe/what-is-betelgeuse-inside-the-strange-volatile-star/",
+      "https://www.eso.org/public/news/eso2109/"
     ],
     "zh":{
       "subtitle":"Betelgeuse   ·   猎户座 α",
@@ -1493,7 +1532,7 @@
       "stories":[
         {"title":"猎人的肩上坐着谁", "summary": "失明的俄里翁把向导扛在肩头，一路向东，去寻找能让他重见光明的太阳。","body":"希腊故事里，猎人俄里翁失明后被逐出希俄斯岛。他到了利姆诺斯岛，向锻造之神赫淮斯托斯求助。\n\n神让侍从刻达利翁给他带路。猎人把向导扛上肩头，向导指路，猎人迈步。他们一路向东，传说太阳神在那里让猎人重见光明。\n\n再看猎人的肩头，很容易想象那里坐着一位向导。古代故事讲的是猎人，并没有把向导指认为参宿四。","credit":"赫西俄德《天文》残篇 4，见《星变记》32 转述"},
         {"title":"中国 · 同一颗星，左右两肩", "summary": "同一颗橙红的星，怎样从猎人的肩头变成了中国古书里的一位将军？","body":"把腰带三星想成并排站立的三位将军。《晋书·天文志》接着为四周的亮星逐一安排了位置。\n\n执笔的人把东北那颗写作左肩，交给左将。换到希腊猎人的图像里，面向你的猎人却用自己的右肩托着这颗星。\n\n两种说法可以在同一片天空里相遇。看图时先找腰带的东北方，即使画面旋转，也能认出这颗橙红的星。","credit":"《晋书》卷十一《天文志上》· 参十星；NASA 哈勃望远镜"},
-        {"title":"英国 · 赫歇尔记下的变化", "summary": "赫歇尔记下了参宿四的明暗变化。今晚，你也可以拿参宿七作对照。","body":"1836 年，约翰·赫歇尔记录了参宿四的亮度变化。冬夜里一眼就能认出的猎人，肩头的光却有时强，有时弱。\n\n后来观测者积累了更长的记录。其中一段节律大约四百天，另有长达数年的起伏，偶尔还会出现超出惯常节律的变化。\n\n今晚可以给自己的记录留下一行。写下日期，再写参宿四与参宿七谁更亮。下一次抬头，就有了能对照的那一夜。","credit":"NASA《What Is Betelgeuse?》"}
+        {"title":"猎人肩头，谁挡住了星光？", "summary": "参宿四暗了下去。把相隔十一个月的两张照片并排摆好，天文学家发现，星星的一边暗得格外厉害。","body":"猎人的肩头和脚尖，今晚哪儿更亮？约翰·赫歇尔在 1836 年就记下了参宿四的明暗变化。后来人们发现，它常常隔四百天左右就有一次起伏。\n\n可从 2019 年底起，短短几个月，它竟暗了六成左右。只看夜空中那一点光，很难猜到，它有一边比另一边暗得多。\n\n天文学家把智利甚大望远镜在 2019 年 1 月和 12 月拍的两张照片放在一起。参宿四在照片上有个小圆面。到了 12 月，圆面南边明显暗了下去。\n\n研究小组推断，参宿四先前喷出了一团气体。后来星星表面有一块地方凉了下来，附近的气体冷却，凝成尘粒。从地球看，星星被自己扬起的尘埃遮住了一部分。\n\n到 2020 年 4 月，它又亮回来了。等猎户座升高，写下日期，记一笔肩头的参宿四和脚边的参宿七谁更亮。下个月还有猎户可看的话，给这行字添个下文。","credit":"NASA《参宿四是什么样的星？》及欧洲南方天文台 2021 年 6 月 16 日公布的四幅影像"}
       ],
       "poem":{"title":"伸手去摸星星的人","quote":"扪参历井仰胁息，以手抚膺坐长叹。","body":"李白写到青泥岭，先让行人走上一段弯路。山路绕着岩峰盘旋，才走百步，已转了许多道弯。\n\n接着，手伸向天上的参宿，仿佛又穿过了井宿。人仰着头，气都不敢大口喘。到下一句，那只手收了回来，按在自己的胸口。\n\n诗里的“参”指整片参宿。今晚从参宿四望回腰带三星，试着把这一片星空想成近在指掌之间，便能体会诗人笔下山路的高度。","credit":"唐 · 李白《蜀道难》"}
     },
@@ -1510,7 +1549,7 @@
       "stories":[
         {"title":"A passenger on the hunter’s shoulder", "summary": "Blind Orion carries a guide on his shoulder and heads east to seek the Sun and recover his sight.","body":"In one Greek account, Orion was blinded and driven from Chios. On Lemnos he appealed to Hephaestus, god of the forge.\n\nHephaestus lent him a guide named Cedalion. Orion lifted the guide onto his shoulders. One pointed the way and the other walked, heading east until, the story goes, the Sun restored Orion’s sight.\n\nThe bright shoulder is a good place to picture that passenger. The ancient tale concerns the hunter and leaves the guide’s place among the stars unspecified.","credit":"Hesiod, Astronomy, fragment 4, preserved in Catasterisms 32"},
         {"title":"China · Two shoulders for one star", "summary": "How did the orange star on a hunter’s shoulder come to stand for a general in a Chinese text?","body":"Imagine three generals standing in a row along the belt. The astronomical treatise in the Book of Jin assigns posts to the four lights around them.\n\nThe writers place the General of the Left on the northeastern shoulder. In the familiar Greek figure, the hunter faces us and the same star marks his right shoulder.\n\nFind the northeastern corner relative to the belt. Even when the chart turns, the orange light still occupies that corner.","credit":"Book of Jin, vol. 11, Treatise on Astronomy · NASA Hubble"},
-        {"title":"Britain · A change Herschel recorded", "summary": "Herschel recorded changes in Betelgeuse’s light. Try comparing it with Rigel tonight.","body":"In 1836 John Herschel documented changes in the light of Betelgeuse. The hunter was easy to recognise from one winter to the next, but the brightness of his shoulder varied.\n\nLonger records revealed a rhythm of about four hundred days and another spanning several years. Occasionally the star departs from both patterns.\n\nStart a record of your own with tonight’s date and the name of the brighter star, Betelgeuse or Rigel. Next time you look up, you will have a night to compare it with.","credit":"NASA, What Is Betelgeuse?"}
+        {"title":"Who dimmed the hunter’s shoulder?", "summary": "When Betelgeuse faded, two pictures taken eleven months apart revealed that one side had gone much darker than the other.","body":"Which shines brighter tonight, Orion’s shoulder or his foot? John Herschel recorded changes in Betelgeuse as early as 1836. Later observers found a rhythm of roughly four hundred days.\n\nStarting in late 2019, its brightness dropped by about sixty per cent in just a few months. No one looking at that little point of light could tell that one side had dimmed much more than the other.\n\nAstronomers compared pictures from January and December 2019. The Very Large Telescope in Chile could show Betelgeuse as a tiny disc. By December its southern part had gone conspicuously dark.\n\nThe team concluded that the star had thrown off a bubble of gas. As a patch of its surface cooled, nearby gas grew cool enough for dust grains to form. Our view was partly blocked by the star’s own dust.\n\nBy April 2020 the light was back to normal. When Orion is high, note the date and which looks brighter, Betelgeuse on the shoulder or Rigel at the foot. If Orion is still up next month, add a second line.","credit":"NASA, What Is Betelgeuse? · European Southern Observatory, four images published 16 June 2021"}
       ],
       "poem":{"title":"A hand reaches for the stars","quote":"I touch Shen, pass through the Well, look up and hold my breath. My hand comes to my chest as I sit and sigh.","body":"Li Bai takes his traveller up Qingni Ridge on a path that twists around the crags. A hundred steps bring turn after turn.\n\nNow a hand reaches up to the stars of Shen and passes through the Well. The traveller scarcely dares to breathe. A moment later that same hand comes back to rest against the chest.\n\nShen in this poem is a whole group of stars. Trace it from Betelgeuse back to the belt and imagine it within arm’s reach. That is how high the poet has taken us.","credit":"Li Bai, The Hard Road to Shu · Tang dynasty, free translation"}
     }
@@ -1527,15 +1566,21 @@
     "guide": {"ids":["HIP 32349","HIP 37279","HIP 27989"],"closed":true,"zh":"冬季大三角","en":"Winter Triangle"},
     "related": "Ori",
     "source": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/",
+    "references": [
+      "https://topostext.org/work/207",
+      "https://www.poetryintranslation.com/PITBR/Latin/Metamorph7.php",
+      "https://www.metmuseum.org/essays/telling-time-in-ancient-egypt",
+      "https://classics.mit.edu/Homer/iliad.22.xxii.html"
+    ],
     "zh": {
       "subtitle": "Sirius   ·   大犬座 α",
       "highlights": ["最亮的恒星","8 年 7 个月"],
       "intro": "天狼星是夜空中最亮的恒星。此刻落进你眼睛的星光，已经在太空中走了约 8 年 7 个月。",
       "facts": [["视星等","−1.46"],["距离","8.6 光年"],["系统","双星"]],
       "stories": [
-        {"title": "只差一口的距离", "summary": "一只注定能追上所有猎物的狗，遇上了一只注定不会被捉住的狐狸。", "body": "猎犬追上去了。它张嘴一合，咬到的只有空气。\n\n在大犬座的一则希腊传说里，猎犬莱拉普斯有一份神奇的天赋，凡是它追的猎物，最终都能追上。偏偏这一次，跑在前面的狐狸也有一份天赋，世上没有谁能捉住它。\n\n罗马诗人奥维德让猎犬的主人来讲这件事。他站在高处，看见狐狸一到开阔地就突然兜圈。猎犬跟着急转，鼻尖几乎碰到了狐尾。主人只把眼睛移开了一瞬。\n\n等他再抬头，平原上多了两尊大理石像。一尊还在逃，一尊正要扑过去。\n\n诸神把那一瞬留了下来。只要谁都迈不出下一步，两份许诺就都算数。\n\n现在找找大犬座最亮的那一点。我们叫它天狼星，古希腊人却在这里认出了一条猎犬。", "credit": "大犬座传说的一种版本 · 奥维德《变形记》卷七，第 759–795 行，猎犬追狐一节"},
-        {"title": "古埃及 · 只够看一眼的新年", "summary": "天狼星在晨光里重新露面的时候，尼罗河也快涨水了。古埃及的新年可能与这一瞥有关。", "body": "日出前，东方的天空已经泛白。要是今天来迟一点，你就得等到明天。要是昨天来得再早，也可能什么都看不见。\n\n古埃及人等的是索普代特，也就是天狼星。它在天空中逐渐靠近太阳，隐没在日光里约七十天。直到某个清晨，天亮之前，东方低空终于又亮起一点白光。片刻之后，太阳就会把它抹去。\n\n在古埃及的一段历史时期，这颗星重新露面的日子，恰逢尼罗河初现涨水的迹象。远方高地的雨水正汇入河流，田地即将迎来一年的变化。古埃及新年的起源，可能也和这次晨初见有关。", "credit": "纽约大都会艺术博物馆 · Telling Time in Ancient Egypt"},
-        {"title": "特洛伊 · 最亮的星，最怕见的光", "summary": "普里阿摩斯在城墙上看见敌人的铠甲亮如天狼星。他的儿子还独自站在城外。", "body": "城门就在身后，赫克托耳却独自留在城外。城墙上，他年老的父亲普里阿摩斯先看见了远处的亮光。\n\n那是阿喀琉斯。他正朝城下奔来，身上的青铜铠甲一闪一闪。荷马在这里忽然把目光转向夜空，写起一颗比群星都亮的星，叫作“俄里翁的猎犬”。\n\n在这段史诗里，犬星的光芒预告着酷暑与热病。诗人让读者先看清它有多美，再让人听见父亲的呼喊。他要儿子回来，趁城门还来得及关上。", "credit": "荷马《伊利亚特》第二十二卷开篇"},
+        {"title": "猎狗和狐狸，谁也不能输", "summary": "一只什么都追得上的猎狗，遇上了一只谁都追不上的狐狸。要是请你收尾呢？", "body": "猎狗张嘴一咬，咬到一口空气。\n\n古人给大犬座讲过好几个故事。许癸努斯记下的这一则，像道难题。有一条猎狗叫莱拉普斯，什么野兽都逃不过它。偏偏到了底比斯，有一只狐狸，跑得过世上所有的狗。\n\n罗马诗人奥维德让狗的主人来讲这场追逐。他登上山顶，看见狐狸跑到开阔地，忽然兜起了圈子。狗扑上去，扑了个空。又追上去，又差一口。\n\n主人想帮忙了。他低头把手指往投矛的皮带里一套。就在这一眨眼的工夫，怎样才能让它们俩都不输？\n\n等他抬起头来，平原上多了两尊大理石像。一尊还在逃，一尊正要扑过去。\n\n下次顺着猎户的腰带找到天狼星，试着把故事讲给一个人听。讲到主人低头的地方，先停一停。", "credit": "许癸努斯《天文学》卷二第 35 节。奥维德《变形记》卷七 759–795 行"},
+        {"title": "古埃及 · 新年怎么把星星落下了？", "summary": "假如今年元旦正好看见天狼星重回晨空，等你大了四岁，还能在同一天等到它吗？", "body": "天快亮了。东方低空露出一点白光，过不了多久就被晨光淹没。要是昨天也在这里等，很可能等到天亮也看不见它。\n\n古埃及人称这颗星为索普代特，也就是天狼星。它每年有约七十天隐没在日光里。有一段时期，等它重新出现在黎明前，尼罗河也开始涨水了。古埃及的新年可能就与这一眼有关。\n\n可翻开他们的民用历，一年十二个月，每月三十天，年尾再添五天。算一算，一共三百六十五天。比天狼星两次这样露面之间的日子，少了大约四分之一天。\n\n假如这一回天狼星正好赶上元旦，沿用这本不加闰日的历书，四年后再过元旦，你就得多等一个清晨。等上四十年呢？那颗星要到新年过了约十天才露面。", "credit": "纽约大都会艺术博物馆《古埃及人怎样计时》"},
+        {"title": "特洛伊 · 回城只要几步", "summary": "父亲在城墙上喊他回家。赫克托耳明明就在城门口，为什么不肯进来？", "body": "敌人还远，老国王普里阿摩斯先看见一片亮光。阿喀琉斯正朝特洛伊奔来，青铜铠甲闪闪发亮。城外只剩国王的儿子赫克托耳。\n\n荷马说，那光像“俄里翁的猎犬”。这就是天狼星。在诗里，最亮的星也预告着酷暑和热病。城头的父亲伸出双手，喊儿子快进来。\n\n赫克托耳想起昨晚有人劝他把人马撤回城里。他没听。如今死了这么多人，回去怎么面对城里的人？他拿定主意，留下来迎战。\n\n可阿喀琉斯真的冲到眼前，他害怕了，转身就跑。两个人绕着城墙跑了三圈，跑过一棵野无花果树，跑过两眼泉水。赫克托耳最终还是死在了城外。\n\n追得这样紧，荷马却腾出几行，写泉边洗衣服的石槽。仗还没打起来的时候，城里的妇女常到这里来。", "credit": "荷马《伊利亚特》第二十二卷，城门前的独白与追逐"},
         {"title": "十九世纪 · 先看见的是它留下的弯路", "summary": "望远镜里只有一个亮点，天狼星走过的弯路却泄露了另一颗星的行踪。", "body": "假如一颗星旁边还有一颗星，望远镜里却只有一个亮点，怎么证明另一颗也在？\n\n天文学家贝塞尔把天狼星多年的位置放在一起比较。它走过的轨迹有些不对劲，仿佛有个看不见的伴侣，一直牵着它绕行。他从这条弯曲的路上，推断出了那位伴侣的存在。\n\n直到 1862 年，克拉克在测试一架新制的大型折射望远镜时，才终于在耀眼的主星旁分辨出一点微光。今天我们叫它天狼星 B。\n\n你现在看到的一个亮点里，藏着两颗绕着彼此转动的星。其中一颗，曾经只以另一颗走过的弯路为人所知。", "credit": "哈佛大学钱德拉 X 射线中心 · Sirius Matters: Fiction & Facts"}
       ],
       "poem": {"title": "天狼在南，苏轼为何西北望？", "body": "站在密州看星，天狼星升到最高处时，正在南方。可要读懂苏轼这句词，不妨先把目光从天狼星挪开，往它的东南方看。\n\n那里还藏着一张弓。\n\n中国古人把九颗星连成一张天弓，叫作“弧”，也称“弧矢”。《晋书·天文志》说它“常向于狼”。想象自己站在这张弓的位置，回望天狼，恰好就是向西北望。\n\n这幅图景早已入诗。《楚辞·九歌·东君》里有一句“举长矢兮射天狼”。古人又把天狼看作侵掠的象征。到了苏轼笔下，天上的星名也指向了地上侵扰北宋西北边境的西夏军队。\n\n再听上一句：“持节云中，何日遣冯唐？”汉文帝曾派冯唐去云中，赦免被罢官的魏尚，让他重回边地任职。苏轼也在等，什么时候，朝廷才会派人来召我？\n\n苏轼在信里说，出猎归来，他曾让当地壮士拍手踏脚，和着笛鼓唱词。唱到最后，那个还在问“何日”的人，已经把弓拉满了。\n\n东坡小记 · 隔了两百多年的知己\n\n苏轼读韩愈的诗，读到韩愈说自己出生时月亮在斗宿，竟顺手替两个人对起了星盘。按当时的星命说法，韩愈的身宫在“磨蝎”，苏轼自己的命宫也在“磨蝎”。他想起两人一生都没少挨骂，也没少受人称赞，便笑说：“殆是同病也。”\n\n“磨蝎”就是今天说的摩羯宫。这里讲的是黄道十二宫里的身宫、命宫，和今天按生日常说的太阳星座是两种算法。", "credit": "苏轼《江城子·密州出猎》《与鲜于子骏三首》其二 ·《晋书·天文志上》·《楚辞·九歌·东君》·《史记·张释之冯唐列传》 ·《东坡志林》卷一", "quote": "会挽雕弓如满月，\n西北望，射天狼。"},
@@ -1551,9 +1596,9 @@
       "intro": "Sirius is the brightest star in the night sky. Its light took about eight years and seven months to reach your eyes.",
       "facts": [["Magnitude","−1.46"],["Distance","8.6 ly"],["System","Binary"]],
       "stories": [
-        {"title": "One breath behind the fox", "summary": "A hound destined to catch every quarry meets a fox destined never to be caught.", "body": "The hound snaps his jaws shut on empty air.\n\nIn one tradition about Canis Major, Laelaps is destined to catch whatever he pursues. This fox is destined never to be caught.\n\nOvid lets the owner tell it. From high ground he watches the fox wheel in tight circles on the plain. The dog is almost upon it. The man looks away for an instant.\n\nWhen he looks back, two marble figures stand on the plain. One is still fleeing. The other is just about to spring.\n\nAs long as neither takes another step, both promises hold. Look for Sirius, the brightest star of the Great Dog.", "credit": "Ovid, Metamorphoses VII, lines 759–795 · The chase of Laelaps"},
-        {"title": "Egypt · A new year in a moment of light", "summary": "Sirius reappeared at dawn near the start of the Nile’s rise. That glimpse may have helped mark a new year.", "body": "Arrive a few minutes late and you must wait until tomorrow. Come a day too early and the sky may be empty.\n\nAfter about seventy days lost in sunlight, Sopdet, or Sirius, briefly reappeared low in the east before dawn. Moments later the brightening sky erased it again.\n\nIn ancient Egypt that first glimpse once coincided with the first signs of the rising Nile. The new year may originally have been tied to that fleeting light.", "credit": "The Metropolitan Museum of Art · Telling Time in Ancient Egypt"},
-        {"title": "Troy · The light a father dreaded", "summary": "From the walls Priam sees armour gleaming like Sirius. His son is still outside the gates.", "body": "Hector stands alone outside the gates. On the walls his father Priam is the first to see the gleam in the distance.\n\nAchilles is running towards the city. His bronze armour flashes. Homer pauses here to describe the brightest star of all, Orion’s dog.\n\nIn the poem that brilliance foretells fever and summer heat. First we see how beautiful the light is. Then we hear a father calling his son back inside.", "credit": "Homer · Iliad, opening of Book 22"},
+        {"title": "A race neither animal can lose", "summary": "A dog that catches everything meets a fox that no dog can catch. How would you end the story?", "body": "The dog snapped his jaws shut on a mouthful of air.\n\nOf all the tales about the Great Dog, Hyginus records one with a puzzle at its heart. No animal could escape the hound Laelaps. Yet in Thebes there lived a fox that could outrun every dog in the world.\n\nThe Roman poet Ovid lets the owner tell the story. From a hilltop he watched the fox reach open ground and double back in a circle. The dog lunged and missed. He caught up again, just a snap away.\n\nThe owner decided to help. He glanced down to slip his fingers through the throwing strap of his spear. In the blink of an eye, how could both animals keep their unbeaten records?\n\nWhen he looked up, two marble statues stood on the plain. One was still in flight. The other was about to pounce.\n\nNext time you follow Orion’s Belt to Sirius, try telling someone the story. Stop just where the man looks down.", "credit": "Hyginus, Astronomica II.35 · Ovid, Metamorphoses VII.759–795"},
+        {"title": "Egypt · The star that missed New Year", "summary": "Suppose Sirius returned to the dawn sky on New Year’s Day. Four birthdays later, would you still see it on the same date?", "body": "In the east, a white spark appears just before sunrise. Daylight washes it away within minutes. Yesterday you could have waited in the same spot until dawn and missed it altogether.\n\nThe ancient Egyptians called this star Sopdet. We call it Sirius. In Egypt it spent about seventy days each year lost in the Sun’s glare. For a time, its return at dawn coincided with the first signs of the Nile flood. The Egyptian New Year may have its roots in that glimpse.\n\nCount the days in the Egyptian civil calendar. Twelve months of thirty days, plus five days at the end, make 365. That’s roughly a quarter of a day short of the interval between two such appearances.\n\nSuppose Sirius appeared on New Year’s Day. With no leap days to make up the difference, four years later you’d have to wait one more morning. And forty years later? The star would be about ten days late for New Year.", "credit": "The Metropolitan Museum of Art · Telling Time in Ancient Egypt"},
+        {"title": "Troy · A few steps from safety", "summary": "His father calls him in. Hector stands right by the city gate. What keeps him outside?", "body": "Old King Priam saw the light first. Far off, Achilles was running towards Troy, his bronze armour flashing. The king’s son Hector stood alone outside the gates.\n\nHomer compares that light to Orion’s Dog, the star we call Sirius. In the poem the brightest star also foretells heat and fever. The father reached out from the wall and begged his son to come inside.\n\nHector remembered the advice he had ignored the night before. He could have brought his army back inside the walls. So many had died. How could he face the people of Troy now? He decided to stand and fight.\n\nThen Achilles was upon him. Terrified, Hector ran. Three times they circled the city, past a wild fig tree and two springs. In the end Hector died outside the walls.\n\nIn the middle of that headlong chase Homer takes time to describe the stone washing troughs by the springs. Before the war, the women of Troy used to wash their clothes there.", "credit": "Homer, Iliad XXII, Hector at the gates and the chase around Troy"},
         {"title": "A companion betrayed by a curve", "summary": "The telescope showed a single point of light. A bend in Sirius’s path betrayed a hidden companion.", "body": "How do you find a second star when the telescope shows only one?\n\nComparing years of positions, Friedrich Bessel noticed an irregular curve in the path of Sirius. An invisible companion tugging at it would explain the motion.\n\nIn 1862, while testing a new refracting telescope, Clark finally resolved a faint point beside the brilliant star. We call it Sirius B. For years the only trace of it was a bend in another star’s path.", "credit": "Chandra X-ray Center · Sirius Matters: Fiction & Facts"}
       ],
       "poem": {"title": "Why look northwest when Sirius is in the south?", "body": "From Mizhou, Sirius reaches its highest point due south. To follow the last line of Su Shi’s poem, look a little southeast of Sirius itself.\n\nThere is another bow in the sky.\n\nIn traditional Chinese astronomy nine stars formed a celestial bow called Hu, or Hushi. The Book of Jin describes it as always facing the Wolf Star. Imagine standing at that bow and looking back at Sirius. You would be looking northwest.\n\nLong before Su Shi, the hymn Dong Jun in the Songs of Chu pictured a long arrow aimed at the Wolf Star. The star also signified raiders. In Su Shi’s poem the name evokes the Western Xia forces on the Song dynasty’s northwestern frontier.\n\nA line earlier, the poet asks when Feng Tang will be sent. A Han emperor once sent that envoy to pardon Wei Shang and restore him to his frontier post. Su Shi is waiting for a summons of his own.\n\nIn a letter he recalls local men singing his hunting song, clapping and stamping to flute and drum. By the last beat, the man who was asking when he might be called has already drawn his bow.\n\nA note from Su Shi · A kindred spirit across two centuries\n\nReading that the Moon was in the Dipper mansion when Han Yu was born, Su Shi compared their horoscopes. By the conventions he used, Han Yu’s body house and his own life house both fell in Capricorn. Both writers had attracted generous praise and sharp criticism. Perhaps, he joked, they suffered from the same complaint.\n\nThose two houses belong to historical astrology. Neither is the modern birthday Sun sign.", "credit": "Su Shi, Hunting at Mizhou and Letter to Xianyu Zijun II · Book of Jin, Astronomy I · Songs of Chu, Dong Jun · Records of the Grand Historian, ch. 102 · Dongpo Zhilin, vol. 1", "quote": "My bow curves like the full moon.\nI look northwest, towards the Wolf Star."},
@@ -1566,6 +1611,11 @@
     "related": ["HIP 91262", "Cyg"],
     "guide": {"ids": ["HIP 91971", "HIP 92420", "HIP 93194", "HIP 92791"], "fitFov": 16, "zh": "琴身四边形", "en": "Lyre frame", "closed": true},
     "image": "themes/classical/figures/Lyr.webp",
+    "references": [
+      "https://www.theoi.com/Text/OvidMetamorphoses10.html",
+      "https://www.theoi.com/Text/OvidMetamorphoses11.html",
+      "https://topostext.org/work/207"
+    ],
     "zh": {
       "subtitle": "Lyra  ·  星座",
       "intro": "找到织女星后，先别急着去找牛郎。它身旁四颗暗一些的星围成一个斜斜的四边形，琴身就在这里。",
@@ -1576,7 +1626,7 @@
         ["藏在琴底的烟圈", "四边形远离织女星的一条短边，两端是渐台二与渐台三。用小型望远镜在两星之间慢慢扫过，寻找灰白的小环 M57。那是类太阳恒星在生命晚期抛出的气体。"]
       ],
       "stories": [
-        {"title": "回头的那一步", "summary": "琴声为俄耳甫斯换来带妻子回家的机会。走出冥界前，他不能回头看她。", "body": "俄耳甫斯的琴声说动了冥界的主人。他可以带妻子欧律狄刻回到人间，条件只有一个，走出冥界以前，不许回头看她。\n\n路很陡，四下寂静。走在前面的人没法知道，后面的人有没有跟上。快到出口的时候，他终于忍不住回过头。\n\n她伸出双臂。他也伸手去接。奥维德写到这里，两人抓住的都只有空气。\n\n后来，人们把天上的琴认作他的琴。试着从织女星向旁边数出琴框的四个角。琴还在，弹琴的人却不在这幅星图里。", "credit": "奥维德《变形记》卷十 · 许癸努斯《天文学》天琴座条"},
+        {"title": "俄耳甫斯还敢再回头吗？", "summary": "一次回头，让弹琴的俄耳甫斯失去了妻子。翻到下一卷，奥维德又让他走在了前面。", "body": "欧律狄刻被蛇咬死了。丈夫俄耳甫斯带着琴下到冥界，唱得连受罚推石上山的人都坐在石头上歇了歇。\n\n冥界的主人答应让他带妻子回家。走出冥界之前，他得一直往前走，不能回头看她。\n\n可她脚上有伤，走得慢。山路又陡又黑，身后一点声音也没有。快到出口了，他怕她跟不上，急着见她，回头一看。她就在那儿。伸手去抱，却只抓住了空气。\n\n后来呢？奥维德在下一卷写道，俄耳甫斯死后，在冥界找到了她。两人有时并肩走，有时她领路。有时他走在前面，尽可以回过头来看她了。\n\n那把琴也有了去处。许癸努斯记下一则传说，缪斯女神们把琴放上了星空。织女星旁斜斜的四边形，就是琴身。", "credit": "奥维德《变形记》卷十、十一 · 许癸努斯《天文学》卷二第七节"},
         {"title": "中国 · 琴框变成水边的高台", "summary": "遮住织女星，琴身的四颗暗星便勾出中国星图里的一座高台。", "body": "把织女星用手指轻轻遮住，只留下旁边的四颗星。刚才那把琴，如今像不像一座从高处俯看的方台？\n\n在中国传统星图中，这四颗星属于“渐台”。古人把台筑在水边，天上的这一座也靠着水，旁边流着银河。\n\n松开手指，织女又亮了起来。同一小片天，换一种连法，乐器便成了织女身旁的风景。", "credit": "《晋书·天文志上》渐台、织女条"},
         {"title": "为什么星云的名字里有“行星”？", "summary": "琴底的光环曾让人想起行星，照亮它的却是一颗恒星留下的炽热星核。", "body": "望远镜里，一颗星通常是一个光点。把镜筒对准琴底的 M57，光点却摊开了。\n\n天文学家曾把这类圆圆的天体叫作“行星状星云”。早期望远镜里，它们的轮廓有点像行星的小圆盘。\n\n再看那只环，真正的主角藏在中间。抛出外层气体的恒星只剩下炽热的星核，它的光还在照亮远去的气体。", "credit": "NASA 哈勃天体目录 · M57 环状星云"}
       ],
@@ -1592,7 +1642,7 @@
         ["A smoke ring", "Sweep between Sheliak and Sulafat along the far edge of the frame with a telescope. The tiny grey ring, M57, is gas shed by a dying Sun-like star."]
       ],
       "stories": [
-        {"title": "One glance too soon", "summary": "Music wins Orpheus a chance to bring his wife home, provided he never looks back on the way out.", "body": "Orpheus played so beautifully that the rulers of the dead agreed to let Eurydice follow him home. He must not look back before they were out.\n\nThe path was steep and silent. How could he tell whether she was still behind him? Near the exit, he turned.\n\nBoth reached out and caught only air. Look beside Vega for the frame of his lyre. The instrument is there, but the player is missing.", "credit": "Ovid, Metamorphoses X · Hyginus, Astronomica, Lyra"},
+        {"title": "Can Orpheus look back again?", "summary": "One glance costs Orpheus his wife. In the next book of his poem, Ovid lets him walk ahead of her again.", "body": "Eurydice died of a snakebite. Her husband Orpheus took his lyre down to the underworld. As he sang, even the man condemned to push a boulder uphill sat down on it to listen.\n\nThe rulers of the underworld agreed to let him take his wife home. Until he was out, he must keep walking without looking back at her.\n\nHer wound slowed her steps. The path was steep and dark. Behind him, silence. Almost at the top, afraid she might be falling behind and longing to see her, he turned. There she was. They reached for each other and caught only air.\n\nWhat happened next? In the next book of his poem, Ovid tells how Orpheus found her in the underworld after his own death. Sometimes they walked side by side. Sometimes she led. And when he walked ahead, he could look back at her as often as he liked.\n\nHis lyre found a home too. In a tale recorded by Hyginus, the Muses set it in the sky. Look for its tilted four-sided frame beside Vega.", "credit": "Ovid, Metamorphoses 10 and 11 · Hyginus, Astronomy 2.7"},
         {"title": "China · A terrace by water", "summary": "Cover Vega and the four stars of the lyre outline a raised terrace on a Chinese star map.", "body": "Cover Vega with a fingertip. The four corners of the lyre now look like a platform seen from above.\n\nOn traditional Chinese charts these stars form Jiantai, a terrace by water. A celestial river runs nearby.\n\nLift your finger. The musician’s instrument has become part of the landscape beside the Weaver.", "credit": "Book of Jin, Treatise on Astronomy · Jiantai"},
         {"title": "A planetary puzzle", "summary": "The ring in Lyra once suggested a planet. A hot stellar core lights it from within.", "body": "Stars look like points in a telescope. M57 spreads out into a disc.\n\nEarly observers thought such objects looked a little like planets. The name planetary nebula stuck.\n\nAt the centre is the hot remnant of a star. It still lights the gas it cast away.", "credit": "NASA Hubble Messier Catalog · M57"}
       ],
@@ -1603,7 +1653,10 @@
     "accent": "#a6caff",
     "source": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-vega/",
     "references": [
-      "https://github.com/garychowcmu/daizhigev20/blob/4a6d6f2088825f132521d848c2ea86cf9c9a7620/%E5%8F%B2%E8%97%8F/%E5%9C%B0%E7%90%86/%E8%8D%86%E6%A5%9A%E5%B2%81%E6%97%B6%E8%AE%B0.txt","https://zh.wikisource.org/zh-hans/詩經/大東"],
+      "https://github.com/garychowcmu/daizhigev20/blob/4a6d6f2088825f132521d848c2ea86cf9c9a7620/%E5%8F%B2%E8%97%8F/%E5%9C%B0%E7%90%86/%E8%8D%86%E6%A5%9A%E5%B2%81%E6%97%B6%E8%AE%B0.txt",
+      "https://zh.wikisource.org/zh-hans/詩經/大東",
+      "https://www.nao.ac.jp/faq/a0309.html"
+    ],
     "related": ["Lyr", "HIP 97649", "HIP 102098"],
     "guide": {"ids": ["HIP 91262", "HIP 97649", "HIP 102098"], "zh": "夏季大三角", "en": "Summer Triangle", "closed": true, "fitFov": 64, "searchable": true},
     "zh": {
@@ -1616,7 +1669,7 @@
         ["眼睛看不到的尘埃", "肉眼看到的是一个干净的光点。红外望远镜还能看到它周围尘埃发出的热辐射，像把亮灯周围本来隐形的灰尘照了出来。"]
       ],
       "stories": [
-        {"title": "织女停下了梭子", "summary": "日本七夕传说里，织女和牧牛人成婚后荒废了活计。天帝把他们分开，织机却依旧没响。", "body": "日本七夕传说里，织女终日坐在织机前。天帝见她连相伴的人都没有，为她挑了一位勤恳的牧牛人。\n\n两人成婚以后，织机静了，牛也没人照料。天帝生气，把他们隔在天河两岸。谁知分开以后，两人只顾伤心，活儿依旧做不成。\n\n于是天帝改了主意。只要平日好好做工，每年七月七日，就让他们见一次面。原来故事里最难安排的，是让一架织机重新响起来。", "credit": "日本国立天文台 ·《七夕について教えて》所述版本"},
+        {"title": "神仙的衣裳怎么穿破了？", "summary": "天帝亲自给织女牵了红线，又把两人分开。出了什么事，连天上的牛都瘦了？", "body": "天上的神仙也得换新衣裳。日本流传的一版七夕故事里，给他们织布的是天帝的女儿。她天天坐在天河边织布，连玩耍的工夫都没有。\n\n天帝心疼她，介绍她认识了对岸放牛的年轻人。两人成了亲，天天在一块儿玩。神仙们的旧衣裳磨出了洞，等不到新布。牛也瘦得生了病。\n\n天帝一气之下，把他们隔在河两岸。这下总能开工了吧？两个人却天天哭，织机还是不响。天帝只好跟他们约好，平日好好做工，七月七日晚上就能相见。\n\n要是七夕这晚，织女星朝牛郎星闪一下光，牛郎星要等多久才能看见？光从一颗星走到另一颗星，得花上大约十四年半。等那束光赶到，地上又过了十四个七夕。", "credit": "日本国立天文台《七夕について教えて》所述传说及两星距离"},
         {"title": "一万多年前，北方有另一盏灯", "summary": "把时间拨回约一万四千年前，织女星就在北天极附近。", "body": "今天找北方，人们常去找北极星。如果把时间往回拨约一万四千年，北天极附近却有一颗你刚刚认出的亮星。\n\n那就是织女星。地球自转轴的指向在慢慢改变，好比一只陀螺的轴在空中画圈。天文学家把这种变化叫作岁差。\n\n今晚再看织女星，不妨想想，它也曾在一整夜里几乎守着同一小块天空。", "credit": "NASA Night Sky Network · Vega"},
         {"title": "织女忙了一天，布在哪里？", "summary": "《大东》里有人穿着葛鞋踩过秋霜。他抬头一看，天河边倒有一位好织女。", "body": "路上已经结了霜，还有人穿着葛鞋走。诗里说到东边人家的织机，只用了四个字，“杼柚其空”。再看西边的人，衣裳真鲜亮。\n\n视线移到天河，织女一整天都在换位置。织机的梭子也这么来来回回。可一天过去，天上的织女连一段花纹都没织成。\n\n读到这里，再去看开头那双薄薄的鞋。诗里没有写七夕相会，它让人想起的，是天已经冷了，地上还有人等着穿衣。", "credit": "《诗经·小雅·大东》第二、四至六章", "quote": "小东大东，杼柚其空。纠纠葛屦，可以履霜。"},
         {"title": "七夕 · 瓜上有一张小小的网", "summary": "七夕夜，院里摆了瓜果，手里拿着七孔针。要是瓜上来了一只小蜘蛛，那就更好了。", "body": "七夕夜，织女去赴约，荆楚人家的院子里也摆上了酒、干肉和瓜果。妇女们还有一件事想求她，愿自己也有一双巧手。\n\n怎么试手艺？把彩线穿过一根有七个孔的针。想想看，夜里只穿一个针眼，手就得往灯边再挪一点。\n\n“喜子”是小蜘蛛，“符应”是心愿有了回应的兆头。人还在低头穿线，瓜上倒先有一位把网织好了。", "credit": "南朝梁 · 宗懔《荆楚岁时记》宝颜堂秘籍本，第三十六、三十七条正文，标点今加", "quote": "七月七日，为牵牛织女聚会之夜。\n是夕，人家妇女结彩缕，穿七孔针，或以金银石为针。陈几筵酒脯瓜果于庭中，以乞巧。有喜子网于瓜上，则以为符应。"}
@@ -1633,7 +1686,7 @@
         ["An invisible disc", "To the eye Vega is a clean point of light. Infrared telescopes also pick up heat from dust spread around it."]
       ],
       "stories": [
-        {"title": "The loom falls silent", "summary": "In a Japanese tale, marriage stills the weaver’s loom. Separating the couple fails to set it moving again.", "body": "In a Japanese telling, the Heavenly Emperor found a hardworking cowherd to keep the lonely Weaver company.\n\nAfter the wedding the loom fell silent and the cattle went untended. He separated the couple. Now they wept all day and still nothing got done.\n\nAt last he promised a meeting every seventh night of the seventh month if they worked faithfully between visits.", "credit": "National Astronomical Observatory of Japan · Tanabata FAQ"},
+        {"title": "Who wore holes in the gods’ clothes?", "summary": "The ruler of heaven found the Weaver a husband, then sent him away. How did even the cattle end up going hungry?", "body": "Even the gods need new clothes. In one telling of the Tanabata story in Japan, the daughter of the ruler of heaven wove their cloth. She spent every day at her loom by the River of Heaven, with no time to play.\n\nHer father felt sorry for her. He introduced her to a young cowherd on the far bank. They married and spent their days playing together. The gods wore holes in their clothes waiting for new cloth. The cattle grew thin and sick.\n\nFurious, her father put the couple on opposite banks. Surely the loom would start up now? All they did was cry. At last he promised that if they worked hard the rest of the year, they could meet on the seventh night of the seventh month.\n\nSuppose Vega, the Weaver’s star, sent a flash of light to Altair, the Cowherd’s star, that night. When would it arrive? Light takes about fourteen and a half years to travel between the two stars. Fourteen more festivals would go by on Earth before the flash got there.", "credit": "National Astronomical Observatory of Japan, Tanabata FAQ · Folktale and distance between the stars"},
         {"title": "A different north", "summary": "About fourteen thousand years ago, Vega shone close to the north celestial pole.", "body": "Go back roughly fourteen thousand years and a familiar bright star was near the north celestial pole.\n\nIt was Vega. Like a spinning top, Earth’s axis slowly changes the direction it points. We call this precession.\n\nThe star you see crossing the sky once traced a much smaller nightly circle.", "credit": "NASA Night Sky Network · Vega"},
         {"title": "What has the Weaver woven?", "summary": "In Great East someone walks over frost in sandals. High above the road, a weaver is hard at work.", "body": "Frost lies on the road, and someone is walking on it in sandals woven from plant fibre. In the east the looms stand empty. In the west people wear bright clothes.\n\nOverhead the Weaver keeps changing position. A shuttle moves back and forth like that. Yet a whole day goes by and she has not woven a single pattern.\n\nThink back to those thin sandals. There is no meeting of lovers in this poem. The cold has come, and someone down here could use the cloth.", "credit": "Book of Songs, Lesser Odes, Great East, stanzas 2 and 4–6 · English rendering by Xunxing", "quote": "小东大东，杼柚其空。纠纠葛屦，可以履霜。\n\nIn the east, in small places and great, the looms stand empty. Twisted sandals of vine fibre must do for walking on frost."},
         {"title": "Qixi · A tiny web on the melon", "summary": "On the night the lovers met, a spider on the fruit was a welcome guest.", "body": "In the Jingchu region, women set fruit, dried meat and wine out in the courtyard on the night the Weaver crossed the sky. They had a favour to ask her. Could she lend them some of her skill?\n\nFor a test, try to thread a needle with seven eyes. Even with just one eye to aim for at night, you might have to move closer to the lamp.\n\nThe little spider was called xizi. Its web was a fuying, a sign that a wish had been heard. While the women were still threading their needles, one guest had already finished weaving.", "credit": "Zong Lin, Jingchu Suishi Ji, Baoyantang Miji edition, entries 36–37 · English rendering by Xunxing", "quote": "七月七日，为牵牛织女聚会之夜。\n是夕，人家妇女结彩缕，穿七孔针，或以金银石为针。陈几筵酒脯瓜果于庭中，以乞巧。有喜子网于瓜上，则以为符应。\n\nOn the seventh night of the seventh month the Cowherd and Weaver meet.\nThat evening women knot coloured threads and thread seven-eyed needles, some made of gold, silver or stone. They set out low tables, mats, wine, dried meat, melons and fruit in the courtyard to ask for skill. A spider weaving on a melon is taken as a sign."}
@@ -1643,17 +1696,23 @@
     "lightMonths": 300,
     "events": [
       {"date": "2001-07-13", "credit": "外交部", "source": "https://www.fmprc.gov.cn/ziliao_674904/historytoday_674971/200307/t20030713_9284605.shtml", "zh": ["北京申奥成功", "北京获得 2008 年夏季奥运会主办权。"], "en": ["Beijing won its Olympic bid", "The city would host the 2008 Summer Games."]},
-      {"date": "2001-08-08", "credit": "NASA", "source": "https://science.nasa.gov/mission/genesis/", "zh": ["到太空里收集太阳风", "「创世纪号」升空，准备把太阳吹出来的粒子带回地球。"], "en": ["Collecting the solar wind", "Genesis set out to bring particles from the Sun back to Earth."]},
+      {"date": "2001-08-08", "credit": "NASA", "source": "https://science.nasa.gov/mission/genesis/", "zh": ["带着盘子去接太阳风", "「创世纪号」带着四层圆盘升空，准备接住太阳吹来的粒子，再把它们带回地球。"], "en": ["Trays to catch the solar wind", "Genesis launched with four trays to catch particles from the Sun."]},
       {"date": "2001-09-11", "credit": "外交部", "source": "https://www.mfa.gov.cn/gjhdq_676201/gjhdqzz_681964/lhg_683094/zywj_683106/200203/t20020320_9388572.shtml", "zh": ["美国发生“9·11”袭击", "多架民航客机遭劫持，数千人遇难。"], "en": ["September 11 attacks", "Thousands died in the attacks in the United States."]},
-      {"date": "2001-11-27", "credit": "NASA · 哈勃太空望远镜", "source": "https://science.nasa.gov/missions/hubble/hubble-makes-first-direct-measurements-of-atmosphere-on-world-around-another-star/", "zh": ["第一次测到系外行星的大气", "行星从恒星前方经过时，哈勃望远镜在透过大气的星光里认出了钠。"], "en": ["An atmosphere beyond our solar system", "Hubble detected sodium as starlight passed through a planet’s atmosphere."]},
+      {"date": "2001-11-27", "credit": "NASA · 哈勃太空望远镜", "source": "https://science.nasa.gov/missions/hubble/hubble-makes-first-direct-measurements-of-atmosphere-on-world-around-another-star/", "zh": ["第一次测到系外行星的大气", "研究人员公布了哈勃的四次观测结果，星光穿过这颗行星的大气，带上了钠的“指纹”。"], "en": ["An atmosphere beyond our solar system", "Four crossings revealed sodium in starlight filtered by the planet’s air."]},
       {"date": "2001-12-11", "source": "https://www.wto.org/english/thewto_E/countries_E/china_E.htm", "credit": "WTO", "zh": ["中国加入世贸组织", "中国正式成为世界贸易组织成员。"], "en": ["China joined the WTO", "China became a World Trade Organization member."]},
-      {"date": "2002-01-01", "source": "https://www.ecb.europa.eu/press/pr/date/2002/html/pr020102.en.html", "credit": "ECB", "zh": ["欧元现金启用", "12 个国家开始使用欧元纸币和硬币。"], "en": ["Euro cash arrived", "Twelve countries introduced euro notes and coins."]}
+      {"date": "2002-01-01", "source": "https://www.ecb.europa.eu/press/pr/date/2002/html/pr020102.en.html", "credit": "ECB", "zh": ["新年取出了新钞票", "欧洲 12 国启用欧元现金，午夜刚过，许多取款机吐出的就已经是欧元纸币了。"], "en": ["New banknotes at midnight", "Across 12 countries, ATMs began issuing euros just after midnight."]}
     ]
   },
   "Aql": {
     "accent": "#ffca88",
     "source": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-altair/",
-    "references": ["https://zh.wikisource.org/wiki/史記/卷027"],
+    "references": [
+      "https://zh.wikisource.org/wiki/史記/卷027",
+      "https://science.nasa.gov/mission/pioneer-11/",
+      "https://science.nasa.gov/resource/pioneer-plaque/",
+      "https://history.arc.nasa.gov/hist_pdfs/nasa_sp349_PioneerOdyssey.pdf#page=155",
+      "https://science.nasa.gov/mission/voyager/frequently-asked-questions/"
+    ],
     "related": ["HIP 97649", "Lyr"],
     "guide": {"ids": ["HIP 97278", "HIP 97649", "HIP 98036"], "fitFov": 25, "zh": "河鼓三星", "en": "Three stars of Hegu", "closed": false},
     "image": "themes/classical/figures/Aql.webp",
@@ -1669,7 +1728,7 @@
       "stories": [
         {"title": "鹰飞走以后，父亲等来了什么？", "summary": "巨鹰带走了特洛伊少年，留下四处寻子的父亲。神使带着骏马和消息赶来了。", "body": "特洛伊的少年伽倪墨得斯不见了。有的希腊传说里，一只巨鹰把他带到了天上，去给众神斟酒。人们把这只鹰认作天鹰座。\n\n故事讲到天上，地上却还有一个人不知道出了什么事。少年的父亲特罗斯四处惦念儿子的下落。\n\n在《致阿佛洛狄忒的颂歌》里，神使赫尔墨斯带来了骏马，也带来了消息。儿子依然活着，往后也不会衰老。对父亲来说，最要紧的礼物，原来是那句话。", "credit": "许癸努斯《天文学》天鹰座条 ·《荷马颂歌·致阿佛洛狄忒》"},
         {"title": "一面鼓，三位将军", "summary": "牛郎星左右各有一颗暗些的星。把它们一起看，能读出古代星图上两种不同的故事。", "body": "先认出夏季大三角里的牛郎星。顺着它两旁的两颗星看过去，三点几乎排成一线，中间那颗最亮。\n\n翻开《史记·天官书》，这里有个容易认错的地方。司马迁先写牵牛，再往北写河鼓。今天我们叫作牛郎星的那一颗，在这组三星里叫河鼓二。\n\n到了《晋书·天文志》，河鼓可以是一面军鼓，也可以是三位将军。把手指停在最亮的一点上，那里坐镇的是大将军，左右两翼各有一位将军。", "credit": "《史记》卷二十七《天官书》及《晋书·天文志上》河鼓条", "quote": "牵牛为牺牲。其北河鼓。河鼓大星，上将；左右，左右将。"},
-        {"title": "一封飞向鹰座的远信", "summary": "先驱者 11 号飞过木星和土星后，继续朝天鹰座的方向远行。", "body": "1973 年，先驱者 11 号从地球出发，先后飞越木星和土星。它的任务结束后，飞行并没有停下。\n\nNASA 描述它的去向时，用到一个你现在就能找到的路标，天鹰座。\n\n星座给出的是方向。伸手指向鹰翼时，你的指尖、探测器的去路和遥远的恒星能排在同一片天里，却相隔着完全不同的距离。", "credit": "NASA · Voyager FAQ，先驱者探测器去向"}
+        {"title": "飞向天鹰座的信，怎么写回信地址？", "summary": "先驱者 11 号带走一块金属牌。要让从没听过「地球」这个词的收信人找到我们，画什么好？", "body": "1973 年，先驱者 11 号带着一块金属牌离开地球。假如有一天谁捡到了它，怎么知道这封信从哪儿寄来？\n\n想象你要刻这块牌子。最底下画一排圆圈。认出带环的土星，再从太阳往外数，画着飞船出发路线的是第三颗行星。地球找到了。\n\n可在满天的星星里，怎么找太阳？牌上还有一簇向四面伸出的线。其中十四条指向十四颗脉冲星。这些星发来的信号一下一下，节拍各不相同。每条线上都刻着数字，记下那颗星两次脉冲之间要等多久。\n\n如果收信人也认得这些节拍，就有希望循着线找到交点。那才是太阳。\n\n1995 年，地球和先驱者 11 号失去了联络。它继续朝天鹰座的方向飞。无线电早已听不见了，那封信还在路上。", "credit": "NASA · 先驱者 11 号任务档案、《先驱者号历险记》尾声图 2、旅行者号常见问题"}
       ],
       "poem": {"title": "天上这头牛，能替谁拉车？", "body": "《大东》的诗人沿着天河挨个点名。先看织女，再看牵牛，最后连北斗也没放过。\n\n牛很亮，却不能套上车厢。斗有长柄，却舀不出一勺酒。地上有人奔忙不休，天上倒是件件器具都齐全。\n\n诗中的牵牛有古代星名的背景，不能只凭这两个字就锁定今日的河鼓二。可那句反问，隔着几千年仍听得出火气。", "credit": "《诗经·小雅·大东》", "quote": "睆彼牵牛，不以服箱。"}
     },
@@ -1685,7 +1744,7 @@
       "stories": [
         {"title": "What the eagle left behind", "summary": "An eagle carries off a Trojan boy. His father waits until a messenger arrives with horses and news.", "body": "In one Greek tradition an eagle carried the Trojan youth Ganymede to serve the gods. That eagle was placed among the stars.\n\nOn earth his father Tros had no idea where his son had gone.\n\nIn the Homeric hymn, Hermes brought magnificent horses and news that the boy would live without growing old. For the father, what mattered most was the message.", "credit": "Hyginus, Astronomica · Homeric Hymn to Aphrodite"},
         {"title": "One drum, three generals", "summary": "Two fainter stars flank Altair. Together the three lights had more than one role on early Chinese star maps.", "body": "Find Altair in the Summer Triangle. A fainter star on either side makes a nearly straight line of three, brightest in the middle.\n\nThe names can be tricky. In the Records of the Grand Historian, Sima Qian describes Ox Leader and then, to its north, River Drum. The star now popularly called the Cowherd is the second star of River Drum.\n\nThe Book of Jin offers two ways to see the trio. It can be an army drum or three generals. Put a finger on the brightest point and you have found the commander, with a general on either flank.", "credit": "Records of the Grand Historian, Treatise on the Celestial Offices, and Book of Jin, Astronomy I, River Drum · English rendering by Xunxing", "quote": "牵牛为牺牲。其北河鼓。河鼓大星，上将；左右，左右将。\n\nOx Leader stands for the sacrificial animal. To its north is River Drum. Its great star is the commander, the stars to either side his left and right generals."},
-        {"title": "A spacecraft and a signpost", "summary": "Beyond Jupiter and Saturn, Pioneer 11 continues its journey in the direction of Aquila.", "body": "Pioneer 11 left Earth in 1973 and flew past Jupiter and Saturn. Its mission ended, but its journey continued.\n\nNASA describes its outward course using a familiar signpost, Aquila.\n\nA constellation gives a direction. The spacecraft and the stars behind it are at vastly different distances.", "credit": "NASA · Voyager FAQ, Pioneer trajectories"}
+        {"title": "A return address for a letter bound for Aquila", "summary": "Pioneer 11 carried a metal plaque. What would you draw for a reader who had never heard the word “Earth”?", "body": "In 1973 Pioneer 11 left Earth carrying a metal plaque. Suppose someone found it one day. How would they know where the message came from?\n\nImagine engraving the plaque. Start with a row of circles at the bottom. Spot the rings of Saturn. Count outwards from the Sun and the spacecraft’s route begins at the third planet. There’s Earth.\n\nBut which of all the stars is our Sun? Elsewhere on the plaque, lines fan out from a point. Fourteen of them lead to pulsars. Each of these stars sends out pulses with its own beat. Marks along each line give the time between one pulse and the next.\n\nIf the finder recognised the beats, they might trace the lines back to the point where they meet. There’s the Sun.\n\nEarth lost contact with Pioneer 11 in 1995. The spacecraft kept going in the direction of Aquila. The radio has fallen silent. The letter is still on its way.", "credit": "NASA · Pioneer 11 mission archive, Pioneer Odyssey, epilogue, fig. Ep-2, and Voyager FAQ"}
       ],
       "poem": {"title": "Could that ox pull a cart?", "body": "The poet takes inventory of the sky, from the Weaver and Ox to the Dipper.\n\nThe ox will not pull a cart. The dipper cannot serve a drink. Below them people labour without rest.\n\nThe ancient name does not identify modern Altair unambiguously. The frustration behind the question is much easier to recognise.", "credit": "Book of Songs · Da Dong · adapted", "quote": "Bright is the Ox above.\nIt will not draw our cart."}
     }
@@ -1695,6 +1754,9 @@
     "source": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-altair/",
     "related": ["Aql", "HIP 91262", "HIP 102098"],
     "guide": {"ids": ["HIP 91262", "HIP 97649", "HIP 102098"], "zh": "夏季大三角", "en": "Summer Triangle", "closed": true, "fitFov": 64},
+    "references": [
+      "https://zh.wikisource.org/wiki/%E7%88%BE%E9%9B%85%E7%BF%BC_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B713"
+    ],
     "zh": {
       "subtitle": "Altair  ·  天鹰座 α",
       "intro": "两颗小星夹着一颗亮星，中间就是牛郎星。它自转得太快，赤道向外鼓起，整颗星有点扁。",
@@ -1705,7 +1767,7 @@
         ["一颗星怎样被看出是扁的？", "牛郎星离我们约 16.7 光年，肉眼看它仍只有一点。天文学家把多台望远镜收到的光合在一起，才分辨出鼓起的赤道和亮度不均的表面。"]
       ],
       "stories": [
-        {"title": "明天，桥还在吗？", "summary": "七夕那晚，喜鹊一只只落在天河上。牛郎等的，或许就是补上最后一步的那只。", "body": "在一则七夕传说里，织女要过河，来帮忙的是一群喜鹊。每一只落下去，桥就向对岸多伸出去一点。\n\n从牛郎这边想，最难等的也许是最后一只。只差一小步，整条天河就可以走过去了。\n\n古书还记下一种俏皮的说法，人们见秋天有些喜鹊头顶掉了毛，便猜是七夕给人搭桥踩的。故事讲完，你大概也会想去瞧瞧窗外那只喜鹊的头。", "credit": "《风俗通》佚文及《尔雅翼》鹊桥旧说"},
+        {"title": "喜鹊头上少了几根毛", "summary": "宋朝的罗愿记下了牛郎织女过鹊桥的故事，写着写着，他又想出了一个解释。", "body": "七夕的桥搭在天河上，地上的人怎么看得见？宋朝的罗愿记下一种说法，线索就在喜鹊头上。\n\n书里说，一到七夕，喜鹊的脑袋就秃了。相传这一天，河鼓和织女要在天河东边相会。喜鹊都去给他们搭桥，连头上的毛都掉了。河鼓三星里最亮的那颗，今天叫牛郎星。\n\n再往下读一句，罗愿自己也起了疑心。秋天正是鸟兽换毛的时节，喜鹊会不会也在换羽毛？\n\n要查查书里说的日子准不准，可以从七夕前几天就开始留心。远远望一望常来的喜鹊，画下它的脑袋。过了七夕再画一回。要是头顶的毛一根没少，也照实画。", "credit": "南宋 · 罗愿《尔雅翼》卷十三〈鹊〉，四库全书本，节录，标点今加", "quote": "役乌鹊为梁以渡，故毛皆脱去。……此岂解羽类耶？"},
         {"title": "日本 · 七夕为何会过两次？", "summary": "公历七月七日和传统七夕落在不同日子，给了人们两次仰望牛郎织女的机会。", "body": "在日本，牛郎叫彦星，织女叫织姬。翻开日历，七夕常写在 7 月 7 日。翻开天文台的日历，又会看到一个每年移动的“传统七夕”。\n\n一个按今天通行的公历，一个沿用旧历七月初七的思路。两场相会有时隔了整整一个月。\n\n如果头一次碰上雨，不妨再等一等。第二次入夜时，同一时刻的两颗星已经沿夜空往西走了一段。", "credit": "日本国立天文台 · 七夕与传统七夕"},
         {"title": "阿拉伯星名 · 飞起来的那一只", "summary": "河鼓三星换个连法就成了展翅的鸟。牛郎星的英文名里还保留着飞翔的意思。", "body": "把银河暂时从画面里拿掉。中间一颗亮，两旁各一颗暗，像不像一只正在平展翅膀的鸟？\n\nAltair 这个名字来自阿拉伯语中“飞翔的鹰”的称呼。今天的国际星名把飞翔的动作，留在了中间这一颗星上。\n\n读一次河鼓二，再读一次 Altair。你眼前的三颗光点，已经从一面军鼓变成了两片翅膀。", "credit": "Sky & Telescope · Explore the Summer Triangle"}
       ],
@@ -1721,7 +1783,7 @@
         ["Measuring a bulge", "Even at about 16.7 light-years Altair looks like a point. Combining light from several telescopes revealed its bulging equator and uneven surface brightness."]
       ],
       "stories": [
-        {"title": "Will the bridge be here tomorrow?", "summary": "Magpies gather to bridge the Milky Way. For the cowherd, the longest wait may be for the last bird.", "body": "In a tale of the seventh night, magpies gather to carry the Weaver across the river.\n\nImagine waiting on the Cowherd’s bank for the last bird to close the gap.\n\nOne old explanation for a magpie’s bare head was that a traveller had stepped on it while crossing the bridge. It is a storyteller’s explanation for a detail anyone could notice.", "credit": "Fragments of Fengsu Tong and the magpie tradition in Erya Yi"},
+        {"title": "A few missing feathers", "summary": "When Luo Yuan wrote down the tale of the magpie bridge, he had a second thought about the birds’ bare heads.", "body": "How could anyone on the ground tell whether a bridge had gone up across the River of Heaven on the night of Qixi? In a story recorded by the scholar Luo Yuan, the clue was on the heads of magpies.\n\nThe birds were said to go bald at Qixi. Hegu and the Weaver were to meet on the eastern bank. The magpies made a bridge for the crossing and lost the feathers on their heads. The brightest of the three stars of Hegu is Altair, the Cowherd’s star.\n\nRead a little further and Luo Yuan has a question of his own. Autumn was a time when animals shed their coats. Could the magpies simply be moulting?\n\nIf magpies live nearby, start a few days before Qixi. Watch from a distance and sketch the head of a regular visitor. Draw it again after the festival. If not a single feather seems to be missing, draw that too.", "credit": "Luo Yuan, Erya yi, vol. 13, “Magpie” · Southern Song dynasty, Siku edition, excerpt with a free translation", "quote": "役乌鹊为梁以渡，故毛皆脱去。……此岂解羽类耶？\n\nThe magpies were put to work as a bridge for the crossing, and so lost their feathers. … Could this be a case of moulting?"},
         {"title": "Japan · Two seventh nights", "summary": "Two calendars give skywatchers in Japan two chances to look for the lovers of Tanabata.", "body": "In Japan the pair are Hikoboshi and Orihime. July 7 is marked on modern calendars, but astronomers also publish a changing date for traditional Tanabata.\n\nThe two dates follow different calendars and can be a month apart.\n\nClouds on the first night? Try the second. At the same clock time, both stars will have moved westward.", "credit": "NAOJ · Tanabata and traditional Tanabata"},
         {"title": "An eagle in flight", "summary": "The three stars of the River Drum also suggest outstretched wings. The name Altair preserves the image of flight.", "body": "Set aside the river and look at the three stars alone. Two wings flank a bright body.\n\nAltair comes from an Arabic name for the flying eagle. The central star carries the name today.\n\nSay Hegu and then Altair. The same points can suggest a drum or outstretched wings.", "credit": "Sky & Telescope · Explore the Summer Triangle"}
       ],
@@ -1729,7 +1791,7 @@
     },
     "lightMonths": 200,
     "events": [
-      {"date": "2009-11-13", "credit": "NASA", "source": "https://science.nasa.gov/mission/lcross/", "zh": ["月球南极附近找到水", "NASA 宣布，在撞击月球阴影坑溅起的物质中探测到了水。"], "en": ["Water near the lunar south pole", "NASA reported water in debris kicked up by an impact in a dark crater."]},
+      {"date": "2009-11-13", "credit": "NASA", "source": "https://science.nasa.gov/mission/lcross/", "zh": ["月球阴影坑里有水", "NASA 公布，一截火箭撞进月球南极附近的阴影坑，四分钟后穿过尘雾的探测器找到了水。"], "en": ["Water in the spray of a lunar impact", "NASA found water in dust kicked up by a rocket hitting the Moon."]},
       {"date": "2009-12-07", "credit": "UNFCCC", "source": "https://unfccc.int/conference/copenhagen-climate-change-conference-december-2009", "zh": ["哥本哈根气候大会开幕", "各国代表在丹麦商议应对气候变化。"], "en": ["Copenhagen climate talks began", "Delegates gathered in Denmark for COP15."]},
       {"date": "2009-12-14", "credit": "NASA", "source": "https://science.nasa.gov/mission/neowise/", "zh": ["用红外光扫描全天", "WISE 望远镜升空，要找出可见光下难以看清的暗弱天体。"], "en": ["Scanning the sky in infrared", "WISE launched to map faint objects across the sky."]},
       {"date": "2010-03-30", "credit": "欧洲核子研究中心", "source": "https://home.cern/lhc-research-programme-gets-underway/", "zh": ["两束质子在地下相撞", "大型强子对撞机里，两束质子以七万亿电子伏的能量迎面相撞。"], "en": ["Protons collide at record energy", "Two beams met at CERN at seven trillion electronvolts."]},
@@ -1740,7 +1802,12 @@
   "Cyg": {
     "accent": "#95e5d3",
     "source": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-deneb/",
-    "references": ["https://www.gutenberg.org/ebooks/59212"],
+    "references": [
+      "https://www.gutenberg.org/ebooks/59212",
+      "https://ovid.lib.virginia.edu/trans/Metamorph2.htm",
+      "https://www.theoi.com/Text/OvidMetamorphoses2.html",
+      "https://www.esa.int/Science_Exploration/Space_Science/Gaia/Why_was_it_so_difficult_to_study_the_Milky_Way_before_Gaia"
+    ],
     "related": ["HIP 102098", "Aql"],
     "guide": {"ids": ["HIP 102098", "HIP 100453", "HIP 98110", "HIP 95947"], "fitFov": 42, "zh": "北十字长轴", "en": "Northern Cross axis", "closed": false},
     "image": "themes/classical/figures/Cyg.webp",
@@ -1754,9 +1821,9 @@
         ["喙尖有两种颜色", "肉眼看辇道增七只是一个光点。用小型望远镜对准它，慢慢调焦，试试能否分开一金一蓝两颗星。两星看似相邻，单凭这一眼还不能断定它们是否相互绕行。"]
       ],
       "stories": [
-        {"title": "从此，它只在水边栖息", "summary": "法厄同坠河后，守在岸边哀悼他的库克诺斯长出了羽翼，却再也不愿飞向高空。", "body": "法厄同借来父亲的太阳车，却拉不住驾车的马。车子偏离天路，雷霆击落了少年。他从高空坠入河中。\n\n奥维德笔下，惦念他的库克诺斯离开自己的王国，来到河岸哀悼。他的声音渐渐变细，白羽盖住头发，手指之间生出了蹼。\n\n变成天鹅以后，他有了一双能飞到高处的翅膀，却不愿再相信那片降下雷霆的天空。他留在湖泊和河流旁。\n\n这是古人讲过的一则天鹅变形故事。再抬头看银河里的天鹅，它飞得那么高，身下却依然有一条河。", "credit": "奥维德《变形记》卷二 · 库克诺斯化为天鹅的故事"},
+        {"title": "有了翅膀，为什么还躲着天空？", "summary": "法厄同想证明自己是太阳神的儿子。后来，守在河边的亲人变成了一只怕飞上高空的天鹅。", "body": "法厄同想让大家相信，太阳神真是他的父亲。父亲摘下光芒四射的头冠，把他抱进怀里，发誓答应他一个心愿。孩子要借太阳车，自己赶一天马。\n\n父亲劝他换一个心愿，可誓已经发了。马一跑起来就觉出不对。车上换了个轻得多的人，车身上下直跳。马偏离了老路，法厄同连它们的名字都叫不出。迎面又是天蝎的毒刺。他吓得松了手。\n\n太阳车逼近大地，山林烧了起来。为救大地，朱庇特发出一道雷霆。少年从车上跌下，落进河里。\n\n他的亲人库克诺斯来到河边哭他。哭着哭着，声音变细，脖子变长，手指之间生出了蹼。他成了天鹅，却再也不肯相信那片劈下雷霆的天空，只肯亲近能灭火的水。\n\n奥维德讲的是水边的天鹅。抬头看星图上那一只，飞得那么高，身下却也有一条河。", "credit": "奥维德《变形记》卷二，第 31–328、367–380 行"},
         {"title": "中国 · 先有河，再有渡口", "summary": "古人把银河叫作天汉，还在天鹅展开双翼的地方，给过河的人留了一处渡口。", "body": "要过一条大河，先得找个渡口。中国古人把天上的河叫天汉，也在河中央留了一处“天津”。\n\n《晋书》记载，天津九星横在天河里，掌管津梁，供神灵往来。现代天鹅座的几颗亮星，也在这片古老的渡口中。\n\n把天鹅的翅膀想象成横在水上的桥，再顺着长颈望过去，你就能同时看见两种星图。", "credit": "《晋书·天文志上》天津条"},
-        {"title": "贝塞尔为什么挑了一颗暗星？", "summary": "为了找一颗离我们近的星，贝塞尔挑中了一颗几乎看不见的。他看重的是它走得快。", "body": "从行驶的车窗往外看，近处的树接连闪过，远山却像跟着车走。贝塞尔在星空里找的，就是那棵近处的树。\n\n天鹅座 61 星很暗，可把相隔多年的观测摆在一起，它在背景上走得格外快。这给了贝塞尔一个猜想，也许它就在近旁。\n\n他挑了两颗更暗的星做记号，一年里反复量它们和 61 星之间的距离。除了朝一个方向走，61 星还随季节轻轻地来回摆动。那是地球绕太阳走，换了看它的角度。\n\n1838 年，贝塞尔公布了结果。他量出的周年视差约为三分之一角秒，折合约十光年。那棵近处的树，连光也得走上十年。", "credit": "阿瑟·贝里《天文学简史》第 278 节，图 85、86"}
+        {"title": "贝塞尔得等半年，你眨眨眼就行", "summary": "贝塞尔猜天鹅座里一颗暗星离我们很近。把拇指对准门框，你也能试试他的办法。", "body": "伸直胳膊，竖起拇指，对准远处的门框。头和手都别动，轮流闭上左眼、右眼。拇指跳到了哪儿？把手收近些，猜猜这次会跳得更远，还是更近？\n\n越近，跳得越远。两只眼睛从不同位置看同一样东西，它就像在远处的背景前挪了地方。这叫视差。\n\n贝塞尔看中了一颗暗星，天鹅座 61 星。多年间，它在星空中走得特别快。也许它离我们很近，可也有可能是它自己跑得快。要分清楚，得量量它的视差。\n\n两只眼睛离得太近了。贝塞尔选了两颗更暗的星当门框，反复量它们和 61 星之间的间隔。等上半年，地球就带着他的望远镜绕到了太阳另一边。\n\n从 61 星一路往前走的轨迹里，他量出了每年重复的一点点摆动。1838 年，他公布的视差约为三分之一角秒。按他的结果，光从这颗近邻赶来，也要走约十年。", "credit": "阿瑟·贝里《天文学简史》第 278 节 · 欧洲空间局盖亚任务，恒星视差"}
       ],
       "poem": {"title": "一条河怎么会从山上掉下来？", "body": "白天看庐山，瀑布在山前挂着。到了夜里，天鹅座所在的那一段银河，也像一道被拉长的白光。\n\n李白先让瀑布“挂”在眼前。下一句，水突然飞下来。等到“疑是”两字出口，山顶已经高得接上了天。\n\n诗里写的是银河，没点名天鹅座。若能在远离灯光的地方看见这只天鹅，顺着它身下那道白光望一望，就知道诗人借来的是怎样一条河。", "credit": "唐 · 李白《望庐山瀑布》其二，写银河意象", "quote": "飞流直下三千尺，疑是银河落九天。"}
     },
@@ -1770,9 +1837,9 @@
         ["Two colours at the beak", "A small telescope can resolve Albireo into gold and blue points. Seeing them side by side alone cannot tell us whether they orbit each other."]
       ],
       "stories": [
-        {"title": "A swan stays near water", "summary": "Grieving beside the river where Phaethon fell, Cycnus grows wings but no longer trusts the sky.", "body": "Phaethon lost control of the Sun’s chariot. Struck by a thunderbolt, he fell into a river.\n\nIn Ovid’s story Cycnus left his kingdom to mourn beside the water. His voice thinned, white feathers grew, and webs joined his fingers.\n\nNow he had wings, yet he distrusted the sky that had hurled the bolt. He stayed by lakes and streams. Even the swan high overhead seems to keep a river close.", "credit": "Ovid, Metamorphoses II · Cycnus"},
+        {"title": "Wings for a bird afraid of the sky", "summary": "Phaethon wanted proof that the Sun was his father. His story ends with a swan that had good reason to fear the sky.", "body": "Phaethon wanted proof that the Sun was his father. The Sun took off his dazzling crown, drew the boy into his arms and swore to grant him a wish. Phaethon asked to drive the chariot of the Sun for a day.\n\nHis father begged him to choose again. But he had sworn. The horses felt the difference at once. The new driver was so light that the chariot bounced. The horses veered off course, and Phaethon didn’t even know their names. At the sight of the Scorpion’s sting, he dropped the reins.\n\nThe chariot swooped towards Earth. Forests caught fire. To save the Earth, Jupiter hurled a thunderbolt. The boy fell into a river.\n\nHis kinsman Cycnus came to the bank to mourn him. As he cried, his voice grew thin, his neck stretched and webs grew between his fingers. Now a swan, he no longer trusted the sky that had sent the thunderbolt. He kept close to water, which could put out fire.\n\nOvid’s swan stayed down by the water. Look at the one on your star map. Even that high up, there’s a river beneath its wings.", "credit": "Ovid, Metamorphoses 2.31–328 and 367–380"},
         {"title": "China · A crossing on the river", "summary": "Where the swan spreads its wings, Chinese observers placed a ford across the celestial river.", "body": "A river needs a crossing. Chinese observers marked one in the Milky Way and called it Tianjin.\n\nThe Book of Jin describes nine stars spanning the river, a passage for spirits. Several now lie in the Swan.\n\nImagine the wings as a bridge and the neck as a bird flying along the water. Two maps share one sky.", "credit": "Book of Jin · Tianjin"},
-        {"title": "Why pick such a faint star?", "summary": "Bessel wanted a nearby star. The one he chose was barely visible, but it had an unusually quick step.", "body": "From a train window, nearby trees flash past while distant hills seem to travel with you. Friedrich Bessel was looking for the celestial equivalent of a nearby tree.\n\nThe faint star 61 Cygni had moved unusually far against the sky over the years. Perhaps it was close enough for him to measure its distance.\n\nFor a year he repeatedly measured the gaps between 61 Cygni and two fainter stars. Alongside a steady drift he found a tiny seasonal sway. Earth’s orbit was changing his line of sight.\n\nIn 1838 he reported an annual parallax of about a third of an arcsecond. By his measurement, even light took about ten years to reach us from that nearby tree.", "credit": "Arthur Berry, A Short History of Astronomy, § 278, figs. 85–86"}
+        {"title": "A blink of an eye for you, half a year for Bessel", "summary": "Bessel suspected a faint star in Cygnus was close to us. Try his idea with a thumb and a distant doorframe.", "body": "Hold your thumb at arm’s length against a distant doorframe. Keep your head and hand still. Close one eye, then the other. How far does your thumb jump? Bring it closer. Will it jump more or less this time?\n\nThe closer it is, the farther it jumps. Seen from two different places, a nearby object seems to shift against a distant background. That shift is called parallax.\n\nFriedrich Bessel had his eye on a faint star called 61 Cygni. Over the years it moved unusually fast across the sky. Was it close by, or just travelling fast? Parallax could tell him how far away it was.\n\nHis eyes were far too close together for the job. He picked two fainter stars as his doorframe and kept measuring the gaps between them and 61 Cygni. In six months Earth carried his telescope to the far side of the Sun.\n\nAlongside the star’s steady progress, Bessel found a tiny wobble that repeated each year. In 1838 he reported a parallax of about a third of an arcsecond. By his reckoning, even light took about ten years to reach us from this neighbour.", "credit": "Arthur Berry, A Short History of Astronomy, §278 · ESA, Gaia, on stellar parallax"}
       ],
       "poem": {"title": "A river falls out of the sky", "body": "By day a waterfall hangs in front of Mount Lu. On a dark night the Milky Way through Cygnus is another streak of white.\n\nLi Bai suspends the water, then suddenly lets it fall. For a moment the mountain reaches the sky.\n\nHe names the Silver River, not Cygnus. Follow the pale band beneath the swan to see the image he borrowed.", "credit": "Li Bai · Waterfall at Mount Lu II · adapted", "quote": "Three thousand feet of flying water.\nHas the Silver River fallen from heaven?"}
     }
@@ -1782,6 +1849,13 @@
     "source": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-deneb/",
     "related": ["Cyg", "HIP 91262", "HIP 97649"],
     "guide": {"ids": ["HIP 91262", "HIP 97649", "HIP 102098"], "zh": "夏季大三角", "en": "Summer Triangle", "closed": true, "fitFov": 64},
+    "references": [
+      "https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E6%96%B9%E8%BC%BF%E5%BD%99%E7%B7%A8/%E5%B1%B1%E5%B7%9D%E5%85%B8/%E7%AC%AC320%E5%8D%B7",
+      "https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/cygX1_more.html",
+      "https://heasarc.gsfc.nasa.gov/docs/objects/binaries/cygx1_artists.html",
+      "https://ntrs.nasa.gov/citations/19730036094",
+      "https://arxiv.org/abs/2102.09091"
+    ],
     "zh": {
       "subtitle": "Deneb  ·  天鹅座 α",
       "intro": "夏季大三角中，看起来最暗的一角是天津四。它是一颗远在千光年之外的超巨星，标着天鹅的尾尖。",
@@ -1792,9 +1866,9 @@
         ["为何不给一个确切年份？", "天津四太远，地球绕太阳转一圈时，它在背景星前挪动的角度极小。不同测距方法给出的结果相差很大。我们可以说这束光走了一千多年，却很难把它和某一年发生的事配在一起。"]
       ],
       "stories": [
-        {"title": "谁在天河上多看见了一颗星？", "summary": "海边的旅人搭木筏来到天河。回乡后才知道，地上的人也在星空中看见了他。", "body": "《博物志》里有个住在海边的人。每年八月，总有一只木筏准时漂来。终于有一年，他备足干粮，索性坐了上去。\n\n漂了很久，他看见一座城，城里有人织布，水边有人牵牛饮水。他问自己到了哪里。牵牛人让他回到蜀地，去问严君平。\n\n严君平说起某年某月，有一颗客星靠近了牵牛宿。旅人回头一算，正是自己到达那里的时候。\n\n从木筏上看，他遇见了天上的人。从地上看，他自己就是那颗多出来的星。故事没说他在哪颗星靠岸，今晚不妨从天津这座渡口读起。", "credit": "晋 · 张华《博物志》卷十，乘槎故事"},
+        {"title": "木筏漂到天上，地上看见了什么？", "summary": "旅人到了天河，牵牛的人却叫他回家去问路。知道他去过哪里的那个人，一直在地上。", "body": "传说大海一直通到天河。海边有个人，每年八月都看见一只木筏准时漂来。他在筏上搭起小楼，带足干粮，坐上去试了试。\n\n头十来天，还能看见日月星辰。后来连白天黑夜都分不清了。忽然眼前有了城墙和房屋。远处好些人在织布，水边有人牵着牛来喝水。\n\n先吃了一惊的倒是牵牛人。他问旅人怎么来的。旅人也想打听这是哪儿，牵牛人却让他回去，到蜀地找严君平。旅人连岸也没上，就坐着木筏回去了。\n\n严君平说，那段日子，牵牛宿旁边多了一颗平时看不见的星，古人叫它客星。对一对日子，正是木筏漂到天河的时候。\n\n再读一遍那个「客」字。站在筏上，他是去天上做客的人。从地上望去，来的客人竟是一颗星。故事没有指明渡口，倒是天津四的“津”字，就有渡口的意思。", "credit": "晋 · 张华《博物志》，据《古今图书集成·山川典》卷三百二十所引，标点今加", "quote": "旧说云，天河与海通。……竟不上岸，因还。"},
         {"title": "两个名字，一处是渡口，一处是尾巴", "summary": "“天津四”说的是天河上的渡口，Deneb 指的是天鹅的尾巴。两个名字指向同一颗星。", "body": "读“天津四”时，可以在“津”字上停一下。津就是渡口。这个名字是说，它是天津星官里的第四星。\n\n再读它的国际名 Deneb。这个名字来自阿拉伯语里的“尾巴”。沿着北十字的长轴，从喙尖一路走到尽头，你便明白这条尾巴长在哪里。\n\n一个名字把你带到河边，一个名字带你认出河面上的鸟。这两个名字指着同一个亮点。", "credit": "《晋书·天文志上》· Sky & Telescope，夏季大三角星名"},
-        {"title": "天鹅颈部的黑洞", "summary": "天鹅座 X-1 的黑洞从伴星吸走气体。气体在坠落途中发热，发出肉眼看不见的 X 射线。", "body": "把视线从天津四移到天鹅的颈部。这里有个极亮的 X 射线源，肉眼却一丝也看不见。\n\n它叫天鹅座 X-1。黑洞从一颗大质量伴星身边吸走气体，气体在落入的途中变得极热，发出 X 射线。\n\n它和天津四是不同的天体。一个星座的名字，把肉眼最熟悉的亮星和需要太空望远镜才能看见的那片天空放在了一起。", "credit": "NASA Night Sky Network · Deneb 与 Cygnus X-1"}
+        {"title": "黑洞连光都留得住，谁发来的 X 射线？", "summary": "天文学家盯着天鹅颈边的一颗蓝星，称出了它身旁那个看不见的伙伴有多重。", "body": "1964 年，一枚火箭带上天的仪器，从天鹅座的方向收到了强烈的 X 射线。沿着天鹅的长颈找过去，发来信号的地方叫天鹅座 X-1，离尾尖的天津四还有一段。\n\n天文学家把那里一颗蓝超巨星的光分成彩带，发现里面的暗线一会儿往红端挪，一会儿往蓝端挪。那颗星时而远离我们，时而朝我们过来，每 5.6 天就重复一遍。\n\n有个看不见的伙伴，正和它绕着彼此转。量出蓝星跑多快、绕一圈要多久，再结合距离等线索，就能算出伙伴有多重。2021 年，一组研究者算出的结果约为太阳的 21 倍。\n\n这么重的东西挤在极小的地方，连光都逃不出去。那火箭收到的光从哪儿来？黑洞的引力拉来蓝星吹出的气体。还没掉进黑洞，气体就已经热得发出了 X 射线。", "credit": "NASA · 天鹅座 X-1 观测史及双星光谱资料 · 米勒-琼斯等，2021 年《科学》"}
       ],
       "poem": {"title": "天河上从来没有风浪吗？", "body": "人间渡河，怕大风，怕涨水，怕船到了岸边却靠不拢。杜甫看了许久天上的河，忽然想起每年都要过河的两个人。\n\n牛郎和织女年年渡水，有谁听说过天河上起风浪呢？诗人问得轻巧。细想又觉得奇怪，既然这么平静，怎么还得等上一年？\n\n诗里没有点出天津四。可当你认出银河上这座古人命名的渡口，那句问话仿佛就有了落脚的地方。", "credit": "唐 · 杜甫《天河》，见《文苑英华》卷一五六", "quote": "牛女年年渡，何曾风浪生。"}
     },
@@ -1808,9 +1882,9 @@
         ["Why no date?", "At this distance Deneb’s apparent shift as Earth orbits is tiny. Published distances differ substantially, so assigning its light to a particular historical year would be misleading."]
       ],
       "stories": [
-        {"title": "An extra star on the river", "summary": "A traveller takes a raft to the celestial river. Back home, he learns that observers on Earth saw him in the sky.", "body": "In the Bowu Zhi a raft passes a seaside home every eighth month. One year a man takes provisions and boards it.\n\nHe reaches a city of weavers and meets a man watering an ox. To learn where he is, he must go home and ask Yan Junping in Shu.\n\nYan recalls a guest star near the Ox mansion. The dates match the traveller’s visit. From earth, the traveller himself was the extra star. The story names no landing star. Tianjin is our starting point.", "credit": "Zhang Hua · Bowu Zhi X, the raft journey"},
+        {"title": "What did a raft in the sky look like from Earth?", "summary": "The man with the ox sent a traveller all the way home to ask for directions. Someone on Earth knew where he had been.", "body": "An old tale says the sea runs all the way to the River of Heaven. Every year in the eighth month, a man on the coast saw a raft drift by, right on time. He built a little cabin on it, packed plenty of food and went along for the ride.\n\nFor the first ten days or so he could still see the Sun, Moon and stars. Then he lost track of day and night. Suddenly there were city walls and houses ahead. He could see people weaving in the distance. A man was leading an ox down to drink.\n\nIt was the man with the ox who was startled. How had the visitor got here? The traveller wanted to know where he was. Go home and ask Yan Junping in the land of Shu, the man told him. The traveller turned back without ever stepping ashore.\n\nYan Junping told him that an unfamiliar star had appeared near the Ox mansion, a region of the old Chinese sky. Such a light was called a guest star. The dates matched the visit of the raft.\n\nThink again about that word “guest”. On the raft, the guest was a man visiting heaven. From Earth, the guest was a star. The tale names no landing place, but Deneb marks part of a crossing on the old Chinese sky map.", "credit": "Zhang Hua, Bowu zhi, as quoted in Gujin tushu jicheng, Mountains and Rivers, vol. 320 · Excerpt with a free translation", "quote": "旧说云，天河与海通。……竟不上岸，因还。\n\nAn old tale says the River of Heaven joins the sea. … He went home without once setting foot on the bank."},
         {"title": "A ferry and a tail", "summary": "One name marks a river crossing. The other marks a swan’s tail. Both point to Deneb.", "body": "Jin means a crossing. Tianjin Four is the fourth star in the celestial ford.\n\nDeneb comes from an Arabic word for tail. Follow the long axis from the beak to see why.\n\nOne name takes you to a riverbank, the other to the bird above it. Both point to the same light.", "credit": "Book of Jin · Sky & Telescope, Summer Triangle"},
-        {"title": "An invisible neighbour", "summary": "Gas pulled from a companion star heats up and emits X-rays as it falls towards the black hole in Cygnus X-1.", "body": "Look from Deneb towards the swan’s neck. A powerful X-ray source there is invisible to your eyes.\n\nIn Cygnus X-1, gas drawn from a massive star heats up as it falls towards a black hole. It shines in X-rays.\n\nThis is a different object from Deneb. They share a direction on the sky and a constellation name.", "credit": "NASA Night Sky Network · Deneb and Cygnus X-1"}
+        {"title": "If a black hole traps light, what made the X-rays?", "summary": "Astronomers weighed an invisible object near the Swan’s neck by watching the blue star beside it.", "body": "In 1964 a detector aboard a rocket picked up strong X-rays from Cygnus. Their source, Cygnus X-1, lies along the Swan’s neck, some way from Deneb at the tip of its tail.\n\nAstronomers spread the light from a blue supergiant there into a rainbow. Dark lines in it shifted towards the red end, then the blue. The star was moving away from us, then towards us, in a pattern that repeated every 5.6 days.\n\nThe star and an unseen companion were circling each other. Its speed and the time it took to go round, together with clues such as the distance to the pair, let astronomers weigh the companion. In 2021 a team put its mass at about 21 times that of the Sun.\n\nAll that mass is packed into so little space that even light cannot escape. So where did the X-rays come from? The black hole draws in gas blowing off the star. The gas gets hot enough to give off X-rays while it’s still outside the black hole.", "credit": "NASA, Cygnus X-1 observations and spectroscopy · Miller-Jones et al., Science, 2021"}
       ],
       "poem": {"title": "Does this river ever rise?", "body": "On earth wind and high water can keep a boat from landing. Du Fu looks up and thinks of two travellers who cross the river every year.\n\nHas anyone ever seen waves there? The question raises another. If the water is so calm, why must they wait a year?\n\nThe poem names no individual star. At the old celestial crossing, its question finds a place to land.", "credit": "Du Fu · The River of Heaven · adapted", "quote": "The lovers cross each year.\nWhen did wind ever raise a wave?"}
     }

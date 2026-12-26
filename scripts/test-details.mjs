@@ -28,6 +28,24 @@ for(const [id] of solarNames){
 const summer=['HIP 91262','HIP 97649','HIP 102098']
 for(const id of ['Ori','HIP 32349','Lyr','Aql','Cyg',...summer])assert.ok(entries[id],id)
 for(const [id,entry] of Object.entries(entries)){
+    assert.equal(entry.zh.stories.length,entry.en.stories.length,id)
+    for(const [i,story] of entry.zh.stories.entries()){
+        const english=entry.en.stories[i]
+        assert.equal(!!story.quote,!!english.quote,story.title)
+        if(!story.quote)continue
+        // Keep the original passage with its translation, including non-Chinese sources.
+        const original=story.quote.split('\n\n')[0]
+        assert.ok(english.quote.startsWith(original+'\n\n'),story.title)
+        assert.match(english.quote.slice(original.length),/[a-z]/i,story.title)
+    }
+    for(const url of entry.references??[])assert.equal(new URL(url).protocol,'https:',id)
+    for(const event of entry.events??[]){
+        for(const lang of ['zh','en']){
+            const brief=event[lang]
+            assert.equal(brief.length,2,event.date)
+            assert.ok(brief[1].trim()&&brief[1].length<75,lang+' '+event.date)
+        }
+    }
     const target=objects.find(s=>s[0]===id)
     assert.ok(target,id)
     for(const q of [id,target[4],target[5]].filter(Boolean))
