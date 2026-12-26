@@ -124,3 +124,12 @@ for(const lang of ['zh','en']){
     for(const item of [...copy.stories,copy.poem])assert.ok(item.credit&&item.body.split('\n\n').length>=3)
 }
 console.log('Betelgeuse names, red and blue comparison, references and timeline policy passed')
+
+// A source passage belongs to its own story, even when several share a star.
+const qixi=entries['HIP 91262'].zh.stories.findIndex(story=>story.quote?.includes('有喜子网于瓜上'))
+assert.ok(qixi>0)
+const festival=entries['HIP 91262']
+assert.match(festival.zh.stories[qixi].credit,/宗懔.*荆楚岁时记/)
+assert.match(festival.zh.stories[qixi].body,/小蜘蛛/)
+assert.ok(festival.en.stories[qixi].quote.startsWith(festival.zh.stories[qixi].quote+'\n\n'))
+assert.match(festival.en.stories[qixi].quote,/spider/)
