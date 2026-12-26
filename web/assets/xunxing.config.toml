@@ -11,8 +11,9 @@ calendar = "工具 → 天文日历，显示观测地的 2027 年精选流星雨
 diagnostics = "开发者模式 → 性能诊断。features.diagnostics.enabled 控制入口。实时帧率统计每秒完成的星图绘制，静止时会降低。内存显示 Android 主进程 PSS，浏览器只显示可用的 JS 堆。星表状态不触发额外下载。可在本次使用期间把帧率叠加到星图上。"
 gestureTuning = "开发者模式 → 手势控制。双指缩放灵敏度 100% 对应 features.zoom.pinchGain 的默认值 0.5（0.1–1），拖动灵敏度 100% 对应 features.pan.dragGain 的默认值 1（0.25–2）。两项随各自功能启用，调节后立即生效，rememberPreferences 开启时保存。"
 starTuning = "开发者模式 → 星图显示。magnitude.pointScale 调节亮星及暗星的星点半径（0.5–2，默认 1，随 features.magnitude 启用）。features.zoomStars.magnitudesPerDoubling 调节暗星出现速度（1–3，默认 1.55）。features.milkyWay.dustContrast 调节银河暗带对比度（0–1，默认 0.8），松手后更新贴图。"
+nakedEye = "默认视场 80°（固定投影 0.8×），广角默认显示到 4.5 等。柔光星点以 3 等为基准，亮星更大、暗星更小。可在「星图显示」按实际观测调整可见星数和星点大小。放大后按 features.zoomStars 显示更暗的星。"
 skyDisplay = "在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认为 48%，可见星数显示当前视野里的恒星数量，滑杆调节广角下的星星疏密。默认缩放写入 view.fov，1× 对应 64°。可用滑杆调整，或先在星图上双指缩放，再点「使用当前缩放」。features.zoom.enabled 为 false 时隐藏默认缩放。三项自动应用，rememberPreferences 开启时保存。features.brightness 和 features.magnitude 可分别隐藏滑杆。"
-reopen = "启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。"
+reopen = "启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 80），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。"
 ecliptic = "图层中的黄道线用金色虚线标出太阳相对恒星一年的视路径。features.ecliptic.initial 默认开启，enabled = false 停用。开关随偏好保存，独立于黄道光。"
 customAi = "Android 在星图同一处快速连点七下，进入开发者模式，选择「自定义 AI」。点左上角或系统返回键可放弃编辑，回到开发者菜单或原对话。填写兼容 Chat Completions 的 HTTPS 根地址或完整地址、模型名称和 API Key。保存后优先直连，失败不回退，切换时清空聊天。密钥由 Android Keystore 保护，不能写入本文件。features.aiChat.allowCustom 默认开启，设为 false 禁止新配置；已启用的服务仍可使用和清除。需开启 aiChat 与 skyTools。"
 skyGlow = "features.milkyWay.dustContrast 增强银河底图暗带的局部对比，默认 0.8。features.atmosphere.zodiacalLight 控制黄道光，默认 0.7。两项均为 0–1，设为 0 关闭对应效果。黄道光随地点和时间沿黄道投影，日落后向西、日出前向东寻找，月光下减弱。亮度与范围为示意。"
@@ -154,7 +155,7 @@ discScale = 1.0
 projection = "fixed"
 azimuth = 180
 altitude = 14
-fov = 64
+fov = 80
 minFov = 0.001
 maxFov = 110
 
@@ -167,7 +168,7 @@ step = 1
 [magnitude]
 pointScale = 1.0
 contrast = 1.4
-value = 4
+value = 4.5
 min = 1
 max = 6
 step = 0.1
@@ -401,7 +402,7 @@ description = "天空亮度百分比。0 使天幕变暗并显示符合星等阈
 
 [features.magnitude]
 enabled = true
-description = "magnitude.value 设置广角星等基准，默认 4。magnitude.contrast 控制星等间的明暗差（0.5–2），越大亮星越突出，默认 1.4。"
+description = "magnitude.value 设置广角星等基准，默认 4.5。magnitude.contrast 控制星等间的明暗差（0.5–2），越大亮星越突出，默认 1.4。"
 
 [features.coordinates]
 enabled = true

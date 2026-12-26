@@ -1,10 +1,11 @@
 import {clamp} from './sky.js'
 
-// Keep bright cores intact and taper both catalogues together down to 82%.
+// Pivot at third magnitude. Bound both ends so Sirius stays compact and faint stars retain a core.
 export function starPointRadius(magnitude:number){
     const delta=6-magnitude
     const radius=.8+delta*(delta>0?.02+.009*delta:.08)
-    return radius*(1-.06*clamp(magnitude-1.5,0,3))
+    const scale=clamp(1+.17*(3-magnitude),.62,1.5)
+    return radius*(1-.06*clamp(magnitude-1.5,0,3))*scale
 }
 
 // Keep the magnitude ordering as the constellation fades in.

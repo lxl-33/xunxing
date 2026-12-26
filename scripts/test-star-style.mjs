@@ -15,18 +15,15 @@ for(const [w,h] of [[400,800],[800,400]]){
     assert.equal(growth(.001)(9,x,y),3)
 }
 
-// Keep the bright end fixed, then taper the core through the Gaia boundary.
+// Widen the size difference around magnitude 3 without a jump at the catalogue boundary.
 const radius=mag=>starStyle(mag,1.4).radius
-for(const m of [-1.46,0,1,1.5]){
-    const delta=6-m
-    assert.equal(radius(m),.8+delta*(.02+.009*delta))
-}
+assert.ok(radius(-1.46)>2.1&&radius(-1.46)<2.3)
+assert.ok(radius(0)>1.8&&radius(0)<1.9)
 assert.ok(radius(3)>.85&&radius(3)<.87)
-assert.ok(radius(0)-radius(3)>.38)
-assert.ok(radius(3)-radius(6)>.19)
-assert.ok(radius(6)>.65&&radius(6)<.66)
+assert.ok(radius(4.5)>.5&&radius(4.5)<.55)
+assert.ok(radius(6)>.4&&radius(6)<.45)
 assert.ok(radius(6.01)<radius(6)&&radius(6)-radius(6.01)<.001)
-assert.ok(radius(9)>.45&&radius(9)<.47)
+assert.ok(radius(9)>.28&&radius(9)<.31)
 
 for(const contrast of [.5,1.4,2]){
     let previous=starStyle(-2,contrast,.9)
@@ -37,7 +34,7 @@ for(const contrast of [.5,1.4,2]){
         assert.equal(bright.haloScale,normal.haloScale)
         assert.equal(bright.glow,normal.glow)
         assert.equal(normal.radius,starStyle(m,1).radius)
-        assert.ok(normal.radius<=1.5&&normal.alpha<=.82)
+        assert.ok(normal.radius<=2.4&&normal.alpha<=.82)
         assert.equal(normal.spikes,bright.spikes)
         assert.equal(normal.spikes>0,m<1.5)
         for(const key of ['alpha','glow']){

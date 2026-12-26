@@ -239,7 +239,7 @@ export async function loadConfig():Promise<Config>{
         // The former layer sliders saved their last values, even in old Android installs.
         if(c.rememberPreferences&&(stored||window.Xunxing)){
             c.brightness.value=clamp(48,c.brightness.min,c.brightness.max)
-            c.magnitude.value=clamp(4,c.magnitude.min,c.magnitude.max)
+            c.magnitude.value=clamp(4.5,c.magnitude.min,c.magnitude.max)
         }
         const guide=c.guide??={}
         guide.skyDisplay='在星图同一处快速连点七下进入开发者模式，选择「星图显示」。天空亮度默认 48%，可见星数随缩放变化。'
@@ -248,11 +248,23 @@ export async function loadConfig():Promise<Config>{
     }
     if(!c.guide?.reopen){
         // Older saved configurations used view.fov for the last gesture.
-        if(stored||window.Xunxing)c.view.fov=clamp(64,c.view.minFov,c.view.maxFov)
+        if(stored||window.Xunxing)c.view.fov=clamp(80,c.view.minFov,c.view.maxFov)
         if(c.features.speed?.defaultRate===300)c.features.speed.defaultRate=1
         const guide=c.guide??={}
-        guide.reopen='启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 64），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。'
+        guide.reopen='启动或从后台返回时，按 view.fov 恢复默认视场（度，默认 80），从设备当前时间按 features.speed.defaultRate 走时。手动缩放和时间偏移仅在本次使用中有效。'
         if(guide.speed)guide.speed=guide.speed.replace('默认 300）','默认 1）')
+    }
+    // Android retains its TOML across upgrades. Migrate each former default only once.
+    if(!c.guide?.nakedEye){
+        if(c.rememberPreferences&&(stored||window.Xunxing)){
+            if(c.view.fov===64)c.view.fov=clamp(80,c.view.minFov,c.view.maxFov)
+            if(c.magnitude.value===4)c.magnitude.value=clamp(4.5,c.magnitude.min,c.magnitude.max)
+        }
+        const guide=c.guide??={}
+        guide.nakedEye='默认视场 80°（固定投影 0.8×），广角默认显示到 4.5 等。柔光星点以 3 等为基准，亮星更大、暗星更小。可在「星图显示」按实际观测调整可见星数和星点大小。放大后按 features.zoomStars 显示更暗的星。'
+        guide.reopen=guide.reopen.replace('默认 64）','默认 80）')
+        const feature=c.features.magnitude
+        if(feature?.description)feature.description=feature.description.replace('广角星等基准，默认 4。','广角星等基准，默认 4.5。')
     }
     if(c.features.speed){
         c.features.speed.defaultRate??=1

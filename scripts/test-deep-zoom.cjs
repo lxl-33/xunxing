@@ -54,13 +54,14 @@ async function test(){
         await page.mouse.up()
         assert.ok(Math.abs((await state()).azimuth-before.azimuth)>1)
         // The two sliders change real gestures independently without a reload.
-        await run('sky_view',{azimuth:180,altitude:0,fov:64})
         await page.mouse.click(196,130,{clickCount:7})
         await page.click('#developer-gestures')
         await page.locator('#pinch-gain').press('End')
         await page.locator('#drag-gain').press('End')
         await page.click('#custom-ai-close')
         await page.click('#custom-ai-close')
+        // A settings tap may land on a star. Start the pan measurement at zero altitude.
+        await run('sky_view',{azimuth:180,altitude:0,fov:64})
         await pinch(1)
         await settle(32)
         const origin=await state()

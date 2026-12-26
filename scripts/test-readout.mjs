@@ -39,17 +39,43 @@ for(const [suffix,previous] of [['',.24],['，默认 0.18',.18]]){
     assert.equal((await loadConfig()).artOpacity,previous)
 }
 
+assert.deepEqual([config.view.fov,config.magnitude.value],[80,4.5])
+const previous=structuredClone(config)
+delete previous.guide.nakedEye
+previous.view.fov=64
+previous.magnitude.value=4
+const loadSaved=async saved=>{
+    globalThis.fetch=async()=>({text:async()=>stringify(saved)})
+    return loadConfig()
+}
+const wide=await loadSaved(previous)
+assert.deepEqual([wide.view.fov,wide.magnitude.value],[80,4.5])
+assert.equal(wide.guide.nakedEye,config.guide.nakedEye)
+wide.view.fov=64
+wide.magnitude.value=4
+const again=await loadSaved(wide)
+assert.deepEqual([again.view.fov,again.magnitude.value],[64,4])
+previous.view.maxFov=72
+previous.magnitude.max=4
+const bounded=await loadSaved(previous)
+assert.deepEqual([bounded.view.fov,bounded.magnitude.value],[72,4])
+previous.view.fov=48
+previous.magnitude.value=3.5
+const personal=await loadSaved(previous)
+assert.deepEqual([personal.view.fov,personal.magnitude.value],[48,3.5])
+globalThis.fetch=async()=>({text:async()=>stringify(config)})
+
 // Old Android files stored the last layer-slider positions. Migrate once,
 // then keep the developer's chosen brightness and wide-field density.
 delete config.guide.skyDisplay
 config.brightness.value=0
-config.magnitude.value=6
+config.magnitude.value=3
 const display=await loadConfig()
-assert.deepEqual([display.brightness.value,display.magnitude.value],[48,4])
+assert.deepEqual([display.brightness.value,display.magnitude.value],[48,4.5])
 assert.ok(display.guide.skyDisplay)
 config.guide.skyDisplay=display.guide.skyDisplay
 const custom=await loadConfig()
-assert.deepEqual([custom.brightness.value,custom.magnitude.value],[0,6])
+assert.deepEqual([custom.brightness.value,custom.magnitude.value],[0,3])
 
 assert.equal(config.interface.style,'mist')
 const roles=config.interface.assistantByStyle

@@ -45,14 +45,14 @@ const fs=require('node:fs')
         await page.mouse.move(108,400,{steps:8})
         await check('180.0')
         await page.mouse.move(109,400)
-        await check('179.7')
+        await check('179.6')
         await page.mouse.move(158,400)
-        await check('164.0') // 50 px at 0.16 degrees/px, capped at 2x near zenith.
+        await check('160.0') // 50 px at 0.20 degrees/px, capped at 2x near zenith.
         await page.mouse.move(156,401)
-        await check('164.0')
+        await check('160.0')
         await page.mouse.move(145,400)
         await page.mouse.up()
-        await check('167.2')
+        await check('164.0')
 
         const session=await page.context().newCDPSession(page)
         const touch=(type,...xs)=>session.send('Input.dispatchTouchEvent',{
@@ -62,12 +62,12 @@ const fs=require('node:fs')
         await touch('touchMove',100,300)
         await page.waitForTimeout(600)
         await touch('touchEnd')
-        await check('167.2')
+        await check('164.0')
         await touch('touchStart',100)
         await touch('touchMove',158)
         await touch('touchEnd')
-        await check('159.2') // Pinching doubled the scale.
-        for(const [button,id,az] of [['speed','speed-editor','151.2'],['ai-chat','chat-editor','143.2']]){
+        await check('154.0') // Pinching doubled the scale.
+        for(const [button,id,az] of [['speed','speed-editor','144.0'],['ai-chat','chat-editor','134.0']]){
             if(button==='ai-chat')await page.click('#tools-menu summary')
             await page.click('#'+button)
             await page.waitForSelector('#'+id+'[open]',{timeout:5000})

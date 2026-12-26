@@ -140,7 +140,8 @@ async function test(){
             await run('sky_view',{azimuth:pos.az-offset/Math.cos(pos.alt*Math.PI/180),altitude:pos.alt,fov})
             await frames()
         }
-        for(const [id,wide] of [['HIP 24436',32],[gaia,2]]){
+        // At a 6 mag baseline, the Gaia core reaches the 3 px growth cap sooner.
+        for(const [id,wide] of [['HIP 24436',32],[gaia,8]]){
             const radii=[]
             for(const fov of [wide,wide/2,wide/4,wide]){
                 await page.evaluate(()=>{window.pointRadius=0})

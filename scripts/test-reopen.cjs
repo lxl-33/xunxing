@@ -19,7 +19,7 @@ const {readFileSync}=require('node:fs')
             await run('sky_zoom',{fov:2})
             assert.deepEqual(await opening(),{fov:2,rate:0,live:false})
         }
-        const defaults={fov:64,rate:1,live:true}
+        const defaults={fov:80,rate:1,live:true}
         // Simulate an old Android TOML, where view.fov held the last gesture.
         const old=parse(stringify(config))
         delete old.guide.reopen
@@ -56,7 +56,7 @@ const {readFileSync}=require('node:fs')
         }
         await run('sky_zoom',{fov:27.125})
         await settings()
-        assert.equal(await page.innerText('#default-zoom-value'),'1× · 64°')
+        assert.equal(await page.innerText('#default-zoom-value'),'0.8× · 80°')
         await page.locator('#default-zoom').evaluate(input=>{
             input.value='-32'
             input.dispatchEvent(new Event('input'))
@@ -74,7 +74,7 @@ const {readFileSync}=require('node:fs')
         await settings()
         await page.click('#reset-zoom')
         await reload()
-        assert.deepEqual(await opening(),defaults)
+        assert.deepEqual(await opening(),{...defaults,fov:64})
         // Custom defaults still work without preference writes.
         config.rememberPreferences=false
         config.view.fov=48

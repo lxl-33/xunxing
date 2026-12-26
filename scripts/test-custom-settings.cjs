@@ -115,7 +115,7 @@ async function test(){
 
         assert.equal(await page.locator('main #brightness,main #magnitude,main #limit-toggle').count(),0)
         await settings('display')
-        assert.equal(await page.innerText('#default-zoom-value'),'1× · 64°')
+        assert.equal(await page.innerText('#default-zoom-value'),'0.8× · 80°')
         assert.equal(await page.innerText('#star-size-value'),'100%')
         assert.equal(await page.innerText('#faint-rate-value'),'1.55')
         assert.equal(await page.innerText('#galaxy-contrast-value'),'80%')
@@ -130,6 +130,9 @@ async function test(){
         assert.equal(await page.innerText('#star-filter label span'),'可见星数')
         await page.waitForFunction(()=>Number(document.querySelector('#visible-star-count').textContent)>0)
         const count=Number(await page.innerText('#visible-star-count'))
+        assert.equal(await page.inputValue('#magnitude'),'4.5')
+        await page.locator('#magnitude').press('Home')
+        await page.waitForFunction(n=>Number(document.querySelector('#visible-star-count').textContent)<n,count)
         await page.locator('#magnitude').press('End')
         await page.waitForFunction(n=>Number(document.querySelector('#visible-star-count').textContent)>n,count)
         await page.locator('#brightness').press('Home')
