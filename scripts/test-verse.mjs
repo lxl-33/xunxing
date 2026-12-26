@@ -36,6 +36,14 @@ for(const row of entries){
 
 // Check the corrected source notes and distinguish paraphrases from quotations.
 const selectedWork=id=>entries.find(v=>v.id===id)
+// The anthology uses a different title and reading for Zhao Gu's poem.
+const autumn=selectedWork('fieldnotes-t12')
+assert.equal(autumn.work,'长安晚秋')
+assert.match(autumn.full,/残星几点雁横塞/)
+assert.match(autumn.reviewCredit,/唐诗鉴赏大全集.*长安秋望.*403 页/)
+assert.match(autumn.reviewText,/残星数点雁横塞/)
+assert.match(selectedWork('epic-sirius').reviewCredit,/夏于全.*49 页/)
+assert.match(selectedWork('fieldnotes-r3').reviewCredit,/谭克.*230–231 页/)
 const birds=selectedWork('fieldnotes-s8')
 assert.match(birds.edition,/第六则/)
 assert.equal(birds.full.split('\n')[0].match(/\bmiss\b/g)?.length,2)
