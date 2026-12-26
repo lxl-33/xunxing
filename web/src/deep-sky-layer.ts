@@ -74,15 +74,15 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
     haloBrush.scale(2,2)
     coreBrush.scale(2,2)
     const halo=haloBrush.createRadialGradient(16,16,0,16,16,16)
-    halo.addColorStop(0,'rgba(196,229,255,.52)')
-    halo.addColorStop(.22,'rgba(137,193,255,.22)')
-    halo.addColorStop(.48,'rgba(89,145,255,.07)')
-    halo.addColorStop(1,'rgba(71,116,255,0)')
+    halo.addColorStop(0,'rgba(230,243,255,.34)')
+    halo.addColorStop(.22,'rgba(190,220,255,.12)')
+    halo.addColorStop(.48,'rgba(132,174,230,.03)')
+    halo.addColorStop(1,'rgba(104,145,210,0)')
     haloBrush.fillStyle=halo
     haloBrush.fillRect(0,0,32,32)
     const core=coreBrush.createRadialGradient(16,16,0,16,16,16)
-    core.addColorStop(0,'rgba(245,251,255,.58)')
-    core.addColorStop(.5,'rgba(218,242,255,.22)')
+    core.addColorStop(0,'rgba(255,255,255,.68)')
+    core.addColorStop(.5,'rgba(235,248,255,.20)')
     core.addColorStop(1,'rgba(181,222,255,0)')
     coreBrush.fillStyle=core
     coreBrush.fillRect(0,0,32,32)
@@ -134,6 +134,7 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
         let slots=capacity
         for(const {target,src,frame,span} of plates){
             const group=target.deepSky!,pleiades=target[0]==='M45'
+            ctx.globalCompositeOperation=pleiades?'source-over':'lighter'
             const mag=group.magnitude??10
             const size=span*unit
             if(!wideTint&&size<10&&mag>5)continue
@@ -203,12 +204,12 @@ export function deepSkyLayer(targets:Star[],entries:Record<string,Entry>,stars:M
                 ctx.rotate(angle*rad)
                 ctx.scale(scale,scale)
                 if(preview&&reveal<1){
-                    ctx.globalAlpha=opacity*(1-reveal)*(pleiades?.20*night:visibility)
+                    ctx.globalAlpha=opacity*(1-reveal)*(pleiades?.06*night:visibility)
                     ctx.drawImage(preview,-x*width,-y*height,width,height)
                 }
                 if(tile&&reveal){
                     const oversample=size/Math.max(tile.width,tile.height)
-                    ctx.globalAlpha=opacity*reveal*.72*(pleiades?.72*night:visibility)*(1-ramp(oversample,2,7))
+                    ctx.globalAlpha=opacity*reveal*.56*(pleiades?.60*night:visibility)*(1-ramp(oversample,2,7))
                     ctx.drawImage(tile,-x*width,-y*height,width,height)
                 }
                 ctx.restore()
