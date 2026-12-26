@@ -8,11 +8,17 @@ function validHistory(history){
         turn.question.length<=4000&&typeof turn.answer==='string'&&turn.answer.trim()&&turn.answer.length<=6000)
 }
 
-function createServer(token,config,access,log){
+function createServer(token,config,access,log,feedback){
     if(!token||token.length<32||!/^[!-~]+$/.test(token))throw Error('SKY_TOKEN 至少需要 32 个非空白 ASCII 字符')
     const secret=Buffer.from('Bearer '+token)
     const pending=new Map()
     const running=new Set()
+    const feedbackHeaders={
+        'Access-Control-Allow-Origin':'*',
+        'Access-Control-Allow-Methods':'POST, OPTIONS',
+        'Access-Control-Allow-Headers':'Content-Type',
+        'Cache-Control':'no-store'
+    }
     const model=access?access.provider(config):config
     const server=http.createServer(async(req,res)=>{
         const send=(status,body)=>{
@@ -20,6 +26,32 @@ function createServer(token,config,access,log){
             res.end(JSON.stringify(body))
         }
         try{
+            if(req.url==='/v1/verse-feedback'){
+                if(req.method==='OPTIONS'){
+                    res.writeHead(204,feedbackHeaders).end()
+                    return
+                }
+                if(req.method!=='POST')return send(404,{error:'not_found'})
+                // Use the same anonymous source limiter as AI requests when enabled.
+                access?.source(req)
+                const chunks=[]
+                let size=0
+                for await(const chunk of req){
+                    size+=chunk.length
+                    if(size>16384)return send(413,{error:'too_large'})
+                    chunks.push(chunk)
+                }
+                let body
+                try{body=JSON.parse(Buffer.concat(chunks).toString())}
+                catch{return send(400,{error:'invalid_json'})}
+                if(!body||typeof body!=='object'||Array.isArray(body)||
+                    typeof body.key!=='string'||!body.key.trim()||body.key.length>12000||
+                    !['like','dislike','clear'].includes(body.reaction)||
+                    !['zh','en'].includes(body.language))return send(400,{error:'invalid_body'})
+                feedback?.record(body.key.trim(),body.reaction,body.language)
+                res.writeHead(204,feedbackHeaders).end()
+                return
+            }
             if(req.method!=='POST'||req.url!=='/v1/sky')return send(404,{error:'not_found'})
             const ip=access?.source(req)
             const auth=Buffer.from(req.headers.authorization||'')
@@ -92,6 +124,7 @@ function createServer(token,config,access,log){
         pending.clear()
         access?.close()
         log?.close()
+        feedback?.close()
     })
     return server
 }
@@ -100,7 +133,8 @@ if(require.main===module){
     const port=Number(process.env.SKY_PORT||8787)
     const access=process.env.SKY_USAGE_DB?require('./sky-access.cjs').accessControl():null
     const log=require('./sky-chat-log.cjs').chatLog()
-    createServer(process.env.SKY_TOKEN,provider(),access,log).listen(port,'127.0.0.1',()=>{
+    const feedback=require('./verse-feedback-log.cjs').feedbackLog()
+    createServer(process.env.SKY_TOKEN,provider(),access,log,feedback).listen(port,'127.0.0.1',()=>{
         console.log('Xunxing AI listening on 127.0.0.1:'+port)
     })
 }

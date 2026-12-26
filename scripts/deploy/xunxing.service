@@ -8,6 +8,7 @@ DynamicUser=yes
 StateDirectory=xunxing
 StateDirectoryMode=0700
 Environment=SKY_USAGE_DB=/var/lib/xunxing/usage.sqlite
+Environment=SKY_FEEDBACK_DB=/var/lib/xunxing/verse-feedback.sqlite
 WorkingDirectory=/opt/xunxing
 EnvironmentFile=/etc/xunxing/gateway.env
 LoadCredential=client.token:/etc/xunxing/client.token

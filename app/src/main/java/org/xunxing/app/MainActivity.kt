@@ -78,6 +78,8 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 val uri = request.url
                 if (uri.scheme == "https" && uri.authority == "api.open-meteo.com" &&
                     uri.path == "/v1/forecast" && request.method == "GET" && !request.isForMainFrame) return null
+                if (uri.scheme == "https" && uri.authority == "xunxing.space" &&
+                    uri.path == "/v1/verse-feedback" && request.method == "POST" && !request.isForMainFrame) return null
                 val path = uri.path.orEmpty().removePrefix("/")
                 if (uri.scheme == "https" && uri.authority == "appassets.androidplatform.net" &&
                     path.split("/").none { it == ".." }) {

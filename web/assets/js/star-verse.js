@@ -147,12 +147,40 @@ export async function starVerse(options, locale, state, msg) {
     const items = catalog.querySelector('div');
     const likesEnabled = options.likes !== false;
     const liked = new Set(Array.isArray(state.verseLikes) ? state.verseLikes.filter((key) => typeof key === 'string') : []);
-    const saveLikes = () => {
-        state.verseLikes = [...liked];
-        window.dispatchEvent(new Event('xunxingVersePreferenceChanged'));
-        reader?.querySelectorAll('.verse-like[data-like]').forEach(node => {
-            node.setAttribute('aria-pressed', String(liked.has(node.dataset.like)));
+    const disliked = new Set(Array.isArray(state.verseDislikes) ? state.verseDislikes.filter((key) => typeof key === 'string') : []);
+    const feedbackUrl = clean(options.feedbackUrl);
+    const sendFeedback = (key, reaction) => {
+        if (!feedbackUrl)
+            return;
+        const payload = JSON.stringify({ key, reaction, language: zh ? 'zh' : 'en' });
+        try {
+            const body = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+            if (navigator.sendBeacon?.(feedbackUrl, body))
+                return;
+        }
+        catch { }
+        void fetch(feedbackUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: payload, keepalive: true }).catch(() => { });
+    };
+    const updateReactionButton = (button) => {
+        const key = button.dataset.like ?? '';
+        const dislike = button.classList.contains('verse-dislike');
+        const active = dislike ? disliked.has(key) : liked.has(key);
+        button.setAttribute('aria-pressed', String(active));
+        button.setAttribute('aria-label', active ?
+            (dislike ? (zh ? '取消差评' : 'Remove dislike') : (zh ? '取消喜欢' : 'Remove like')) :
+            (dislike ? (zh ? '不喜欢' : 'Dislike') : (zh ? '喜欢' : 'Like')));
+    };
+    const syncReactions = (key) => {
+        reader?.querySelectorAll('.verse-like[data-like],.verse-dislike[data-like]').forEach(node => {
+            if (node.dataset.like === key)
+                updateReactionButton(node);
         });
+    };
+    const saveReactions = () => {
+        state.verseLikes = [...liked];
+        state.verseDislikes = [...disliked];
+        window.dispatchEvent(new Event('xunxingVersePreferenceChanged'));
+        reader?.querySelectorAll('.verse-like[data-like],.verse-dislike[data-like]').forEach(updateReactionButton);
         drawLikes();
     };
     function drawLikes() {
@@ -260,6 +288,8 @@ export async function starVerse(options, locale, state, msg) {
     const translation = original.querySelector('.verse-translation');
     const jump = original.querySelector('.verse-comments');
     const originalLike = original.querySelector('.verse-like');
+    const originalDislike = original.querySelector('.verse-dislike');
+    const originalActions = original.querySelector('.verse-actions');
     const chapters = reader.querySelector('nav');
     const story = reader.querySelector('article');
     const more = reader.querySelector('footer button');
@@ -267,16 +297,18 @@ export async function starVerse(options, locale, state, msg) {
     const commentsTitle = zh ? '延伸阅读' : 'Further reading';
     chapters.setAttribute('aria-label', commentsTitle);
     let currentLine, currentId;
-    function toggleLike(key, button, flip = true) {
+    function toggleReaction(key, button, kind, flip = true) {
         if (flip) {
-            if (liked.has(key))
-                liked.delete(key);
-            else
-                liked.add(key);
-            saveLikes();
+            const set = kind === 'like' ? liked : disliked;
+            const active = set.has(key);
+            liked.delete(key);
+            disliked.delete(key);
+            if (!active)
+                set.add(key);
+            saveReactions();
+            sendFeedback(key, active ? 'clear' : kind);
         }
-        button.setAttribute('aria-pressed', String(liked.has(key)));
-        button.setAttribute('aria-label', liked.has(key) ? (zh ? '取消喜欢' : 'Remove like') : (zh ? '喜欢' : 'Like'));
+        updateReactionButton(button);
     }
     jump.onclick = () => {
         chapters.scrollIntoView({ block: 'start' });
@@ -288,8 +320,12 @@ export async function starVerse(options, locale, state, msg) {
         if (selectedCard) {
             positions.set(selectedCard, body.scrollTop);
             story.hidden = true;
+            story.removeAttribute('data-story');
             reader.setAttribute('aria-labelledby', 'verse-title');
-            original.hidden = chapters.hidden = false;
+            original.hidden = false;
+            chapters.hidden = false;
+            chapters.removeAttribute('data-continue');
+            selectedCard.parentElement?.removeAttribute('hidden');
             body.scrollTop = contentsScroll;
             selectedCard.focus({ preventScroll: true });
             selectedCard = undefined;
@@ -343,21 +379,35 @@ export async function starVerse(options, locale, state, msg) {
         const first = Array.from(text.split(/\r?\n/, 1)[0]);
         add(button, 'span', first.length > 90 ? first.slice(0, 89).join('') + '…' : first.join(''), 'chapter-summary');
         add(button, 'span', '', 'verse-bubble').setAttribute('aria-hidden', 'true');
-        card.append(button);
-        const likeButton = document.createElement('button');
-        likeButton.type = 'button';
-        likeButton.className = 'verse-like';
-        likeButton.hidden = !likesEnabled;
         const likeKey = commentKey(currentId, currentLine, { label, title: name, text, quoted, translation, credit, url });
-        likeButton.dataset.like = likeKey;
-        card.append(likeButton);
-        toggleLike(likeKey, likeButton, false);
-        likeButton.onclick = () => toggleLike(likeKey, likeButton);
+        button.dataset.comment = likeKey;
+        card.append(button);
+        const reactions = document.createElement('div');
+        reactions.className = 'verse-reactions';
+        const cardLike = document.createElement('button');
+        cardLike.type = 'button';
+        cardLike.className = 'verse-like';
+        cardLike.hidden = !likesEnabled;
+        cardLike.dataset.like = likeKey;
+        const cardDislike = document.createElement('button');
+        cardDislike.type = 'button';
+        cardDislike.className = 'verse-dislike';
+        cardDislike.hidden = !likesEnabled;
+        cardDislike.dataset.like = likeKey;
+        cardLike.onclick = () => toggleReaction(likeKey, cardLike, 'like');
+        cardDislike.onclick = () => toggleReaction(likeKey, cardDislike, 'dislike');
+        reactions.append(cardLike, cardDislike);
+        card.append(reactions);
         button.onclick = () => {
             contentsScroll = body.scrollTop;
             selectedCard = button;
-            chapters.hidden = original.hidden = true;
+            body.insertBefore(story, chapters);
+            original.hidden = true;
+            chapters.hidden = false;
+            story.hidden = false;
+            story.dataset.story = 'full';
             story.replaceChildren();
+            add(story, 'small', zh ? '全文' : 'Full text', 'verse-full-label');
             add(story, 'h3', name || label).id = 'verse-comment-title';
             reader.setAttribute('aria-labelledby', 'verse-comment-title');
             if (quoted)
@@ -378,10 +428,31 @@ export async function starVerse(options, locale, state, msg) {
             detailLike.className = 'verse-like';
             detailLike.hidden = !likesEnabled;
             detailLike.dataset.like = likeKey;
-            detailLike.onclick = () => toggleLike(likeKey, detailLike);
-            story.append(detailLike);
-            toggleLike(likeKey, detailLike, false);
-            story.hidden = false;
+            const detailDislike = document.createElement('button');
+            detailDislike.type = 'button';
+            detailDislike.className = 'verse-dislike';
+            detailDislike.hidden = !likesEnabled;
+            detailDislike.dataset.like = likeKey;
+            const detailReactions = document.createElement('div');
+            detailReactions.className = 'verse-reactions';
+            detailReactions.append(detailLike, detailDislike);
+            detailLike.onclick = () => toggleReaction(likeKey, detailLike, 'like');
+            detailDislike.onclick = () => toggleReaction(likeKey, detailDislike, 'dislike');
+            story.append(detailReactions);
+            updateReactionButton(detailLike);
+            updateReactionButton(detailDislike);
+            updateReactionButton(cardLike);
+            updateReactionButton(cardDislike);
+            const remaining = chapters.querySelectorAll('.verse-open:not([hidden])').length - 1;
+            if (remaining > 0) {
+                chapters.dataset.continue = zh ? '下面还有延伸阅读' : 'More to read below';
+                chapters.setAttribute('aria-label', commentsTitle + ' · ' + (zh ? '下面还有延伸阅读' : 'More to read below'));
+            }
+            else {
+                chapters.removeAttribute('data-continue');
+                chapters.setAttribute('aria-label', commentsTitle);
+            }
+            selectedCard.parentElement?.setAttribute('hidden', '');
             body.scrollTop = positions.get(button) ?? 0;
             more.focus({ preventScroll: true });
         };
@@ -399,7 +470,11 @@ export async function starVerse(options, locale, state, msg) {
         original.querySelector('small').textContent = [line.author, line.edition].filter(Boolean).join(' · ');
         chapters.replaceChildren();
         story.hidden = true;
+        story.removeAttribute('data-story');
         original.hidden = false;
+        body.insertBefore(chapters, story);
+        chapters.removeAttribute('data-continue');
+        chapters.setAttribute('aria-label', commentsTitle);
         const full = clean(line.full) || line.text;
         expand.hidden = full === line.text;
         function showPoem(expanded) {
@@ -415,20 +490,26 @@ export async function starVerse(options, locale, state, msg) {
             translation.textContent = zh && clean(line.zh) ? (expanded ? '摘句译文 · ' : '') + line.zh : '';
             translation.hidden = !translation.textContent;
         }
-        showPoem(false);
+        showPoem(true);
         expand.onclick = () => showPoem(expand.getAttribute('aria-expanded') !== 'true');
         const comments = verseComments(line, id, zh);
-        originalLike.onclick = () => toggleLike(verseKey(id, line), originalLike);
+        const originalKey = verseKey(id, line);
+        originalLike.onclick = () => toggleReaction(originalKey, originalLike, 'like');
         originalLike.dataset.like = verseKey(id, line);
         originalLike.hidden = !likesEnabled;
-        jump.hidden = chapters.hidden = !comments.length;
-        jump.textContent = commentsTitle + ' ' + comments.length;
+        originalDislike.onclick = () => toggleReaction(originalKey, originalDislike, 'dislike');
+        originalDislike.dataset.like = originalKey;
+        originalDislike.hidden = !likesEnabled;
+        jump.hidden = true;
+        jump.removeAttribute('aria-label');
+        originalActions.hidden = false;
         for (const comment of comments)
             chapter(comment);
-        toggleLike(verseKey(id, line), original.querySelector('.verse-like'), false);
+        updateReactionButton(originalLike);
+        updateReactionButton(originalDislike);
         if (comment) {
             const commentButton = Array.from(chapters.querySelectorAll('.verse-open'))
-                .find(button => button.parentElement?.querySelector('.verse-like')?.getAttribute('data-like') === commentKey(id, line, comment));
+                .find(button => button.dataset.comment === commentKey(id, line, comment));
             commentButton?.click();
         }
         layer.hidden = true;

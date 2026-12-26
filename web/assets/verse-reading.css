@@ -1,83 +1,294 @@
-/* Star verse reading uses a quiet night palette of its own. */
+/* Star verse uses the same quiet reading sheet as the star detail view. */
 :root main #verse-reader[data-level="2"]:not([hidden]){
-    --reading-inset:clamp(16px,6vw,28px);
-    --card:rgba(8,24,37,.86);
-    --card-inset:clamp(14px,4vw,20px);
-    --verse-credit:var(--reading-credit,#e7c98f);
-    --verse-note:#92b8c0;
-    --rim:rgba(162,213,211,.17);
-    --reading-body:var(--sans);
-    background:
-        radial-gradient(ellipse at 12% 12%,rgba(72,127,135,.24),transparent 38%),
-        radial-gradient(ellipse at 92% 82%,rgba(162,116,74,.15),transparent 34%),
-        linear-gradient(155deg,#071521 0%,#0c1d2a 48%,#0b1723 100%);
+    --verse-credit:var(--reading-credit,var(--heading));
+    --verse-note:var(--reading-translation,var(--secondary));
+    --card-inset:0px;
+    background:color-mix(in srgb,#18191a 84%,var(--paper));
 }
-:root main #verse-reader[data-level="2"] header{
-    height:clamp(42px,7dvh,64px);
+
+#verse-reader[data-level="2"] header{height:clamp(42px,7dvh,64px);padding:0}
+#verse-reader[data-level="2"] header:before{top:clamp(16px,3dvh,36px);background:var(--rim)}
+#verse-reader[data-level="2"] .reading{
+    padding:6px 0 calc(18px + env(safe-area-inset-bottom));
+    scrollbar-width:thin;
+    scroll-padding-bottom:18px;
 }
-:root main #verse-reader[data-level="2"] header:before{
-    width:32px;height:3px;background:#c7e8e367;
-}
-:root main #verse-reader[data-level="2"] .reading{
-    padding:0 0 calc(92px + env(safe-area-inset-bottom));
-    scroll-padding-top:14px;
-}
+
 #verse-reader .verse-card{
-    border:1px solid rgba(158,211,208,.16);
-    border-radius:18px;
-    background:linear-gradient(140deg,rgba(15,39,53,.92),rgba(7,22,35,.9));
-    box-shadow:0 12px 28px rgba(0,5,12,.22),inset 0 1px rgba(224,244,239,.04);
+    position:relative;
+    border:0;
+    border-radius:0;
+    background:none;
+    box-shadow:none;
+    overflow:visible;
 }
-#verse-reader .verse-original{padding:clamp(18px,5vw,24px) var(--card-inset) var(--card-inset)}
-#verse-reader .verse-original:before{
-    content:'✦';height:20px;color:#8fd1cc;font:14px/20px var(--sans);letter-spacing:.16em;
-}
-#verse-reader .verse-quote{padding-top:2px}
+#verse-reader .verse-original{padding:0 0 18px;border-bottom:1px solid var(--rim)}
+#verse-reader .verse-original:before{display:none}
+#verse-reader .verse-quote{position:relative}
 #verse-reader .verse-original blockquote{
-    font-size:16px;line-height:1.9;letter-spacing:.025em;color:#edf3f0;
+    margin:0;
+    padding:0 38px 0 0;
+    color:var(--heading);
+    font-size:var(--verse-size);
+    line-height:1.8;
+    font-weight:400;
+    font-family:var(--verse-poem,var(--literary));
+    text-wrap:pretty;
 }
-#verse-reader .verse-credit{margin-top:16px;gap:4px 9px}
-#verse-reader[data-level="2"] h2{font-size:15px;letter-spacing:.04em;color:var(--verse-credit)}
-#verse-reader .verse-credit small{font-size:12px;color:var(--verse-note)}
-#verse-reader .verse-actions{margin-top:14px;border-top-color:rgba(162,213,211,.13)}
-#verse-reader .verse-actions button{font-size:12px;color:#8fb0b6}
+#verse-reader .verse-expand{
+    position:absolute;
+    top:-3px;
+    right:0;
+    display:grid;
+    place-items:center;
+    width:30px;
+    height:30px;
+    padding:0;
+    border:1px solid var(--rim);
+    border-radius:50%;
+    background:none;
+}
+.verse-expand:before,.verse-expand:after{content:'';position:absolute;inset:0;margin:auto}
+.verse-expand:before{width:16px;height:16px;border-radius:50%;background:var(--glint)}
+.verse-expand:after{
+    width:5px;height:5px;border:solid var(--muted);border-width:0 1px 1px 0;
+    transform:translateY(-2px) rotate(45deg)
+}
+.verse-expand[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+
+#verse-reader .verse-credit{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:3px 10px;
+    margin-top:14px;
+}
+#verse-reader[data-level="2"] h2{
+    margin:0;
+    color:var(--heading);
+    font:500 15px/1.55 var(--reading-body);
+    letter-spacing:0;
+}
+#verse-reader .verse-credit small,#verse-reader :is(cite,.reference summary){
+    color:var(--verse-note);
+    font-size:13px;
+}
+#verse-reader .verse-actions{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    justify-content:space-between;
+    min-height:42px;
+    margin:14px 0 0;
+    border-top:1px solid var(--rim);
+}
+#verse-reader .verse-actions button{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:6px;
+    min-height:40px;
+    padding:0;
+    border:0;
+    background:none;
+    color:var(--muted);
+    font:400 13px/1.4 var(--reading-body);
+}
+#verse-reader .verse-like{flex:0 0 28px;width:28px}
+#verse-reader .verse-like:before{content:'✧';font:21px/1 var(--sans);color:var(--heading)}
+#verse-reader .verse-like[aria-pressed=true]:before{content:'✦';color:var(--heading)}
+#verse-reader .verse-like[aria-pressed=true]{color:var(--heading)}
 #verse-reader .verse-comments:before{display:none}
-#verse-reader .verse-comments{font-size:12px;color:#789ba4}
-#verse-reader .verse-like:before{font-size:22px}
-#verse-reader .verse-like[aria-pressed=true],#verse-reader .verse-like[aria-pressed=true]:before{color:#efc982}
-#verse-reader .verse-expand{right:-8px}
-#verse-reader .verse-expand:before{width:20px;height:20px;background:#173746;border:1px solid #9bd1cc45}
-#verse-reader .verse-expand:after{border-color:#b8dcd7}
-#verse-reader .chapters{gap:12px;margin-top:12px}
-#verse-reader .chapters .verse-card{background:rgba(8,26,40,.72)}
+#verse-reader .verse-comments{color:var(--muted)}
+
+#verse-reader .chapters{gap:0;margin:0}
+#verse-reader .chapters .verse-card{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 42px;
+    align-items:stretch;
+    border-top:1px solid var(--rim);
+}
 #verse-reader .chapters .verse-open{
+    grid-column:1;
+    display:grid;
     grid-template-columns:minmax(0,1fr) fit-content(34%);
-    padding:15px var(--card-inset) 0;gap:5px 8px;
+    align-content:center;
+    gap:5px 12px;
+    min-width:0;
+    padding:15px 0;
+    border:0;
+    background:none;
+    color:inherit;
 }
-#verse-reader .verse-open:before{
-    display:none;
-}
-#verse-reader :is(.chapter-title,.chapter-label){
-    grid-column:1;font-size:14px;line-height:1.45;color:var(--verse-credit);
-}
-#verse-reader .chapter-label:has(+.chapter-title){grid-column:2;font-size:11px;color:#73979f}
-#verse-reader .chapter-summary{font-size:clamp(14px,calc(var(--verse-size) - 2px),26px);line-height:1.65;color:var(--reading-text,#d8e6e3);-webkit-line-clamp:3}
-#verse-reader[data-level="2"] .verse-original .verse-translation{color:var(--reading-text)!important}
-#verse-reader .verse-bubble{height:38px;margin-top:8px;border-top-color:rgba(162,213,211,.13)}
+#verse-reader .verse-open:before{display:none}
 #verse-reader .verse-bubble{display:none}
-#verse-reader .chapters .verse-like{min-height:38px;color:#86a9af;border-top-color:rgba(162,213,211,.13)}
-#verse-reader .chapters .verse-like:before{font-size:21px}
-#verse-reader .chapters .verse-like[aria-pressed=true],#verse-reader .chapters .verse-like[aria-pressed=true]:before{color:#efc982}
-#verse-reader[data-level="2"] .story-panel>h3{font-size:16px;color:var(--verse-credit)}
-#verse-reader[data-level="2"] .story-panel p{font-size:15px;line-height:1.85;color:#dce9e6}
-#verse-reader .story-panel blockquote{font-size:16px;line-height:1.85;color:#edf3f0}
-#verse-reader[data-level="2"] footer{bottom:calc(20px + env(safe-area-inset-bottom))}
-#verse-reader[data-level="2"] footer button:last-child{
-    width:42px;height:42px;min-width:42px;background:#07131df2;border:1px solid #9bd1cc4a;
-    box-shadow:0 6px 18px rgba(0,0,0,.25);
+#verse-reader :is(.chapter-title,.chapter-label){
+    grid-column:1;
+    color:var(--verse-credit);
+    font:500 16px/1.5 var(--reading-body);
 }
-#verse-reader:has(article:not([hidden])) footer{padding-block:10px max(10px,env(safe-area-inset-bottom))}
+#verse-reader .chapter-label:has(+.chapter-title){
+    grid-column:2;
+    color:var(--muted);
+    font:400 11px/1.6 var(--reading-body);
+}
+#verse-reader .chapter-summary{
+    grid-column:1/-1;
+    color:var(--reading-text,inherit);
+    font-size:clamp(14px,calc(var(--verse-size) - 2px),26px);
+    line-height:1.75;
+    font-weight:400;
+    font-family:var(--reading-body);
+    text-wrap:pretty;
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+#verse-reader .chapters .verse-like{
+    grid-column:2;
+    grid-row:1;
+    display:grid;
+    place-items:center;
+    width:42px;
+    min-height:0;
+    padding:0;
+    border:0;
+    background:none;
+    color:var(--muted);
+    font-size:0;
+}
+#verse-reader .chapters .verse-like:before{content:'✧';font-size:21px;color:var(--heading)}
+#verse-reader .chapters .verse-like[aria-pressed=true]:before{content:'✦';color:var(--heading)}
+
+#verse-reader[data-level="2"] .story-panel>h3{
+    margin:6px 0 12px;
+    color:var(--verse-credit);
+    font:400 20px/1.5 var(--literary);
+}
+#verse-reader[data-level="2"] .story-panel p{font-size:15px;line-height:1.9;margin-bottom:1em}
+#verse-reader .story-panel blockquote{
+    margin:14px 0 18px;
+    padding:0 0 0 14px;
+    border-left:2px solid var(--rim);
+    color:var(--heading);
+    font-size:17px;
+    line-height:1.8;
+}
+#verse-reader .reference summary{padding-top:2px}
+
+/* Keep the return control textual like the detail view. */
+#verse-reader[data-level="2"] footer{
+    position:static;
+    align-self:auto;
+    border-top:1px solid var(--rim);
+    padding:4px 0 max(6px,env(safe-area-inset-bottom));
+}
+#verse-reader[data-level="2"] footer button:last-child{
+    position:static;
+    min-width:64px;
+    width:auto;
+    height:auto;
+    border-radius:0;
+    padding:0;
+    background:none;
+    color:var(--heading);
+    box-shadow:none;
+    font-size:14px;
+}
+#verse-reader footer button:before,#verse-reader footer button:after{display:none}
+
 @media(max-width:380px){
     #verse-reader .verse-original blockquote{font-size:15px}
     #verse-reader .chapter-summary{font-size:clamp(13px,calc(var(--verse-size) - 2px),26px)}
 }
+
+/* The original quote keeps the reader size after the article defaults above. */
+#verse-reader .verse-original blockquote{font-size:var(--verse-size)}
+@media(max-width:380px){#verse-reader .verse-original blockquote{font-size:15px}}
+
+#verse-reader article[data-story="full"]{
+    padding:0 0 18px;
+    border-bottom:1px solid var(--rim);
+}
+#verse-reader article[data-story="full"] .verse-full-label{
+    display:block;
+    margin-bottom:8px;
+    color:var(--muted);
+    font-size:12px;
+    letter-spacing:.04em;
+}
+#verse-reader .chapters[data-continue]:before{
+    content:attr(data-continue);
+    display:block;
+    padding:18px 0 10px;
+    border-top:1px solid var(--rim);
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+#verse-reader .chapters[data-continue] .verse-card:first-of-type{border-top:0}
+#verse-reader:has(article[data-story="full"]:not([hidden])) .reading{padding-bottom:18px}
+
+/* Reactions stay transparent and use the detail view's theme color. */
+#verse-reader .verse-like,
+#verse-reader .verse-dislike{
+    -webkit-appearance:none;
+    appearance:none;
+    border:0!important;
+    outline:0;
+    background:transparent!important;
+    box-shadow:none!important;
+    color:var(--muted);
+}
+#verse-reader .verse-actions .verse-like,
+#verse-reader .verse-actions .verse-dislike{
+    flex:0 0 30px;
+    width:30px;
+    justify-content:center;
+}
+#verse-reader .verse-actions .verse-comments{margin-left:auto}
+#verse-reader .verse-dislike:before{content:'▽';font:20px/1 var(--sans);color:var(--muted)}
+#verse-reader .verse-dislike[aria-pressed=true]:before{content:'▼';color:var(--heading)}
+#verse-reader .verse-dislike[aria-pressed=true]{color:var(--heading)}
+#verse-reader .chapters .verse-reactions{
+    grid-column:2;
+    grid-row:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    width:42px;
+}
+#verse-reader .chapters .verse-reactions button{
+    grid-column:auto;
+    grid-row:auto;
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:30px;
+    min-height:30px;
+    padding:0;
+}
+#verse-reader .chapters .verse-reactions .verse-like:before{font-size:20px}
+#verse-reader .chapters .verse-reactions .verse-dislike:before{font-size:18px}
+#verse-reader article[data-story="full"] .verse-reactions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    padding-top:10px;
+    border-top:1px solid var(--rim);
+}
+#verse-reader article[data-story="full"] .verse-reactions button{
+    display:grid;
+    place-items:center;
+    width:32px;
+    height:32px;
+    padding:0;
+}
+
+/* The list is text-only. Reaction controls appear after opening one article. */
+#verse-reader .chapters .verse-card{grid-template-columns:minmax(0,1fr)}
+#verse-reader .chapters .verse-open{grid-column:1/-1}

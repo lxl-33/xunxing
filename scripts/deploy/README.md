@@ -81,6 +81,23 @@ sudo /opt/xunxing/bin/node /opt/xunxing/scripts/sky-chat-log.cjs /var/lib/xunxin
 - 保留天数为正整数，默认 30 天。启用期间在启动时和每小时清理一次过期记录。移除 `SKY_CHAT_DB` 并重启可停止记录，同时停止自动清理，已有数据库仍保留。客户端的「新对话」和 `historyTurns` 只影响本地上下文。
 - 本机配置页、手机自定义 AI 直连、电脑直接请求模型及完全离线的操作不会把问答发到此网关。
 
+## 星语反馈
+
+网关可选记录星语的喜好和不喜欢反馈。客户端只发送句库稳定键、`like`、`dislike` 或 `clear`，以及界面语言，不发送用户输入、位置或设备标识。启用记录时，在 `/etc/xunxing/gateway.env` 中加入以下配置并重启服务。
+
+```ini
+SKY_FEEDBACK_DB=/var/lib/xunxing/verse-feedback.sqlite
+SKY_FEEDBACK_RETENTION_DAYS=90
+```
+
+管理员可用以下命令查看最近记录。句库稳定键可与当前 `verses.json` 对照，按 `reaction` 汇总差评条目。
+
+```sh
+sudo /opt/xunxing/bin/node /opt/xunxing/scripts/verse-feedback-log.cjs /var/lib/xunxing/verse-feedback.sqlite 100
+```
+
+反馈接口是 `POST /v1/verse-feedback`，服务未配置 `SKY_FEEDBACK_DB` 时仍返回成功但不落库。记录文件与问答库分开保存，权限为 0600，并按保留天数清理。
+
 ## 服务文件和验证
 
 - 使用 Node.js 24，程序路径为 `/opt/xunxing/bin/node`。手动安装的运行时需要定期核对安全更新。将仓库的 `scripts/sky-server.cjs`、`scripts/sky-model.cjs`、`scripts/sky-access.cjs`、`scripts/sky-chat-log.cjs` 和 `web/assets/js` 中依赖的模块按原目录结构部署到 `/opt/xunxing`，由 root 持有，服务用户只读。先运行 `./dev test service`。

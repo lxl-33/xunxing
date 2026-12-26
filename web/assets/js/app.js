@@ -1490,7 +1490,7 @@ async function start() {
             selected: selected && Number.isFinite(selected[3]) ? selected[0] : '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, pinchGain, dragGain, pointScale, magnitudeRate, dustContrast, config.features.ecliptic?.initial, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconLayout, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.developerUnlocked, state.lastVerse, state.verseSeen, state.verseRecent, state.verseLikes]);
+        const signature = JSON.stringify([snapshot, pinchGain, dragGain, pointScale, magnitudeRate, dustContrast, config.features.ecliptic?.initial, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconLayout, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.developerUnlocked, state.lastVerse, state.verseSeen, state.verseRecent, state.verseLikes, state.verseDislikes]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)
