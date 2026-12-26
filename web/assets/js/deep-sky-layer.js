@@ -64,6 +64,31 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
     const members = [...entries.M45.guide.ids, 'HIP 17847', 'HIP 17851'].map(id => stars.get(id)).filter((s) => !!s);
     const capacity = 6;
     const cache = new Map();
+    // The compact Pleiades view can draw every member on every frame. Build
+    // the two fixed gradients once, then scale them to each member's radius.
+    // A 2x backing keeps the small CSS sprite smooth on high-density screens.
+    const memberHaloSprite = document.createElement('canvas');
+    const memberCoreSprite = document.createElement('canvas');
+    for (const sprite of [memberHaloSprite, memberCoreSprite]) {
+        sprite.width = sprite.height = 64;
+    }
+    const haloBrush = memberHaloSprite.getContext('2d');
+    const coreBrush = memberCoreSprite.getContext('2d');
+    haloBrush.scale(2, 2);
+    coreBrush.scale(2, 2);
+    const halo = haloBrush.createRadialGradient(16, 16, 0, 16, 16, 16);
+    halo.addColorStop(0, 'rgba(196,229,255,.52)');
+    halo.addColorStop(.22, 'rgba(137,193,255,.22)');
+    halo.addColorStop(.48, 'rgba(89,145,255,.07)');
+    halo.addColorStop(1, 'rgba(71,116,255,0)');
+    haloBrush.fillStyle = halo;
+    haloBrush.fillRect(0, 0, 32, 32);
+    const core = coreBrush.createRadialGradient(16, 16, 0, 16, 16, 16);
+    core.addColorStop(0, 'rgba(245,251,255,.58)');
+    core.addColorStop(.5, 'rgba(218,242,255,.22)');
+    core.addColorStop(1, 'rgba(181,222,255,0)');
+    coreBrush.fillStyle = core;
+    coreBrush.fillRect(0, 0, 32, 32);
     // Keep low-resolution colour even when more than six targets share a field.
     const previews = new Map();
     const pending = new Set(), failed = new Set();
@@ -174,21 +199,10 @@ export function deepSkyLayer(targets, entries, stars, redraw, wideTint = true) {
                     // shoulder keeps the members from looking like solid dots.
                     const r = .42 + .24 * strength;
                     const spread = r * 7;
-                    const halo = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, spread);
-                    halo.addColorStop(0, 'rgba(196,229,255,.52)');
-                    halo.addColorStop(.22, 'rgba(137,193,255,.22)');
-                    halo.addColorStop(.48, 'rgba(89,145,255,.07)');
-                    halo.addColorStop(1, 'rgba(71,116,255,0)');
                     ctx.globalAlpha = opacity * visibility * strength * .58;
-                    ctx.fillStyle = halo;
-                    ctx.fillRect(q.x - spread, q.y - spread, spread * 2, spread * 2);
-                    const core = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
-                    core.addColorStop(0, 'rgba(245,251,255,.58)');
-                    core.addColorStop(.5, 'rgba(218,242,255,.22)');
-                    core.addColorStop(1, 'rgba(181,222,255,0)');
+                    ctx.drawImage(memberHaloSprite, q.x - spread, q.y - spread, spread * 2, spread * 2);
                     ctx.globalAlpha = opacity * visibility * (.16 + .18 * strength);
-                    ctx.fillStyle = core;
-                    ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2);
+                    ctx.drawImage(memberCoreSprite, q.x - r, q.y - r, r * 2, r * 2);
                 }
             }
             if (preview || tile && reveal) {
