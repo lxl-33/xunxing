@@ -1966,7 +1966,7 @@ async function start() {
                 // Reuse a GPU-backed halo sprite per spectral tint.
                 const opacity = pen.globalAlpha;
                 if (style?.glow) {
-                    const outer = softStars && baseStyle ? Math.min(48, (style.haloScale + extra) * (5 + 6 * style.glow)) : baseRadius * (colorful ? 6 : 4);
+                    const outer = softStars && baseStyle ? Math.min(48, (style.haloScale + extra) * (6 + 7 * style.glow)) : baseRadius * (colorful ? 6 : 4);
                     pen.globalAlpha = opacity * style.glow * (softStars ? .52 : 1);
                     pen.drawImage(haloFor(rgb), p.x - outer, p.y - outer, outer * 2, outer * 2);
                 }

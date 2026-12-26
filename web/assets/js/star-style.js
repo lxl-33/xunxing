@@ -13,7 +13,9 @@ export function starStyle(magnitude, contrast, boost = 0, soft = true) {
     const disc = clamp(.55 + 1.85 * intensity, .65, 4);
     // The contrast control changes brightness, not the angular footprint of a point.
     const radius = soft ? starPointRadius(magnitude) : disc;
-    const glow = soft ? clamp((4 - magnitude) / 4, 0, 1) : clamp((1.6 - magnitude) / 3, 0, 1);
+    // Keep a faint halo around the whole visible catalogue. Without a floor,
+    // most 4–5 mag stars collapse to isolated solid dots in a wide view.
+    const glow = soft ? clamp((4.5 - magnitude) / 4.5, .16, 1) : clamp((1.6 - magnitude) / 3, 0, 1);
     return {
         radius,
         // Keep the halo footprint independent of the wider spread in core sizes.

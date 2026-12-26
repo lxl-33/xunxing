@@ -51,7 +51,7 @@ export async function loadConfig() {
     assistants.prince ?? (assistants.prince = 'fomalhaut');
     if (!c.guide?.starLight && !c.features.starLight) {
         c.features.starLight = { enabled: true, spikes: 1 };
-        (c.guide ?? (c.guide = {})).starLight = 'features.starLight 为恒星加柔光，spikes 调节亮星十字星芒强度（0–1），0 仅保留柔光。enabled = false 恢复原来的星点。';
+        (c.guide ?? (c.guide = {})).starLight = 'features.starLight 为恒星加发散的柔和光晕，覆盖整个可见星等范围；spikes 调节亮星十字星芒强度（0–1），0 只保留柔光。enabled = false 恢复原来的星点。';
     }
     if (c.guide?.starLight?.includes('亮于 2.5 等'))
         c.guide.starLight = c.guide.starLight.replace('亮于 2.5 等', '亮于 1.5 等');

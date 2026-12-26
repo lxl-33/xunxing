@@ -45,7 +45,8 @@ for(const contrast of [.5,1.4,2]){
     }
 }
 assert.ok(starStyle(4,1.4,.9).alpha>.75)
-assert.equal(starStyle(4,1.4).glow,0)
+assert.ok(starStyle(4,1.4).glow>0)
+assert.ok(starStyle(6,1.4).glow>=.16)
 assert.ok(starStyle(3,1.4).glow>0)
 assert.equal(starStyle(3,1.4,0,false).glow,0)
 assert.equal(starStyle(-1.46,1.4,0,false).spikes,0)
