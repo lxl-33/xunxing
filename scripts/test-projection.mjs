@@ -4,11 +4,36 @@ import {loadPlates} from '../web/assets/js/plates.js'
 import {localFrame,screenProject} from '../web/assets/js/sky.js'
 import {landscape} from '../web/assets/js/landscape.js'
 
+// Pan past a tiny cross on the celestial sphere. Its arms must stay equally
+// long and perpendicular even at the far edge of a tall or wide screen.
+for(const [w,h] of [[411,923],[923,411]])for(const fov of [64,80,110]){
+    const view={az:359.9,alt:0}
+    const project=screenProject(view,0,fov,w,h,true)
+    const {ray}=landscape(view,fov,w,h,true)
+    assert.ok(Math.abs(ray(w/2+Math.min(w,h)/2,h/2).az-view.az-fov/2)<1e-8)
+    assert.ok(project({az:view.az+180,alt:0}).depth<0)
+    for(const [x,y] of [[w/2,h/2],[w/2,0],[0,h/2],[w*.95,h*.05],[w,0]]){
+        const p=ray(x,y)
+        const step=.0001,da=step/Math.cos(p.alt*Math.PI/180)
+        const east=project({...p,az:p.az+da}),west=project({...p,az:p.az-da})
+        const north=project({...p,alt:p.alt+step}),south=project({...p,alt:p.alt-step})
+        const a=east.x-west.x,b=east.y-west.y,c=north.x-south.x,d=north.y-south.y
+        const ratio=Math.hypot(a,b)/Math.hypot(c,d)
+        assert.ok(Math.abs(ratio-1)<1e-6,`edge stretch at ${fov}°: ${ratio}`)
+        assert.ok(Math.abs(a*c+b*d)<1e-6*(a*a+b*b))
+    }
+}
+
+// At the default zoom, looking almost straight up used to bring the
+// opposite horizon back into the top corners of a phone screen.
+const high=landscape({az:180,alt:85},80,411,923,true)
+for(const x of [0,205.5,411])assert.ok(high.ray(x,0).alt>0)
+
 // Check that both projections invert the same rays across north and the poles.
-for(const fixed of [true,false])for(const alt of [-89,20,89]){
+for(const fixed of [true,false])for(const alt of [-90,-89,20,89,90])for(const fov of [64,80,110]){
     const view={az:359.9,alt}
-    const project=screenProject(view,0,64,411,923,fixed)
-    const {ray}=landscape(view,64,411,923,fixed)
+    const project=screenProject(view,0,fov,411,923,fixed)
+    const {ray}=landscape(view,fov,411,923,fixed)
     for(const x of [0,205.5,411])for(const y of [0,461.5,923]){
         const p=project(ray(x,y))
         assert.ok(p.depth>0&&Math.hypot(p.x-x,p.y-y)<1e-8)

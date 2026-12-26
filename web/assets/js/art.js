@@ -1,3 +1,4 @@
+import { fieldRadius } from './horizon.js';
 import { clamp, rad } from './sky.js';
 function unit(ra, dec) {
     return [Math.cos(dec * rad) * Math.cos(ra * rad), Math.cos(dec * rad) * Math.sin(ra * rad), Math.sin(dec * rad)];
@@ -63,9 +64,9 @@ export function includePoint(bounds, id, x, y) {
 }
 export function artLayer(figures) {
     const panels = figures.flatMap(f => f.panels.map(panel => ({ ...registerPanel(panel), id: f.id })));
-    return (ctx, frame, project, view, fov, w, h, equidistant, weights, bounds) => {
+    return (ctx, frame, project, view, fov, w, h, stereographic, weights, bounds) => {
         var _a;
-        const viewRadius = equidistant ? Math.hypot(w, h) * fov * rad / (2 * Math.min(w, h)) : Math.atan(Math.hypot(w, h) / Math.min(w, h) * Math.tan(fov * rad / 2));
+        const viewRadius = fieldRadius(fov, w, h, stereographic) * rad;
         const forward = unit(view.az, view.alt);
         ctx.save();
         ctx.strokeStyle = '#a5c1ca';
@@ -92,7 +93,7 @@ export function artLayer(figures) {
                     }
                     if (bounds)
                         includePoint(bounds, panel.id, point.x, point.y);
-                    if (previous && (!equidistant || Math.hypot(point.x - previous.x, point.y - previous.y) < Math.min(w, h) * 180 / fov)) {
+                    if (previous && (!stereographic || Math.hypot(point.x - previous.x, point.y - previous.y) < Math.min(w, h) * 180 / fov)) {
                         ctx.lineTo(point.x, point.y);
                         if (bounds) {
                             const parts = (_a = bounds.get(panel.id)).parts ?? (_a.parts = []);

@@ -87,18 +87,26 @@ export function localFrame(site:Site, utc:number) {
         return {az:wrap(Math.atan2(east,north)/rad),alt:Math.asin(clamp(up,-1,1))/rad}
     }
 }
-export function screenProject(view:Direction, roll:number, fov:number, w:number, h:number,equidistant=true) {
+// The configured field spans the short side. Stereographic radius is
+// 2 tan(angle / 2) in focal lengths, perspective radius is tan(angle).
+export function focalLength(fov:number,w:number,h:number,fixed:boolean){
+    const divisor=fixed?4:2
+    return Math.min(w,h)/(divisor*Math.tan(fov*rad/divisor))
+}
+export function rayAngle(radius:number,fixed:boolean){
+    return fixed?2*Math.atan(radius/2):Math.atan(radius)
+}
+export function screenProject(view:Direction, roll:number, fov:number, w:number, h:number,stereographic=true) {
     const tilt=view.alt*rad, r=roll*rad
     const cosTilt=Math.cos(tilt),sinTilt=Math.sin(tilt),cosRoll=Math.cos(r),sinRoll=Math.sin(r)
-    const scale=Math.min(w,h)/(equidistant?fov*rad:2*Math.tan(fov*rad/2))
+    const scale=focalLength(fov,w,h,stereographic)
     function pixel(x:number,y:number,depth:number){
-        if(equidistant){
-            // Azimuthal equidistant: distance from the centre is the great-circle angle.
-            // x and y are unit-vector components, so their squares are bounded.
-            const radius=Math.sqrt(x*x+y*y)
-            const angle=Math.atan2(radius,depth)
-            const factor=radius>1e-10?scale*angle/radius:scale
-            return {x:w/2+factor*x,y:h/2+factor*y,dx:x,dy:y,depth:angle<Math.PI-1e-8?1:-1}
+        if(stereographic){
+            // Preserve local angles as a star group moves off axis. The
+            // antipode projects to infinity and must never land at centre.
+            const denominator=1+depth
+            const factor=2*scale/Math.max(1e-7,denominator)
+            return {x:w/2+factor*x,y:h/2+factor*y,dx:x,dy:y,depth:denominator>1e-7?1:-1}
         }
         return {x:w/2+scale*x/Math.max(.001,depth),y:h/2+scale*y/Math.max(.001,depth),depth,dx:x,dy:y}
     }
@@ -124,7 +132,7 @@ export function screenProject(view:Direction, roll:number, fov:number, w:number,
         // Reject directions outside it with a dot product before projecting.
         point.inField=(margin:number,extraDegrees=0)=>{
             const edge=Math.hypot(w/2+margin,h/2+margin)/scale
-            const angle=(equidistant?edge:Math.atan(edge))+extraDegrees*rad
+            const angle=rayAngle(edge,stereographic)+extraDegrees*rad
             // Packed faint-star vectors have Float32 rounding error.
             const minimum=Math.cos(Math.min(Math.PI,angle))-1e-7
             return (x:number,y:number,h:number)=>depth(x,y,h)>=minimum

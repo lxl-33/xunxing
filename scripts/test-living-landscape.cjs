@@ -13,7 +13,9 @@ async function test(browser,terrain,dynamic,reducedMotion){
     config.features.speed.defaultRate=0
     config.features.constellations.fadeMs=0
     for(const feature of Object.values(config.features))if('initial' in feature)feature.initial=false
-    for(const id of ['starVerse','music','art','milkyWay','directions','starNames','weather'])
+    // The 15° view would load the faint catalogue and repaint once during
+    // the idle check, independently of any terrain animation.
+    for(const id of ['starVerse','music','art','zoomStars','milkyWay','directions','starNames','weather'])
         config.features[id].enabled=false
     config.features.atmosphere.initial=true
     Object.assign(config.features.ground,{terrain,dynamic,initial:true})
@@ -36,7 +38,7 @@ async function test(browser,terrain,dynamic,reducedMotion){
         const state=()=>window.xunxingTool('sky_state',{}).state
         const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
         const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-        // The centre of the horizon projects to y=452.5. Compare the foreground
+        // The centre of the horizon projects near y=451. Compare the foreground
         // with a patch below the overhanging pine or the cabin roof and front wall.
         const fixed=terrain==='yangtze'?[12,401,54,17]:[195,443,96,32]
         const sample=()=>[ground.getImageData(30,520,360,190).data,ground.getImageData(...fixed).data,

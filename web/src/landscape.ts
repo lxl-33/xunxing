@@ -1,24 +1,18 @@
 import type {SkyPalette} from './sky-palette.js'
-import {Direction,clamp,rad} from './sky.js'
+import {Direction,clamp,focalLength,rad} from './sky.js'
 
 const mix=(a:number,b:number,t:number)=>Math.round(a+(b-a)*t)
 const rgb=(a:number[],b:number[],t:number)=>'rgb('+a.map((c,i)=>mix(c,b[i],t)).join(',')+')'
-export function landscape(view:Direction,fov:number,w:number,h:number,equidistant:boolean) {
-    const focal=equidistant?Math.min(w,h)/(fov*rad):Math.min(w,h)/(2*Math.tan(fov*rad/2))
+export function landscape(view:Direction,fov:number,w:number,h:number,stereographic:boolean) {
+    const focal=focalLength(fov,w,h,stereographic)
     const pitch=view.alt*rad, sin=Math.sin(pitch),cos=Math.cos(pitch)
-    const horizon=h/2+focal*(equidistant?pitch:Math.tan(pitch))
+    const horizon=h/2+focal*(stereographic?2*Math.tan(pitch/2):Math.tan(pitch))
     function ray(x:number,y:number):Direction {
         const right=(x-w/2)/focal,up=(h/2-y)/focal
-        if(equidistant){
-            const angle=Math.hypot(right,up)
-            const factor=angle>0?Math.sin(angle)/angle:1
-            const depth=Math.cos(angle)
-            const forward=depth*cos-up*factor*sin
-            return {az:view.az+Math.atan2(right*factor,forward)/rad,
-                alt:Math.asin(clamp(depth*sin+up*factor*cos,-1,1))/rad}
-        }
-        const forward=cos-up*sin
-        return {az:view.az+Math.atan2(right,forward)/rad,alt:Math.atan2(sin+up*cos,Math.hypot(right,forward))/rad}
+        // Homogeneous inverse of screenProject, shared with the terrain shader.
+        const depth=stereographic?1-(right*right+up*up)/4:1
+        const forward=depth*cos-up*sin
+        return {az:view.az+Math.atan2(right,forward)/rad,alt:Math.atan2(depth*sin+up*cos,Math.hypot(right,forward))/rad}
     }
     return {
         ray,

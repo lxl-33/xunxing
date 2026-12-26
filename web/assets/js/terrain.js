@@ -1,5 +1,5 @@
 import { decodeTexture, releaseTexture } from './texture-image.js';
-import { rad } from './sky.js';
+import { focalLength, rad, rayAngle } from './sky.js';
 import { galacticAxes, galacticLight } from './galaxy.js';
 import { terrainLight } from './terrain-light.js';
 export function isTerrain(name) {
@@ -29,17 +29,18 @@ export function motionResolution(scale) {
 export function groundRows(alt, focal, w, h, width, height, fixed) {
     const limit = .394, zenith = Math.PI / 2 - alt * rad;
     const x = w * (.5 + 1 / width) / focal, y = h * (.5 + 1 / height) / focal;
-    // The equidistant map cannot increase distances from the zenith in
-    // the projection plane. This bound also covers the level river band.
+    // In (x, central vertical angle) coordinates the inverse stereographic
+    // map contracts both orthogonal axes. A disc around the zenith therefore
+    // bounds a safe sky strip, also covering the level river band.
     // For perspective, sin(altitude) = cos(atan(y)-zenith)/sqrt(1+x²/(1+y²)).
     const span = fixed ? Math.sqrt((Math.PI / 2 - limit) ** 2 - x * x) : Math.acos(Math.sin(limit) * Math.hypot(1, x));
-    const top = fixed ? y : Math.atan(y), lower = zenith - span;
+    const top = rayAngle(y, fixed), lower = zenith - span;
     // A wide view may extend past the zenith and show terrain again.
     if (!(lower < top && top <= zenith + span))
         return height + 2;
     if (lower <= -top)
         return 0;
-    return Math.min(height + 2, 2 + Math.ceil(height * (.5 + (fixed ? lower : Math.tan(lower)) * focal / h)));
+    return Math.min(height + 2, 2 + Math.ceil(height * (.5 + (fixed ? 2 * Math.tan(lower / 2) : Math.tan(lower)) * focal / h)));
 }
 export async function loadTerrain(name, galaxyReady) {
     const canvas = document.createElement('canvas');
@@ -66,7 +67,8 @@ export async function loadTerrain(name, galaxyReady) {
         uniform vec2 size;
         uniform vec2 view;
         uniform float focal;
-        uniform bool equidistant;
+        uniform vec2 riverBand;
+        uniform bool stereographic;
         uniform bool skyPass;
         uniform bool desert;
         uniform bool village;
@@ -86,28 +88,25 @@ export async function loadTerrain(name, galaxyReady) {
         }
         void main(){
             vec2 uv=plane*size*.5/focal;
-            float angle=length(uv);
-            float depth=1.;
-            if(equidistant){
-                depth=cos(angle);
-                uv*=angle>0.?sin(angle)/angle:1.;
-            }
+            float depth=stereographic?1.-.25*dot(uv,uv):1.;
             float forward=depth*cos(view.y)-uv.y*sin(view.y);
             float up=depth*sin(view.y)+uv.y*cos(view.y);
             float altitude=atan(up,length(vec2(forward,uv.x)));
             float azimuth=view.x+atan(uv.x,forward);
             float elevation=altitude;
-            if(river&&equidistant&&!skyPass){
+            if(river&&stereographic&&!skyPass){
                 // A narrow cylindrical band keeps the river level when panning
                 // down. Return to spherical rays before reaching the nadir or
                 // the back of a very wide view. The sky keeps its chart projection.
-                vec2 offset=plane*size*.5/focal;
-                float pitch=view.y+offset.y;
+                // Translate the bank as a whole by the projected horizon
+                // offset. Sampling a different scale per row stretches sails.
+                float offset=2.*atan(.5*uv.x);
+                float pitch=(gl_FragCoord.y-riverBand.y)*riverBand.x;
                 float band=(1.-smoothstep(.18,1.19,abs(pitch)))
                     *(1.-smoothstep(1.05,1.54,abs(view.y)))
-                    *(1.-smoothstep(.8,1.55,abs(offset.x)));
+                    *(1.-smoothstep(.8,1.55,abs(offset)));
                 altitude=mix(altitude,pitch,band);
-                azimuth=mix(azimuth,view.x+offset.x,band);
+                azimuth=mix(azimuth,view.x+offset,band);
             }
             if(!skyPass&&altitude>.393)discard;
             vec2 compass=vec2(sin(azimuth),cos(azimuth));
@@ -339,18 +338,18 @@ export async function loadTerrain(name, galaxyReady) {
         return !previous || Math.abs(current.alt - previous.alt) > .08 ||
             Math.abs((current.az - previous.az) * Math.cos(current.alt * rad)) > .08;
     }
-    function draw(view, fov, w, h, dpr, equidistant, light) {
+    function draw(view, fov, w, h, dpr, stereographic, light) {
         const { sun, brightness, atmosphere, seconds, showGround = true, showSky = true, contour = 0, frame, palette } = light;
         const intensity = clouds && frame ? light.milkyWay ?? 0 : 0;
         const scale = Math.min(dpr, 1920 / Math.max(w, h)) * (light.resolution ?? 1);
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
-        const focal = Math.min(w, h) / (equidistant ? fov * rad : 2 * Math.tan(fov * rad / 2));
-        const rows = showGround ? groundRows(view.alt, focal, w, h, width, height, equidistant) : 0;
+        const focal = focalLength(fov, w, h, stereographic);
+        const rows = showGround ? groundRows(view.alt, focal, w, h, width, height, stereographic) : 0;
         // Keep sky gradients at display resolution up to a mobile pixel budget.
         const skyScale = materials.length ? Math.min(1, 1440 / Math.max(width, height)) : .5;
         const sw = Math.ceil(width * skyScale), sh = Math.ceil(height * skyScale);
         // Cache sky and ground independently. Desert slopes also track the Moon.
-        const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, palette?.id].join('/');
+        const camera = [view.az, view.alt, fov, w, h, scale, stereographic, brightness, atmosphere, palette?.id].join('/');
         const lit = atmosphere && sun.alt > -15;
         const lighting = lit ? camera + '/' + sun.az + '/' + sun.alt : camera;
         const day = lit && sun.alt >= 14;
@@ -376,7 +375,12 @@ export async function loadTerrain(name, galaxyReady) {
                 lastGround = lastSky = '';
             }
             gl.uniform2f(uniform('view'), view.az * rad, view.alt * rad);
-            gl.uniform1i(uniform('equidistant'), Number(equidistant));
+            if (stereographic && updateGround) {
+                // gl_FragCoord starts at the bottom, including one overscan row.
+                const pixel = h / (height * focal);
+                gl.uniform2f(uniform('riverBand'), pixel, 1 + height / 2 - 2 * Math.tan(view.alt * rad / 2) / pixel);
+            }
+            gl.uniform1i(uniform('stereographic'), Number(stereographic));
             gl.uniform1f(uniform('focal'), focal);
             gl.uniform2f(uniform('sun'), sun.az * rad, sun.alt);
             gl.uniform2f(uniform('moon'), moon.az * rad, moon.alt);

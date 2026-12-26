@@ -72,7 +72,7 @@ artRegistration = "主题清单的 anchors 以 HIP 编号和从左上角起算�
 opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度，默认 0.12。0 为透明，1 为不透明。"
 preferences = "xunxing.config.toml 同时保存配置和观测状态。rememberPreferences=true 时，界面操作写回本文件；false 时只读取配置。view、brightness.value、magnitude.value、observer、features 中的 initial 及 state 可直接编辑。./dev config get 导出，./dev config put 从标准输入导入并重启。"
 ai = "features.skyTools.enabled 开启当前页面的 xunxingTool(name, args)，支持星图、图层、外观、主题、面板、观测地、GPS 和天气。各动作遵守对应功能开关。sky_home 临时隐藏普通控件，轻触星空恢复。天气向 Open-Meteo 发送两位小数坐标。运行 node scripts/sky-mcp.cjs --android 提供 MCP 工具。电脑端运行 node scripts/xunxing-gpt.cjs，可用 SKY_SERVER 连接自托管服务。服务端用 SKY_PROVIDER 切换模型，详见 web/GPT.md。密钥和令牌禁止写入本文件。"
-projection = "view.projection 选 fixed 时使用方位等距投影，天顶可居中，距画面中心的角距离与像素距离成正比；perspective 为透视模式。"
+projection = "view.projection 默认 fixed 使用球极平面投影，视场角按屏幕短边计算。广角拖动时星群在边缘会等比放大，局部形状保持自然。perspective 为透视模式。"
 icons = "layout.icons 下的 tools、graphics、follow、speed 分别控制工具、图形设置、举机跟随和时间。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
 
 

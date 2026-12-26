@@ -1,3 +1,4 @@
+import {fieldRadius} from './horizon.js'
 import {Direction,clamp,rad,screenProject} from './sky.js'
 
 type Anchor = [hip:number,x:number,y:number,ra:number,dec:number]
@@ -72,8 +73,8 @@ export function includePoint(bounds:ArtBounds,id:string,x:number,y:number){
 export function artLayer(figures:Figure[]) {
     const panels=figures.flatMap(f=>f.panels.map(panel=>({...registerPanel(panel),id:f.id})))
     return (ctx:CanvasRenderingContext2D,frame:(ra:number,dec:number)=>Direction,
-            project:ReturnType<typeof screenProject>,view:Direction,fov:number,w:number,h:number,equidistant:boolean,weights:ReadonlyMap<string,number>,bounds?:ArtBounds)=>{
-        const viewRadius=equidistant?Math.hypot(w,h)*fov*rad/(2*Math.min(w,h)):Math.atan(Math.hypot(w,h)/Math.min(w,h)*Math.tan(fov*rad/2))
+            project:ReturnType<typeof screenProject>,view:Direction,fov:number,w:number,h:number,stereographic:boolean,weights:ReadonlyMap<string,number>,bounds?:ArtBounds)=>{
+        const viewRadius=fieldRadius(fov,w,h,stereographic)*rad
         const forward=unit(view.az,view.alt)
         ctx.save()
         ctx.strokeStyle='#a5c1ca'
@@ -93,7 +94,7 @@ export function artLayer(figures:Figure[]) {
                     const point=project(frame(...star))
                     if(point.depth<.02){previous=undefined;continue}
                     if(bounds)includePoint(bounds,panel.id,point.x,point.y)
-                    if(previous&&(!equidistant||Math.hypot(point.x-previous.x,point.y-previous.y)<Math.min(w,h)*180/fov)){
+                    if(previous&&(!stereographic||Math.hypot(point.x-previous.x,point.y-previous.y)<Math.min(w,h)*180/fov)){
                         ctx.lineTo(point.x,point.y)
                         if(bounds){
                             const parts=bounds.get(panel.id)!.parts??=[]

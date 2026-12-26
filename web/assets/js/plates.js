@@ -1,6 +1,6 @@
 import { plateOutline } from './plate-outline.js';
 import { registration, includePoint } from './art.js';
-import { rad, screenProject } from './sky.js';
+import { focalLength, rad, screenProject } from './sky.js';
 const side = 512;
 export function triangleMatrix([a, b, c], [p, q, r]) {
     const bx = b.x - a.x, by = b.y - a.y, cx = c.x - a.x, cy = c.y - a.y;
@@ -112,7 +112,7 @@ export async function loadPlates(layer, catalog, manifest, redraw) {
     });
     return {
         ids: new Set(plates.map(p => p.id)),
-        draw(weights, frame, project, view, w, h, fov, equidistant, keepRecent = false, bounds) {
+        draw(weights, frame, project, view, w, h, fov, stereographic, keepRecent = false, bounds) {
             const hidden = weights.size === 0;
             if (layer.hidden !== hidden)
                 layer.hidden = hidden;
@@ -123,7 +123,7 @@ export async function loadPlates(layer, catalog, manifest, redraw) {
                 retire(keepRecent ? 3 : 0);
                 return;
             }
-            const scale = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
+            const scale = focalLength(fov, w, h, stereographic);
             for (const { mesh, nodes, id, center, corners, image } of pictures) {
                 const weight = weights.get(id);
                 if (!weight)
@@ -161,11 +161,16 @@ export async function loadPlates(layer, catalog, manifest, redraw) {
                 const back = local(view);
                 const rotation = Math.hypot(back.dx, back.dy) < 1e-9 ? 0 :
                     Math.atan2(-anchor.dy, -anchor.dx) - Math.atan2(back.dy, back.dx);
-                const cos = Math.cos(rotation), sin = Math.sin(rotation);
+                // A single image follows the local isotropic magnification at
+                // its centre. Limit offscreen centres to the corner scale so
+                // a plate near the antipode cannot expand across the viewport.
+                const r2 = Math.min((anchor.x - w / 2) ** 2 + (anchor.y - h / 2) ** 2, (w * w + h * h) / 4);
+                const magnification = 1 + r2 / (4 * scale * scale);
+                const cos = Math.cos(rotation) * magnification, sin = Math.sin(rotation) * magnification;
                 // Keep ray lengths so homogeneous coordinates vary linearly across the plate.
                 const [o, u, v] = corners.map(c => {
                     const direction = frame(c.ra, c.dec);
-                    if (equidistant) {
+                    if (stereographic) {
                         const point = local(direction);
                         const x = point.x - w / 2, y = point.y - h / 2;
                         return [anchor.x + cos * x - sin * y, anchor.y + sin * x + cos * y, 1];

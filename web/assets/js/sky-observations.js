@@ -32,7 +32,7 @@ export function observe(name, args, targets, scene) {
             return { error: 'unknown_target' };
         return { time, timezone, id, otherId: other[0], degrees: round(separation(direction(target), direction(other))) };
     }
-    const project = screenProject(scene.view, 0, scene.fov, width, height, scene.equidistant);
+    const project = screenProject(scene.view, 0, scene.fov, width, height, scene.stereographic);
     function inView(d) {
         const p = project(d);
         return p.depth > 0 && p.x >= 0 && p.x < width && p.y >= 0 && p.y < height;

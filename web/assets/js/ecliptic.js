@@ -33,7 +33,7 @@ export function drawEcliptic(ctx, frame, project, view, ms, radius, shortSide, f
             previous = undefined;
             continue;
         }
-        // Never join opposite sides of the equidistant antipode.
+        // Never join opposite sides of the projection singularity.
         if (previous && Math.hypot(p.x - previous.x, p.y - previous.y) < maxStep)
             ctx.lineTo(p.x, p.y);
         else

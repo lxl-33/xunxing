@@ -28,7 +28,7 @@ export function drawEcliptic(ctx:CanvasRenderingContext2D,frame:ReturnType<typeo
         if(!inField(x,y,0)){previous=undefined;continue}
         const p=point(x,y,0)
         if(p.depth<=0){previous=undefined;continue}
-        // Never join opposite sides of the equidistant antipode.
+        // Never join opposite sides of the projection singularity.
         if(previous&&Math.hypot(p.x-previous.x,p.y-previous.y)<maxStep)ctx.lineTo(p.x,p.y)
         else ctx.moveTo(p.x,p.y)
         previous=p

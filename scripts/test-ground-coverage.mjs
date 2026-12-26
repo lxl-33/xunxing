@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {groundRows,motionResolution} from '../web/assets/js/terrain.js'
 import {landscape} from '../web/assets/js/landscape.js'
-import {rad} from '../web/assets/js/sky.js'
+import {focalLength,rad} from '../web/assets/js/sky.js'
 
 const quality=motionResolution(.65)
 for(const t of [0,16,48,64,80,96,128])assert.equal(quality(t,true),1)
@@ -18,7 +18,7 @@ for(const t of [0,60,120,180])assert.equal(disabled(t,true),1)
 let samples=0
 for(const fixed of [true,false])for(const [w,h] of [[411,923],[960,420],[390,1700],[540,540]]){
     for(const fov of [.001,15,64,110])for(let alt=-90;alt<=90;alt+=3){
-        const focal=Math.min(w,h)/(fixed?fov*rad:2*Math.tan(fov*rad/2))
+        const focal=focalLength(fov,w,h,fixed)
         const scale=Math.min(2,1920/Math.max(w,h))
         const width=Math.round(w*scale),height=Math.round(h*scale)
         const rows=groundRows(alt,focal,w,h,width,height,fixed)
@@ -30,11 +30,11 @@ for(const fixed of [true,false])for(const [w,h] of [[411,923],[960,420],[390,170
             const x=((width+2)*i/12-1)*w/width
             const y=((height+2-rows)*j/12-1)*h/height
             assert.ok(ray(x,y).alt*rad>.393)
-            if(fixed)assert.ok(alt*rad+(h/2-y)/focal>.393)
+            if(fixed)assert.ok(2*Math.tan(alt*rad/2)+(h/2-y)/focal>.393)
             samples++
         }
     }
 }
-const rows=groundRows(14,411/(64*rad),411,923,822,1846,true)
+const rows=groundRows(14,focalLength(64,411,923,true),411,923,822,1846,true)
 assert.ok(rows>0&&rows<1848*.65)
 console.log(samples,'sky samples passed, default foreground rows',rows,'of 1848')

@@ -38,7 +38,7 @@ import { fieldRadius, horizonShadow, shadowColor } from './horizon.js';
 import { skyPalette } from './sky-palette.js';
 import { speedPicker } from './speed.js';
 import { observationClock } from './clock.js';
-import { clamp, localFrame, rad, screenProject, searchTargets, validSite, wrap } from './sky.js';
+import { clamp, focalLength, localFrame, rad, rayAngle, screenProject, searchTargets, validSite, wrap } from './sky.js';
 import { loadEngine, solarNames } from './engine.js';
 import { discRadius, drawDisc, moonLight } from './discs.js';
 import { drawPlanet, planetRadius } from './planet-model.js';
@@ -277,8 +277,8 @@ async function start() {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let landscapeTime = 0, landscapeVisible = false;
     let aimingAtTarget = false;
-    const equidistant = ((_c = config.view).projection ?? (_c.projection = 'fixed')) === 'fixed';
-    const shadow = horizonShadow(equidistant);
+    const stereographic = ((_c = config.view).projection ?? (_c.projection = 'fixed')) === 'fixed';
+    const shadow = horizonShadow(stereographic);
     let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
     dimmer.oninput = () => {
         skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
@@ -365,7 +365,7 @@ async function start() {
         // Right means more zoom. Store the underlying angle, including precise pinch values.
         slider.min = String(-maxFov);
         slider.max = String(-minFov);
-        const span = (degrees) => equidistant ? degrees : Math.tan(degrees * rad / 2);
+        const span = (degrees) => stereographic ? degrees : Math.tan(degrees * rad / 2);
         function showZoom() {
             const degrees = config.view.fov;
             slider.value = String(-degrees);
@@ -1600,8 +1600,8 @@ async function start() {
         }
         const tourCenter = tour?.overview ? frameAt(...tour.overview) : undefined;
         function framedAltitude(alt) {
-            const shift = (details?.inset ?? 0) / Math.min(w, h);
-            const offset = equidistant ? shift * fov / 2 : Math.atan(shift * Math.tan(fov * rad / 2)) / rad;
+            const shift = (details?.inset ?? 0) / (2 * focalLength(fov, w, h, stereographic));
+            const offset = rayAngle(shift, stereographic) / rad;
             return Math.max(-90, alt - offset);
         }
         if (motion) {
@@ -1646,7 +1646,7 @@ async function start() {
                     // Follow the same projected point as the field narrows.
                     // Its screen offset contracts gently with each zoom step.
                     const move = 1 - (fov / previous) ** 1.75;
-                    view = landscape(view, previous, w, h, equidistant).ray(w / 2 + (point.x - w / 2) * move, h / 2 + (point.y - h / 2) * move);
+                    view = landscape(view, previous, w, h, stereographic).ray(w / 2 + (point.x - w / 2) * move, h / 2 + (point.y - h / 2) * move);
                     view.az = wrap(view.az);
                 }
             }
@@ -1667,7 +1667,7 @@ async function start() {
         engine?.view(view, 0, fov);
         pen.setTransform(dpr, 0, 0, dpr, 0, 0);
         pen.clearRect(0, 0, w, h);
-        const project = screenProject(view, 0, fov, w, h, equidistant);
+        const project = screenProject(view, 0, fov, w, h, stereographic);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const d = selected ? directions.get(selected[0]) : view;
         groundFade.begin(now);
@@ -1682,7 +1682,7 @@ async function start() {
         if (groundFade.active())
             dirty = true;
         const darken = !tour?.active && ground?.enabled && ground.blackBelowHorizon !== false;
-        const radiusDeg = fieldRadius(fov, w, h, equidistant);
+        const radiusDeg = fieldRadius(fov, w, h, stereographic);
         const skyVisible = !darken || view.alt > -radiusDeg;
         const shade = !!darken && view.alt < radiusDeg;
         const belowText = view.alt < 0 && !tour?.active && actions.visible('directions')
@@ -1704,7 +1704,7 @@ async function start() {
         const night = atmosphere ? clamp((-sun.alt - 2) / 12, 0, 1) : 1;
         const milkyWay = galaxy && actions.visible('milkyWay') && skyVisible ?
             galaxyGain * (.72 + .28 * skyLight) * night * night * (3 - 2 * night) : 0;
-        const environment = drawGround && (renderGround || (atmosphere || milkyWay) && skyVisible) ? drawGround(view, fov, w, h, dpr, equidistant, {
+        const environment = drawGround && (renderGround || (atmosphere || milkyWay) && skyVisible) ? drawGround(view, fov, w, h, dpr, stereographic, {
             sun, moon: directions.get('Moon'), brightness: skyLight, atmosphere, seconds: animate ? landscapeTime / 1000 : 0, showGround: renderGround, showSky: skyVisible, contour,
             frame: frameAt, milkyWay, palette, playing: clock.rate() !== 0, resolution
         }) : null;
@@ -1716,7 +1716,7 @@ async function start() {
         const gain = startFov ? clamp(Math.log2(startFov / fov) / 3, 0, 1) * (softStars ? .2 : 1) : 0;
         if (bucket(depth) !== plotLimit)
             updateVisibility();
-        const canvasSky = pointScale !== 1 || depth > limit || gpuSky || shade || colorful || !!galaxy || equidistant || !engine || skyLight < 1;
+        const canvasSky = pointScale !== 1 || depth > limit || gpuSky || shade || colorful || !!galaxy || stereographic || !engine || skyLight < 1;
         if (engine)
             sky.style.opacity = canvasSky ? '0' : '1';
         if (canvasSky) {
@@ -1735,7 +1735,7 @@ async function start() {
                 else if (gpuSky)
                     environment.sky(background);
                 else if (atmosphere)
-                    landscape(view, fov, w, h, equidistant).atmosphere(background, sun, palette);
+                    landscape(view, fov, w, h, stereographic).atmosphere(background, sun, palette);
                 else {
                     background.fillStyle = '#020508';
                     background.fillRect(0, 0, w, h);
@@ -1746,7 +1746,7 @@ async function start() {
                     background.fillRect(0, 0, w, h);
                 }
                 if (!gpuSky && milkyWay)
-                    fallbackGalaxy?.(background, frameAt, landscape(view, fov, w, h, equidistant).ray, w, h, milkyWay, palette);
+                    fallbackGalaxy?.(background, frameAt, landscape(view, fov, w, h, stereographic).ray, w, h, milkyWay, palette);
                 const edge = shade && skyVisible ? shadow(background, view, fov, w, h) : null;
                 if (contourOpacity && environment?.groundVisible) {
                     background.globalAlpha = contourOpacity;
@@ -1763,7 +1763,7 @@ async function start() {
             }
         }
         if (atmosphere && skyVisible)
-            zodiacal?.(pen, view, fov, w, h, equidistant, frameAt, sun, directions.get('Moon'), zodiacGain * skyLight);
+            zodiacal?.(pen, view, fov, w, h, stereographic, frameAt, sun, directions.get('Moon'), zodiacGain * skyLight);
         if (actions.visible('ecliptic') && !tour?.active && !closeUp)
             drawEcliptic(pen, frameAt, project, view, clock.now(), radiusDeg, Math.min(w, h), fov);
         const target = details?.current && selected ? directions.get(selected[0]) : undefined;
@@ -1802,9 +1802,9 @@ async function start() {
         deepImages?.draw(pen, frameAt, project, w, h, fov, tour?.active ? 0 : 1 - .85 * daylight * (1 - closeUp), !!drawGround && groundOpacity === 1, details?.guiding ? false : !aimingAtTarget || !selected || !deepImages.members.includes(selected), Math.max(closeUp, night * night * (3 - 2 * night)));
         const showLabels = constellationNames || centerNames;
         const artwork = showLabels && config.artOpacity > 0 && weights.size ? new Map() : undefined;
-        plates.draw(weights, frameAt, project, view, w, h, fov, equidistant, art || centerArt, artwork);
+        plates.draw(weights, frameAt, project, view, w, h, fov, stereographic, art || centerArt, artwork);
         if (weights.size)
-            drawArt(pen, frameAt, project, view, fov, w, h, equidistant, weights, artwork);
+            drawArt(pen, frameAt, project, view, fov, w, h, stereographic, weights, artwork);
         regions.draw(pen, frameAt, project, Math.min(w, h) * 45 / fov, layers.opacity, boundaries, centerBoundaries ? centers : undefined);
         pen.globalAlpha = 1;
         const occupied = [];
@@ -1851,7 +1851,7 @@ async function start() {
         pen.globalAlpha = lineAlpha * lineOpacity * (centerLines ? 1 : .65);
         if (pen.globalAlpha)
             for (let i = 0; i < segments.progress; i++) {
-                drawStarLines(pen, points, segments.layers[i], '#91bdcd', lineFadePx, equidistant ? maxLineLength : Infinity, Math.min(1, segments.progress - i));
+                drawStarLines(pen, points, segments.layers[i], '#91bdcd', lineFadePx, stereographic ? maxLineLength : Infinity, Math.min(1, segments.progress - i));
             }
         pen.restore();
         hits.clear();
@@ -2162,7 +2162,7 @@ async function start() {
                 enabled, targets, findGaia, night, speed: clock.setRate, live: clock.live,
                 extra: (name, args) => name.startsWith('sky_tour') ? tour.run(name, args) : actions.extra(name, args),
                 scene: () => ({ site: hasSite ? site : null, ms: clock.now(), view, fov, width: sky.clientWidth, height: sky.clientHeight,
-                    equidistant, stars: catalog.stars, planets, regions, visible, firstYear: config.time.firstYear, lastYear: config.time.lastYear,
+                    stereographic, stars: catalog.stars, planets, regions, visible, firstYear: config.time.firstYear, lastYear: config.time.lastYear,
                     sunBelow: config.features.skyTools.sunBelow ?? config.features.weather?.sunBelow ?? 12 }),
                 state: () => ({
                     azimuth: view.az, altitude: view.alt, fov, minFov: config.view.minFov, maxFov: config.view.maxFov,

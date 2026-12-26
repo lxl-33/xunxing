@@ -1,9 +1,8 @@
-import { rad, screenProject } from './sky.js';
+import { focalLength, rad, rayAngle } from './sky.js';
 export const shadowColor = '#040913';
 // A conservative bound for skipping the sky pass when the entire field is below zero.
 export function fieldRadius(fov, w, h, fixed) {
-    const span = Math.hypot(w, h) / Math.min(w, h);
-    return fixed ? span * fov / 2 : Math.atan(span * Math.tan(fov * rad / 2)) / rad;
+    return rayAngle(Math.hypot(w, h) / (2 * focalLength(fov, w, h, fixed)), fixed) / rad;
 }
 // The geometric horizon is independent of compass heading. Cache the silhouette
 // across horizontal pans, time changes and new Milky Way frames.
@@ -13,19 +12,18 @@ export function horizonShadow(fixed) {
     return (ctx, view, fov, w, h) => {
         if (view.alt !== previousAlt || previousFov !== fov || width !== w || height !== h) {
             path = new Path2D();
-            if (!fixed || view.alt === 0) {
-                const focal = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
-                const y = h / 2 + focal * Math.tan(view.alt * rad);
+            const focal = focalLength(fov, w, h, fixed), pitch = view.alt * rad;
+            const radius = 2 * focal / Math.abs(Math.sin(pitch));
+            // With negligible curvature use the tangent line, avoiding huge
+            // circle coordinates when level or looking through a narrow field.
+            if (!fixed || radius > 4 * w * w) {
+                const y = h / 2 + focal * (fixed ? 2 * Math.tan(pitch / 2) : Math.tan(pitch));
                 path.rect(-4, y, w + 8, Math.max(0, h + 4 - y));
             }
             else {
-                // In the equidistant projection the horizon encloses the hemisphere
+                // In stereographic projection the horizon encloses the hemisphere
                 // containing the view centre. Invert the fill when looking up.
-                const project = screenProject(view, 0, fov, w, h, true);
-                for (let offset = -180; offset < 180; offset += 2) {
-                    const p = project({ az: view.az + offset, alt: 0 });
-                    path.lineTo(p.x, p.y);
-                }
+                path.arc(w / 2, h / 2 - 2 * focal / Math.tan(pitch), radius, 0, 2 * Math.PI);
                 path.closePath();
                 if (view.alt > 0)
                     path.rect(-4, -4, w + 8, h + 8);

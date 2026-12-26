@@ -5,7 +5,7 @@ import type {constellationMap} from './boundaries.js'
 
 export type ObservationScene={
     site:Site|null, ms:number, sunBelow:number, firstYear:number, lastYear:number
-    view:Direction, fov:number, width:number, height:number, equidistant:boolean
+    view:Direction, fov:number, width:number, height:number, stereographic:boolean
     stars:Star[], planets:Star[], visible:(star:Star)=>boolean
     regions:Awaited<ReturnType<typeof constellationMap>>
 }
@@ -38,7 +38,7 @@ export function observe(name:string,args:Record<string,unknown>,targets:Map<stri
         if(!other)return {error:'unknown_target'}
         return {time,timezone,id,otherId:other[0],degrees:round(separation(direction(target!),direction(other)))}
     }
-    const project=screenProject(scene.view,0,scene.fov,width,height,scene.equidistant)
+    const project=screenProject(scene.view,0,scene.fov,width,height,scene.stereographic)
     function inView(d:Direction){
         const p=project(d)
         return p.depth>0&&p.x>=0&&p.x<width&&p.y>=0&&p.y<height
