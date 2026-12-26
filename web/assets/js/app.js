@@ -20,6 +20,7 @@ import { drawEcliptic } from './ecliptic.js';
 import { zodiacalLight } from './zodiacal-light.js';
 import { galaxyLayer, loadGalaxy } from "./galaxy.js";
 import { starVerse } from './star-verse.js';
+import { calendar } from './calendar.js';
 import { weatherTool } from './weather.js';
 import { constellationMap } from './boundaries.js';
 import { importPreferences } from './preferences.js';
@@ -554,6 +555,12 @@ async function start() {
         const input = field(axis);
         return hasSite && input.value === coordinateText(axis) ? site[axis] : input.valueAsNumber;
     };
+    const calendarDialog = el('calendar-panel');
+    const agenda = enabled('calendar') ? calendar(locale.tag, () => hasSite ? site : null, calendarDialog) : null;
+    if (agenda)
+        bindEditor('calendar', calendarDialog, undefined, agenda.render);
+    else
+        window.Xunxing?.saveAlerts?.('', false);
     const setSite = (s) => {
         if (!validSite(s))
             return;
@@ -561,6 +568,7 @@ async function start() {
         hasSite = true;
         window.Xunxing?.setObserver(s.lat, s.lon);
         location.summary(s);
+        agenda?.refresh();
         locationEditor.close();
         lastTime = 0;
         dirty = true;

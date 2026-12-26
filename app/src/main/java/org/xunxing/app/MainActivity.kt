@@ -169,6 +169,15 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(readerBack)
             }
         }
+        @JavascriptInterface fun alertsOn(): Boolean = SkyAlerts.saved(this@MainActivity).isNotEmpty()
+        @JavascriptInterface fun alertsAllowed(): Boolean = SkyAlerts.allowed(this@MainActivity)
+        @JavascriptInterface fun saveAlerts(data: String, ask: Boolean) {
+            SkyAlerts.save(this@MainActivity, data)
+            if (ask && data.isNotEmpty() && Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                runOnUiThread { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2) }
+        }
+
         @JavascriptInterface fun supportsChat(): Boolean = true
         @JavascriptInterface fun customAiStatus(): String = customAi.status().toString()
         @JavascriptInterface fun saveCustomAi(id: Int, data: String) = chatTask(id, "customAiSaved") {
@@ -291,6 +300,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grants: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grants)
+        if (requestCode == 2) emit("calendarPermission", JSONObject())
         if (requestCode != 1) return
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
             startGps()

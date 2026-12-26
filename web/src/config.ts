@@ -194,6 +194,11 @@ export async function loadConfig():Promise<Config>{
         c.features.weather={enabled:true,maxCloud:40,maxRain:20,sunBelow:12}
         c.layout.top.splice(c.layout.top.indexOf('search')+1,0,'weather')
     }
+    if(!c.guide?.calendar&&!c.features.calendar&&!c.presets.calendar){
+        c.features.calendar={enabled:true}
+        ;(c.guide??={}).calendar='features.calendar: 2027 highlights and optional Android alerts'
+        if(!c.layout.top.includes('calendar'))c.layout.top.push('calendar')
+    }
     // Retire the old home shortcut without losing custom menu placements.
     const icons:Icons&{search?:IconSettings,aiChat?:IconSettings}=c.layout.icons??={}
     if(icons.search){
@@ -310,7 +315,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
     return Number(input.value)
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
-    const ids:Record<string,string>={aiChat:'ai-chat',speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',music:'music-control',
+    const ids:Record<string,string>={aiChat:'ai-chat',speed:'speed',search:'search',weather:'weather',calendar:'calendar',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',music:'music-control',
         constellations:'constellations',ecliptic:'ecliptic',terrain:'terrain-row',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}

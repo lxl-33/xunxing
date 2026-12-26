@@ -20,6 +20,7 @@ import {drawEcliptic} from './ecliptic.js'
 import {zodiacalLight} from './zodiacal-light.js'
 import {galaxyLayer,loadGalaxy} from "./galaxy.js"
 import {starVerse} from './star-verse.js'
+import {calendar} from './calendar.js'
 import {weatherTool} from './weather.js'
 import {constellationMap,LabelBox} from './boundaries.js'
 import {importPreferences} from './preferences.js'
@@ -43,7 +44,7 @@ import {discRadius,drawDisc,moonLight} from './discs.js'
 import {drawPlanet,planetRadius} from './planet-model.js'
 import {planetAppearance,solarDirections} from './solar.js'
 import {language, MessageKey} from './i18n.js'
-declare global {interface Window {Xunxing?:PhoneAiBridge&{requestMainPss?():void;configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
+declare global {interface Window {Xunxing?:PhoneAiBridge&{saveAlerts?(data:string,ask:boolean):void;requestMainPss?():void;configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const sky=el<HTMLCanvasElement>('sky'),overlay=el<HTMLCanvasElement>('overlay')
 const pen=overlay.getContext('2d')!
@@ -515,10 +516,15 @@ async function start() {
         const input=field(axis)
         return hasSite&&input.value===coordinateText(axis)?site[axis]:input.valueAsNumber
     }
+    const calendarDialog=el<HTMLDialogElement>('calendar-panel')
+    const agenda=enabled('calendar')?calendar(locale.tag,()=>hasSite?site:null,calendarDialog):null
+    if(agenda)bindEditor('calendar',calendarDialog,undefined,agenda.render)
+    else window.Xunxing?.saveAlerts?.('',false)
     const setSite=(s:Site)=>{
         if(!validSite(s))return
         site=s; hasSite=true; window.Xunxing?.setObserver(s.lat,s.lon)
         location.summary(s)
+        agenda?.refresh()
         locationEditor.close()
         lastTime=0;dirty=true
     }
