@@ -1092,6 +1092,19 @@ async function start() {
         anchor = point;
         panning = false;
     }
+    const developerShortcut = document.createElement('button');
+    developerShortcut.id = 'developer-shortcut';
+    developerShortcut.type = 'button';
+    developerShortcut.textContent = msg.developerMode;
+    developerShortcut.hidden = state.developerUnlocked !== true || !settings.available;
+    el('dock-settings').before(developerShortcut);
+    function openDeveloper() {
+        el('tools-menu').open = false;
+        fitEditor();
+        settings.open();
+        dirty = true;
+    }
+    developerShortcut.onclick = openDeveloper;
     sky.onpointerup = e => {
         if (!tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
             return;
@@ -1113,9 +1126,12 @@ async function start() {
             }
             const count = previous.count + 1;
             if (count === 7) {
-                fitEditor();
-                settings.open();
-                dirty = true;
+                if (state.developerUnlocked !== true) {
+                    state.developerUnlocked = true;
+                    developerShortcut.hidden = false;
+                    flushState();
+                }
+                openDeveloper();
                 return;
             }
             pendingTap = { ...previous, count, handled: true, timer: window.setTimeout(() => {
@@ -1435,7 +1451,7 @@ async function start() {
             selected: selected && Number.isFinite(selected[3]) ? selected[0] : '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, pinchGain, dragGain, pointScale, magnitudeRate, dustContrast, config.features.ecliptic?.initial, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconLayout, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
+        const signature = JSON.stringify([snapshot, pinchGain, dragGain, pointScale, magnitudeRate, dustContrast, config.features.ecliptic?.initial, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconLayout, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.developerUnlocked, state.lastVerse, state.verseSeen, state.verseRecent]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)

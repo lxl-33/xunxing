@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.12
 
 [guide]
+developerShortcut = "在星图同一处连点七下打开开发者模式，同时在工具菜单显示开发者模式入口。rememberPreferences 开启时自动保存，重启后可直接进入。将 state.developerUnlocked 改回 false 可重新隐藏入口。"
 calendar = "工具 → 天文日历，显示观测地的 2027 年精选流星雨和日食时段（设备时区）。Android 可开启分级本地通知，重点天象（三大流星雨、当地日全食或日环食）提前 7、3、1 天各一次，普通天象提前 1 天一次，已过的提醒不补发。更换观测地后重新安排。features.calendar.enabled = false 关闭并取消提醒。"
 diagnostics = "开发者模式 → 性能诊断。features.diagnostics.enabled 控制入口。实时帧率统计每秒完成的星图绘制，静止时会降低。内存显示 Android 主进程 PSS，浏览器只显示可用的 JS 堆。星表状态不触发额外下载。可在本次使用期间把帧率叠加到星图上。"
 gestureTuning = "开发者模式 → 手势控制。双指缩放灵敏度 100% 对应 features.zoom.pinchGain 的默认值 0.5（0.1–1），拖动灵敏度 100% 对应 features.pan.dragGain 的默认值 1（0.25–2）。两项随各自功能启用，调节后立即生效，rememberPreferences 开启时保存。"
@@ -506,6 +507,7 @@ visible = true
 bottomOffsetPx = 0
 
 [state]
+developerUnlocked = false
 # 星语本轮已读记录和跨轮最近 8 句，自动保存。
 verseSeen = []
 verseRecent = []
